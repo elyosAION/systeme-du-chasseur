@@ -4,8 +4,8 @@ ELYOS SYSTEM — MISE EN LIGNE SUR VERCEL
 Mettre à jour le site
 1. Dézippe ce fichier.
 2. Remplace le contenu de ton projet Vercel par le contenu du dossier
-   (index.html, elyos-app.js, elyos-data.js, elyos3d.js, sw.js, manifest.webmanifest, vercel.json,
-   dossier icons). Le fichier elyos3d.js est le moteur 3D (personnage et
+   (index.html, elyos-app.js, elyos-data.js, elyos3d.js, sw.js,
+   manifest.webmanifest, vercel.json, dossiers icons, sf et vrm). Le fichier elyos3d.js est le moteur 3D (personnage et
    monde ouvert) : sans lui, l'appli marche mais sans la 3D.
    - Si ton projet Vercel est relié à GitHub : sur GitHub, « Add file →
      Upload files », glisse tous les fichiers, « Commit changes ».
@@ -20,3 +20,10 @@ Il n'y a plus de serveur ni de variable d'environnement à régler.
 Chaque joueur colle SA propre clé Anthropic dans l'appli :
 Réglages → Discussion IA (les 4 étapes y sont expliquées).
 Ta clé reste sur ton appareil et n'est jamais envoyée à Vercel.
+
+Modèles 3D fournis avec le jeu (dossier vrm)
+- Kimi, par Toriss (VRoid Hub) : redistribution et modifications autorisées, crédit facultatif.
+- Fish, par opinion (VRoid Hub) : redistribution et modifications autorisées, crédit obligatoire
+  (affiché dans le jeu), usage commercial par une entreprise interdit.
+Les textures ont été réduites (1024 px) pour alléger le téléchargement.
+Les fichiers .vrm font 10 à 12 Mo : l'envoi par « Upload files » sur GitHub passe (limite 25 Mo).

@@ -7805,7 +7805,7 @@ function artChipTile(type, r, size = 40) { return artWrap(artChip(type, r, RARIT
    Le moteur 3D (elyos3d.js) est chargé à la demande. Une seule toile WebGL est
    créée ; elle est déplacée là où l'écran en a besoin.
    ========================================================================== */
-const HERO_DEFAULT = { gender: 'm', height: 1, build: 1, shoulders: 1, legs: 1, headSize: 1, eyes: 1, eyeGap: 1, jaw: 1, nose: 1, brows: 0, mouth: 1, arms: 1, limbs: 1, waist: 1, chest: 1, hips: 1, stance: 'neutre', move: 'neutre', skin: '#e2b594', hair: 'court', hairColor: '#2b2019', eyeColor: '#4a6b8a', beard: 'aucune', lips: '#b9695f', expr: 'neutre', eyeShape: 'amande', eyeOpen: 1, lashes: 1, browW: 1, browShape: 'naturel', cheek: 1, chin: 1, noseBr: 1, lipVol: 1, blush: 1, freckles: 0, makeup: 'auto', hairColor2: '#c9a36a', hairMix: 'aucun', hairShine: 1, showArmor: true };
+const HERO_DEFAULT = { vrm: '', vrmHair: 'modele', gender: 'm', height: 1, build: 1, shoulders: 1, legs: 1, headSize: 1, eyes: 1, eyeGap: 1, jaw: 1, nose: 1, brows: 0, mouth: 1, arms: 1, limbs: 1, waist: 1, chest: 1, hips: 1, stance: 'neutre', move: 'neutre', skin: '#e2b594', hair: 'court', hairColor: '#2b2019', eyeColor: '#4a6b8a', beard: 'aucune', lips: '#b9695f', expr: 'neutre', eyeShape: 'amande', eyeOpen: 1, lashes: 1, browW: 1, browShape: 'naturel', cheek: 1, chin: 1, noseBr: 1, lipVol: 1, blush: 1, freckles: 0, makeup: 'auto', faceStyle: 'manga', hairColor2: '#c9a36a', hairMix: 'aucun', hairShine: 1, showArmor: true };
 const HERO_BEARDS = { aucune: 'Aucune', troisjours: 'Trois jours', courte: 'Courte', moustache: 'Moustache', bouc: 'Bouc', collier: 'Collier', pleine: 'Pleine' }, HERO_EXPRS = { neutre: 'Neutre', leger: 'Léger sourire', sourire: 'Sourire', serieux: 'Sérieux', triste: 'Mélancolique', narquois: 'Narquois' };
 const HERO_EYESHAPES = { amande: 'Amande', ronde: 'Ronde', tombante: 'Tombante', relevee: 'Relevée', fine: 'Fine' }, HERO_BROWSHAPES = { naturel: 'Naturel', arque: 'Arqué', droit: 'Droit', anguleux: 'Anguleux', fin: 'Fin' }, HERO_MAKEUPS = { auto: 'Par défaut', aucun: 'Aucun', naturel: 'Naturel', charbon: 'Charbon', dore: 'Doré', carmin: 'Carmin' };
 const heroChips = (k, obj) => `<div class="cc-chips">${Object.entries(obj).map(([id, n]) => `<button type="button" class="${(HERO.draft[k] ?? HERO_DEFAULT[k]) === id ? 'on' : ''}" data-ccset="${k}" data-v="${id}">${n}</button>`).join('')}</div>`;
@@ -7852,7 +7852,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=122';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -7912,6 +7912,7 @@ function viewHeroCard() {
       <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
       <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
     </div>
+    ${heroCredit(L)}
     <div class="hero-tiles">${heroGearTiles()}</div>
     <button type="button" class="btn solid w-full mt-3" data-a="world-open">${icon('globe', 'w-4 h-4')}Entrer dans le monde ouvert</button>
   </div>`;
@@ -7925,18 +7926,19 @@ function heroSlider(k, label, min, max, step) {
 function heroSwatches(k, list) { return `<div class="cc-sw">${list.map(c => `<button type="button" class="${HERO.draft[k] === c ? 'on' : ''}" data-ccset="${k}" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<label class="cc-pick" title="Autre couleur"><input type="color" data-cc="${k}" value="${HERO.draft[k]}"></label></div>`; }
 function heroCreatorPanel() {
   const D = HERO.draft, tab = HERO.tab || 'corps', f = D.gender === 'f';
-  const tabs = [['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs'], ['allure', 'Allure']];
+  const tabs = [['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs'], ['allure', 'Allure'], ['modele', 'Modèle 3D']];
+  const vm = D.vrm && D.vrmMeta, lock = vm && !vm.modif;
   let body = '';
-  if (tab === 'corps') body = `
+  if (tab === 'corps') body = `${lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">Modèle importé « ${esc(vm.title)} » : sa licence interdit les modifications. Les réglages ci-dessous ne s’appliquent qu’au personnage du jeu.</p>` : vm ? `<p class="text-xs muted mb-2">Modèle 3D : taille, tête, jambes et bras s’appliquent à lui ; les autres réglages ne concernent que le personnage du jeu.</p>` : ''}
     <div class="cc-seg"><button type="button" class="${!f ? 'on' : ''}" data-ccset="gender" data-v="m">Homme</button><button type="button" class="${f ? 'on' : ''}" data-ccset="gender" data-v="f">Femme</button></div>
     ${heroSlider('height', 'Taille (de tout petit à immense)', 0.55, 1.6)}${heroSlider('build', 'Carrure', 0.75, 1.35)}${heroSlider('shoulders', 'Épaules', 0.8, 1.3)}${heroSlider('chest', 'Torse', 0.85, 1.25)}${heroSlider('waist', 'Tour de taille', 0.8, 1.25)}${heroSlider('hips', 'Hanches', 0.85, 1.25)}${heroSlider('limbs', 'Épaisseur des membres', 0.75, 1.35)}${heroSlider('arms', 'Longueur des bras', 0.88, 1.14)}${heroSlider('legs', 'Longueur des jambes', 0.85, 1.2)}${heroSlider('headSize', 'Taille de la tête', 0.85, 1.25)}`;
-  else if (tab === 'visage') body = `${heroSlider('eyes', 'Taille des yeux', 0.8, 1.35)}${heroSlider('eyeGap', 'Écart des yeux', 0.86, 1.16)}${heroSlider('brows', 'Inclinaison des sourcils', -1, 1)}${heroSlider('nose', 'Nez', 0.7, 1.45)}${heroSlider('mouth', 'Bouche', 0.8, 1.3)}${heroSlider('jaw', 'Mâchoire', 0.84, 1.2)}
-    <div class="label mt-3 mb-1">Expression</div>${heroChips('expr', HERO_EXPRS)}
+  else if (tab === 'visage') body = `<div class="label mb-1">Style du visage</div>${heroChips('faceStyle', { manga: 'Manga', realiste: 'Semi-réaliste' })}${heroSlider('eyes', 'Taille des yeux', 0.8, 1.35)}${heroSlider('eyeGap', 'Écart des yeux', 0.86, 1.16)}${heroSlider('brows', 'Inclinaison des sourcils', -1, 1)}${heroSlider('nose', 'Nez', 0.7, 1.45)}${heroSlider('mouth', 'Bouche', 0.8, 1.3)}${heroSlider('jaw', 'Mâchoire', 0.84, 1.2)}
+    ${(HERO.draft.faceStyle || 'manga') === 'realiste' ? `<div class="label mt-3 mb-1">Expression</div>${heroChips('expr', HERO_EXPRS)}
     <div class="label mt-3 mb-1">Détails · yeux</div>${heroChips('eyeShape', HERO_EYESHAPES)}${heroSlider('eyeOpen', 'Ouverture des paupières', 0.75, 1.2)}${heroSlider('lashes', 'Cils', 0, 1.6)}
     <div class="label mt-3 mb-1">Détails · sourcils</div>${heroChips('browShape', HERO_BROWSHAPES)}${heroSlider('browW', 'Épaisseur des sourcils', 0.5, 1.7)}
     <div class="label mt-3 mb-1">Détails · traits</div>${heroSlider('cheek', 'Pommettes', 0.4, 1.7)}${heroSlider('chin', 'Menton', 0.6, 1.5)}${heroSlider('noseBr', 'Arête du nez', 0.5, 1.6)}${heroSlider('lipVol', 'Volume des lèvres', 0.6, 1.5)}
-    <div class="label mt-3 mb-1">Détails · teint et maquillage</div>${heroSlider('blush', 'Teint rosé', 0, 1.6)}${heroSlider('freckles', 'Taches de rousseur', 0, 1)}${heroChips('makeup', HERO_MAKEUPS)}`;
-  else if (tab === 'cheveux') body = `
+    <div class="label mt-3 mb-1">Détails · teint et maquillage</div>${heroSlider('blush', 'Teint rosé', 0, 1.6)}${heroSlider('freckles', 'Taches de rousseur', 0, 1)}${heroChips('makeup', HERO_MAKEUPS)}` : ''}`;
+  else if (tab === 'cheveux') body = `${vm ? (lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">La licence de ce modèle interdit de changer sa coiffure.</p>` : `<div class="label mb-1">Modèle importé</div>${heroChips('vrmHair', { modele: 'Cheveux du modèle', jeu: 'Coiffure du jeu' })}<p class="text-xs muted mt-1 mb-2">« Coiffure du jeu » remplace ses cheveux par la coiffure choisie ci-dessous (si le jeu reconnaît les cheveux du modèle).</p>`) : ''}
     <div class="label mb-1">Coiffure · ${f ? '40 coiffures de femme, dont 26 très longues' : '40 coiffures d’homme'}</div><div class="cc-chips">${Object.entries(f ? HERO_HAIR_F : HERO_HAIR_M).map(([id, n]) => `<button type="button" class="${D.hair === id ? 'on' : ''}" data-ccset="hair" data-v="${id}">${n}</button>`).join('')}</div>
     <div class="label mt-3 mb-1">Couleur</div>${heroSwatches('hairColor', HERO_HAIRS)}
     <div class="label mt-3 mb-1">Deuxième couleur</div>${heroChips('hairMix', { aucun: 'Unie', meches: 'Mèches', ombre: 'Ombré' })}${(HERO.draft.hairMix || 'aucun') !== 'aucun' ? heroSwatches('hairColor2', HERO_HAIRS) : ''}
@@ -7948,9 +7950,42 @@ function heroCreatorPanel() {
     <div class="label mt-3 mb-1">Déplacement</div><div class="cc-chips">${Object.entries(HERO_MOVES).map(([id, n]) => `<button type="button" class="${D.move === id ? 'on' : ''}" data-ccset="move" data-v="${id}" title="${n[1]}">${n[0]}</button>`).join('')}</div>
     <p class="text-xs muted mt-1">${HERO_MOVES[D.move] ? HERO_MOVES[D.move][1] : ''}.</p>
     <button type="button" class="btn sm ghost mt-3" data-ccact="walk" aria-pressed="${!!HERO.walk}">${HERO.walk ? 'Arrêter' : 'Voir en mouvement'}</button>`;
+  else if (tab === 'modele') body = heroVrmPanel();
   else body = `<div class="label mb-1">Peau</div>${heroSwatches('skin', HERO_SKINS)}<div class="label mt-3 mb-1">Yeux</div>${heroSwatches('eyeColor', HERO_EYES)}<div class="label mt-3 mb-1">Lèvres</div>${heroSwatches('lips', HERO_LIPS)}`;
   return `<div class="cc-tabs">${tabs.map(([id, n]) => `<button type="button" class="${tab === id ? 'on' : ''}" data-cctab="${id}">${n}</button>`).join('')}</div><div class="cc-body">${body}</div>`;
 }
+/* ---------- Modèles 3D importés (.vrm) : gardés sur l'appareil, jamais envoyés ---------- */
+function heroVrmPanel() {
+  const D = HERO.draft, L = HERO.vrms;
+  if (!window.Elyos3D || !window.Elyos3D.vrm) return '<p class="text-sm muted">Chargement…</p>';
+  if (!L) { window.Elyos3D.vrm.list().then(l => { HERO.vrms = l; if (HERO.draft && HERO.tab === 'modele') HERO.paint && HERO.paint(); }).catch(() => { HERO.vrms = []; HERO.paint && HERO.paint(); }); return '<p class="text-sm muted">Chargement…</p>'; }
+  const BI = window.Elyos3D.vrm.builtin ? window.Elyos3D.vrm.builtin() : [], all = BI.concat(L), m = D.vrm && all.find(x => x.id === D.vrm), mm = m && m.meta;
+  const chip = x => `<button type="button" class="${D.vrm === x.id ? 'on' : ''}" data-ccact="vrmsel" data-id="${x.id}">${esc(x.meta.title)}</button>`;
+  return `<div class="label mb-1">Modèle utilisé</div>
+    <div class="cc-chips"><button type="button" class="${!D.vrm ? 'on' : ''}" data-ccact="vrmsel" data-id="">Personnage du jeu</button>${BI.map(chip).join('')}</div>
+    ${L.length ? `<div class="label mt-3 mb-1">Vos modèles importés</div><div class="cc-chips">${L.map(chip).join('')}</div>` : ''}
+    <div class="label mt-3 mb-1">Importer</div>
+    <p class="text-xs muted mb-2">Importez un modèle au format .vrm (VRoid Studio, VRoid Hub…). Le fichier reste sur cet appareil : il n’est ni envoyé ni publié, et les autres joueurs voient votre personnage du jeu.</p>
+    <label class="btn sm u" style="cursor:pointer">${icon('upload', 'w-3.5 h-3.5')}Importer un modèle (.vrm)<input type="file" accept=".vrm" data-ccfile="vrm" hidden></label>
+    ${HERO.vrmBusy ? `<p class="text-xs mt-2">${esc(HERO.vrmBusy)}</p>` : ''}
+    ${mm ? `<div class="sys mt-3 p-3 text-xs" style="line-height:1.5">
+      <div><b>${esc(mm.title)}</b>${mm.author ? ` · auteur : ${esc(mm.author)}` : ''}</div>
+      <div>Modifications : ${mm.modif ? 'autorisées (taille, tête, jambes, bras, coiffure)' : '<span style="color:var(--kinah)">interdites par l’auteur : le modèle reste tel quel</span>'}</div>
+      <div>Crédit de l’auteur : ${mm.credit ? 'obligatoire (affiché sous votre personnage)' : 'facultatif'}</div>
+      <div>Redistribution : ${mm.redist ? 'autorisée' : 'interdite (ne partagez pas le fichier)'}</div>
+      ${mm.url && /^https:\/\//.test(mm.url) ? `<div><a href="${esc(mm.url)}" target="_blank" rel="noopener">Conditions complètes</a></div>` : ''}
+      ${m.builtin ? '<div class="muted">Modèle fourni avec le jeu.</div>' : `<button type="button" class="btn sm ghost mt-2" data-ccact="vrmdel" data-id="${m.id}">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer ce modèle de l’appareil</button>`}</div>` : ''}
+    <p class="text-xs muted mt-3">Armes, bouclier, pièces d’armure, aura, postures et déplacements du jeu s’appliquent au modèle. Ses vêtements sont ceux du modèle : les tenues du jeu ne le changent pas, et l’armure peut flotter un peu selon sa silhouette.</p>`;
+}
+/* Profil de base selon le sexe (modèles fournis avec le jeu), tant que le joueur n'a pas choisi lui-même un modèle */
+const HERO_BASE = { f: 'b:kimi' };
+function heroGenderModel(g) {
+  const D = HERO.draft, E = window.Elyos3D; if (!D || HERO.vrmPicked || !E || !E.vrm || !E.vrm.builtin) return;
+  const auto = !D.vrm || Object.values(HERO_BASE).includes(D.vrm); if (!auto) return;
+  const id = HERO_BASE[g] || '', m = id && E.vrm.builtin().find(x => x.id === id);
+  D.vrm = m ? id : ''; D.vrmMeta = m ? m.meta : null;
+}
+function heroCredit(L) { const m = L && L.vrm && L.vrmMeta; return m && m.credit ? `<p class="text-xs muted mt-1" style="text-align:center">Modèle 3D « ${esc(m.title)} »${m.author ? ` par ${esc(m.author)}` : ''}</p>` : ''; }
 function heroCreatorOpen() {
   HERO.draft = heroLook(); HERO.tab = 'corps'; HERO.zoom = 'body';
   document.body.insertAdjacentHTML('beforeend', `<div id="cc" class="cc" role="dialog" aria-modal="true" aria-label="Création du personnage">
@@ -7963,18 +7998,25 @@ function heroCreatorOpen() {
     </div></div>`);
   const root = document.getElementById('cc');
   document.body.style.overflow = 'hidden';
-  const paint = () => { document.getElementById('cc-panel').innerHTML = heroCreatorPanel(); refreshIcons(); };
+  const paint = () => { const el = document.getElementById('cc-panel'); if (!el) return; el.innerHTML = heroCreatorPanel(); refreshIcons(); }; HERO.paint = paint; HERO.vrms = null; HERO.vrmBusy = ''; HERO.vrmPicked = false;
   const bare = () => { const d = heroDesc(HERO.draft); d.armor = {}; d.main = d.off = null; d.aura = null; return d; };
   const apply = () => { if (HERO.view) HERO.view.set(bare()); };
   paint(); refreshIcons();
-  heroEnsure().then(v => { const s = document.getElementById('cc-slot'); if (!s) return; s.innerHTML = ''; s.appendChild(HERO.cv); v.set(bare()); v.setZoom('body'); v.setYaw(-0.35); })
+  heroEnsure().then(v => { const s = document.getElementById('cc-slot'); if (!s) return; s.innerHTML = ''; s.appendChild(HERO.cv); v.set(bare()); v.setZoom('body'); v.setYaw(-0.35); if (HERO.tab === 'modele') paint(); })
     .catch(() => { const s = document.getElementById('cc-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible. Vos réglages seront quand même enregistrés.</p>'; });
+  root.addEventListener('change', e => { if (e.target.dataset.ccfile !== 'vrm') return; const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (!/\.vrm$/i.test(file.name)) { HERO.vrmBusy = 'Choisissez un fichier .vrm.'; paint(); return; }
+    HERO.vrmBusy = 'Import en cours…'; paint();
+    load3D().then(E => E.vrm.import(file)).then(r => { HERO.vrmBusy = ''; HERO.vrms = null; Object.assign(HERO.draft, { vrm: r.id, vrmMeta: r.meta }); apply(); paint(); })
+      .catch(err => { HERO.vrmBusy = 'Import impossible : ' + (err && err.message || err); paint(); }); });
   root.addEventListener('input', e => { const k = e.target.dataset.cc; if (!k) return; HERO.draft[k] = e.target.type === 'range' ? +e.target.value : e.target.value; apply(); });
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.cctab) { HERO.tab = b.dataset.cctab; if (HERO.walk) { HERO.walk = false; if (HERO.view) HERO.view.setWalk(false); } const z = HERO.tab === 'corps' || HERO.tab === 'allure' ? 'body' : HERO.tab === 'visage' ? 'close' : 'face'; HERO.zoom = z; if (HERO.view) { HERO.view.setZoom(z); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === z)); paint(); return; }
-    if (b.dataset.ccset) { HERO.draft[b.dataset.ccset] = b.dataset.v; if (b.dataset.ccset === 'move' && HERO.view) { HERO.walk = true; HERO.view.setWalk(true); } if (b.dataset.ccset === 'stance' && HERO.view) { HERO.walk = false; HERO.view.setWalk(false); } if (b.dataset.ccset === 'gender') { HERO.draft.beard = 'aucune'; if (b.dataset.v === 'f' && !HERO_HAIR_F[HERO.draft.hair]) HERO.draft.hair = 'tl_lisse'; if (b.dataset.v === 'm' && !HERO_HAIR_M[HERO.draft.hair]) HERO.draft.hair = 'court'; } apply(); paint(); return; }
+    if (b.dataset.cctab) { HERO.tab = b.dataset.cctab; if (HERO.walk) { HERO.walk = false; if (HERO.view) HERO.view.setWalk(false); } const z = HERO.tab === 'corps' || HERO.tab === 'allure' ? 'body' : HERO.tab === 'visage' && HERO.draft.faceStyle === 'realiste' ? 'close' : 'face'; HERO.zoom = z; if (HERO.view) { HERO.view.setZoom(z); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === z)); paint(); return; }
+    if (b.dataset.ccset) { HERO.draft[b.dataset.ccset] = b.dataset.v; if (b.dataset.ccset === 'move' && HERO.view) { HERO.walk = true; HERO.view.setWalk(true); } if (b.dataset.ccset === 'stance' && HERO.view) { HERO.walk = false; HERO.view.setWalk(false); } if (b.dataset.ccset === 'gender') { HERO.draft.beard = 'aucune'; heroGenderModel(b.dataset.v); if (b.dataset.v === 'f' && !HERO_HAIR_F[HERO.draft.hair]) HERO.draft.hair = 'tl_lisse'; if (b.dataset.v === 'm' && !HERO_HAIR_M[HERO.draft.hair]) HERO.draft.hair = 'court'; } apply(); paint(); return; }
     const a = b.dataset.ccact; if (!a) return;
+    if (a === 'vrmsel') { HERO.vrmPicked = true; const id = b.dataset.id, m = id && (HERO.vrms || []).concat(window.Elyos3D && window.Elyos3D.vrm.builtin ? window.Elyos3D.vrm.builtin() : []).find(x => x.id === id); if (id && !m) return; HERO.draft.vrm = id || ''; HERO.draft.vrmMeta = m ? m.meta : null; apply(); paint(); return; }
+    if (a === 'vrmdel') { const id = b.dataset.id; if (!confirm('Supprimer ce modèle de l’appareil ?')) return; load3D().then(E => E.vrm.remove(id)).then(() => { HERO.vrms = null; if (HERO.draft.vrm === id) { HERO.draft.vrm = ''; HERO.draft.vrmMeta = null; apply(); } const p = state.profile && state.profile.look; if (p && p.vrm === id) { p.vrm = ''; p.vrmMeta = null; save(); } paint(); }); return; }
     if (a === 'walk') { HERO.walk = !HERO.walk; if (HERO.view) HERO.view.setWalk(HERO.walk); paint(); return; }
     if (a === 'body' || a === 'face') { HERO.zoom = a; if (HERO.view) { HERO.view.setZoom(a); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === a)); }
     else if (a === 'random') { const r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), p = l => l[Math.floor(Math.random() * l.length)]; const D = HERO.draft; Object.assign(D, { height: r(0.82, 1.2), build: r(0.88, 1.18), shoulders: r(0.9, 1.15), legs: r(0.94, 1.08), headSize: r(0.95, 1.08), chest: r(0.94, 1.1), waist: r(0.9, 1.1), hips: r(0.94, 1.08), limbs: r(0.9, 1.15), arms: r(0.97, 1.04), eyes: r(0.9, 1.25), eyeGap: r(0.92, 1.1), brows: r(-0.6, 0.6), nose: r(0.8, 1.3), mouth: r(0.85, 1.2), jaw: r(0.88, 1.14), skin: p(HERO_SKINS), hairColor: p(HERO_HAIRS), eyeColor: p(HERO_EYES), lips: p(HERO_LIPS), hair: p(Object.keys(D.gender === 'f' ? HERO_HAIR_F : HERO_HAIR_M)), beard: D.gender === 'm' ? p(['aucune', 'aucune', 'troisjours', 'courte', 'moustache', 'bouc', 'collier', 'pleine']) : 'aucune', eyeShape: p(Object.keys(HERO_EYESHAPES)), browShape: p(Object.keys(HERO_BROWSHAPES)), eyeOpen: r(0.88, 1.1), cheek: r(0.7, 1.4), chin: r(0.8, 1.3), noseBr: r(0.7, 1.35), lipVol: r(0.8, 1.3), browW: r(0.75, 1.35), blush: r(0.6, 1.3) }); apply(); paint(); }
