@@ -333,6 +333,27 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   }
   .alloc-n{width:58px;height:30px;background:#0d0d14;border:1px solid #3a3a48;color:#fff;font:600 14px 'JetBrains Mono',monospace;text-align:center;border-radius:4px}
   .alloc-n:focus{outline:none;border-color:#00f0ff}
+  /* ---- Effets de récompense ---- */
+  .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+  .fx-xp{position:absolute;transform:translate(-50%,-50%);font:800 18px var(--font-display);letter-spacing:.06em;color:#bff9ff;text-shadow:0 0 10px rgba(0,240,255,.95),0 0 22px rgba(0,240,255,.6);white-space:nowrap;animation:fx-rise 1.15s cubic-bezier(.2,.7,.3,1) forwards}
+  .fx-xp.k{color:#ffe7a3;text-shadow:0 0 10px rgba(255,212,121,.9),0 0 22px rgba(255,180,60,.5)}
+  @keyframes fx-rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+  .fx-ring{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #00f0ff;border-radius:50%;box-shadow:0 0 12px #00f0ff;animation:fx-ring .55s ease-out forwards}
+  @keyframes fx-ring{to{transform:scale(4.2);opacity:0;border-width:1px}}
+  .fx-p{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--c,#00f0ff);box-shadow:0 0 8px var(--c,#00f0ff);transform:rotate(45deg);animation:fx-p var(--t,.9s) cubic-bezier(.15,.7,.35,1) forwards}
+  @keyframes fx-p{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(225deg) scale(.4)}}
+  .fx-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,240,255,.22),rgba(139,92,246,.10) 40%,transparent 70%);animation:fx-flash .9s ease-out forwards}
+  @keyframes fx-flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+  .fx-hit{animation:fx-hit .42s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes fx-hit{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(0,240,255,.7)}60%{transform:scale(1.06);box-shadow:0 0 18px 2px rgba(0,240,255,.45)}100%{transform:scale(1);box-shadow:none}}
+  .bar > i.fx-grow{transition:width .8s cubic-bezier(.2,.8,.25,1)!important}
+  .lvl-wrap{position:relative;display:inline-block}
+  .lvl-wrap::before{content:"";position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;background:repeating-conic-gradient(from 0deg,rgba(0,240,255,.16) 0 6deg,transparent 6deg 22deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:lvl-rays 9s linear infinite,lvl-in .8s ease-out;pointer-events:none}
+  .lvl-wrap .lvlnum{position:relative;animation:lvl-num .9s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes lvl-rays{to{transform:rotate(360deg)}}
+  @keyframes lvl-in{from{opacity:0;transform:scale(.4)}}
+  @keyframes lvl-num{0%{opacity:0;transform:scale(2.4);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){.fx-layer{display:none}.fx-hit,.lvl-wrap::before,.lvl-wrap .lvlnum{animation:none}.bar > i.fx-grow{transition:none!important}}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -353,8 +374,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=127"></script>
-<script src="elyos-app.js?v=127"></script>
+<script src="elyos-data.js?v=128"></script>
+<script src="elyos-app.js?v=128"></script>
 
 </body>
 </html>

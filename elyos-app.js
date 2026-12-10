@@ -792,11 +792,36 @@ function toast(html, kind = '') {
 function showOverlay(html) { $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
 function closeOverlay() { $('#overlay').innerHTML = ''; }
 
+/* ---------- Effets de récompense (purement visuels) ---------- */
+const fx = { tap: null };
+const fxCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function fxLayer() { let l = document.getElementById('fx-layer'); if (!l) { l = document.createElement('div'); l.id = 'fx-layer'; l.className = 'fx-layer'; document.body.appendChild(l); } return l; }
+function fxAdd(cls, x, y, html, life = 1300, style = '') { const e = document.createElement('div'); e.className = cls; e.style.cssText = `left:${x}px;top:${y}px;${style}`; if (html) e.innerHTML = html; fxLayer().appendChild(e); setTimeout(() => e.remove(), life); return e; }
+function fxPoint() { const t = fx.tap; return t && performance.now() - t.at < 4000 ? t : { x: innerWidth / 2, y: innerHeight * .45 }; }
+function fxFloat(text, k = '') { if (fxCalm()) return; const { x, y } = fxPoint(); fxAdd('fx-ring', x, y, '', 700); fxAdd('fx-xp' + (k ? ' ' + k : ''), x, y - 6, text); }
+function fxBurst(x, y, n = 22, colors = ['#00f0ff', '#8b5cf6', '#bff9ff']) {
+  if (fxCalm()) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = 60 + Math.random() * 130; fxAdd('fx-p', x, y, '', 1300, `--c:${colors[i % colors.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px;--t:${.7 + Math.random() * .5}s`); }
+}
+function fxCelebrate(colors) { if (fxCalm()) return; fxAdd('fx-flash', 0, 0, '', 1000, 'left:0;top:0'); fxBurst(innerWidth / 2, innerHeight * .42, 34, colors); }
+/* l'élément touché, retrouvé après le re-rendu grâce à ses attributs data- */
+function fxSel(el) { try { return [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join(''); } catch (e) { return ''; } }
+function fxBars() { return [...document.querySelectorAll('#app .bar > i')]; }
+function fxAfter(widths) {
+  if (fxCalm()) return;
+  const t = fx.tap;
+  if (t && t.sel && performance.now() - t.at < 4000) { const el = document.querySelector('#app ' + t.sel); if (el) { el.classList.remove('fx-hit'); void el.offsetWidth; el.classList.add('fx-hit'); } }
+  const bars = fxBars();
+  if (bars.length !== widths.length) return;
+  bars.forEach((b, i) => { const nw = b.style.width, ow = widths[i]; if (!ow || ow === nw || b.style.transition === 'none') return; b.style.width = ow; void b.offsetWidth; b.classList.add('fx-grow'); b.style.width = nw; });
+}
+document.addEventListener('pointerdown', ev => { const el = ev.target.closest && ev.target.closest('[data-a]'); fx.tap = { x: ev.clientX, y: ev.clientY, at: performance.now(), sel: el ? fxSel(el) : '' }; }, true);
+
 /* Action avec annonce des récompenses (diff avant/après) */
 let bumpStats = [];
 function act(fn, opts = {}) {
   const today = dk();
-  const before = totals(), rB = dayResult(today);
+  const before = totals(), rB = dayResult(today), barW = fxBars().map(b => b.style.width);
   fn();
   save();
   const after = totals(), rA = dayResult(today);
@@ -814,7 +839,10 @@ function act(fn, opts = {}) {
   if (!rB.nutritionDone && rA.nutritionDone) toast(`${icon('brain', 'w-4 h-4')}<span>Les 4 objectifs nutritionnels sont atteints.</span>`, 'umbra');
   if (rB.nutritionDone && !rA.nutritionDone) toast(`${icon('triangle-alert', 'w-4 h-4')}<span>Un objectif nutritionnel n’est plus dans la zone.</span>`, 'redt');
   if (!rB.success && rA.success) toast(`${icon('crown', 'w-4 h-4 text-neon')}<span class="glow">Quête quotidienne accomplie.</span>`);
-  if (!opts.noRender) render();
+  if (dxp > 0) fxFloat(`+${dxp} XP`); else if (dk_ > 0 && !opts.quietKinah) fxFloat(`+${fmtK(dk_)}`, 'k');
+  if (!rB.success && rA.success) fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']);
+  else if ((!rB.workoutDone && rA.workoutDone) || (!rB.nutritionDone && rA.nutritionDone)) fxCelebrate();
+  if (!opts.noRender) { render(); fxAfter(barW); }
   checkLevel();
 }
 function checkLevel() {
@@ -1723,11 +1751,12 @@ function viewBackup() {
 
 /* ---------- Superpositions ---------- */
 function showLevelUp(level, gained, newRank) {
+  setTimeout(() => fxCelebrate(newRank ? [newRank.color || '#ffd479', '#00f0ff', '#fff'] : undefined), 120);
   showOverlay(`
     <div class="sys pop w-full max-w-sm" style="padding:28px 20px">
       <div class="sys-title mb-5"><span class="bang">!</span>Notification</div>
       <div class="label">Niveau supérieur</div>
-      <div class="lvlnum my-2">${lvlTxt(level)}</div>
+      <div class="lvl-wrap"><div class="lvlnum my-2">${lvlTxt(level)}</div></div>
       <p class="f-display">Vous êtes monté de ${gained} niveau${gained > 1 ? 'x' : ''}.</p>
       <p class="text-sm muted mt-1">${(() => { const n = availablePoints(powerLvl()); return n > 0 ? `<b class="glow">${n.toLocaleString('fr-FR')}</b> points de statistiques à répartir.` : 'Les points de statistiques arrivent avec l’XP, entre les niveaux.'; })()}</p>${newRank ? `<p class="text-xs mt-1" style="color:${newRank.color}">Rang ${newRank.r} : désormais +${pointsPerLevel(level)} points à chaque niveau${newRank.k ? ` et toutes les statistiques ×${newRank.k}` : ''}.</p>` : ''}
       ${newRank ? `<div class="mt-5 flex items-center gap-3"><div class="rank" style="color:${newRank.color};width:48px;height:48px;font-size:26px">${rankBadge(newRank)}</div><div><div class="label">Éveil</div><div class="f-display font-bold" style="color:${newRank.color}">${esc(newRank.title)}</div></div></div>` : ''}
@@ -7852,7 +7881,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=127';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=128';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
