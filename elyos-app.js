@@ -31,6 +31,17 @@ const WATER_MIN = 2.5, WATER_MAX = 3, WATER_K = 75;
 const SLEEP_MIN = 8, SLEEP_K = 75;
 function waterOk(d) { return !!d && (d.water || 0) >= WATER_MIN && (d.water || 0) <= WATER_MAX; }
 function sleepOk(d) { return !!d && (d.sleep || 0) >= SLEEP_MIN; }
+/* Repas d'élite : densité protéique de la journée ≥ 8 g / 100 kcal, avec au moins 85 % des calories visées
+   (pour ne pas valider une journée où l'on ne mange qu'une boîte de thon). Compté à partir du lancement. */
+const ELITE_RATIO = 8, ELITE_KCAL = 0.85, ELITE_K = 60, ELITE_FROM = '2026-12-11';
+function eliteInfo(k) {
+  const d = state.days[k], list = (d && d.food) || [], T = { kcal: 0, p: 0 };
+  for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; }
+  let tk = 0; try { tk = ((d && d.tg) || dayTargets(k)).kcal || 0; } catch (e) {}
+  const ratio = T.kcal > 0 ? T.p / T.kcal * 100 : 0, need = tk * ELITE_KCAL;
+  return { ratio, kcal: T.kcal, need, okR: ratio >= ELITE_RATIO, okK: T.kcal >= need, ok: k >= ELITE_FROM && list.length > 0 && ratio >= ELITE_RATIO && T.kcal >= need };
+}
+function eliteOk(k) { return k >= ELITE_FROM && eliteInfo(k).ok; }
 const POINTS_PER_LEVEL = 3;
 
 /* ---------- Statistiques, classes, rangs ---------- */
@@ -636,7 +647,7 @@ function totals() {
     /* Kinahs du jour : autant que l'XP, +100 si la quête est accomplie, primes eau et sommeil,
        puis tous les bonus en % (Maison, équipement, puces, Odile) s'appliquent sur le total, primes comprises */
     const dd = state.days[k];
-    let dk_ = r.xpBase + (r.success ? 100 : 0) /* kinahs : barème de base, l'indexation sur l'arène ne touche que l'XP */ + (waterOk(dd) ? WATER_K : 0) + (sleepOk(dd) ? SLEEP_K : 0);
+    let dk_ = r.xpBase + (r.success ? 100 : 0) /* kinahs : barème de base, l'indexation sur l'arène ne touche que l'XP */ + (waterOk(dd) ? WATER_K : 0) + (sleepOk(dd) ? SLEEP_K : 0) + (dd && dd.food && dd.food.length && eliteOk(k) ? ELITE_K : 0);
     if (r.workoutDone) sessions++;
     if (r.nutritionDone) nutrition++;
     keys += (r.success ? 3 : 0) + (r.workoutDone ? 1 : 0) + (r.nutritionDone ? 1 : 0);
@@ -1447,7 +1458,7 @@ function viewQuest() {
       ? line(r.workoutDone, `Séance ${esc(r.plan.name)}${r.required ? '' : ' (facultative)'}`, `[${r.exDone}/${r.n}]`, 'train')
       : `<div class="flex items-center gap-3 py-2.5 border-b border-[#24242c]"><span class="check" style="border-style:dashed">${icon('moon', 'w-3 h-3 muted')}</span><span class="flex-1 muted">Repos : les muscles récupèrent</span><span class="f-mono text-sm muted">—</span></div>`}
     ${line(r.nutritionDone, `Macros ${ph.toLowerCase()} : ${state.nutrition.kcal} kcal`, `[${r.nu.metCount}/4]`, 'food')}
-    <div class="flex gap-3 text-[11px] mt-2 flex-wrap"><span class="${waterOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('droplets', 'w-3.5 h-3.5 inline -mt-0.5')} Prime eau +${primeK(WATER_K)}</span><span class="${sleepOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Prime sommeil +${primeK(SLEEP_K)}</span><span class="muted">(bonus, hors quête)</span></div>
+    <div class="flex gap-3 text-[11px] mt-2 flex-wrap"><span class="${waterOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('droplets', 'w-3.5 h-3.5 inline -mt-0.5')} Prime eau +${primeK(WATER_K)}</span><span class="${sleepOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Prime sommeil +${primeK(SLEEP_K)}</span><span class="${eliteOk(dk()) ? 'glow' : 'muted'}">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite +${primeK(ELITE_K)}</span><span class="muted">(bonus, hors quête)</span></div>
     <div class="mt-3 flex items-center justify-between gap-2 text-xs flex-wrap">
       <span class="muted">Récompense : <b class="glow f-mono">${xpK(reward)} XP</b>${xpK(reward) > reward ? ` <span class="text-[11px]">(dont bonus +${xpK(reward) - reward})</span>` : ''}</span>
       ${r.success ? `<span class="glow f-display tracking-widest uppercase">Accomplie</span>`
@@ -1897,6 +1908,19 @@ function macroBar(key, nu) {
     </div>`;
 }
 /* Rapport protéines / calories : grammes de protéines pour 100 kcal */
+function viewElite() {
+  const E = eliteInfo(dk()), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), K = primeK(ELITE_K);
+  const pr = Math.min(100, E.ratio / ELITE_RATIO * 100), pk = E.need > 0 ? Math.min(100, E.kcal / E.need * 100) : 0;
+  const msg = E.ok ? `Prime obtenue : +${K} kinahs (bonus compris).`
+    : !E.kcal ? `Mange au moins ${Math.round(E.need)} kcal avec ${ELITE_RATIO} g de protéines ou plus pour 100 kcal : +${K} kinahs.`
+    : !E.okR ? `Il manque ${r1(ELITE_RATIO - E.ratio)} g pour 100 kcal. Choisis des aliments verts (tri « Les plus protéinés »).`
+    : `Densité atteinte. Encore ${Math.round(E.need - E.kcal)} kcal à manger pour valider (au moins ${Math.round(ELITE_KCAL * 100)} % de ta cible).`;
+  return `<div class="elite ${E.ok ? 'ok' : ''}">
+    <div class="flex items-center justify-between gap-2"><span class="f-display font-semibold text-sm">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite</span><span class="text-[11px] f-mono ${E.ok ? 'glow' : 'muted'}">+${K} kinahs</span></div>
+    <div class="elite-r"><span>Densité</span><div class="elite-b"><i style="width:${pr}%"></i></div><span class="f-mono">${r1(E.ratio)} / ${ELITE_RATIO}</span></div>
+    <div class="elite-r"><span>Calories</span><div class="elite-b"><i style="width:${pk}%"></i></div><span class="f-mono">${Math.round(E.kcal)} / ${Math.round(E.need)}</span></div>
+    <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div></div>`;
+}
 function protRatio(f) { if (!f) return null; const k = f.k != null ? f.k : f.kcal; return k > 0 ? f.p / k * 100 : null; }
 /* Coût de 100 g de protéines (à partir des prix du module Budget) */
 function protCost(f) { if (!f || !f.id || !(f.p >= 3)) return null; return costOf(f.id, 10000 / f.p); }
@@ -2103,6 +2127,7 @@ function viewNutrition() {
         <span class="text-xs muted f-mono">${list.length} entrée${list.length > 1 ? 's' : ''}</span>
       </div>
       ${list.length ? (() => { const T = { kcal: 0, p: 0 }; for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; } return T.kcal > 0 ? `<div class="text-[11px] muted mb-1">Densité protéique de la journée : ${pqBadge(T, true)}</div>` : ''; })() : ''}
+      ${viewElite()}
       ${list.length ? list.map(e => {
         const m = entryMacros(e);
         return `<div class="flex items-center gap-2 py-2 border-t border-[#22222a] first:border-0">
@@ -4839,7 +4864,7 @@ function chatContext(id) {
 }
 function chatLoreDigest() {
   const G = state.story, L = ['\n=== SAVOIR DE DAMINU ==='];
-  L.push(`Règles : l’XP vient seulement des efforts réels (séance complète 375 XP, macros 4/4 375 XP). Kinahs = XP du jour, +100 si quête accomplie, +${WATER_K} eau, +${SLEEP_K} sommeil, plus combats et expéditions ; tous les bonus de kinahs en % (Maison, équipement, puces, Odile) s’appliquent sur tout, primes comprises. Pénalité d’une quête échouée : −150 XP, −100 kinahs (réduite par Ysolde et la puce Garde). Points de statistiques par niveau : 3 au rang E, +3 à chaque rang (6 au D, 9 au C, 12 au B, 15 au A, 18 au S). Les bonus d’XP en % s’appliquent à toute l’XP du jour. Rangs : E niv. 1, D 10, C 20, B 35, A 50, S 70. Clés de Faille : +3 par quête accomplie, +1 séance complète, +1 macros 4/4.`);
+  L.push(`Règles : l’XP vient seulement des efforts réels (séance complète 375 XP, macros 4/4 375 XP). Kinahs = XP du jour, +100 si quête accomplie, +${WATER_K} eau, +${SLEEP_K} sommeil, +${ELITE_K} repas d’élite (densité protéique ≥ ${ELITE_RATIO} g/100 kcal avec ≥ ${Math.round(ELITE_KCAL * 100)} % des calories), plus combats et expéditions ; tous les bonus de kinahs en % (Maison, équipement, puces, Odile) s’appliquent sur tout, primes comprises. Pénalité d’une quête échouée : −150 XP, −100 kinahs (réduite par Ysolde et la puce Garde). Points de statistiques par niveau : 3 au rang E, +3 à chaque rang (6 au D, 9 au C, 12 au B, 15 au A, 18 au S). Les bonus d’XP en % s’appliquent à toute l’XP du jour. Rangs : E niv. 1, D 10, C 20, B 35, A 50, S 70. Clés de Faille : +3 par quête accomplie, +1 séance complète, +1 macros 4/4.`);
   L.push(`Classes : ${Object.values(CLASSES).map(c => `${c.name} (${c.loadouts.map(l => l.join('+')).join(' / ')})`).join(' ; ')}.`);
   L.push(`Raretés : ${RARITIES.map(x => `${x.name} niv. ${x.lvl}`).join(', ')}. Amélioration jusqu’à +4 avec ferraille, éther, cœur de Faille, cendre de Monarque. Puces : ${Object.values(CHIP_TYPES).map(c => c.name).join(', ')} ; 12 emplacements ; fusion 2 Communes → 1 Raffinée, 3 → Rare, … 7 Mythiques → 1 Éternelle.`);
   L.push(`Zones d’expédition : ${ZONES.map(z => `rang ${z.rank} niv. ${z.level} (${z.name})`).join(' ; ')}. Monarques (3 clés, dans l’ordre) : ${MONARCHS.map(m => `${m.short} niv. ${m.level}`).join(', ')}. Être absolu : niv. 70 et les neuf Monarques vaincus.`);
@@ -9898,7 +9923,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=169';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=170';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
