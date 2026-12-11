@@ -1514,6 +1514,7 @@ function viewStatus() {
     ${viewQuest()}
     ${viewWanderer(true)}
     ${viewWeekQuests()}
+    ${viewQuizCard()}
     <div class="sys umbra">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title u">Statistiques</div>
@@ -2709,6 +2710,7 @@ function viewSettings() {
   <section class="flex flex-col gap-4">
     ${isStandalone() ? '' : `<button type="button" class="item w-full text-left" data-a="install">${icon('download', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Installer l’application</span><span class="block text-[11px] muted">${deferredPrompt ? 'Prête à installer sur cet appareil.' : 'Si le navigateur ne propose rien, la marche à suivre s’affiche.'}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`}
     <button type="button" class="item w-full text-left" data-a="guide-open">${icon('graduation-cap', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Guide du débutant</span><span class="block text-[11px] muted">Musculation, nutrition et tous les outils de l’appli, expliqués simplement.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <button type="button" class="item w-full text-left" data-a="tour-start">${icon('play', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Revoir la visite guidée</span><span class="block text-[11px] muted">Les onglets de l’appli, une étape à la fois.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     <button type="button" class="item w-full text-left" data-a="mus-open">${icon('music', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Salle de musique</span><span class="block text-[11px] muted">Choisir la musique d’accueil, lecture en boucle, ajouter mes propres musiques.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
     ${viewNutritionSettings(N, macroKcal, diff)}
@@ -10496,7 +10498,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=182';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=183';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11212,7 +11214,9 @@ function viewGuide() {
       <input id="guide-q" type="search" autocomplete="off" class="w-full mt-3" placeholder="Chercher : protéines, pause, arène, Monarque…" value="${esc(ui.guideQ || '')}">
       <p id="guide-count" class="text-[11px] muted mt-1"></p>
       <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap">${parts.map(P => `<button type="button" class="chip sm" data-a="guide-part" data-p="${P.id}">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}</button>`).join('')}</div>
-      <button type="button" class="btn sm mt-3" data-a="guide-ask">${icon('trees', 'w-3.5 h-3.5')}Poser une question à Daminu</button></div>
+      <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm" data-a="guide-ask">${icon('trees', 'w-3.5 h-3.5')}Poser une question à Daminu</button>
+        <button type="button" class="btn sm ghost" data-a="quiz-open">${icon('graduation-cap', 'w-3.5 h-3.5')}Quiz du jour</button>
+        <button type="button" class="btn sm ghost" data-a="tour-start">${icon('play', 'w-3.5 h-3.5')}Visite guidée</button></div></div>
     ${parts.map(P => { const L = GUIDE.filter(g => (g.part || '') === P.id); if (!L.length) return '';
       return `<div class="gd-part" id="gdp-${P.id}"><div class="label mt-2 mb-2 flex items-center gap-1.5">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}</div><div class="flex flex-col gap-3">${L.map(g => card(g, ++n)).join('')}</div></div>`; }).join('')}
     <p id="guide-none" class="text-sm muted" hidden>Rien trouvé. Essaie un autre mot, ou demande à Daminu.</p>
@@ -11227,6 +11231,116 @@ function guideFilter(q) {
   if (N) N.hidden = !(t && !k);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'guide-q') guideFilter(e.target.value); });
+
+/* ---------- Quiz du Chasseur : 3 questions par jour tirées du guide ---------- */
+const QUIZ_N = 3, QUIZ_K = 50, QUIZ_BONUS = 100;
+const QUIZ_CAT = { regles: 'Règles', muscu: 'Musculation', nutri: 'Nutrition', aides: 'Aides', heros: 'Héros', lore: 'Histoire', royaume: 'Combats et objets', monde: 'Monde ouvert' };
+function quizSt() { return state.quiz || (state.quiz = { day: '', ids: [], ans: {}, ok: {}, days: 0, perfect: 0 }); }
+function quizToday() {
+  const Z = quizSt(), t = dk(); if (typeof QUIZ === 'undefined' || !QUIZ.length) return null;
+  if (Z.day !== t) {
+    let pool = QUIZ.filter(x => !Z.ok[x.id]); if (pool.length < QUIZ_N) { Z.ok = {}; pool = QUIZ.slice(); }
+    const pick = [], cats = new Set();
+    const L = pool.map(x => ({ x, h: wqHash(t + ':qz:' + x.id) })).sort((a, b) => a.h - b.h).map(o => o.x);
+    for (const x of L) { if (pick.length >= QUIZ_N) break; if (!cats.has(x.cat)) { pick.push(x); cats.add(x.cat); } }
+    for (const x of L) { if (pick.length >= QUIZ_N) break; if (!pick.includes(x)) pick.push(x); }
+    Z.day = t; Z.ids = pick.map(x => x.id); Z.ans = {};
+  }
+  const qs = Z.ids.map(id => QUIZ.find(x => x.id === id)).filter(Boolean);
+  const good = qs.filter(x => Z.ans[x.id] === x.a).length, done = qs.every(x => Z.ans[x.id] != null);
+  return { qs, good, done, Z };
+}
+function quizOpts(x) { const L = [x.a, ...x.w]; return L.map(o => ({ o, h: wqHash(dk() + ':' + x.id + ':' + o) })).sort((a, b) => a.h - b.h).map(v => v.o); }
+function viewQuizCard() {
+  const T = quizToday(); if (!T) return '';
+  const n = Object.keys(T.Z.ans).length;
+  return `<div class="sys" id="quiz-card"><div class="flex items-center justify-between gap-2"><span class="sys-title">${icon('graduation-cap', 'w-4 h-4')}Quiz du Chasseur</span>
+      <span class="text-[11px] ${T.done ? 'glow' : 'muted'} f-mono">${T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`}</span></div>
+    <p class="text-[12.5px] muted mt-1">${T.done ? `Fait pour aujourd’hui : ${T.good} bonne${T.good > 1 ? 's' : ''} réponse${T.good > 1 ? 's' : ''}. Nouvelles questions demain.` : `${QUIZ_N} questions tirées du guide (sport, nutrition, règles, histoire…). +${QUIZ_K} kinahs par bonne réponse, +${QUIZ_BONUS} si tout est juste.`}</p>
+    <button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'} mt-2" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button></div>`;
+}
+function quizOverlay() {
+  const T = quizToday(); if (!T) return '';
+  const i = Math.min(ui.quizI || 0, T.qs.length - 1), x = T.qs[i], a = T.Z.ans[x.id], answered = a != null, gd = GUIDE.find(g => g.id === x.g);
+  const dots = T.qs.map((y, j) => { const r = T.Z.ans[y.id]; return `<span class="qz-dot ${j === i ? 'cur' : ''} ${r == null ? '' : r === y.a ? 'ok' : 'ko'}"></span>`; }).join('');
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('graduation-cap', 'w-4 h-4')}Quiz du Chasseur</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="flex items-center justify-between mt-2"><span class="label text-[10px]">Question ${i + 1} / ${T.qs.length} · ${QUIZ_CAT[x.cat] || ''}</span><span class="flex gap-1">${dots}</span></div>
+    <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
+    <div class="flex flex-col gap-1.5 mt-3">${quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
+      return `<button type="button" class="qz-opt ${cls}" data-a="quiz-ans" data-o="${esc(o)}" ${answered ? 'disabled' : ''}>${answered && o === x.a ? icon('check', 'w-4 h-4') : answered && o === a ? icon('x', 'w-4 h-4') : ''}<span>${esc(o)}</span></button>`; }).join('')}</div>
+    ${answered ? `<div class="qz-ex mt-3"><b style="color:${a === x.a ? '#4ade80' : '#ff6b8a'}">${a === x.a ? `Bonne réponse ! +${QUIZ_K} kinahs` : 'Pas tout à fait.'}</b><p class="text-[13px] mt-1">${esc(x.e)}</p>
+      ${gd ? `<button type="button" class="btn sm ghost mt-2" data-a="quiz-guide" data-g="${gd.id}">${icon('book-open', 'w-3.5 h-3.5')}Lire la fiche « ${esc(gd.t)} »</button>` : ''}</div>` : ''}
+    <div class="flex gap-2 mt-3">${i > 0 ? `<button type="button" class="btn sm ghost" data-a="quiz-nav" data-d="-1">${icon('arrow-left', 'w-3.5 h-3.5')}Précédente</button>` : ''}
+      ${answered && i < T.qs.length - 1 ? `<button type="button" class="btn sm solid flex-1" data-a="quiz-nav" data-d="1">Question suivante${icon('arrow-right', 'w-3.5 h-3.5')}</button>` : ''}
+      ${T.done && i === T.qs.length - 1 ? `<div class="flex-1 text-right text-sm">${T.good === T.qs.length ? `<b class="glow">Sans faute ! +${QUIZ_BONUS} kinahs de bonus</b>` : `${T.good}/${T.qs.length} · à demain !`}</div>` : ''}</div>
+  </div>`;
+}
+Object.assign(handlers, {
+  'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'quiz-nav': el => { ui.quizI = Math.max(0, (ui.quizI || 0) + (+el.dataset.d || 0)); ovRedraw(quizOverlay()); },
+  'quiz-ans': el => { const T = quizToday(); if (!T) return; const x = T.qs[Math.min(ui.quizI || 0, T.qs.length - 1)], Z = T.Z; if (Z.ans[x.id] != null) return;
+    const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || [];
+    if (o === x.a) { Z.ok[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
+    const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
+    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
+  'quiz-guide': el => { closeOverlay(); ui.guide = true; ui.guideOpen = el.dataset.g; ui.guideQ = ''; render(); guideFilter('');
+    setTimeout(() => { const e = document.getElementById('gd-' + el.dataset.g); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } }, 30); }
+});
+
+/* ---------- Visite guidée : au premier lancement, une bulle par étape ---------- */
+const TOUR = [
+  { tab: 'status', t: 'Bienvenue, Chasseur', b: 'Elyos transforme ton sport et ton alimentation en jeu vidéo. Cette visite te montre l’essentiel en quelques étapes. Tu pourras la revoir dans les Réglages.' },
+  { tab: 'status', sel: '.hdr-lv', t: 'Ton niveau et ton rang', b: 'Ton niveau monte avec l’XP, et l’XP ne vient que de tes vrais efforts : une séance complète = 375 XP, tes 4 objectifs de nourriture = 375 XP. Le rang (E, D, C…) suit ton niveau.' },
+  { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, tenues, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
+  { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ta fiche de héros : la quête du jour, les quêtes de la semaine, le quiz, tes statistiques, ton personnage en 3D et l’entrée du monde ouvert.' },
+  { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
+  { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte.' },
+  { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
+  { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
+  { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },
+  { tab: 'status', sel: '#quiz-card', t: 'Le Quiz du Chasseur', b: 'Chaque jour, 3 questions tirées du guide. +50 kinahs par bonne réponse, +100 si tout est juste. Une bonne façon d’apprendre le jeu.' },
+  { tab: 'status', t: 'À toi de jouer', b: 'Ta première quête t’attend : regarde ta séance dans le Donjon, et note ton premier repas dans la Nutrition. Bonne chasse !' }
+];
+let tourI = -1;
+function tourEl() { let L = document.getElementById('tour'); if (!L) { L = document.createElement('div'); L.id = 'tour'; L.className = 'tour'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); document.body.appendChild(L); } return L; }
+function tourShow(i) {
+  tourI = Math.max(0, Math.min(TOUR.length - 1, i)); const S = TOUR[tourI];
+  if (S.tab && (state.tab !== S.tab || ui.guide)) { state.tab = S.tab; ui.guide = false; render(); }
+  let T = S.sel ? document.querySelector(S.sel) : null;
+  if (T && !(T.offsetWidth || T.offsetHeight)) T = null;
+  if (T && !T.closest('#nav') && !T.closest('header')) { T.scrollIntoView({ block: 'center' }); } else if (S.tab && !T) window.scrollTo(0, 0);
+  const L = tourEl();
+  L.innerHTML = `<div class="tour-spot" ${T ? '' : 'hidden'}></div><div class="tour-bub sys pop" aria-live="polite">
+    <div class="flex items-center justify-between gap-2"><span class="label text-[10px]">Visite guidée · ${tourI + 1} / ${TOUR.length}</span><button type="button" class="tour-skip text-[11px] muted" data-tour="skip">Passer</button></div>
+    <div class="sys-title mt-1">${esc(S.t)}</div><p class="text-[14px] mt-2 leading-relaxed">${esc(S.b)}</p>
+    <div class="flex gap-2 mt-3">${tourI > 0 ? `<button type="button" class="btn sm ghost" data-tour="prev">${icon('arrow-left', 'w-3.5 h-3.5')}Retour</button>` : ''}
+      <button type="button" class="btn sm solid flex-1" data-tour="${tourI === TOUR.length - 1 ? 'end' : 'next'}">${tourI === TOUR.length - 1 ? 'C’est parti !' : 'Suivant'}${tourI === TOUR.length - 1 ? '' : icon('arrow-right', 'w-3.5 h-3.5')}</button></div></div>`;
+  requestAnimationFrame(() => tourPlace(T));
+  const b = L.querySelector('[data-tour="next"],[data-tour="end"]'); if (b) b.focus({ preventScroll: true });
+}
+function tourPlace(T) {
+  const L = document.getElementById('tour'); if (!L) return; const sp = L.querySelector('.tour-spot'), bu = L.querySelector('.tour-bub');
+  const W = window.innerWidth, H = window.innerHeight, bw = Math.min(360, W - 24); bu.style.width = bw + 'px';
+  if (!T) { bu.style.left = (W - bw) / 2 + 'px'; bu.style.top = Math.max(16, (H - bu.offsetHeight) / 2) + 'px'; return; }
+  const r = T.getBoundingClientRect(), pad = 6;
+  Object.assign(sp.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+  const left = Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2)), bh = bu.offsetHeight;
+  const top = r.top + r.height / 2 > H / 2 ? Math.max(12, r.top - pad - 14 - bh) : Math.min(H - bh - 12, r.bottom + pad + 14);
+  bu.style.left = left + 'px'; bu.style.top = top + 'px';
+}
+function tourEnd() { const L = document.getElementById('tour'); if (L) L.remove(); tourI = -1; state.tour = { done: dk() }; state.tab = state.mpInbox ? 'food' : 'status'; if (state.mpInbox) ui.openShop = true; save(); render();
+  const e = state.mpInbox && document.querySelector('.xp-in'); if (e) e.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); }
+function tourStart() { if (tourI >= 0) return; ui.guide = false; closeOverlay(); tourShow(0); }
+const TOUR_FROM = '2026-12-11'; /* lancement automatique seulement pour les profils créés depuis la sortie de la visite */
+function tourReady() { return !!state.profile && (state.profile.created || '') >= TOUR_FROM && !(state.tour && state.tour.done) && tourI < 0 && !document.getElementById('elx') && !document.querySelector('.ew, #wm')
+  && !(document.getElementById('overlay') || {}).innerHTML && document.visibilityState === 'visible'; }
+setInterval(() => { try { if (tourReady()) tourStart(); } catch (e) {} }, 1500);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tour]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.tour;
+  if (a === 'next') tourShow(tourI + 1); else if (a === 'prev') tourShow(tourI - 1); else tourEnd(); }, true);
+document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight') tourShow(tourI + 1); else if (e.key === 'ArrowLeft') tourShow(tourI - 1); });
+window.addEventListener('resize', () => { if (tourI >= 0) tourShow(tourI); });
+Object.assign(handlers, { 'tour-start': () => { state.tour = null; save(); tourStart(); } });
 Object.assign(handlers, {
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); guideFilter(ui.guideQ || ''); },
   'guide-part': el => { const e = document.getElementById('gdp-' + el.dataset.p); if (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } },

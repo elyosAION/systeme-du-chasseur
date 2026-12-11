@@ -1,6 +1,6 @@
 /* ==========================================================================
    GUIDE COMPLET — tout ce que propose Elyos System, expliqué simplement
-   (p : l’essentiel, pour un jeune ado ; x : « Pour aller plus loin », chiffres exacts).
+   (p : l’essentiel, compréhensible même sans jamais avoir fait de sport ; x : « Pour aller plus loin », chiffres exacts).
    Daminu reçoit tout ce guide dans son contexte.
    ========================================================================== */
 const GUIDE_PARTS = [{"id": "start", "t": "Commencer", "icon": "sparkles"}, {"id": "muscu", "t": "Musculation", "icon": "dumbbell"}, {"id": "nutri", "t": "Nutrition", "icon": "apple"}, {"id": "aides", "t": "Aides et suivi", "icon": "sparkles"}, {"id": "heros", "t": "Ton héros", "icon": "user-pen"}, {"id": "lore", "t": "L’histoire et le lore", "icon": "book-open"}, {"id": "royaume", "t": "Combats, objets et boutique", "icon": "swords"}, {"id": "monde", "t": "Le monde ouvert", "icon": "map"}, {"id": "plus", "t": "Lexique et questions", "icon": "circle-help"}];
@@ -92,7 +92,7 @@ const GUIDE = [
 "La technique d’abord, le poids ensuite. Si tu ne connais pas un mouvement, regarde une vidéo et commence très léger, même avec une barre vide.",
 "Le muscle grandit pendant le repos, pas pendant la séance. Dormir et manger assez de protéines, c’est aussi de l’entraînement.",
 "Si tu as une douleur dans une articulation (pas une simple fatigue musculaire), arrête l’exercice. Si elle revient, parles-en à un médecin ou un kiné.",
-"Si tu es jeune et que tu débutes, commence léger, avec un adulte ou un coach si possible, et soigne surtout ta technique. Le sommeil et les repas comptent autant que la séance."
+"Si tu débutes, commence léger, demande au besoin à un coach de la salle de te montrer le mouvement, et soigne surtout ta technique. Le sommeil et les repas comptent autant que la séance."
 ],
 "x": []
 },
@@ -332,9 +332,9 @@ const GUIDE = [
 "Pernos, ton mentor : un vieux maître d’armes. Il te donne de vrais conseils de musculation, de nutrition, de motivation et de récupération, en regardant tes vraies données (séances, charges, repas, eau, sommeil).",
 "Daminu, l’Arbre séculaire : il connaît TOUT. L’histoire, les secrets du lore, toutes les règles du jeu et tout ce guide. Pose-lui n’importe quelle question : « Comment marche le Repas d’élite ? », « Que veut dire ce verset ? », « Comment obtenir telle fin ? ». S’il s’agit d’un secret de l’histoire que tu n’as pas encore découvert, il te prévient d’abord et te demande si tu veux vraiment savoir.",
 "Les membres de ta Maison : une fois recrutés, tu peux leur parler. Chacun a sa personnalité et son histoire.",
-"Il faut une clé personnelle (une clé API Anthropic) : suis les 4 étapes dans « Réglages → Discussion IA ». Les messages utilisent les crédits de ton compte. Demande l’aide d’un adulte pour créer la clé si besoin.",
+"Il faut une clé personnelle (une clé API Anthropic) : suis les 4 étapes dans « Réglages → Discussion IA ». Les messages utilisent les crédits de ton compte.",
 "Depuis ce guide, le bouton « Demander à Daminu » t’emmène directement vers lui.",
-"Les personnages donnent des conseils généraux : pour une douleur, une blessure ou un souci de santé, parles-en à un adulte et à un médecin."
+"Les personnages donnent des conseils généraux : pour une douleur, une blessure ou un souci de santé, parles-en à un médecin ou à un kiné."
 ],
 "x": [
 "Conseil : discute avec Pernos (ton coach de sport et de nutrition), Daminu (il connaît toute l’histoire et toutes les règles du jeu) et les membres de ta Maison. Il faut une clé personnelle : suis les 4 étapes dans « Réglages → Discussion IA »."
@@ -740,7 +740,7 @@ const GUIDE = [
 "Des centaines d’habitants vivent dans le monde. Approche-toi et appuie sur E pour leur parler : chacun a un métier et une histoire.",
 "Ils te posent des questions sur la vie et sur ce que tu penses. Tes réponses dessinent ton « profil intérieur » (dans Statut) : un miroir pour réfléchir, pas un test.",
 "Le lien monte en parlant chaque jour, en offrant des cadeaux (fleuriste, confiseur, papetier…) et en partageant les mêmes valeurs. Les secrets ne se confient qu’aux amis.",
-"Avec un adulte du jeu et un lien très fort, une histoire d’amour, un mariage et une famille sont possibles dans le jeu (tout reste pudique)."
+"Avec un habitant adulte et un lien très fort, une histoire d’amour, un mariage et une famille sont possibles dans le jeu (tout reste pudique)."
 ],
 "x": [
 "Le monde ouvert compte environ 400 habitants : en ville, dans la campagne, le désert, les montagnes, la forêt et l’Ancienne Cité. Chacun a un métier utile au monde et sa propre histoire. « Faire connaissance » la raconte peu à peu. Les secrets ne se confient qu’aux amis (lien de 40 et plus).",
@@ -811,8 +811,1025 @@ const GUIDE = [
 "Je perds un combat. Améliore ton équipement (optimisation automatique), place tes points, ou reviens plus fort. Frère Anselme permet de retenter tout de suite.",
 "Mon téléphone change : comment garder ma partie ? Réglages → Sauvegarde → exporte le fichier .json, puis importe-le sur le nouveau téléphone.",
 "Une question à laquelle ce guide ne répond pas ? Demande à Daminu dans le Conseil : il connaît tout le jeu et toute l’histoire.",
-"J’ai mal quelque part en faisant du sport. Arrête l’exercice. Si la douleur revient, parles-en à un adulte et à un médecin."
+"J’ai mal quelque part en faisant du sport. Arrête l’exercice. Si la douleur revient, parles-en à un médecin ou à un kiné."
 ],
 "x": []
+}
+];
+/* Quiz du Chasseur : questions tirées du guide (g = fiche du guide) */
+const QUIZ = [
+{
+"id": "r1",
+"cat": "regles",
+"g": "principe",
+"q": "Combien d’XP rapporte une séance complète ?",
+"a": "375 XP",
+"w": [
+"100 XP",
+"1 000 XP",
+"Aucune, seuls les combats donnent de l’XP"
+],
+"e": "Une séance complète rapporte 375 XP, autant qu’une nutrition complète (4 objectifs sur 4)."
+},
+{
+"id": "r2",
+"cat": "regles",
+"g": "principe",
+"q": "D’où vient l’XP dans Elyos ?",
+"a": "Seulement de tes vrais efforts : séances et nutrition",
+"w": [
+"Des combats et des expéditions",
+"Des achats en boutique",
+"Du temps passé dans le monde ouvert"
+],
+"e": "L’XP ne vient que de tes efforts réels. Les combats donnent des kinahs et des objets, jamais d’XP."
+},
+{
+"id": "r3",
+"cat": "regles",
+"g": "regles",
+"q": "Tu rates ta quête un jour sans pause. Que perds-tu ?",
+"a": "Seulement du prestige (40 points et 400 XP de prestige)",
+"w": [
+"150 XP et 100 kinahs",
+"Un niveau",
+"Tout ton équipement"
+],
+"e": "Les pénalités ne touchent plus ton XP ni tes kinahs : seulement le prestige."
+},
+{
+"id": "r4",
+"cat": "regles",
+"g": "regles",
+"q": "Un jour de repos (sans séance prévue), qu’est-ce qui compte pour la quête ?",
+"a": "Seulement la nourriture (4 objectifs)",
+"w": [
+"Rien du tout",
+"Une séance de remplacement",
+"Seulement l’eau et le sommeil"
+],
+"e": "Un jour sans séance prévue est un jour de repos : la quête, c’est la nourriture."
+},
+{
+"id": "r5",
+"cat": "regles",
+"g": "regles",
+"q": "Combien de clés de Faille gagnes-tu pour une quête quotidienne accomplie ?",
+"a": "3 clés",
+"w": [
+"1 clé",
+"10 clés",
+"Aucune"
+],
+"e": "+3 par quête accomplie, +1 par séance complète, +1 par journée de nourriture 4 sur 4."
+},
+{
+"id": "r6",
+"cat": "regles",
+"g": "regles",
+"q": "Combien de kinahs en plus si la quête du jour est accomplie ?",
+"a": "+100 kinahs",
+"w": [
+"+10 kinahs",
+"+1 000 kinahs",
+"Aucun"
+],
+"e": "La quête accomplie ajoute 100 kinahs, en plus des kinahs gagnés avec l’XP et des primes."
+},
+{
+"id": "r7",
+"cat": "regles",
+"g": "regles",
+"q": "Où gagne-t-on des points de prestige ?",
+"a": "Au Donjon et à la Nutrition",
+"w": [
+"À l’arène",
+"En expédition",
+"En achetant des cosmétiques"
+],
+"e": "Seuls le Donjon et la Nutrition donnent du prestige, jusqu’à 60 points par jour."
+},
+{
+"id": "r8",
+"cat": "regles",
+"g": "pause",
+"q": "Tu pars en vacances une semaine. Que faire pour ne rien perdre ?",
+"a": "Mettre le jeu en pause dans les Réglages",
+"w": [
+"Supprimer l’appli",
+"Rien, c’est automatique",
+"Acheter une monture"
+],
+"e": "Pendant une pause, pas de pénalité et ta série n’est pas cassée."
+},
+{
+"id": "r9",
+"cat": "regles",
+"g": "pause",
+"q": "Que fait le mode souple ?",
+"a": "Les jours sans séance obligatoire, tu ne perds rien si tu ne tiens pas tes macros",
+"w": [
+"Il double l’XP",
+"Il supprime les séances",
+"Il rend les combats plus faciles"
+],
+"e": "En mode souple, si tu tiens tes macros tu gagnes les récompenses ; sinon tu ne gagnes rien mais tu ne perds rien."
+},
+{
+"id": "r10",
+"cat": "regles",
+"g": "principe",
+"q": "Une nutrition complète, c’est…",
+"a": "Atteindre les 4 objectifs : calories, protéines, glucides, lipides",
+"w": [
+"Manger 3 repas",
+"Boire 3 litres d’eau",
+"Manger 5 fruits et légumes"
+],
+"e": "Les 4 barres de la Nutrition doivent finir dans le vert."
+},
+{
+"id": "m1",
+"cat": "muscu",
+"g": "muscu",
+"q": "Que veut dire « 3 × 10 » ?",
+"a": "3 séries de 10 répétitions",
+"w": [
+"10 séries de 3 répétitions",
+"3 minutes de repos, 10 fois",
+"30 kg"
+],
+"e": "Une série, c’est un paquet de répétitions à la suite. 3 × 10 = 3 séries de 10."
+},
+{
+"id": "m2",
+"cat": "muscu",
+"g": "muscu",
+"q": "Une répétition, c’est…",
+"a": "Faire le mouvement une fois",
+"w": [
+"Faire tout l’exercice",
+"Une pause entre deux séries",
+"Une séance complète"
+],
+"e": "Une « rép », c’est descendre puis remonter une fois."
+},
+{
+"id": "m3",
+"cat": "muscu",
+"g": "progression",
+"q": "Ta fourchette est 8 à 12 répétitions. Tu fais 12 sur toutes tes séries. Que faire ?",
+"a": "Ajouter un peu de poids et repartir vers 8",
+"w": [
+"Arrêter l’exercice",
+"Faire 20 répétitions",
+"Baisser le poids"
+],
+"e": "C’est la double progression : d’abord plus de répétitions, puis plus de poids."
+},
+{
+"id": "m4",
+"cat": "muscu",
+"g": "muscu",
+"q": "Quand le muscle grandit-il ?",
+"a": "Pendant le repos (sommeil et récupération)",
+"w": [
+"Seulement pendant la séance",
+"Quand on transpire",
+"Quand on a des courbatures"
+],
+"e": "Le muscle se reconstruit pendant le repos : dormir et manger assez de protéines, c’est aussi s’entraîner."
+},
+{
+"id": "m5",
+"cat": "muscu",
+"g": "muscu",
+"q": "Le bon poids pour une série, c’est un poids où…",
+"a": "Les dernières répétitions sont dures, mais restent propres",
+"w": [
+"Tu ne sens rien",
+"Tu dois tordre ton corps pour finir",
+"Tu ne peux faire qu’une répétition"
+],
+"e": "Si tu dois te tordre pour finir, c’est trop lourd."
+},
+{
+"id": "m6",
+"cat": "muscu",
+"g": "muscu",
+"q": "Tu sens une douleur dans une articulation pendant un exercice. Que faire ?",
+"a": "Arrêter l’exercice, et consulter si ça revient",
+"w": [
+"Continuer plus fort",
+"Ajouter du poids",
+"Ignorer, ça passe toujours"
+],
+"e": "Une douleur articulaire n’est pas une fatigue musculaire : arrête, et parles-en à un médecin ou un kiné si elle revient."
+},
+{
+"id": "m7",
+"cat": "muscu",
+"g": "suivi",
+"q": "Que signifie « 1RM » ?",
+"a": "Le poids max que tu pourrais soulever une seule fois",
+"w": [
+"Une répétition par minute",
+"Un repos de 1 minute",
+"Le premier record du mois"
+],
+"e": "L’appli l’estime à partir de tes séries : pas besoin de le tester."
+},
+{
+"id": "m8",
+"cat": "muscu",
+"g": "suivi",
+"q": "À quoi sert une semaine de décharge ?",
+"a": "À laisser le corps récupérer pour progresser longtemps",
+"w": [
+"À doubler le poids",
+"À arrêter le sport",
+"À gagner plus de kinahs"
+],
+"e": "Après environ 6 semaines d’affilée, une semaine plus légère aide à récupérer."
+},
+{
+"id": "m9",
+"cat": "muscu",
+"g": "donjon",
+"q": "Que se passe-t-il quand tu coches une série dans le Donjon ?",
+"a": "Le minuteur de repos se lance tout seul",
+"w": [
+"La séance est terminée",
+"Tu perds des kinahs",
+"L’exercice est supprimé"
+],
+"e": "Le minuteur démarre avec la pause prévue pour l’exercice."
+},
+{
+"id": "m10",
+"cat": "muscu",
+"g": "programme",
+"q": "Combien d’heures de repos le Programme sur mesure laisse-t-il à chaque muscle entre deux séances ?",
+"a": "48 heures",
+"w": [
+"2 heures",
+"1 semaine",
+"Aucune"
+],
+"e": "Le Système vérifie que chaque muscle a 48 h de repos entre deux séances."
+},
+{
+"id": "m11",
+"cat": "muscu",
+"g": "muscu",
+"q": "Avant une séance, il faut…",
+"a": "S’échauffer : 5 minutes de cardio léger puis des séries légères",
+"w": [
+"Manger un gros repas",
+"Faire directement sa série la plus lourde",
+"Dormir"
+],
+"e": "L’échauffement prépare les muscles et les articulations."
+},
+{
+"id": "n1",
+"cat": "nutri",
+"g": "nutri",
+"q": "Que sont les « macros » ?",
+"a": "Calories, protéines, glucides, lipides",
+"w": [
+"Les vitamines",
+"Les repas du jour",
+"Les minéraux"
+],
+"e": "Ce sont les 4 objectifs de la Nutrition."
+},
+{
+"id": "n2",
+"cat": "nutri",
+"g": "nutri",
+"q": "Quel nutriment construit et répare les muscles ?",
+"a": "Les protéines",
+"w": [
+"Les glucides",
+"Les lipides",
+"L’eau"
+],
+"e": "Viande, poisson, œufs, fromage blanc, skyr, lentilles, tofu…"
+},
+{
+"id": "n3",
+"cat": "nutri",
+"g": "nutri",
+"q": "Lequel de ces aliments est surtout une source de glucides ?",
+"a": "Le riz",
+"w": [
+"Le blanc de poulet",
+"L’huile d’olive",
+"Le thon"
+],
+"e": "Riz, pâtes, pain, pommes de terre, flocons d’avoine et fruits donnent l’énergie."
+},
+{
+"id": "n4",
+"cat": "nutri",
+"g": "nutri",
+"q": "Lequel est surtout une source de lipides (graisses) ?",
+"a": "L’huile d’olive",
+"w": [
+"Le skyr",
+"Le riz",
+"La pomme"
+],
+"e": "Huile, beurre de cacahuète, avocat, noix, poissons gras : utiles en quantité raisonnable."
+},
+{
+"id": "n5",
+"cat": "nutri",
+"g": "nutri",
+"q": "Pour prendre du muscle, en général on mange…",
+"a": "Un peu plus de calories que ce qu’on dépense",
+"w": [
+"Beaucoup moins que ce qu’on dépense",
+"Seulement des protéines",
+"Un seul repas par semaine"
+],
+"e": "Pour perdre du gras, c’est l’inverse : un peu moins."
+},
+{
+"id": "n6",
+"cat": "nutri",
+"g": "proteines",
+"q": "La densité protéique, c’est…",
+"a": "Les grammes de protéines pour 100 kcal",
+"w": [
+"Le poids de l’aliment",
+"Le prix au kilo",
+"Le nombre de repas par jour"
+],
+"e": "Plus elle est haute, plus l’aliment donne de protéines sans trop de calories."
+},
+{
+"id": "n7",
+"cat": "nutri",
+"g": "proteines",
+"q": "À partir de quelle densité protéique un aliment est-il excellent ?",
+"a": "8 g de protéines pour 100 kcal",
+"w": [
+"1 g pour 100 kcal",
+"50 g pour 100 kcal",
+"0,5 g pour 100 kcal"
+],
+"e": "À partir de 8 : blanc de poulet, thon, skyr, blanc d’œuf…"
+},
+{
+"id": "n8",
+"cat": "nutri",
+"g": "proteines",
+"q": "Que faut-il pour valider un Repas d’élite ?",
+"a": "Densité de la journée ≥ 8 g/100 kcal ET au moins 85 % de tes calories",
+"w": [
+"Manger un steak",
+"Manger avant midi",
+"Ne manger que des protéines"
+],
+"e": "Les 85 % évitent de valider une journée où l’on ne mange qu’une boîte de thon."
+},
+{
+"id": "n9",
+"cat": "nutri",
+"g": "proteines",
+"q": "Combien rapporte un Repas d’élite ?",
+"a": "+60 kinahs",
+"w": [
+"+6 kinahs",
+"+600 kinahs",
+"+375 XP"
+],
+"e": "Et des trophées pour 3, 7 et 30 jours d’élite."
+},
+{
+"id": "n10",
+"cat": "nutri",
+"g": "nutri",
+"q": "Faut-il obligatoirement manger matin, midi et soir ?",
+"a": "Non : 1, 2, 3 repas ou plus, l’important ce sont les macros",
+"w": [
+"Oui, sinon la quête échoue",
+"Oui, plus une collation",
+"Non, il faut 6 repas"
+],
+"e": "Tu choisis ton nombre de repas : seul compte le total de la journée."
+},
+{
+"id": "n11",
+"cat": "nutri",
+"g": "eau",
+"q": "Combien d’eau pour la prime de +75 kinahs ?",
+"a": "Entre 2,5 et 3 litres",
+"w": [
+"50 cl",
+"5 litres ou plus",
+"1 verre"
+],
+"e": "Entre 2,5 et 3 litres : +75 kinahs."
+},
+{
+"id": "n12",
+"cat": "nutri",
+"g": "eau",
+"q": "Combien d’heures de sommeil pour la prime de +75 kinahs ?",
+"a": "8 heures ou plus",
+"w": [
+"4 heures",
+"6 heures",
+"12 heures exactement"
+],
+"e": "8 heures de sommeil ou plus : +75 kinahs."
+},
+{
+"id": "n13",
+"cat": "nutri",
+"g": "journal",
+"q": "Ton aliment n’est pas dans la base. Que faire ?",
+"a": "Le créer avec les valeurs pour 100 g de l’étiquette",
+"w": [
+"Ne pas le noter",
+"Noter un autre aliment au hasard",
+"Attendre une mise à jour"
+],
+"e": "Il sera gardé pour la prochaine fois."
+},
+{
+"id": "n14",
+"cat": "nutri",
+"g": "objectifs",
+"q": "Un objectif de type « Minimum » veut dire…",
+"a": "Au moins ce chiffre",
+"w": [
+"Pas plus que ce chiffre",
+"Exactement ce chiffre",
+"Que l’objectif est désactivé"
+],
+"e": "Cible = proche du chiffre, Minimum = au moins, Maximum = pas plus."
+},
+{
+"id": "n15",
+"cat": "nutri",
+"g": "prefs",
+"q": "Que fait le mode « Express » des préférences ?",
+"a": "Il ne propose que des aliments prêts en quelques minutes",
+"w": [
+"Il accélère le jeu",
+"Il supprime les repas",
+"Il double les kinahs"
+],
+"e": "Aliments prêts à manger ou 1 à 3 min au micro-ondes ou à la poêle (badge ⚡)."
+},
+{
+"id": "n16",
+"cat": "nutri",
+"g": "proteines",
+"q": "Que fait l’optimiseur de repas ?",
+"a": "Il remplace des aliments par d’autres plus protéinés, pour les mêmes calories",
+"w": [
+"Il cuisine à ta place",
+"Il supprime les glucides",
+"Il achète tes courses"
+],
+"e": "Même famille d’aliments, plus de protéines, et tu acceptes ou non chaque changement."
+},
+{
+"id": "n17",
+"cat": "nutri",
+"g": "courses",
+"q": "Dans « Préparer mes courses », que veut dire une quantité laissée sur « auto » ?",
+"a": "Le Système calcule les grammes pour tes objectifs",
+"w": [
+"L’aliment est retiré",
+"Tu en manges 100 g",
+"L’aliment est gratuit"
+],
+"e": "Une quantité écrite à la main reste fixe ; « auto » est calculée."
+},
+{
+"id": "n18",
+"cat": "nutri",
+"g": "express-semaine",
+"q": "Comment partager ta semaine type avec un ami ?",
+"a": "Avec le bouton Partager d’un profil de repas (lien ou code ER1)",
+"w": [
+"En lui envoyant ta sauvegarde",
+"C’est impossible",
+"En lui prêtant ton téléphone"
+],
+"e": "Chez ton ami, les grammes sont recalculés pour ses propres objectifs."
+},
+{
+"id": "n19",
+"cat": "nutri",
+"g": "objectifs",
+"q": "Avec l’option « jours d’entraînement et de repos », les jours de séance on mange…",
+"a": "Plus de glucides",
+"w": [
+"Moins de protéines",
+"Aucune graisse",
+"Rien"
+],
+"e": "Plus de glucides pour l’énergie les jours de séance, un peu moins les jours de repos."
+},
+{
+"id": "a1",
+"cat": "aides",
+"g": "aides",
+"q": "Quand les quêtes de la semaine sont-elles renouvelées ?",
+"a": "Chaque lundi",
+"w": [
+"Chaque jour",
+"Chaque mois",
+"Jamais"
+],
+"e": "Trois objectifs réels, renouvelés chaque lundi, qui rapportent kinahs et matériaux."
+},
+{
+"id": "a2",
+"cat": "aides",
+"g": "conseil",
+"q": "Quel personnage du Conseil est le coach de sport et de nutrition ?",
+"a": "Pernos",
+"w": [
+"Daminu",
+"Mira",
+"Théo"
+],
+"e": "Pernos donne de vrais conseils en regardant tes données. Daminu, lui, connaît tout le jeu et l’histoire."
+},
+{
+"id": "a3",
+"cat": "aides",
+"g": "conseil",
+"q": "Qui connaît tout le lore et toutes les règles du jeu ?",
+"a": "Daminu, l’Arbre séculaire",
+"w": [
+"Le marchand louche",
+"Pernos",
+"Personne"
+],
+"e": "Pose-lui n’importe quelle question ; pour un secret pas encore découvert, il te prévient d’abord."
+},
+{
+"id": "a4",
+"cat": "aides",
+"g": "save",
+"q": "Tu changes de téléphone. Comment garder ta partie ?",
+"a": "Exporter la sauvegarde (.json) puis l’importer",
+"w": [
+"C’est automatique dans le cloud",
+"Recommencer à zéro",
+"Envoyer un mail au Système"
+],
+"e": "Tout est sur ton appareil : pense à exporter de temps en temps."
+},
+{
+"id": "a5",
+"cat": "aides",
+"g": "aides",
+"q": "Où se trouve le Conseil du Système (conseils concrets à appliquer) ?",
+"a": "À la fin du bilan du mois",
+"w": [
+"Dans la boutique",
+"Dans l’arène",
+"Dans le récit"
+],
+"e": "Un bouton applique chaque conseil, un autre l’annule."
+},
+{
+"id": "h1",
+"cat": "heros",
+"g": "stats",
+"q": "À quoi sert l’Intelligence ?",
+"a": "+0,25 % d’XP et de kinahs gagnés par point",
+"w": [
+"Plus de points de vie",
+"Plus de coups critiques",
+"Courir plus vite"
+],
+"e": "Force = dégâts, Agilité = critiques et esquive, Endurance = vie et défense."
+},
+{
+"id": "h2",
+"cat": "heros",
+"g": "stats",
+"q": "À quel niveau atteint-on le rang D ?",
+"a": "Niveau 10",
+"w": [
+"Niveau 2",
+"Niveau 50",
+"Niveau 100"
+],
+"e": "E au 1, D au 10, C au 20, B au 30, A au 40, S au 50, Nation au 60, Divin au 65."
+},
+{
+"id": "h3",
+"cat": "heros",
+"g": "stats",
+"q": "Tu t’es trompé en plaçant tes points. Que faire ?",
+"a": "Utiliser la flèche qui tourne : tes points te sont rendus gratuitement",
+"w": [
+"Recommencer la partie",
+"Payer 10 000 kinahs",
+"Rien, c’est définitif"
+],
+"e": "Autant de fois que tu veux."
+},
+{
+"id": "h4",
+"cat": "heros",
+"g": "classes",
+"q": "Quelle classe soigne et protège ?",
+"a": "Le Clerc",
+"w": [
+"L’Assassin",
+"Le Gladiateur",
+"Le Pistolero"
+],
+"e": "Le Clerc a des soins instantanés et continus, et même une résurrection."
+},
+{
+"id": "h5",
+"cat": "heros",
+"g": "classes",
+"q": "Quelle classe attaque uniquement à l’arc ?",
+"a": "Le Rôdeur",
+"w": [
+"Le Templier",
+"Le Barde",
+"L’Éthertech"
+],
+"e": "Arc et pièges posés au sol."
+},
+{
+"id": "h6",
+"cat": "heros",
+"g": "classes",
+"q": "Combien de classes compte le jeu ?",
+"a": "12",
+"w": [
+"4",
+"6",
+"30"
+],
+"e": "Gladiateur, Templier, Assassin, Rôdeur, Sorcier, Spiritualiste, Clerc, Aède, Pistolero, Éthertech, Barde, Peintre."
+},
+{
+"id": "h7",
+"cat": "heros",
+"g": "classes",
+"q": "Quelle classe pilote une armure mécanique, le Mecha ?",
+"a": "L’Éthertech",
+"w": [
+"Le Peintre",
+"Le Sorcier",
+"L’Aède"
+],
+"e": "Le Mecha frappe fort et encaisse à sa place."
+},
+{
+"id": "l1",
+"cat": "lore",
+"g": "histoire",
+"q": "Comment s’appelle la ville où se passe l’histoire ?",
+"a": "Vespérane",
+"w": [
+"Clairval",
+"Babel",
+"Haute-Brume"
+],
+"e": "Clairval et Haute-Brume sont des lieux autour ; Vespérane est la ville."
+},
+{
+"id": "l2",
+"cat": "lore",
+"g": "histoire",
+"q": "Au début de l’histoire, quel est ton rang de Chasseur ?",
+"a": "Rang E, le plus faible",
+"w": [
+"Rang S",
+"Rang A",
+"Monarque"
+],
+"e": "Celui qu’on appelle pour porter les sacs."
+},
+{
+"id": "l3",
+"cat": "lore",
+"g": "histoire",
+"q": "Qu’est-ce qu’une Faille ?",
+"a": "Un passage vers un donjon rempli de monstres",
+"w": [
+"Une boutique",
+"Une classe de personnage",
+"Un type de monture"
+],
+"e": "Les Chasseurs y entrent pour les fermer."
+},
+{
+"id": "l4",
+"cat": "lore",
+"g": "histoire",
+"q": "Combien y a-t-il de Monarques ?",
+"a": "Neuf",
+"w": [
+"Trois",
+"Douze",
+"Un seul"
+],
+"e": "Chacun est un désir bon devenu absolu, et garde une clé."
+},
+{
+"id": "l5",
+"cat": "lore",
+"g": "tomes",
+"q": "Comment s’appelle le Tome I ?",
+"a": "« Le Livre de l’Ombre »",
+"w": [
+"« La Balance »",
+"« Mille visages »",
+"« Le Cœur de givre »"
+],
+"e": "Il raconte l’éveil du Joueur, la Porte et l’Architecte."
+},
+{
+"id": "l6",
+"cat": "lore",
+"g": "tomes",
+"q": "Combien de fins compte le Tome I ?",
+"a": "12",
+"w": [
+"1",
+"4",
+"100"
+],
+"e": "Les autres tomes ont 4 issues chacun."
+},
+{
+"id": "l7",
+"cat": "lore",
+"g": "tomes",
+"q": "Comment débloque-t-on un nouveau chapitre ?",
+"a": "En atteignant son niveau, donc en s’entraînant",
+"w": [
+"En l’achetant",
+"En gagnant à l’arène",
+"En attendant une semaine"
+],
+"e": "Chaque chapitre s’ouvre à un certain niveau."
+},
+{
+"id": "l8",
+"cat": "lore",
+"g": "histoire",
+"q": "Par quoi s’ouvre chaque chapitre du récit ?",
+"a": "Un verset de la Bible",
+"w": [
+"Un combat",
+"Une recette",
+"Une chanson"
+],
+"e": "Daminu peut t’expliquer chaque verset."
+},
+{
+"id": "l9",
+"cat": "lore",
+"g": "maison",
+"q": "Quel compagnon de la Maison réduit le prix des équipements et montures ?",
+"a": "Théo Brasse, le forgeron",
+"w": [
+"Mira, l’espionne",
+"Nour, le chantre",
+"Kaël, l’éclaireur"
+],
+"e": "Théo : −15 % sur les équipements et les montures."
+},
+{
+"id": "l10",
+"cat": "lore",
+"g": "maison",
+"q": "Quelle compagne indique les conditions des fins ?",
+"a": "Hélène Varenne, l’archiviste",
+"w": [
+"Séraphine Roch",
+"Dame Odile Fauré",
+"Ysolde"
+],
+"e": "Hélène connaît les archives : elle t’indique les conditions des fins."
+},
+{
+"id": "l11",
+"cat": "lore",
+"g": "maison",
+"q": "Qui donne +10 % de kinahs sur tous les gains ?",
+"a": "Dame Odile Fauré, l’intendante",
+"w": [
+"Gaspard Lenoir",
+"Yanis Okoro",
+"Frère Anselme"
+],
+"e": "Gaspard, lui, donne +30 kinahs par quête accomplie."
+},
+{
+"id": "l12",
+"cat": "lore",
+"g": "tomes",
+"q": "Comment s’appelle le Tome XI ?",
+"a": "« Celui qui porte les sacs »",
+"w": [
+"« Le Pain de chaque jour »",
+"« Les Inutiles »",
+"« La Mer qui oublie »"
+],
+"e": "Le dernier tome : l’Être absolu et les neuf clés."
+},
+{
+"id": "c1",
+"cat": "royaume",
+"g": "combats",
+"q": "Combien coûte une expédition dans une zone ?",
+"a": "1 clé de Faille",
+"w": [
+"3 clés",
+"100 kinahs",
+"Rien"
+],
+"e": "Une Faille hors norme de Monarque coûte 3 clés, l’Être absolu 5."
+},
+{
+"id": "c2",
+"cat": "royaume",
+"g": "equipement",
+"q": "Quelle est la rareté la plus haute du jeu ?",
+"a": "De toute éternité",
+"w": [
+"Légendaire",
+"Mythique",
+"Épique"
+],
+"e": "Elle ne se vend pas : on la reçoit en finissant les tomes du récit."
+},
+{
+"id": "c3",
+"cat": "royaume",
+"g": "equipement",
+"q": "Où vaut-il mieux sertir ses runes ?",
+"a": "Sur les armures, jamais sur l’arme",
+"w": [
+"Sur l’arme uniquement",
+"Sur la monture",
+"Nulle part"
+],
+"e": "L’arme change quand tu changes de classe ; une rune sertie ne se retire plus."
+},
+{
+"id": "c4",
+"cat": "royaume",
+"g": "equipement",
+"q": "Jusqu’à quel niveau peut-on améliorer un objet ?",
+"a": "+4",
+"w": [
+"+1",
+"+10",
+"+99"
+],
+"e": "Avec de la ferraille, de l’éther, des cœurs de Faille et de la cendre de Monarque."
+},
+{
+"id": "c5",
+"cat": "royaume",
+"g": "boutique",
+"q": "Quand passe le marchand itinérant ?",
+"a": "Le samedi et le dimanche",
+"w": [
+"Tous les jours à midi",
+"Le lundi",
+"Une fois par an"
+],
+"e": "Ses offres changent chaque semaine."
+},
+{
+"id": "c6",
+"cat": "royaume",
+"g": "equipement",
+"q": "Tu ne sais pas comment t’équiper. Que faire ?",
+"a": "Lancer l’optimisation automatique",
+"w": [
+"Tout revendre",
+"Équiper au hasard",
+"Changer de classe"
+],
+"e": "Elle équipe le meilleur de ce que tu as et propose ce qui manque."
+},
+{
+"id": "w1",
+"cat": "monde",
+"g": "entrer",
+"q": "Comment entrer dans le monde ouvert ?",
+"a": "Bouton « Entrer dans le monde ouvert » dans Statut",
+"w": [
+"Dans la Nutrition",
+"En finissant le Tome XI",
+"Ce n’est pas possible"
+],
+"e": "Puis choisis le mode mobile ou le mode PC."
+},
+{
+"id": "w2",
+"cat": "monde",
+"g": "combat-monde",
+"q": "Un « ! » rouge apparaît au-dessus d’un ennemi. Que faire ?",
+"a": "Esquiver",
+"w": [
+"Attendre",
+"Ranger son arme",
+"Ouvrir la carte"
+],
+"e": "L’esquive est illimitée et te rend intouchable un court instant."
+},
+{
+"id": "w3",
+"cat": "monde",
+"g": "explorer",
+"q": "Que signifie un ✦ après le nom d’une maison ?",
+"a": "Il y reste quelque chose à trouver",
+"w": [
+"Elle est à vendre",
+"Elle est fermée",
+"C’est ta maison"
+],
+"e": "Archives, clés ou coffres."
+},
+{
+"id": "w4",
+"cat": "monde",
+"g": "demeures",
+"q": "Où se cache le refuge secret d’une demeure ?",
+"a": "Derrière la bibliothèque : tire le livre rouge",
+"w": [
+"Sous le lit",
+"Dans le jardin",
+"Sur le toit"
+],
+"e": "Dedans, « Se ressourcer » lance une respiration calme."
+},
+{
+"id": "w5",
+"cat": "monde",
+"g": "arene",
+"q": "Dans l’arène, qu’arrive-t-il toutes les 5 vagues ?",
+"a": "Un champion",
+"w": [
+"Une pause",
+"Un marchand",
+"Rien"
+],
+"e": "Et un drake toutes les 10 vagues."
+},
+{
+"id": "w6",
+"cat": "monde",
+"g": "entrer",
+"q": "Sur PC, quelle touche ouvre la carte ?",
+"a": "K",
+"w": [
+"M",
+"Espace",
+"Entrée"
+],
+"e": "Tu peux aussi toucher la mini-carte."
+},
+{
+"id": "w7",
+"cat": "monde",
+"g": "eternels",
+"q": "Que veut dire battre un Éternel « sans filet » ?",
+"a": "Sans jamais activer le combat automatique",
+"w": [
+"Sans arme",
+"Sans monture",
+"En moins d’une minute"
+],
+"e": "Cela donne en plus un titre, une aura, des ailes ou une monture uniques."
+},
+{
+"id": "w8",
+"cat": "monde",
+"g": "explorer",
+"q": "Quand apparaît le boss de passage en ville ?",
+"a": "Le week-end",
+"w": [
+"Chaque nuit",
+"Le lundi",
+"Jamais"
+],
+"e": "Un boss à ta mesure, différent selon la semaine."
 }
 ];

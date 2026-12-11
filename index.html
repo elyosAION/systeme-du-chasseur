@@ -807,6 +807,19 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .gd-more>summary{cursor:pointer;list-style:none}
 .gd-more>summary::-webkit-details-marker{display:none}
 .gd-more{border-top:1px dashed rgba(148,163,184,.25);padding-top:8px}
+.tour{position:fixed;inset:0;z-index:400}
+.tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(3,5,12,.74),0 0 0 2px #00f0ff,0 0 22px rgba(0,240,255,.55);pointer-events:none;transition:all .25s ease}
+.tour-bub{position:fixed;padding:14px 14px 12px;z-index:401}
+.tour-spot[hidden]+.tour-bub{box-shadow:0 0 0 9999px rgba(3,5,12,.74)}
+.tour-skip{background:none;border:0;cursor:pointer;text-decoration:underline}
+.qz-opt{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(15,23,42,.45);font-size:14px;color:inherit}
+.qz-opt:not([disabled]):hover{border-color:rgba(0,240,255,.6)}
+.qz-opt.ok{border-color:#4ade80;background:rgba(74,222,128,.12);color:#bbf7d0}
+.qz-opt.ko{border-color:#ff6b8a;background:rgba(255,107,138,.12);color:#fecdd3}
+.qz-opt.dim{opacity:.5}
+.qz-ex{padding:10px 12px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.18)}
+.qz-dot{width:9px;height:9px;border-radius:50%;background:rgba(148,163,184,.3);display:inline-block}
+.qz-dot.cur{outline:2px solid #00f0ff;outline-offset:1px}.qz-dot.ok{background:#4ade80}.qz-dot.ko{background:#ff6b8a}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -827,9 +840,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=182"></script>
-<script src="elyos-guide.js?v=182"></script>
-<script src="elyos-app.js?v=182"></script>
+<script src="elyos-data.js?v=183"></script>
+<script src="elyos-guide.js?v=183"></script>
+<script src="elyos-app.js?v=183"></script>
 
 </body>
 </html>
