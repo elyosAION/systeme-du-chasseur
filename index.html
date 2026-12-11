@@ -256,7 +256,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   @keyframes tout { to { opacity: 0; transform: translateY(-6px); } }
 
   .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5, 5, 8, .82); backdrop-filter: blur(4px);
-    display: grid; place-items: center; padding: 20px max(16px, env(safe-area-inset-left, 0px)); animation: fade .25s both; }
+    display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px max(16px, env(safe-area-inset-left, 0px)); animation: fade .25s both; }
+  .overlay > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
   @keyframes fade { from { opacity: 0; } }
   .pop { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
   @keyframes pop { from { opacity: 0; transform: scale(.88); } }
@@ -712,6 +713,10 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .adv-i{display:flex;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}.adv-i:first-of-type{border-top:0}
 .adv-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(159,123,255,.16);color:#c4a8ff}
 .adv-i b{display:block;font-family:var(--font-display);font-size:13.5px;color:#e8ecff}.adv-i p{margin:2px 0 0;font-size:12px;line-height:1.45;color:#a9adb8}
+
+.adv-b{margin-top:8px;width:100%;justify-content:center;border-color:rgba(159,123,255,.55);color:#e2d6ff}
+.adv-ok{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#4ade80}.adv-ok span{flex:1;min-width:0}
+.adv-ok button{font-size:11.5px;color:#a9adb8;text-decoration:underline;text-underline-offset:2px}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -732,8 +737,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=159"></script>
-<script src="elyos-app.js?v=159"></script>
+<script src="elyos-data.js?v=160"></script>
+<script src="elyos-app.js?v=160"></script>
 
 </body>
 </html>

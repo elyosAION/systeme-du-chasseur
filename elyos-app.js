@@ -9002,7 +9002,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=159';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=160';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9904,6 +9904,8 @@ Object.assign(handlers, {
   'remind-test': () => { const I = remindInfo(); remindShow('⚠ Quête quotidienne inachevée', I.done ? 'Test : la quête du jour est accomplie, ce rappel ne partirait pas ce soir.' : I.body, true); },
   'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
   'recap-week': el => showWeeklyRecap(el.dataset.w),
+  'adv-apply': el => { try { advApply(el.dataset.m, JSON.parse(el.dataset.act)); } catch (e) {} },
+  'adv-undo': el => advUndo(el.dataset.m, el.dataset.key),
   'recap-month': el => showMonthlyRecap(el.dataset.m || monthShift(monthKey(dk()), -1)),
   'prog-metric': el => { ui.progM = el.dataset.m; render(); },
   'prog-range': el => { ui.progN = +el.dataset.n || 8; render(); },
@@ -10017,7 +10019,7 @@ const MUSCLE_GROUPS = [
 function muscleGroups(str) { const out = []; String(str || '').split('·').map(x => x.trim()).forEach((part, i) => { for (const [id, , re] of MUSCLE_GROUPS) if (re.test(part) && !out.some(o => o.id === id)) out.push({ id, w: i ? .5 : 1 }); }); return out; }
 function monthAdvice(ym) {
   const prog = state.program, exInfo = {}, groupEx = {};
-  for (const sid of prog.order) { const S = prog.sessions[sid]; if (S) for (const e of S.ex) { exInfo[e.id] = e; for (const g of muscleGroups(e.muscle)) if (g.w === 1) (groupEx[g.id] = groupEx[g.id] || []).push(e.name); } }
+  for (const sid of prog.order) { const S = prog.sessions[sid]; if (S) for (const e of S.ex) { exInfo[e.id] = e; for (const g of muscleGroups(e.muscle)) if (g.w === 1 && !(groupEx[g.id] || []).some(x => x.id === e.id)) (groupEx[g.id] = groupEx[g.id] || []).push(e); } }
   const first = ym + '-01', last = addDays(monthShift(ym, 1) + '-01', -1), today = dk(), end = last < today ? last : today;
   const sets = {}; let total = 0;
   for (let k = first; k <= end; k = addDays(k, 1)) { const d = state.days[k]; if (!d || !d.ex) continue;
@@ -10027,21 +10029,48 @@ function monthAdvice(ym) {
   const weeks = Math.max(1, ((fromKey(end) - fromKey(first)) / 864e5 + 1) / 7), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
   /* 1. le groupe musculaire le moins travaillé parmi ceux du programme */
   const G = MUSCLE_GROUPS.filter(([id]) => groupEx[id]).map(([id, name]) => ({ id, name, pw: (sets[id] || 0) / weeks })).sort((a, b) => a.pw - b.pw);
-  if (G.length > 1) { const lo = G[0], hi = G[G.length - 1], ex = groupEx[lo.id][0];
-    if (lo.pw < 10) out.push({ ic: 'target', t: `${lo.name} : le groupe le moins travaillé`, d: `${f1(lo.pw)} série${lo.pw >= 2 ? 's' : ''} par semaine ce mois-ci, contre ${f1(hi.pw)} pour ${hi.id === 'dos' ? 'le dos' : 'les ' + hi.name.toLowerCase()}. Visez 10 séries par semaine : ajoutez ${lo.pw < 6 ? '3' : '2'} séries de ${ex} à chaque séance où il figure.` });
+  if (G.length > 1) { const lo = G[0], hi = G[G.length - 1], exO = groupEx[lo.id][0], ex = exO.name, nAdd = lo.pw < 6 ? 3 : 2;
+    if (lo.pw < 10) out.push({ ic: 'target', t: `${lo.name} : le groupe le moins travaillé`, d: `${f1(lo.pw)} série${lo.pw >= 2 ? 's' : ''} par semaine ce mois-ci, contre ${f1(hi.pw)} pour ${hi.id === 'dos' ? 'le dos' : 'les ' + hi.name.toLowerCase()}. Visez 10 séries par semaine : ajoutez ${nAdd} séries de ${ex} à chaque séance où il figure.`, act: { k: 'sets', id: exO.id, n: nAdd, lbl: `+${nAdd} séries de ${ex}` } });
     else out.push({ ic: 'check', t: 'Volume bien réparti', d: `Chaque groupe musculaire reçoit au moins 10 séries par semaine (le moins travaillé : ${lo.name.toLowerCase()}, ${f1(lo.pw)}).` }); }
   /* 2. un exercice qui stagne : pas de hausse du 1RM sur les 4 dernières semaines */
   const { H, names } = loadHistory(), lim = addDays(end, -28), stuck = [];
+  const curEx = id => { for (const sid of prog.order) { const S = prog.sessions[sid]; const e = S && S.ex.find(x => x.id === id); if (e) return e; } return null; };
   for (const id in H) { const E = H[id].filter(x => x.e1 && x.k <= end), rec = E.filter(x => x.k > lim), old = E.filter(x => x.k <= lim);
-    if (rec.length >= 3 && old.length >= 2 && Math.max(...rec.map(x => x.e1)) <= Math.max(...old.map(x => x.e1))) stuck.push({ n: names[id] || id, e: exInfo[id] }); }
-  if (stuck.length) { const e = stuck[0].e, rr = e && e.repMin >= 8 ? `${Math.max(4, e.repMin - 4)} à ${e.repMin - 1} répétitions au lieu de ${e.repMin} à ${e.repMax}` : e ? `10 à 12 répétitions au lieu de ${e.repMin} à ${e.repMax}` : 'une autre plage de répétitions';
-    out.push({ ic: 'trending-up', t: `${stuck[0].n} stagne depuis 4 semaines`, d: `Essayez ${rr} pendant trois semaines, ou baissez la charge de 10 % et remontez progressivement.${stuck.length > 1 ? ` Aussi concerné${stuck.length > 2 ? 's' : ''} : ${stuck.slice(1, 3).map(x => x.n).join(', ')}.` : ''}` }); }
+    if (rec.length >= 3 && old.length >= 2 && Math.max(...rec.map(x => x.e1)) <= Math.max(...old.map(x => x.e1))) stuck.push({ n: names[id] || id, e: exInfo[id], id }); }
+  if (stuck.length) { const pd = (state.advDone || {})[advKey(ym, { k: 'reps', id: stuck[0].id })], e = pd && Array.isArray(pd.undo) && pd.undo[0] ? Object.assign({}, stuck[0].e, pd.undo[0]) : stuck[0].e, nr = e ? (e.repMin >= 8 ? [Math.max(4, e.repMin - 4), e.repMin - 1] : [10, 12]) : null, rr = e ? `${nr[0]} à ${nr[1]} répétitions au lieu de ${e.repMin} à ${e.repMax}` : 'une autre plage de répétitions';
+    out.push({ ic: 'trending-up', t: `${stuck[0].n} stagne depuis 4 semaines`, d: `Essayez ${rr} pendant trois semaines, ou baissez la charge de 10 % et remontez progressivement.${stuck.length > 1 ? ` Aussi concerné${stuck.length > 2 ? 's' : ''} : ${stuck.slice(1, 3).map(x => x.n).join(', ')}.` : ''}`, act: e && curEx(stuck[0].id) ? { k: 'reps', id: stuck[0].id, min: nr[0], max: nr[1], lbl: `${stuck[0].n} en ${nr[0]}–${nr[1]} reps` } : null }); }
   /* 3. régularité ou récupération */
   const m = monthStats(ym), tw = trainWeeks();
-  if (m.sesPlan && m.ses / m.sesPlan < .75) out.push({ ic: 'calendar-days', t: 'Priorité : la régularité', d: `${m.ses} séance${m.ses > 1 ? 's' : ''} sur ${m.sesPlan} prévues. Choisissez des créneaux fixes et activez le rappel du soir dans Réglages : une séance courte vaut mieux qu’une séance manquée.` });
-  else if (tw >= DELOAD_AFTER - 1) out.push({ ic: 'battery-charging', t: 'Pensez à la récupération', d: `${tw} semaines d’entraînement d’affilée. Une semaine de décharge (volume divisé par deux) vous fera revenir plus fort.` });
+  if (m.sesPlan && m.ses / m.sesPlan < .75) out.push({ ic: 'calendar-days', t: 'Priorité : la régularité', d: `${m.ses} séance${m.ses > 1 ? 's' : ''} sur ${m.sesPlan} prévues. Choisissez des créneaux fixes et activez le rappel du soir dans Réglages : une séance courte vaut mieux qu’une séance manquée.`, act: remindPrefs().on && !(state.advDone || {})[advKey(ym, { k: 'remind' })] ? null : { k: 'remind', lbl: 'Activer le rappel du soir' } });
+  else if (tw >= DELOAD_AFTER - 1) out.push({ ic: 'battery-charging', t: 'Pensez à la récupération', d: `${tw} semaines d’entraînement d’affilée. Une semaine de décharge (volume divisé par deux) vous fera revenir plus fort.`, act: { k: 'deload', lbl: 'Décharge la semaine prochaine' } });
   else if (m.top) out.push({ ic: 'flame', t: 'Gardez le cap', d: `Belle régularité. ${m.top.n} progresse de ${Math.round(m.top.pc)} % : continuez d’ajouter un peu de charge dès que vous atteignez le haut de la plage de répétitions.` });
   return out.slice(0, 3);
+}
+
+/* ---------- Appliquer un conseil du Système (et pouvoir l'annuler) ---------- */
+function advKey(ym, a) { return ym + ':' + a.k + ':' + (a.id || ''); }
+function advExAll(id) { const out = []; for (const sid of state.program.order) { const S = state.program.sessions[sid]; if (S) for (const e of S.ex) if (e.id === id) out.push(e); } return out; }
+function advRedraw(ym) { const o = document.querySelector('#overlay .overlay'), y = o ? o.scrollTop : 0; showMonthlyRecap(ym); const n = document.querySelector('#overlay .overlay'); if (n) n.scrollTop = y; }
+async function advApply(ym, a) {
+  const key = advKey(ym, a); state.advDone = state.advDone || {}; if (state.advDone[key]) return;
+  let undo = null;
+  if (a.k === 'sets' || a.k === 'reps') {
+    const L = advExAll(a.id); if (!L.length) { toast('Cet exercice n’est plus dans votre programme.', 'bad'); return; }
+    undo = L.map(e => ({ setsMin: e.setsMin, setsMax: e.setsMax, repMin: e.repMin, repMax: e.repMax }));
+    for (const e of L) { if (a.k === 'sets') { e.setsMin = Math.min(10, e.setsMin + a.n); e.setsMax = Math.max(e.setsMax, e.setsMin); } else { e.repMin = a.min; e.repMax = a.max; } }
+  } else if (a.k === 'deload') { const w = addDays(weekMon(dk()), 7); undo = { w }; deloadSt().weeks[w] = true; }
+  else if (a.k === 'remind') { await remindToggle(true); if (!remindPrefs().on) return; undo = {}; }
+  state.advDone[key] = { date: dk(), a, undo }; save(); render(); advRedraw(ym);
+  try { fx.tap && fx.tap(); } catch (e) {}
+  toast(`${icon('brain', 'w-4 h-4')}<span>Conseil appliqué : <b>${esc(a.lbl)}</b></span>`);
+}
+async function advUndo(ym, key) {
+  const D = (state.advDone || {})[key]; if (!D) return; const a = D.a;
+  if ((a.k === 'sets' || a.k === 'reps') && Array.isArray(D.undo)) advExAll(a.id).forEach((e, i) => Object.assign(e, D.undo[i] || D.undo[0]));
+  else if (a.k === 'deload' && D.undo) delete deloadSt().weeks[D.undo.w];
+  else if (a.k === 'remind') await remindToggle(false);
+  delete state.advDone[key]; save(); render(); advRedraw(ym);
+  toast('Conseil annulé : le programme est revenu comme avant.');
 }
 function showMonthlyRecap(ym) {
   const m = monthStats(ym), p = monthStats(monthShift(ym, -1)), cur = ym === monthKey(dk());
@@ -10077,7 +10106,8 @@ function showMonthlyRecap(ym) {
         ${m.top ? stat('Exercice du mois', esc(m.top.n), `1RM ${f1(m.top.v)} kg · +${f1(m.top.g)} kg (+${Math.round(m.top.pc)} %)`, 'wide up') : ''}
         ${stat('XP gagnée', '+' + m.xp.toLocaleString('fr-FR'), cmp(m.xp, p.xp), 'wide ' + (p.xp > 0 ? (m.xp >= p.xp ? 'up' : 'down') : ''))}
       </div>
-      ${(() => { const A = monthAdvice(ym); return A.length ? `<div class="adv-m"><div class="sys-title mb-2">${icon('brain', 'w-4 h-4')}Conseil du Système</div>${A.map(a => `<div class="adv-i"><span class="adv-ic">${icon(a.ic, 'w-4 h-4')}</span><div class="min-w-0"><b>${esc(a.t)}</b><p>${esc(a.d)}</p></div></div>`).join('')}</div>` : ''; })()}
+      ${(() => { const A = monthAdvice(ym); return A.length ? `<div class="adv-m"><div class="sys-title mb-2">${icon('brain', 'w-4 h-4')}Conseil du Système</div>${A.map(a => { const key = a.act && advKey(ym, a.act), done = key && (state.advDone || {})[key];
+        return `<div class="adv-i"><span class="adv-ic">${icon(a.ic, 'w-4 h-4')}</span><div class="min-w-0 flex-1"><b>${esc(a.t)}</b><p>${esc(a.d)}</p>${a.act ? (done ? `<div class="adv-ok">${icon('check', 'w-3.5 h-3.5')}<span>Appliqué : ${esc(a.act.lbl)}</span><button type="button" data-a="adv-undo" data-key="${esc(key)}" data-m="${ym}">Annuler</button></div>` : `<button type="button" class="btn sm adv-b" data-a="adv-apply" data-m="${ym}" data-act="${esc(JSON.stringify(a.act))}">${icon('check', 'w-4 h-4')}Appliquer · ${esc(a.act.lbl)}</button>`) : ''}</div></div>`; }).join('')}</div>` : ''; })()}
       <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button>
     </div>`);
 }
