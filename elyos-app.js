@@ -1373,6 +1373,26 @@ function lastReps(exId, beforeKey) {
   for (const k of keys) { const st = state.days[k].ex && state.days[k].ex[exId]; if (st && st.r && st.r.some(x => x > 0)) return st.r; }
   return null;
 }
+
+/* Conseil de charge (double progression) d'après la dernière séance de l'exercice */
+function loadStep(kg) { return kg < 12 ? 1 : kg < 40 ? 2 : 2.5; }
+function loadAdvice(e, today) {
+  const keys = Object.keys(state.days).filter(k => k < today).sort().reverse();
+  for (const k of keys) {
+    const d = state.days[k], kg = parseFloat(String((d.w || {})[e.id] ?? '').replace(',', '.'));
+    if (!(kg > 0)) continue;
+    const st = d.ex && d.ex[e.id]; if (!st || !Array.isArray(st.s)) return null;
+    const idx = st.s.map((on, j) => on ? j : -1).filter(j => j >= 0), n = idx.length; if (!n) return null;
+    const reps = idx.map(j => st.r && st.r[j] > 0 ? st.r[j] : null), known = reps.every(x => x != null);
+    const top = +e.repMax || +e.repMin || 10, low = +e.repMin || top, f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+    if (known && n >= e.setsMin && reps.every(x => x >= top)) { const up = Math.round((kg + loadStep(kg)) * 2) / 2; return { kind: 'up', kg: up, prev: kg, k, msg: `${reps.join('/')} reps à ${f1(kg)} kg : haut de la fourchette atteint partout. Monte à ${f1(up)} kg.` }; }
+    if (!known && n >= e.setsMax && e.setsMax > e.setsMin) { const up = Math.round((kg + loadStep(kg)) * 2) / 2; return { kind: 'up', kg: up, prev: kg, k, msg: `Toutes les séries, facultatives comprises, à ${f1(kg)} kg. Tente ${f1(up)} kg (note tes reps pour un conseil plus précis).` }; }
+    if (known && reps.filter(x => x < low).length > n / 2) return { kind: 'hold', kg, prev: kg, k, msg: `${reps.join('/')} reps à ${f1(kg)} kg : sous la fourchette (${low}–${top}). Garde ${f1(kg)} kg et vise ${low} reps propres.` };
+    if (known) return { kind: 'hold', kg, prev: kg, k, msg: `${reps.join('/')} reps à ${f1(kg)} kg. Garde la charge jusqu’à ${top} reps sur chaque série.` };
+    return null;
+  }
+  return null;
+}
 function lastWeight(exId, beforeKey) {
   const keys = Object.keys(state.days).filter(k => k < beforeKey).sort().reverse();
   for (const k of keys) { const w = state.days[k].w && state.days[k].w[exId]; if (w !== undefined && w !== '' && w !== null) return { kg: w, date: k }; }
@@ -1486,7 +1506,7 @@ function viewExercise(e, i, d, today) {
   const st = (d.ex && d.ex[e.id]) || { w: [], s: [] };
   const eff = effCount(st), done = eff >= e.setsMin;
   const cur = d.w && d.w[e.id] !== undefined ? d.w[e.id] : '';
-  const last = lastWeight(e.id, today);
+  const last = lastWeight(e.id, today), adv = loadAdvice(e, today);
   const warmPips = Array.from({ length: e.warm }, (_, j) =>
     `<button type="button" class="pip warm ${st.w[j] ? 'on' : ''}" data-a="pip" data-ex="${e.id}" data-kind="w" data-i="${j}" aria-label="Échauffement ${j + 1}" aria-pressed="${!!st.w[j]}">É${j + 1}</button>`).join('');
   const setPips = Array.from({ length: e.setsMax }, (_, j) =>
@@ -1509,11 +1529,12 @@ function viewExercise(e, i, d, today) {
       <div><div class="text-[10px] label mb-1">Vraies séries</div><div class="flex gap-1.5 flex-wrap">${setPips}</div></div>
       <div class="ml-auto w-[104px]">
         <label for="w-${e.id}" class="text-[10px] label mb-1 block">Charge (kg)</label>
-        <input id="w-${e.id}" data-w="${e.id}" type="number" inputmode="decimal" step="0.5" min="0" class="input sm f-mono" value="${esc(cur)}" placeholder="${last ? esc(last.kg) : '—'}">
+        <input id="w-${e.id}" data-w="${e.id}" type="number" inputmode="decimal" step="0.5" min="0" class="input sm f-mono" value="${esc(cur)}" placeholder="${adv ? esc(String(adv.kg)) : last ? esc(last.kg) : '—'}">
       </div>
     </div>
     ${eff ? (() => { const lr = lastReps(e.id, today); return `<div class="rep-row mt-2"><span class="text-[10px] label">Reps faites</span>${st.s.map((on, j) => on ? `<label class="rep-in"><i>S${j + 1}</i><input data-rep="${e.id}" data-i="${j}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${st.r && st.r[j] ? st.r[j] : ''}" placeholder="${lr && lr[j] ? lr[j] : e.repMin === e.repMax ? e.repMin : e.repMin + '-' + e.repMax}" aria-label="Répétitions de la série ${j + 1}"></label>` : '').join('')}</div>`; })() : ''}
-    ${last ? `<div class="text-[11px] muted mt-2 f-mono">Dernière fois : ${esc(last.kg)} kg (${esc(fromKey(last.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}). Fais un peu mieux.</div>` : ''}
+    ${adv ? `<div class="adv ${adv.kind}">${icon(adv.kind === 'up' ? 'trending-up' : 'target', 'w-4 h-4')}<span class="flex-1 min-w-0">${esc(adv.msg)}</span>${adv.kind === 'up' && String(cur) !== String(adv.kg) ? `<button type="button" class="adv-b" data-a="load-apply" data-ex="${e.id}" data-kg="${adv.kg}">${String(adv.kg).replace('.', ',')} kg</button>` : ''}</div>`
+    : last ? `<div class="text-[11px] muted mt-2 f-mono">Dernière fois : ${esc(last.kg)} kg (${esc(fromKey(last.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}). Fais un peu mieux.</div>` : ''}
   </article>`;
 }
 function viewRules() {
@@ -2671,6 +2692,7 @@ const handlers = {
   'timer-skip': () => stopTimer(),
   'timer-adj': el => timerAdjust(+el.dataset.d || 0),
   'timer-pause': () => timerPause(),
+  'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
   'download-backup': () => {
@@ -8569,7 +8591,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=146';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=147';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
