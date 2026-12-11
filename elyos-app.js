@@ -10500,7 +10500,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=184';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=185';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11195,11 +11195,39 @@ Object.assign(handlers, {
 
 /* GUIDE et GUIDE_PARTS : voir elyos-guide.js */
 
+/* ---------- Fiches lues : une coche par fiche ouverte, bonus quand tout le guide est parcouru ---------- */
+const GUIDE_READ_K = 500;
+function guideRead() { if (!state.guideRead || typeof state.guideRead !== 'object') state.guideRead = {}; return state.guideRead; }
+function guideReadN() { const R = guideRead(); return GUIDE.filter(g => R[g.id]).length; }
+function guideReadDom() {
+  const R = guideRead(), n = guideReadN(), N = GUIDE.length;
+  document.querySelectorAll('.gd-card').forEach(c => c.classList.toggle('gd-read', !!R[c.id.slice(3)]));
+  document.querySelectorAll('.gd-part').forEach(P => { const L = [...P.querySelectorAll('.gd-card')], k = L.filter(c => c.classList.contains('gd-read')).length, e = P.querySelector('.gd-pc');
+    if (e) { e.textContent = `${k}/${L.length}`; e.classList.toggle('done', k === L.length); } });
+  const T = document.getElementById('gd-read-t'), B = document.getElementById('gd-read-b');
+  if (T) { T.innerHTML = guideReadLine(n, N); T.classList.toggle('glow', n >= N); T.classList.toggle('muted', n < N); } if (B) B.style.width = Math.round(100 * n / N) + '%';
+}
+function guideReadLine(n, N) {
+  return n >= N ? `${icon('check', 'w-3.5 h-3.5')}Guide entièrement lu : ${N}/${N} fiches${state.guideReadDone ? ` · +${fmtK(GUIDE_READ_K)} kinahs reçus` : ''}`
+    : `${n}/${N} fiches lues · lis-les toutes pour gagner ${fmtK(GUIDE_READ_K)} kinahs`;
+}
+function guideMark(id) {
+  if (!GUIDE.some(g => g.id === id)) return; const R = guideRead(); if (R[id]) return;
+  R[id] = dk();
+  if (guideReadN() >= GUIDE.length && !state.guideReadDone) {
+    state.guideReadDone = dk(); state.bonus.push({ date: dk(), k: GUIDE_READ_K, x: 0, why: 'Guide entièrement lu' });
+    toast(`${icon('graduation-cap', 'w-4 h-4')}<span>Tu as lu tout le guide ! <b class="kinah">+${fmtK(GUIDE_READ_K)} kinahs</b></span>`);
+  }
+  save(); guideReadDom();
+}
+document.addEventListener('click', e => { const S = e.target && e.target.closest && e.target.closest('.gd-card > summary'); if (!S) return; const c = S.parentElement; if (!c.open) guideMark(c.id.slice(3)); }, true);
+
 function guideText(g) { return norm([g.t, ...(g.p || []), ...(g.x || [])].join(' ')); }
 function viewGuide() {
   const parts = typeof GUIDE_PARTS !== 'undefined' ? GUIDE_PARTS : [{ id: '', t: 'Guide', icon: 'book-open' }];
-  const card = (g, n) => `<details class="sys gd-card" id="gd-${g.id}" data-gd="${esc(guideText(g))}" ${ui.guideOpen === g.id ? 'open' : ''}>
-      <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(g.icon, 'w-4 h-4')}${n}. ${esc(g.t)}</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+  const R = guideRead(), nr = guideReadN();
+  const card = (g, n) => `<details class="sys gd-card${R[g.id] ? ' gd-read' : ''}" id="gd-${g.id}" data-gd="${esc(guideText(g))}" ${ui.guideOpen === g.id ? 'open' : ''}>
+      <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(g.icon, 'w-4 h-4')}${n}. ${esc(g.t)}</span><span class="gd-ok" title="Fiche lue" aria-label="Fiche lue">${icon('check', 'w-3.5 h-3.5')}</span><span class="chev muted">${icon('chevron-down')}</span></summary>
       <div class="mt-3 flex flex-col gap-2 text-[15px] leading-relaxed">${g.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>
       ${(g.x || []).length ? `<details class="gd-more mt-3"><summary class="text-[12px] glow">${icon('plus', 'w-3.5 h-3.5')} Pour aller plus loin (détails et chiffres exacts)</summary>
         <div class="mt-2 flex flex-col gap-2 text-[13.5px] leading-relaxed muted">${g.x.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>` : ''}
@@ -11212,6 +11240,8 @@ function viewGuide() {
     </div>
     <div class="sys umbra"><div class="sys-title u mb-1">${icon('graduation-cap', 'w-4 h-4')}Le guide complet d’Elyos</div>
       <p class="text-sm">Tout ce que l’appli propose, expliqué simplement : le sport, la nourriture, les aides, ton héros, l’histoire, les combats et le monde ouvert. Commence par « Commencer », puis lis ce qui t’intéresse. Une question qui n’est pas ici ? Demande à Daminu.</p>
+      <div class="gd-prog mt-3"><div class="text-[12px] flex items-center gap-1${nr >= GUIDE.length ? ' glow' : ' muted'}" id="gd-read-t">${guideReadLine(nr, GUIDE.length)}</div>
+        <div class="gd-bar mt-1"><i id="gd-read-b" style="width:${Math.round(100 * nr / GUIDE.length)}%"></i></div></div>
       <label for="guide-q" class="sr-only">Chercher dans le guide</label>
       <input id="guide-q" type="search" autocomplete="off" class="w-full mt-3" placeholder="Chercher : protéines, pause, arène, Monarque…" value="${esc(ui.guideQ || '')}">
       <p id="guide-count" class="text-[11px] muted mt-1"></p>
@@ -11221,7 +11251,7 @@ function viewGuide() {
         <button type="button" class="btn sm ghost" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button>
         <button type="button" class="btn sm ghost" data-a="tour-start">${icon('play', 'w-3.5 h-3.5')}Visite guidée</button></div></div>
     ${parts.map(P => { const L = GUIDE.filter(g => (g.part || '') === P.id); if (!L.length) return '';
-      return `<div class="gd-part" id="gdp-${P.id}"><div class="label mt-2 mb-2 flex items-center gap-1.5">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}</div><div class="flex flex-col gap-3">${L.map(g => card(g, ++n)).join('')}</div></div>`; }).join('')}
+      return `<div class="gd-part" id="gdp-${P.id}"><div class="label mt-2 mb-2 flex items-center gap-1.5">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}<span class="gd-pc${L.every(g => R[g.id]) ? ' done' : ''}">${L.filter(g => R[g.id]).length}/${L.length}</span></div><div class="flex flex-col gap-3">${L.map(g => card(g, ++n)).join('')}</div></div>`; }).join('')}
     <p id="guide-none" class="text-sm muted" hidden>Rien trouvé. Essaie un autre mot, ou demande à Daminu.</p>
   </section>`;
 }
@@ -11291,6 +11321,7 @@ Object.assign(handlers, {
     const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
     save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
   'quiz-guide': el => { closeOverlay(); ui.guide = true; ui.guideOpen = el.dataset.g; ui.guideQ = ''; render(); guideFilter('');
+    guideMark(el.dataset.g);
     setTimeout(() => { const e = document.getElementById('gd-' + el.dataset.g); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } }, 30); }
 });
 
