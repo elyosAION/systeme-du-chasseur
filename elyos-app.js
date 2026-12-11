@@ -2083,6 +2083,7 @@ function viewNutrition() {
       }).join('') : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
     ${viewFoodWeek()}
+    ${viewShop()}
   </section>`;
 }
 
@@ -3159,6 +3160,8 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'seslog') ui.openSesLog = t.open;
   if (t.dataset.det === 'goals') ui.openGoals = t.open;
   if (t.dataset.det === 'plog') ui.openPlog = t.open;
+  if (t.dataset.det === 'shop') ui.openShop = t.open;
+  if (/^shopd\d$/.test(t.dataset.det || '')) ui['openShopD' + t.dataset.det.slice(5)] = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
 
@@ -5520,6 +5523,253 @@ function viewSoftSettings() {
 
 /* ---------- Bibliothèque d'exercices : 7 par groupe musculaire ---------- */
 function LX(name, sets, reps, rest, note, stat) { return { name, sets, reps, rest, note }; }
+/* ==========================================================================
+   Préparation des courses : menus de la semaine → grammages calculés pour les macros → liste de courses
+   ========================================================================== */
+const SHOP_MEALS = [['matin', 'Matin'], ['midi', 'Midi'], ['soir', 'Soir'], ['coll', 'Collation']];
+const SHOP_DAYS = ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'];
+const SHOP_SPANS = [[1, '1 semaine', 7], [2, '2 semaines', 14], [3, '3 semaines', 21], [4, '1 mois', 30]];
+const SHOP_GRP = [['prot', 'Viandes, poissons, œufs'], ['lait', 'Produits laitiers'], ['fec', 'Féculents et pain'], ['leg', 'Légumes'], ['fruit', 'Fruits'], ['gras', 'Matières grasses et oléagineux'], ['sucre', 'Sucré'], ['supp', 'Compléments'], ['perso', 'Mes aliments']];
+/* aliments notés cuits : quantité à acheter crue ou sèche */
+const SHOP_COOKED = { riz_cuit: [0.37, 'sec'], pates_cuites: [0.42, 'sèches'], semoule: [0.37, 'sèche'], quinoa: [0.36, 'sec'], lentilles: [0.4, 'sèches'], poulet: [1.33, 'cru'], dinde: [1.33, 'crue'], pdt: [1, ''], patate_douce: [1, ''] };
+function shopSt() {
+  const S = state.shop || (state.shop = {});
+  S.menus = S.menus || {}; S.grid = S.grid || {}; S.have = S.have || {}; S.got = S.got || {};
+  for (const [m] of SHOP_MEALS) { S.menus[m] = S.menus[m] || []; S.grid[m] = S.grid[m] || [0, 0, 0, 0, 0, 0, 0]; }
+  S.span = S.span || 1;
+  return S;
+}
+function shopG0(f) {
+  if (f.u) return f.u;
+  return { prot: 150, fec: 150, lait: 200, leg: 200, fruit: 150, gras: 20, sucre: 20, supp: 5, perso: 100 }[f.grp] || 100;
+}
+function shopFood(it) { return it.fid ? getFood(it.fid) : null; }
+function shopMissing() {
+  const S = shopSt(), out = [];
+  for (const [m, ml] of SHOP_MEALS) S.menus[m].forEach((mn, i) => { for (const it of mn.items) if (!shopFood(it)) out.push({ m, ml, menu: i, it }); });
+  return out;
+}
+/* les repas d'un jour (0 = lundi) : aliments des menus choisis */
+function shopDayItems(pos) {
+  const S = shopSt(), out = [];
+  for (const [m, ml] of SHOP_MEALS) {
+    const L = S.menus[m]; if (!L.length) continue;
+    const v = S.grid[m][pos]; if (v == null || v < 0 || !L[v % L.length]) continue;
+    const idx = v % L.length;
+    for (const it of L[idx].items) { const f = shopFood(it); if (f) out.push({ m, ml, menu: idx, it, f }); }
+  }
+  return out;
+}
+function shopAim(tg, key) {
+  const b = bounds(tg, key);
+  if (b.mode === 'min') return b.lo * 1.04;
+  if (b.mode === 'max') return b.t * 0.95;
+  return isFinite(b.hi) && b.lo != null ? (b.lo + b.hi) / 2 : b.t;
+}
+/* grammages : moindres carrés bornés. Chaque macro vise l'intérieur de sa zone (tolérances comprises), avec une légère attirance vers le centre */
+function shopSolve(items, tg) {
+  const keys = [['p', 'p', 1.3], ['c', 'c', 1], ['f', 'f', 1], ['k', 'kcal', 1.6]];
+  const Z = keys.map(([, k]) => { const b = bounds(tg, k), aim = Math.max(1, shopAim(tg, k));
+    let lo = b.lo == null ? 0 : b.lo, hi = isFinite(b.hi) ? b.hi : (b.lo || aim) * 1.25;
+    const m = (hi - lo) * 0.2; return { aim, lo: lo + m, hi: Math.max(lo + m, hi - m) }; });
+  const W = keys.map(([, , w], j) => w / (Z[j].aim * Z[j].aim));
+  const n = items.length, g = new Array(n), auto = [], base = keys.map(() => 0);
+  items.forEach((x, i) => {
+    const f = x.f, empty = !(f.k || f.p || f.c || f.f);
+    if (x.it.g > 0 || empty) { g[i] = x.it.g > 0 ? +x.it.g : shopG0(f); keys.forEach(([a], j) => base[j] += (f[a] || 0) / 100 * g[i]); }
+    else { g[i] = shopG0(f); auto.push(i); }
+  });
+  const AA = {}; auto.forEach(i => AA[i] = keys.map(([a]) => (items[i].f[a] || 0) / 100));
+  const lo = i => shopG0(items[i].f) * 0.3, hi = i => shopG0(items[i].f) * (items[i].f.grp === 'gras' || items[i].f.grp === 'sucre' ? 3 : 4);
+  const lam = 0.0008, pull = 0.12, cur = () => keys.map((_, j) => base[j] + auto.reduce((s, q) => s + AA[q][j] * g[q], 0));
+  for (let outer = 0; outer < 60; outer++) {
+    const C = cur(), T = keys.map((_, j) => clamp(C[j], Z[j].lo, Z[j].hi));
+    for (let it = 0; it < 8; it++) for (const i of auto) {
+      const a = AA[i], g0 = shopG0(items[i].f), L = lam / (g0 * g0);
+      let num = L * g0, den = L;
+      for (let j = 0; j < keys.length; j++) {
+        let rest = base[j]; for (const q of auto) if (q !== i) rest += AA[q][j] * g[q];
+        const w = W[j], tgt = (T[j] + pull * Z[j].aim) / (1 + pull);
+        num += w * (1 + pull) * a[j] * (tgt - rest); den += w * (1 + pull) * a[j] * a[j];
+      }
+      g[i] = clamp(num / den, lo(i), hi(i));
+    }
+  }
+  /* arrondis : unités entières pour les gros aliments à l'unité, sinon 5 g */
+  for (const i of auto) { const f = items[i].f; g[i] = f.u >= 50 ? Math.max(1, Math.round(g[i] / f.u)) * f.u : Math.max(5, Math.round(g[i] / 5) * 5); }
+  /* après l'arrondi : petits pas de 5 g pour rentrer dans toutes les zones */
+  const R = keys.map(([, k]) => { const b = bounds(tg, k); return { lo: b.lo == null ? -Infinity : b.lo, hi: b.hi, aim: Math.max(1, shopAim(tg, k)) }; });
+  const score = () => { const C = cur(); return C.reduce((s, v, j) => s + (Math.max(0, R[j].lo - v) + Math.max(0, v - R[j].hi)) / R[j].aim * 10 + (Math.max(0, Z[j].lo - v) + Math.max(0, v - Z[j].hi)) / R[j].aim + Math.abs(v - R[j].aim) / R[j].aim * 0.01, 0); };
+  const steps = auto.filter(i => !(items[i].f.u >= 50));
+  for (let k = 0; k < 60; k++) {
+    let best = score(), mv = null;
+    for (const i of steps) for (const d of [5, -5]) { const v = g[i] + d; if (v < Math.max(5, lo(i) * 0.5) || v > hi(i) * 1.2) continue; g[i] = v; const sc = score(); g[i] -= d; if (sc < best - 1e-9) { best = sc; mv = [i, d]; } }
+    if (!mv) break; g[mv[0]] += mv[1];
+  }
+  return g;
+}
+function shopPlan() {
+  const tg = snapTargets(), days = [];
+  for (let pos = 0; pos < 7; pos++) {
+    const items = shopDayItems(pos), g = items.length ? shopSolve(items, tg) : [], tot = { kcal: 0, p: 0, c: 0, f: 0 };
+    items.forEach((x, i) => { x.g = g[i]; const r = g[i] / 100; tot.kcal += x.f.k * r; tot.p += x.f.p * r; tot.c += x.f.c * r; tot.f += x.f.f * r; });
+    const met = {}; for (const k of MACRO_KEYS) { const b = bounds(tg, k); met[k] = tot[k] >= (b.lo ?? -Infinity) - 1e-6 && tot[k] <= b.hi + 1e-6 ? 0 : tot[k] < (b.lo ?? 0) ? -1 : 1; }
+    days.push({ pos, items, tot, met, ok: items.length && MACRO_KEYS.every(k => !met[k]) });
+  }
+  return { tg, days };
+}
+function shopHint(met) {
+  const t = [];
+  if (met.p < 0) t.push('ajoute une source de protéines (poulet, skyr, whey, œufs…)');
+  if (met.c < 0) t.push('ajoute un féculent ou un fruit');
+  if (met.f < 0) t.push('ajoute une matière grasse (huile, amandes, avocat)');
+  if (met.p > 0 || met.c > 0 || met.f > 0 || met.kcal > 0) t.push('fixe une quantité plus petite ou retire un aliment très calorique');
+  else if (met.kcal < 0 && !t.length) t.push('ajoute un aliment plus énergétique');
+  return t.join(' ; ');
+}
+function shopNeeds(P, nDays) {
+  const S = shopSt(), need = {};
+  for (let d = 0; d < nDays; d++) for (const x of P.days[d % 7].items) need[x.f.id] = (need[x.f.id] || 0) + x.g;
+  return Object.entries(need).map(([fid, g]) => { const f = getFood(fid), h = S.have[fid]; let left = g;
+    if (h === true) left = 0; else if (h > 0) left = Math.max(0, g - h);
+    return { f, g, left, have: h }; }).filter(x => x.f);
+}
+function shopQty(f, g) {
+  if (g <= 0) return '0';
+  const up = x => Math.ceil(x / 10) * 10;
+  if (f.u >= 50 && f.un) { const n = Math.ceil(g / f.u - 0.05); return `${n} ${f.un}${n > 1 && !/[s.]$/.test(f.un) ? 's' : ''}`; }
+  if (/^lait/i.test(f.name)) return `${(Math.ceil(g / 100) / 10).toLocaleString('fr-FR')} L`;
+  if (f.u && f.un && f.grp === 'supp') { const n = Math.ceil(g / f.u); return `${up(g)} g (${n} ${f.un}${n > 1 ? 's' : ''})`; }
+  return g >= 1000 ? `${(Math.ceil(g / 100) / 10).toLocaleString('fr-FR')} kg` : `${up(g)} g`;
+}
+function shopCookedTxt(f, g) { const c = SHOP_COOKED[f.id]; if (!c || c[0] === 1) return ''; return `≈ ${shopQty({ name: '' }, g * c[0])} ${c[1]} à l’achat`; }
+function shopText(P) {
+  const S = shopSt(), sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0], L = shopNeeds(P, sp[2]).filter(x => x.left > 0);
+  const lines = [`Liste de courses — ${sp[1]} (${sp[2]} jours, à partir d’un lundi)`, ''];
+  for (const [gk, gl] of SHOP_GRP) { const G = L.filter(x => (SHOP_GRP.some(z => z[0] === x.f.grp) ? x.f.grp : 'perso') === gk); if (!G.length) continue;
+    lines.push(gl.toUpperCase()); for (const x of G) { const ck = shopCookedTxt(x.f, x.left); lines.push(`☐ ${x.f.name} : ${shopQty(x.f, x.left)}${ck ? ` (${ck})` : ''}`); } lines.push(''); }
+  const had = shopNeeds(P, sp[2]).filter(x => x.have); if (had.length) lines.push('Déjà à la maison : ' + had.map(x => x.f.name + (x.have === true ? '' : ` (${x.have} g)`)).join(', '));
+  return lines.join('\n').trim() + '\n';
+}
+function shopExample() {
+  const S = shopSt(), M = (items) => ({ id: gid('mn'), items: items.map(([fid, g]) => ({ id: gid('it'), fid, g: g || null })) });
+  S.menus.matin = [M([['avoine'], ['fb0'], ['banane'], ['creatine', 5]]), M([['pain_complet'], ['oeuf'], ['skyr'], ['kiwi'], ['creatine', 5]])];
+  S.menus.midi = [M([['poulet'], ['riz_cuit'], ['legumes'], ['huile_olive']]), M([['saumon'], ['pates_cuites'], ['brocoli']])];
+  S.menus.soir = [M([['steak5'], ['pdt'], ['haricots_verts'], ['huile_olive']]), M([['dinde'], ['quinoa'], ['legumes'], ['emmental']])];
+  S.menus.coll = [M([['skyr'], ['amandes'], ['pomme']])];
+  for (const [m] of SHOP_MEALS) S.grid[m] = [0, 1, 0, 1, 0, 1, 0];
+  S.grid.coll = [0, 0, 0, 0, 0, 0, 0];
+}
+function shopResults() {
+  const q = norm((ui.shopQ || '').trim()); if (!q) return '';
+  const L = foodList().filter(f => norm(f.name).includes(q)).slice(0, 6);
+  return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span></span>${icon('plus', 'w-4 h-4')}</button>`).join('')
+    + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
+}
+function viewShop() {
+  const S = shopSt(), meal = ui.shopMeal || 'matin', menus = S.menus[meal], miss = shopMissing(), empty = SHOP_MEALS.every(([m]) => !S.menus[m].length);
+  const P = shopPlan(), r0_ = x => Math.round(x).toLocaleString('fr-FR'), tg = P.tg;
+  const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
+  const editor = `
+    <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
+    <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${ui.shopTo === i ? 'on' : ''}">
+      <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEF'[i]}${ui.shopTo === i ? ' <span class="text-[10px] glow">· ajout ici</span>' : ''}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
+      ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 truncate ${f ? '' : 'miss'}">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>
+        <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes"><span class="text-[10px] muted">g</span>
+        <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : choisis ce menu puis cherche un aliment ci-dessous.</p>'}
+    </div>`).join('')}</div>
+    <button type="button" class="btn sm ghost mt-2" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>
+    ${menus.length ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEF'[Math.min(ui.shopTo || 0, menus.length - 1)]} : poulet, riz, skyr…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
+    <p class="text-[11px] muted mt-1.5">Laisse « auto » : le Système calcule la quantité. Une quantité saisie est fixe (ex. 5 g de créatine).</p>`;
+  const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
+    ${miss.map(x => `<div class="shop-miss"><div class="font-semibold">${esc(x.it.name)} <span class="muted font-normal">· ${x.ml}, menu ${'ABCDEF'[x.menu]}</span></div>
+      <div class="shop-mg mt-1">${[['k', 'kcal'], ['p', 'Prot.'], ['c', 'Gluc.'], ['f', 'Lip.'], ['u', 'g/unité']].map(([k, l]) => `<label class="min-w-0"><span class="text-[9.5px] label block">${l}</span><input id="sm-${k}-${x.it.id}" type="number" inputmode="decimal" min="0" class="input sm f-mono" ${k === 'u' ? 'placeholder="—"' : ''}></label>`).join('')}</div>
+      <button type="button" class="btn sm mt-1.5" data-a="shop-macros" data-it="${x.it.id}">${icon('check', 'w-3.5 h-3.5')}Enregistrer</button></div>`).join('')}</div></div>` : '';
+  const grid = `<div class="shop-grid"><span></span>${SHOP_DAYS.map(d => `<b>${d}</b>`).join('')}
+    ${SHOP_MEALS.filter(([m]) => S.menus[m].length).map(([m, l]) => `<i>${l}</i>${SHOP_DAYS.map((d, p) => { const v = S.grid[m][p], n = S.menus[m].length; return `<button type="button" class="${v < 0 ? 'off' : ''}" data-a="shop-cell" data-m="${m}" data-p="${p}">${v < 0 ? '—' : 'ABCDEF'[v % n]}</button>`; }).join('')}`).join('')}</div>
+    <p class="text-[11px] muted mt-1">Touche une case pour changer de menu ou sauter le repas (—).</p>`;
+  const days = P.days.map((D, p) => { const col = !D.items.length ? '#5c606c' : D.ok ? '#4ade80' : '#f59e0b';
+    return `<details class="card" style="padding:7px 10px" data-det="shopd${p}" ${ui['openShopD' + p] ? 'open' : ''}><summary class="flex items-center gap-2" style="list-style:none;cursor:pointer">
+      <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span><span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.items.length ? `${r0_(D.tot.kcal)} kcal · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
+      <span class="shrink-0" style="color:${col}">${D.items.length ? icon(D.ok ? 'check' : 'info', 'w-4 h-4') : ''}</span></summary>
+      ${D.items.length ? `<div class="mt-1.5 flex flex-col gap-0.5">${SHOP_MEALS.map(([m, l]) => { const X = D.items.filter(x => x.m === m); return X.length ? `<div class="text-[10px] label mt-1">${l} · menu ${'ABCDEF'[X[0].menu]}</div>${X.map(x => `<div class="flex justify-between gap-2 text-xs"><span class="min-w-0 truncate">${esc(x.f.name)}</span><span class="f-mono shrink-0">${x.f.u >= 50 && x.f.un ? `${x.g / x.f.u} ${esc(x.f.un)} · ` : ''}${x.g} g${x.it.g > 0 ? ' 📌' : ''}</span></div>`).join('')}` : ''; }).join('')}
+        ${D.ok ? '' : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Objectifs pas tous atteints${['kcal', 'p', 'c', 'f'].filter(k => D.met[k]).map(k => ` · ${({ kcal: 'kcal', p: 'protéines', c: 'glucides', f: 'lipides' })[k]} ${D.met[k] < 0 ? 'trop bas' : 'trop haut'}`).join('')}. Conseil : ${shopHint(D.met)}.</p>`}</div>` : ''}
+    </details>`; }).join('');
+  const needAll = shopNeeds(P, sp[2]);
+  const haveStep = `<div class="label mt-4 mb-1.5">4 · Qu’as-tu déjà à la maison ?</div>
+    <p class="text-[11px] muted mb-1.5">Coche ce qu’il te reste. Sans quantité, l’aliment est retiré de la liste ; avec une quantité, elle est déduite.</p>
+    <div class="flex flex-col gap-1">${needAll.map(x => `<label class="shop-have"><input type="checkbox" data-shhave="${x.f.id}" ${x.have ? 'checked' : ''}><span class="flex-1 min-w-0 truncate">${esc(x.f.name)}</span>${x.have ? `<input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:76px" data-shhq="${x.f.id}" value="${x.have === true ? '' : x.have}" placeholder="assez"><span class="text-[10px] muted">g</span>` : `<span class="text-[10px] muted f-mono">besoin ${shopQty(x.f, x.g)}</span>`}</label>`).join('')}</div>`;
+  const L = needAll.filter(x => x.left > 0);
+  const list = ui.shopShow ? `<div class="shop-list mt-3"><div class="flex items-center justify-between gap-2"><div class="sys-title mb-1">${icon('shopping-cart', 'w-4 h-4')}Liste · ${sp[1]}</div><span class="text-[11px] muted f-mono">${L.length} article${L.length > 1 ? 's' : ''}</span></div>
+    ${SHOP_GRP.map(([gk, gl]) => { const G = L.filter(x => (SHOP_GRP.some(z => z[0] === x.f.grp) ? x.f.grp : 'perso') === gk); return G.length ? `<div class="text-[10px] label mt-2.5 mb-1">${gl}</div>${G.map(x => { const ck = shopCookedTxt(x.f, x.left), got = S.got[x.f.id]; return `<button type="button" class="shop-li ${got ? 'got' : ''}" data-a="shop-got" data-f="${x.f.id}"><span class="shop-box">${got ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left">${esc(x.f.name)}${ck ? `<i>${esc(ck)}</i>` : ''}</span><b class="f-mono">${shopQty(x.f, x.left)}</b></button>`; }).join('')}` : ''; }).join('')}
+    ${!L.length ? '<p class="text-sm muted mt-2">Rien à acheter : tu as déjà tout.</p>' : ''}
+    <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn sm" data-a="shop-share">${icon('share-2', 'w-3.5 h-3.5')}Partager / copier</button><button type="button" class="btn sm ghost" data-a="shop-dl">${icon('download', 'w-3.5 h-3.5')}Télécharger (.txt)</button>${Object.keys(S.got).length ? `<button type="button" class="btn sm ghost" data-a="shop-got-clear">Tout décocher</button>` : ''}</div></div>` : '';
+  return `<details class="sys" data-det="shop" ${ui.openShop ? 'open' : ''}>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('shopping-cart', 'w-4 h-4')}Préparer mes courses</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <div class="mt-3">
+      <p class="text-xs muted">Dis ce que tu veux manger le matin, le midi et le soir. Le Système calcule les grammes pour atteindre tes objectifs (${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g) puis rédige la liste de courses.</p>
+      ${empty ? `<button type="button" class="btn sm mt-2" data-a="shop-example">${icon('sparkles', 'w-3.5 h-3.5')}Partir d’un exemple</button>` : ''}
+      <div class="label mt-3 mb-1.5">1 · Mes repas</div>${editor}${missBox}
+      ${empty ? '' : `<div class="label mt-4 mb-1.5">2 · Ma semaine</div>${grid}
+      <div class="label mt-4 mb-1.5">3 · Grammages calculés</div><div class="flex flex-col gap-1">${days}</div>
+      ${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}
+      <div class="label mt-4 mb-1.5">Durée des courses</div>
+      <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
+      ${haveStep}
+      <button type="button" class="btn w-full mt-3" data-a="shop-gen">${icon('shopping-cart', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour la liste' : 'Rédiger la liste de courses'}</button>
+      ${list}`}
+    </div>
+  </details>`;
+}
+function shopRedraw() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
+Object.assign(handlers, {
+  'shop-example': () => { shopExample(); ui.shopMeal = 'matin'; ui.shopTo = 0; save(); shopRedraw(); },
+  'shop-meal': el => { ui.shopMeal = el.dataset.m; ui.shopTo = 0; ui.shopQ = ''; shopRedraw(); },
+  'shop-to': el => { ui.shopTo = +el.dataset.i; shopRedraw(); },
+  'shop-menu-add': () => { const S = shopSt(), m = ui.shopMeal || 'matin'; S.menus[m].push({ id: gid('mn'), items: [] }); ui.shopTo = S.menus[m].length - 1;
+    if (S.menus[m].length > 1) S.grid[m] = S.grid[m].map((v, p) => v < 0 ? v : p % S.menus[m].length); save(); shopRedraw(); },
+  'shop-menu-del': el => { const S = shopSt(), m = ui.shopMeal || 'matin', i = +el.dataset.i; S.menus[m].splice(i, 1); const n = S.menus[m].length;
+    S.grid[m] = S.grid[m].map(v => v < 0 || !n ? v : v === i ? 0 : v > i ? v - 1 : v); ui.shopTo = 0; save(); shopRedraw(); },
+  'shop-add': el => { const m = ui.shopMeal || 'matin', mn = shopFindMenu(m, ui.shopTo || 0); if (!mn) return; const f = getFood(el.dataset.f);
+    mn.items.push({ id: gid('it'), fid: f.id, g: f.grp === 'supp' && f.u ? f.u : null }); ui.shopQ = ''; save(); shopRedraw(); },
+  'shop-add-new': () => { const m = ui.shopMeal || 'matin', mn = shopFindMenu(m, ui.shopTo || 0), name = (ui.shopQ || '').trim(); if (!mn || !name) return;
+    mn.items.push({ id: gid('it'), fid: null, name, g: null }); ui.shopQ = ''; save(); shopRedraw(); },
+  'shop-item-del': el => { const mn = shopFindMenu(ui.shopMeal || 'matin', +el.dataset.i); if (!mn) return; mn.items = mn.items.filter(x => x.id !== el.dataset.it); save(); shopRedraw(); },
+  'shop-cell': el => { const S = shopSt(), m = el.dataset.m, p = +el.dataset.p, n = S.menus[m].length, v = S.grid[m][p]; S.grid[m][p] = v < 0 ? 0 : (v % n) + 1 >= n ? -1 : (v % n) + 1; save(); shopRedraw(); },
+  'shop-macros': el => {
+    const id = el.dataset.it, v = k => { const x = numIn(`sm-${k}-${id}`); return isFinite(x) && x >= 0 ? x : NaN; };
+    const m = { k: v('k'), p: v('p'), c: v('c'), f: v('f') }, u = v('u');
+    if (['p', 'c', 'f'].some(k => !isFinite(m[k]))) { toast(`${icon('info', 'w-4 h-4')}<span>Renseigne au moins protéines, glucides et lipides (pour 100 g).</span>`, 'redt'); return; }
+    if (!isFinite(m.k)) m.k = Math.round(4 * m.p + 4 * m.c + 9 * m.f);
+    let it = null; for (const [ml] of SHOP_MEALS) for (const mn of shopSt().menus[ml]) for (const x of mn.items) if (x.id === id) it = x; if (!it) return;
+    const food = { id: gid('f'), name: it.name, k: m.k, p: m.p, c: m.c, f: m.f, grp: 'perso' }; if (u > 0) { food.u = u; food.un = 'unité'; }
+    state.foods.push(food);
+    for (const [ml] of SHOP_MEALS) for (const mn of shopSt().menus[ml]) for (const x of mn.items) if (!x.fid && norm(x.name) === norm(it.name)) { x.fid = food.id; delete x.name; }
+    save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(food.name)} ajouté à ta base d’aliments.</span>`);
+  },
+  'shop-span': el => { shopSt().span = +el.dataset.n; save(); shopRedraw(); },
+  'shop-gen': () => { const miss = shopMissing(); ui.shopShow = true; shopRedraw(); const b = document.querySelector('.shop-list'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (miss.length) toast(`${icon('info', 'w-4 h-4')}<span>${miss.length} aliment${miss.length > 1 ? 's' : ''} sans macros ne ${miss.length > 1 ? 'sont' : 'est'} pas dans la liste.</span>`, 'redt'); },
+  'shop-got': el => { const S = shopSt(), f = el.dataset.f; if (S.got[f]) delete S.got[f]; else S.got[f] = 1; save(); shopRedraw(); },
+  'shop-got-clear': () => { shopSt().got = {}; save(); shopRedraw(); },
+  'shop-share': async () => { const t = shopText(shopPlan());
+    try { if (navigator.share) { await navigator.share({ title: 'Liste de courses', text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Liste copiée : colle-la dans tes notes ou un message.</span>`); }
+    catch (e) { toast(downloadText(`courses-${dk()}.txt`, t, 'text/plain;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>Liste téléchargée.</span>` : 'Impossible de copier sur cet appareil.'); } },
+  'shop-dl': () => { toast(downloadText(`courses-${dk()}.txt`, shopText(shopPlan()), 'text/plain;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>Liste téléchargée.</span>` : 'Téléchargement impossible sur cet appareil.'); },
+  'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
+    act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
+    toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${D.items.length} aliments ajoutés au journal du jour.</span>`); }
+});
+document.addEventListener('input', ev => { const t = ev.target; if (t.id === 'shop-q') { ui.shopQ = t.value; const b = document.getElementById('shop-res'); if (b) { b.innerHTML = shopResults(); refreshIcons(); } } });
+document.addEventListener('change', ev => {
+  const t = ev.target, D = t.dataset; if (!D) return;
+  if (D.shg) { const [m, i, id] = D.shg.split('|'), mn = shopFindMenu(m, +i), it = mn && mn.items.find(x => x.id === id); if (!it) return; const v = parseFloat(String(t.value).replace(',', '.')); it.g = v > 0 ? v : null; save(); shopRedraw(); }
+  else if (D.shhave) { const S = shopSt(); if (t.checked) S.have[D.shhave] = true; else delete S.have[D.shhave]; save(); shopRedraw(); }
+  else if (D.shhq) { const S = shopSt(), v = parseFloat(String(t.value).replace(',', '.')); S.have[D.shhq] = v > 0 ? v : true; save(); shopRedraw(); }
+});
+
 /* ==========================================================================
    Base d'exercices notés par muscle (1 à 10 : efficacité estimée pour ce muscle,
    d'après la biomécanique et les mesures EMG publiées : ce sont des repères, pas des vérités absolues)
@@ -9526,7 +9776,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=164';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=165';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

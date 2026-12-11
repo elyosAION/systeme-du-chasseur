@@ -751,6 +751,23 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .rest-w{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.45;color:#ffcf9a;border:1px solid rgba(255,184,107,.45);background:rgba(255,184,107,.07);padding:8px 10px}
 .rest-w>svg,.rest-ok>svg{flex:none;margin-top:2px}.rest-w.big{font-size:13px}.rest-w .chip{margin-top:2px}
 .rest-ok{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#9ffcff}
+
+.shop-mn{border:1px solid #24242c;background:#121216;padding:8px 10px}.shop-mn.on{border-color:rgba(0,240,255,.45)}
+.shop-it{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid #1d1d24;margin-top:4px}
+.shop-it .miss{color:#ffb86b}
+.shop-miss{border-top:1px solid rgba(255,184,107,.25);margin-top:8px;padding-top:6px;color:var(--text)}
+.shop-grid{display:grid;grid-template-columns:62px repeat(7,1fr);gap:3px;align-items:center}
+.shop-grid b{font-size:11px;text-align:center;color:var(--muted)}.shop-grid i{font-style:normal;font-size:11px;color:var(--muted)}
+.shop-grid button{height:30px;border:1px solid rgba(0,240,255,.4);background:rgba(0,240,255,.07);color:#bffaff;font-weight:700;font-size:12px}
+.shop-grid button.off{border-color:#2a2a35;background:#131317;color:#5c606c}
+.shop-have{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid #1d1d24}
+.shop-have input[type=checkbox]{width:18px;height:18px;accent-color:#00f0ff;flex:none}
+.shop-list{border:1px solid rgba(0,240,255,.35);background:#0f1014;padding:10px 12px}
+.shop-li{display:flex;align-items:center;gap:10px;width:100%;padding:6px 0;border-top:1px solid #1d1d24;font-size:13.5px}
+.shop-li i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}.shop-li b{font-size:12.5px;white-space:nowrap}
+.shop-box{width:18px;height:18px;border:1px solid #4a4a5a;display:grid;place-items:center;flex:none;color:#0b0b0e}
+.shop-li.got{opacity:.45}.shop-li.got span:not(.shop-box){text-decoration:line-through}.shop-li.got .shop-box{background:var(--neon);border-color:var(--neon)}
+.shop-mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.shop-mg .input{padding-left:6px;padding-right:4px}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -771,8 +788,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=164"></script>
-<script src="elyos-app.js?v=164"></script>
+<script src="elyos-data.js?v=165"></script>
+<script src="elyos-app.js?v=165"></script>
 
 </body>
 </html>
