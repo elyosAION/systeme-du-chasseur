@@ -11189,6 +11189,9 @@ const TROPHIES = [
   { id: 'dis_n200', cat: 'Discipline', name: 'Alchimiste accompli', desc: '200 jours de macros 4/4.', test: c => (c.nutrition || 0) >= 200, prog: c => [c.nutrition || 0, 200], bonus: { xp: 5, kin: 5 } },
   { id: 'dis_w1', cat: 'Discipline', name: 'Semaine parfaite', desc: 'Réussir toutes les quêtes d’une semaine, du lundi au dimanche.', test: c => (c.perfectWeeks || 0) >= 1, prog: c => [c.perfectWeeks || 0, 1], bonus: { xp: 2, kin: 2 } },
   { id: 'dis_w4', cat: 'Discipline', name: 'Mois sans faille', desc: 'Réussir 4 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 4, prog: c => [c.perfectWeeks || 0, 4], bonus: { xp: 4, rar: 2 } },
+  { id: 'dis_e3', cat: 'Discipline', name: 'Chair d’élite', desc: '3 Repas d’élite d’affilée (densité protéique ≥ 8 g / 100 kcal).', test: c => (c.eliteBest || 0) >= 3, prog: c => [c.eliteBest || 0, 3], bonus: { kin: 1 } },
+  { id: 'dis_e7', cat: 'Discipline', name: 'Série d’élite', desc: '7 Repas d’élite d’affilée.', test: c => (c.eliteBest || 0) >= 7, prog: c => [c.eliteBest || 0, 7], bonus: { kin: 2, xp: 1 } },
+  { id: 'dis_e30', cat: 'Discipline', name: 'Forge protéique', desc: '30 jours de Repas d’élite au total.', test: c => (c.eliteDays || 0) >= 30, prog: c => [c.eliteDays || 0, 30], bonus: { xp: 3, kin: 2 } },
   { id: 'dis_w12', cat: 'Discipline', name: 'Saison immaculée', desc: 'Réussir 12 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 12, prog: c => [c.perfectWeeks || 0, 12], bonus: { xp: 8, kin: 8, crit: 2 } }
 ];
 

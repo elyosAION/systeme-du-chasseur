@@ -2157,6 +2157,32 @@ function foodWeek(off = 0) {
   for (const d of days) for (const x of MACRO_KEYS) { sum[x] += d.eat[x]; const b = bounds(d.tg, x); tgt[x] += b.t; lo[x] += b.lo === null ? 0 : b.lo; hi[x] += b.hi; }
   return { mon, days, full, sum, lo, hi, tgt, n: days.filter(d => d.logged).length };
 }
+/* Graphique : densité protéique jour par jour, ligne des 8 g du Repas d'élite */
+function viewProtWeek(W) {
+  const today = dk(), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  const D = W.days.map(d => { const r = d.eat.kcal > 0 ? d.eat.p / d.eat.kcal * 100 : null; return { k: d.k, r, el: d.logged && eliteOk(d.k), g: protGrade(r) }; });
+  const top = Math.max(14, ...D.map(d => d.r || 0)), H = 92, line = H - ELITE_RATIO / top * H;
+  const vals = D.filter(d => d.r != null), avg = vals.length ? vals.reduce((a, d) => a + d.r, 0) / vals.length : null, nEl = D.filter(d => d.el).length;
+  const bars = D.map(d => { const h = d.r == null ? 0 : Math.max(3, d.r / top * H), lab = fromKey(d.k).toLocaleDateString('fr-FR', { weekday: 'narrow' });
+    return `<div class="pw-c${d.k === today ? ' now' : ''}"><span class="pw-v">${d.r == null ? '' : r1(d.r)}</span><div class="pw-t" style="height:${H}px">${d.r == null ? '' : `<i class="${d.g[0]}${d.el ? ' el' : ''}" style="height:${h.toFixed(1)}px"></i>`}</div><span class="pw-d">${lab}${d.el ? '★' : ''}</span></div>`; }).join('');
+  return `<div class="label mt-4 mb-1">Densité protéique (g de protéines / 100 kcal)</div>
+    <div class="pw"><div class="pw-l" style="top:${(line + 16).toFixed(1)}px"><span>${ELITE_RATIO} g · élite</span></div>${bars}</div>
+    <p class="text-[10px] muted mt-1">${avg == null ? 'Aucun jour noté cette semaine.' : `Moyenne des jours notés : ${r1(avg)} g / 100 kcal · ${nEl} Repas d’élite (★) sur ${vals.length} jour${vals.length > 1 ? 's' : ''} noté${vals.length > 1 ? 's' : ''}.`} ${eliteStreakTxt()}</p>`;
+}
+/* Séries de Repas d'élite (jours consécutifs) */
+let _elS = null;
+function eliteStats() {
+  if (_elS && _elS.memo === _memo && _memo) return _elS;
+  const ks = Object.keys(state.days).filter(k => k >= ELITE_FROM && state.days[k] && state.days[k].food && state.days[k].food.length && eliteOk(k)).sort();
+  let best = 0, cur = 0, prev = null;
+  for (const k of ks) { cur = prev && addDays(prev, 1) === k ? cur + 1 : 1; best = Math.max(best, cur); prev = k; }
+  /* série en cours : finit aujourd'hui, ou hier si aujourd'hui n'est pas encore validé */
+  const t = dk(); let now = 0, k = eliteOk(t) ? t : addDays(t, -1); const set = new Set(ks);
+  while (set.has(k)) { now++; k = addDays(k, -1); }
+  _elS = { memo: _memo, days: ks.length, best, now };
+  return _elS;
+}
+function eliteStreakTxt() { const S = eliteStats(); return S.now ? `Série en cours : ${S.now} jour${S.now > 1 ? 's' : ''} d’affilée (record ${S.best}).` : S.best ? `Record de série : ${S.best} jour${S.best > 1 ? 's' : ''}.` : ''; }
 function viewFoodWeek() {
   const off = ui.fwOff || 0, W = foodWeek(off), today = dk(), r0_ = x => Math.round(x).toLocaleString('fr-FR');
   const lab = { kcal: 'kcal', p: 'Prot.', c: 'Glu.', f: 'Lip.' }, unit = x => x === 'kcal' ? '' : ' g';
@@ -2179,6 +2205,7 @@ function viewFoodWeek() {
     <div class="flex items-center justify-between gap-2 mb-2"><div class="sys-title">${icon('calendar-days', 'w-4 h-4')}Semaine alimentaire</div>
       <div class="flex items-center gap-1"><button type="button" class="ibtn" data-a="fw-off" data-d="-1" aria-label="Semaine précédente">${icon('chevron-left', 'w-4 h-4')}</button><span class="text-[11px] muted f-mono">${off ? esc(fromKey(W.mon).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) : 'cette semaine'}</span><button type="button" class="ibtn" data-a="fw-off" data-d="1" ${off >= 0 ? 'disabled' : ''} aria-label="Semaine suivante">${icon('chevron-right', 'w-4 h-4')}</button></div></div>
     <div class="flex flex-col gap-1.5">${rows}</div>
+    ${viewProtWeek(W)}
     <div class="label mt-4 mb-1">Bilan de la semaine</div>
     ${W.full ? `<div class="grid grid-cols-4 gap-1.5 text-center">${bil}</div><p class="text-[10px] muted mt-1">Totaux des 7 jours comparés à 7 fois l’objectif du jour (zones de tolérance comprises).</p>`
       : `<p class="text-xs muted">Le bilan des macros s’affiche quand les 7 jours de la semaine sont renseignés (${W.n}/7 pour l’instant) : sur une semaine incomplète, il ne voudrait rien dire.</p>`}
@@ -3947,7 +3974,8 @@ function trophyCtx() {
     endings: Object.keys(S.endings).length, archives: Object.keys(S.archives).length, archivesTotal: Object.keys(ARCHIVES).length,
     letters: Object.keys(S.read).length, members: Object.keys(state.followers).length,
     rarities: new Set(state.inv.map(i => i.r)).size, cosmetics: COSMETICS.filter(c => cosmOwned(c.id, true)).length,
-    ...(typeof arenaCtx === 'function' ? arenaCtx() : {})
+    ...(typeof arenaCtx === 'function' ? arenaCtx() : {}),
+    ...(() => { try { const E = eliteStats(); return { eliteBest: E.best, eliteDays: E.days }; } catch (e) { return {}; } })()
   };
 }
 const CHIP_BOOST = { regen: 'regen', soin: 'soin', savoir: 'xp', fortune: 'kin', prospect: 'rar', recolte: 'mat', critique: 'crit', force: 'force', vitesse: 'vitesse', rempart: 'rempart', arcane: 'arcane', garde: 'garde', echo: 'echo' };
@@ -9923,7 +9951,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=170';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=171';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
