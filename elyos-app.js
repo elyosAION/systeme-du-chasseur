@@ -6173,6 +6173,38 @@ function wbManualHas(i) { return !!(state.world && state.world.wb && state.world
 function wbManualCount() { return state.world && state.world.wb && state.world.wb.manual ? Object.keys(state.world.wb.manual).length : 0; }
 function wbKillCount() { return state.world && state.world.wb && state.world.wb.first ? Object.keys(state.world.wb.first).length : 0; }
 const ROMAN_WB = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', '∞'];
+
+/* ---------- Événement du week-end : un boss de passage, à la mesure du Chasseur ---------- */
+const EV_BOSSES = [
+  { name: 'Le Colosse de la Brèche', type: 'champion', sc: 2.4, x: 262, z: 130, lieu: 'à l’est de la ville', b: 'Il est sorti d’une Brèche qui n’aurait jamais dû s’ouvrir en ville. Il ne repartira pas seul.' },
+  { name: 'La Wyverne de cendre', type: 'drake', sc: 2.2, x: 330, z: -120, lieu: 'au sud-est, près des camps', b: 'Elle tourne au-dessus des toits depuis vendredi soir. Les cheminées ne fument plus.' },
+  { name: 'Le Chevalier sans visage', type: 'champion', sc: 2.2, x: -300, z: 110, lieu: 'à l’ouest, au-delà de l’arène', b: 'Il porte une armure de Chasseur, d’un modèle qu’on ne fabrique plus depuis vingt ans.' },
+  { name: 'La Bête de la Faille', type: 'drake', sc: 2.5, x: -120, z: 240, lieu: 'au nord-ouest, sur la route des Brèches', b: 'La Faille de la gare l’a recrachée à l’aube. Elle a faim de lumière.' }
+];
+function evState() { state.world = state.world || {}; return state.world.ev || (state.world.ev = { day: '', wins: 0 }); }
+function evIsOn(k = dk()) { const d = fromKey(k).getDay(); return d === 0 || d === 6; }
+function evDef(k = dk()) { const mon = weekMon(k), n = Math.floor(fromKey(mon) / (7 * 864e5)); return EV_BOSSES[((n % EV_BOSSES.length) + EV_BOSSES.length) % EV_BOSSES.length]; }
+function evLevel() { let p = 0; try { p = combatPower().power || 0; } catch (e) {} return Math.max(5, Math.round(Math.max(arenaBestWave(), p) * 1.15)); }
+function evBoss() {
+  if (!evIsOn()) return null;
+  const D = evDef(), lvl = evLevel(), done = evState().day === dk();
+  return { name: D.name, type: D.type, sc: D.sc, x: D.x, z: D.z, lvl,
+    msg: done ? `${D.name} rôde encore ${D.lieu}, mais tu l’as déjà vaincu aujourd’hui.` : `${D.name} est apparu ${D.lieu} (puissance ${lvl.toLocaleString('fr-FR')}). Marqué en violet sur la carte.` };
+}
+function evKill(lvl, name, o = {}) {
+  const E = evState(), today = dk(), out = [];
+  if (E.day === today) return { first: false, lines: ['déjà vaincu aujourd’hui : il revient demain ou le week-end prochain'] };
+  E.day = today; E.wins = (E.wins || 0) + 1;
+  const pick = L => L[Math.floor(Math.random() * L.length)];
+  const w = [...new Set([...classMains(), ...classOffs()])].filter(t => WEAPON_TYPES[t]), arm = ['casque', 'plastron', 'jambieres', 'bottes', 'bijou', 'ceinture'];
+  const k = Math.round(1500 * Math.pow(lvl, 1.3)); state.bonus = state.bonus || []; state.bonus.push({ date: today, k, x: 0, why: 'Événement du week-end : ' + name.replace(/^.*· /, '').replace(/ —.*$/, '') }); out.push(`${k.toLocaleString('fr-FR')} kinahs`);
+  const g = 300 + Math.round(lvl * 4); const A = arenaState(); A.glory += g; A.gloryTotal += g; out.push(`${g.toLocaleString('fr-FR')} gloire`);
+  for (const [m, n] of [['coeur', 2], ['ether', 4]]) { state.mats[m] = (state.mats[m] || 0) + n; out.push(n + ' ' + MATERIALS[m].name.toLowerCase()); }
+  const r = o.manual ? 6 : 5; const it = makeItem(r, Math.random() < 0.5 && w.length ? pick(w) : pick(arm)); state.inv.push(it); out.push(itemName(it));
+  if (o.manual) { const t = pick(Object.keys(RUNE_TYPES)); state.runes = state.runes || {}; state.runes[runeKey(t, 5)] = (state.runes[runeKey(t, 5)] || 0) + 1; out.push(`${RUNE_TYPES[t].name} ${RARITIES[5].name} (sans filet)`); }
+  _memo = null; save();
+  return { first: E.wins === 1, lines: out };
+}
 /* ce que chaque Éternel laisse à qui l'a vaincu les yeux ouverts : une archive inédite et une récompense qui n'existe nulle part ailleurs */
 const WB_MANUAL = [
   { n: 'Le Veilleur de Brune-Lande', lvl: 200, cosm: ['tit_wb1'], t: 'La lampe du Veilleur', b: 'On l’avait posté à la lisière pour prévenir la ville si quelque chose sortait de la forêt. Personne n’est jamais venu le relever. Il a veillé si longtemps qu’il a oublié ce qu’il attendait, puis pourquoi il avait peur, puis son propre nom. Il ne restait que la lampe, et l’ordre de ne pas l’éteindre. Quand vous l’avez vaincu, il n’a pas résisté à la fin. Il a seulement demandé si quelqu’un, en ville, savait encore qu’il était là. Vous avez répondu oui. Ce n’était qu’à moitié faux.' },
@@ -8348,7 +8380,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=141';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=142';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -8643,6 +8675,7 @@ function worldData(mode) {
     skills: classSkills().map(s => Object.assign({}, s, { locked: lvl < s.lvl })),
     mounts: SHOP.filter(i => i.cat === 'mount' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, speed: MOUNT_SPEED[i.r] * (i.spdK || 1) })), boots: bootSpeed(invItem((state.gear || {}).bottes)), wb: wbState(), power: combatPower().power, mount: state.equip.mount,
     houses: SHOP.filter(i => i.cat === 'house' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, cap: HOUSE_CAP[i.r] })),
+    ev: evBoss(), evDone: evState().day === dk() ? dk() : '',
     instruments: SHOP.filter(i => i.cat === 'instrument' && state.owned[i.id]).map(i => i.id), npcs, explore: exWorldData(), compass: !!(state.merchant && state.merchant.compass),
     social: state.social || (state.social = {}), today: dk(), gender: heroLook().gender || 'm'
   };
@@ -8696,7 +8729,7 @@ function worldStart(mode) {
       onJump: (id, name) => jumpChest(id, name),
       onHome: on => { if (typeof musHomeEnter !== 'function') return 'synth'; return on ? musHomeEnter() : (musHomeLeave(), null); },
       onInstr: on => { if (typeof musPause !== 'function') return; if (on) musPause(); else if (musRT.homeOn) musResume(); },
-      onBoss: (i, lvl, name, o) => wbKill(i, lvl, name, o),
+      onBoss: (i, lvl, name, o) => i === 16 ? evKill(lvl, name, o) : wbKill(i, lvl, name, o),
       onStyle: o => { state.profile.look = Object.assign(heroLook(), o); HERO.last = ''; save(); },
       onSocial: () => save(),
       onSpend: (price, what) => { _memo = null; if (kinahs() < price) return false; state.buys.push({ id: 'gift:' + what, price, date: dk() }); _memo = null; save(); return true; },
@@ -8713,6 +8746,7 @@ function worldOpen() {
     <div class="sys-title u">Monde ouvert · Vespérane</div>
     <p class="text-sm mt-2">Promenez-vous dans la ville du récit, sous son ciel couleur de rouille : les Brèches, Sainte-Claire, la Miséricorde, la Faille de la gare, le quai des Pêcheurs, Haute-Brume.</p>
     <p class="text-sm mt-2">Votre arme se dégaine partout. À l’ouest de la ville, l’<b>arène des Chasseurs</b> : des vagues d’ombres à affronter avec les techniques de votre classe (${esc(d.cls.name)})${d.arenaBest ? ` · record : vague ${d.arenaBest}` : ''}. Chaque vague rapporte de l’XP, des kinahs et de la gloire ; chaque champion est l’écho d’un Chasseur tombé dont vous rendez le nom. Ligues, classement mondial, saisons, défis et chroniques : Royaume → Arène. Les vagues rapportent de plus en plus à mesure que la difficulté monte. Vous choisissez la vague de départ et pouvez rejouer la même en boucle.</p>
+    ${(() => { const E = evBoss(); if (!E) return ''; const D = evDef(); return `<div class="ev-card mt-3"><div class="ev-k">${icon('swords', 'w-3.5 h-3.5')}Événement du week-end${evState().day === dk() ? ' · vaincu aujourd’hui' : ''}</div><div class="ev-n">${esc(D.name)} <span>puissance ${E.lvl.toLocaleString('fr-FR')}</span></div><p>${esc(D.b)} Il attend ${esc(D.lieu)}, marqué en violet sur la carte. Une récompense par jour, samedi et dimanche (meilleure sans combat automatique).</p></div>`; })()}
     <p class="text-xs muted mt-1">Régénération des PV : ${d.regen ? `+${d.regen} % toutes les 10 s (puces équipées)` : 'aucune puce « Régénération » équipée (Royaume → Arsenal → Puces)'}.</p>
     <p class="text-xs muted mt-2">${d.houses.length ? `${d.houses.length} demeure${d.houses.length > 1 ? 's' : ''} à visiter` : 'Aucune demeure pour l’instant (Boutique → Demeures)'} · ${d.mounts.length ? `${d.mounts.length} monture${d.mounts.length > 1 ? 's' : ''}` : 'aucune monture (Boutique → Montures)'} · ${d.npcs.length} personnage${d.npcs.length > 1 ? 's' : ''} à qui parler</p>
     <div class="wm-modes">
