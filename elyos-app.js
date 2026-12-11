@@ -843,7 +843,65 @@ function act(fn, opts = {}) {
   if (!rB.success && rA.success) fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']);
   else if ((!rB.workoutDone && rA.workoutDone) || (!rB.nutritionDone && rA.nutritionDone)) fxCelebrate();
   if (!opts.noRender) { render(); fxAfter(barW); }
+  if (!rB.success && rA.success && !opts.noVictory) {
+    const obj = [];
+    if (rA.plan && rA.plan.sid && rA.n > 0) obj.push(['Donjon du jour', `${rA.exDone}/${rA.n} exercices`]);
+    obj.push(['Nutrition', '4 objectifs atteints']);
+    if (!rA.plan || !rA.plan.sid || !rA.n) obj.push(['Repos', 'jour de récupération']);
+    showVictory({ obj, xp: rA.xp, kin: Math.max(0, dk_), streak: streak() }, checkLevel);
+    return;
+  }
   checkLevel();
+}
+/* Écran « Quête quotidienne accomplie » */
+function vicSound() {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime;
+    [[523.25, 0], [659.25, .12], [783.99, .24], [1046.5, .4]].forEach(([f, d], i) => {
+      const o = A.createOscillator(), g = A.createGain(); o.type = i === 3 ? 'triangle' : 'square';
+      const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(i === 3 ? 0.07 : 0.035, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (i === 3 ? 1.1 : 0.16));
+      o.frequency.value = f; o.connect(lp).connect(g).connect(A.destination); o.start(t + d); o.stop(t + d + 1.2);
+    });
+  } catch (e) { /* audio indisponible */ }
+}
+function showVictory(info, then) {
+  if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  const prev = document.getElementById('vic'); if (prev) prev.remove();
+  const el = document.createElement('div'); el.id = 'vic'; el.className = 'vic';
+  const d0 = 0.55, step = 0.32, dS = d0 + info.obj.length * step + 0.1, dR = dS + 0.45;
+  el.innerHTML = `<div class="vic-bg"></div><div class="vic-rays"></div>
+    <div class="vic-win">
+      <div class="vic-hd"><span class="bang">!</span>QUÊTE QUOTIDIENNE</div>
+      <div class="vic-t">Préparation à devenir fort</div>
+      <div class="vic-list">${info.obj.map((o, i) => `<div class="vic-o" style="animation-delay:${(d0 + i * step).toFixed(2)}s"><span class="ck" style="animation-delay:${(d0 + i * step + 0.12).toFixed(2)}s"></span>${esc(o[0])}<span class="ok">${esc(o[1])}</span></div>`).join('')}</div>
+      <div class="vic-stamp" style="animation-delay:${dS.toFixed(2)}s">ACCOMPLIE</div>
+      <div class="vic-rw">
+        <div class="vic-r" style="animation-delay:${dR.toFixed(2)}s"><b data-n="${info.xp}">0</b><i>XP DU JOUR</i></div>
+        <div class="vic-r k" style="animation-delay:${(dR + 0.12).toFixed(2)}s"><b data-n="${info.kin}">0</b><i>KINAHS</i></div>
+        <div class="vic-st" style="animation-delay:${(dR + 0.4).toFixed(2)}s"><span class="vic-fl">🔥</span><b>${info.streak}</b><span>jour${info.streak > 1 ? 's' : ''} de série</span></div>
+      </div>
+      <button type="button" class="btn solid vic-go" data-vic="go" style="animation-delay:${(dR + 0.7).toFixed(2)}s">Continuer</button>
+    </div>`;
+  document.body.appendChild(el);
+  const T = [];
+  const count = () => el.querySelectorAll('[data-n]').forEach(b => {
+    const n = +b.dataset.n || 0, t0 = performance.now(), dur = 900;
+    const f = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = '+' + Math.round(n * e).toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+  T.push(setTimeout(() => { if (el.isConnected) count(); }, dR * 1000));
+  T.push(setTimeout(() => { if (el.isConnected) { fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} } }, dS * 1000));
+  vicSound(); const fl = fxLayer(); fl.style.zIndex = '9999';
+  let done = false;
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); fl.style.zIndex = ''; if (then) then(); };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-vic="go"]')) { finish(); return; }
+    if (!el.classList.contains('end')) { el.classList.add('end'); T.forEach(clearTimeout); count(); }
+  });
 }
 function checkLevel() {
   const L = levelInfo(totals().xp).level;
@@ -8010,7 +8068,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=135';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=136';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

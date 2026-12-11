@@ -445,6 +445,41 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   @keyframes pnl-leg{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
   @keyframes pnl-sand{0%{opacity:0;transform:translateX(0)}15%{opacity:1}100%{opacity:0;transform:translateX(-120vw)}}
   @media (prefers-reduced-motion:reduce){.pnl *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.pnl-sand{display:none}}
+
+  /* ---------- Écran de victoire de la quête du jour ---------- */
+  .vic{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:20px;color:#eaffff;-webkit-user-select:none;user-select:none}
+  .vic-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(70,52,20,.97),rgba(3,6,12,.97) 62%);animation:rku-fade .4s ease both}
+  .vic-rays{position:absolute;left:50%;top:40%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,212,121,.16) 0deg 3deg,transparent 3deg 16deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 40%);mask-image:radial-gradient(circle,#000 0%,transparent 40%);animation:rku-in .8s ease forwards,rku-spin 70s linear infinite;opacity:0}
+  .vic-win{position:relative;width:min(92vw,380px);border:1px solid rgba(0,240,255,.7);background:linear-gradient(180deg,rgba(6,16,26,.95),rgba(4,10,18,.95));box-shadow:0 0 30px rgba(0,240,255,.25),inset 0 0 20px rgba(0,240,255,.08);padding:22px 20px 18px;animation:vic-open .45s cubic-bezier(.2,.9,.3,1.2) .1s both}
+  .vic-win::before,.vic-win::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #00f0ff}
+  .vic-win::before{left:-2px;top:-2px;border-right:0;border-bottom:0}.vic-win::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
+  .vic-hd{display:flex;align-items:center;gap:10px;justify-content:center;font-size:12px;letter-spacing:.28em;color:#9fefff}
+  .vic-hd .bang{display:grid;place-items:center;width:20px;height:20px;border:1px solid #00f0ff;color:#00f0ff;font-weight:800;letter-spacing:0}
+  .vic-t{text-align:center;font-size:22px;font-weight:800;letter-spacing:.16em;margin-top:10px}
+  .vic-list{margin:16px 0 4px;display:flex;flex-direction:column;gap:8px}
+  .vic-o{display:flex;align-items:center;gap:10px;font-size:14px;opacity:0;animation:rku-up .35s ease forwards}
+  .vic-o .ck{width:20px;height:20px;border:1px solid rgba(0,240,255,.6);display:grid;place-items:center;color:#00f0ff;font-weight:900;font-size:13px}
+  .vic-o .ck::after{content:"✓";opacity:0;transform:scale(2.4);animation:vic-ck .3s ease forwards;animation-delay:inherit}
+  .vic-o .ok{margin-left:auto;font-size:11px;letter-spacing:.14em;color:#7dffb0}
+  .vic-stamp{display:block;width:max-content;margin:14px auto 2px;transform:rotate(-8deg);border:3px solid #ffd479;color:#ffd479;padding:4px 10px;font-weight:900;font-size:24px;letter-spacing:.22em;text-shadow:0 0 12px rgba(255,212,121,.7);box-shadow:0 0 18px rgba(255,212,121,.35),inset 0 0 10px rgba(255,212,121,.25);opacity:0;animation:vic-stamp .4s cubic-bezier(.3,1.6,.4,1) forwards}
+  .vic-rw{margin-top:14px;border-top:1px solid rgba(0,240,255,.2);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vic-r{opacity:0;animation:rku-up .4s ease forwards;text-align:center;border:1px solid rgba(0,240,255,.18);padding:8px 4px;background:rgba(0,240,255,.04)}
+  .vic-r b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:20px;color:#00f0ff;text-shadow:0 0 10px rgba(0,240,255,.5)}
+  .vic-r.k b{color:#ffd479;text-shadow:0 0 10px rgba(255,212,121,.5)}
+  .vic-r i{font-style:normal;font-size:10px;letter-spacing:.18em;color:#8fb3c4}
+  .vic-st{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;opacity:0;animation:rku-up .4s ease forwards}
+  .vic-fl{font-size:26px;filter:drop-shadow(0 0 8px rgba(255,140,40,.8));animation:vic-fl 1s ease-in-out infinite alternate}
+  .vic-st b{font-size:26px;font-weight:900;color:#ffb347;text-shadow:0 0 12px rgba(255,140,40,.6)}
+  .vic-st span{font-size:12px;letter-spacing:.12em;color:#ffd9a8}
+  .vic-go{width:100%;margin-top:16px;opacity:0;animation:rku-up .4s ease forwards}
+  .vic.end *{animation-delay:0s!important;animation-duration:.15s!important}
+  .vic.end .vic-rays{animation:rku-in .1s forwards,rku-spin 70s linear infinite}
+  .vic.end .vic-fl{animation:vic-fl 1s ease-in-out infinite alternate}
+  @keyframes vic-open{0%{opacity:0;transform:scaleY(.04) scaleX(.6)}55%{opacity:1;transform:scaleY(.04) scaleX(1)}100%{transform:none}}
+  @keyframes vic-ck{to{opacity:1;transform:scale(1)}}
+  @keyframes vic-stamp{0%{opacity:0;transform:rotate(-8deg) scale(2.6)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+  @keyframes vic-fl{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
+  @media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -465,8 +500,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=135"></script>
-<script src="elyos-app.js?v=135"></script>
+<script src="elyos-data.js?v=136"></script>
+<script src="elyos-app.js?v=136"></script>
 
 </body>
 </html>
