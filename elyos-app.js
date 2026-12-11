@@ -1834,7 +1834,65 @@ function showLevelUp(level, gained, newRank, afterRk) {
       <button type="button" class="btn solid w-full mt-6" data-a="close-overlay">Continuer</button>
     </div>`);
 }
-function showPenalties(fails) {
+/* Scène de pénalité (alarme, désert, mille-pattes), puis la carte habituelle */
+function pnlSound(kind) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime;
+    if (kind === 'alarm') {
+      for (let k = 0; k < 6; k++) {
+        const o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); o.type = 'square'; o.frequency.value = k % 2 ? 620 : 880;
+        f.type = 'lowpass'; f.frequency.value = 2400; const t0 = t + k * 0.25;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.01); g.gain.setValueAtTime(0.06, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+        o.connect(f).connect(g).connect(A.destination); o.start(t0); o.stop(t0 + 0.25);
+      }
+    } else {
+      const o = A.createOscillator(), g = A.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.4);
+      const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(f).connect(g).connect(A.destination); o.start(t); o.stop(t + 1.9);
+    }
+  } catch (e) { /* audio indisponible */ }
+}
+function showPenaltyScene(then) {
+  if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  const prev = document.getElementById('pnl'); if (prev) prev.remove();
+  const el = document.createElement('div'); el.id = 'pnl'; el.className = 'pnl';
+  const segs = Array.from({ length: 15 }, (_, i) => {
+    const x = 760 - i * 46, r = i === 0 ? 24 : 21 - Math.abs(i - 6) * 0.7, d = (i * 0.09).toFixed(2);
+    return `<g class="sg" style="animation-delay:-${d}s">${[-1, 1].map(s => `<line class="lg" style="animation-delay:-${(i * 0.07 + (s > 0 ? 0.14 : 0)).toFixed(2)}s" x1="${x}" y1="${44}" x2="${x + s * 6}" y2="${88}" stroke="#1a0804" stroke-width="5" stroke-linecap="round"/>`).join('')}<ellipse cx="${x}" cy="40" rx="${r + 4}" ry="${r}" fill="#1a0804"/>${i === 0 ? '<path d="M780 30 q22 -26 36 -18 M780 44 q24 0 34 16" stroke="#1a0804" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="774" cy="34" r="3.5" fill="#ff3020"/>' : ''}</g>`;
+  }).join('');
+  const sand = Array.from({ length: 22 }, () => `<i class="pnl-sand" style="top:${(45 + Math.random() * 55).toFixed(1)}%;left:${(60 + Math.random() * 60).toFixed(0)}%;width:${(40 + Math.random() * 140).toFixed(0)}px;animation-delay:${(1.6 + Math.random() * 2.5).toFixed(2)}s;animation-duration:${(1 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
+  el.innerHTML = `<div class="pnl-sky pnl-a"></div><div class="pnl-sun pnl-a"></div><div class="pnl-dune pnl-a"></div>
+    <div class="pnl-cp pnl-a"><svg viewBox="0 0 840 100" preserveAspectRatio="xMidYMid meet">${segs}</svg></div><div class="pnl-dune b pnl-a"></div>${sand}
+    <div class="pnl-red pnl-a"></div><div class="pnl-edge pnl-a"></div><div class="pnl-warn pnl-a">⚠ AVERTISSEMENT</div>
+    <div class="pnl-sys pnl-a"><span class="bang">!</span><span class="pnl-type"></span></div>
+    <div class="pnl-title pnl-a"><span data-t="ZONE DE PÉNALITÉ">ZONE DE PÉNALITÉ</span></div>
+    <div class="pnl-timer pnl-a"><i>TEMPS DE SURVIE</i><b>04:00:00</b></div>
+    <button type="button" class="btn danger pnl-go pnl-a" data-pnl="go">Affronter la sentence</button><div class="pnl-skip pnl-a">Toucher pour passer</div>
+    <div class="pnl-flash pnl-a"></div>`;
+  document.body.appendChild(el);
+  const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms));
+  const typeEl = el.querySelector('.pnl-type'), timer = el.querySelector('.pnl-timer b');
+  let gen = 0; const typeTo = (txt, speed) => { let i = 0; const g = ++gen; const step = () => { if (!el.isConnected || g !== gen) return; typeEl.textContent = txt.slice(0, ++i); if (i < txt.length) T.push(setTimeout(step, speed)); }; step(); };
+  pnlSound('alarm'); if (navigator.vibrate) try { navigator.vibrate([90, 60, 90, 60, 90]); } catch (e) {}
+  at(550, () => typeTo('La quête quotidienne n’a pas été accomplie.', 24));
+  at(1600, () => { typeTo('Transfert vers la zone de pénalité…', 22); pnlSound('slam'); });
+  let left = 4 * 3600; const fmt = n => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(x => String(x).padStart(2, '0')).join(':');
+  const tick = () => { if (!el.isConnected) return; left = Math.max(0, left - 7); timer.textContent = fmt(left); T.push(setTimeout(tick, 40)); };
+  at(2400, tick);
+  let done = false;
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); if (then) then(); };
+  const t0 = Date.now();
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-pnl="go"]')) { finish(); return; }
+    if (Date.now() - t0 < 3400 && !el.classList.contains('end')) { el.classList.add('end'); gen++; typeEl.textContent = 'Transfert vers la zone de pénalité…'; tick(); }
+  });
+}
+function showPenalties(fails, afterScene) {
+  if (!afterScene) { showPenaltyScene(() => showPenalties(fails, true)); return; }
   const total = fails.reduce((a, p) => a + penPts(p), 0), totalX = fails.reduce((a, p) => a + penXp(p), 0);
   showOverlay(`
     <div class="sys danger pop w-full max-w-sm shake" style="padding:24px 20px">
@@ -7952,7 +8010,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=133';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=134';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
