@@ -337,11 +337,13 @@ const GUIDE = [
 "Réflexions : chaque réponse que tu donnes à la question de Daminu est gardée, avec ce qu’il t’a répondu, dans Royaume → Codex → Réflexions (ou le bouton « Mes réflexions » sous la question). Tu peux les relire quand tu veux, même des mois plus tard.",
 "Ta progression : dans les statistiques du savoir, une courbe montre ton taux de bonnes réponses semaine par semaine, sur les 12 dernières semaines. Touche un point pour voir le détail.",
 "Défi entre amis : sous le quiz, « Défier un ami » te fait jouer 10 questions, puis te donne un lien et un code à envoyer. Ton ami joue les 10 mêmes questions et voit vos deux scores côte à côte ; il peut te renvoyer son propre score. Relever le défi d’un ami rapporte 50 kinahs (une fois par défi, 3 par jour au plus).",
+"Défi à thème et revanche : avant de créer un défi, tu peux choisir un thème (Nutrition, Histoire…) ou garder tous les thèmes. Quand ton ami te renvoie son score, l’appli affiche directement la comparaison, sans te faire rejouer. Le bouton « Revanche » lance 10 nouvelles questions contre le même ami, et le compte de vos victoires (par exemple « Toi 3 – 2 ») reste dans « Tes rivalités ».",
+"Relire un an après : quand une de tes réflexions a un an, elle réapparaît sous la question de Daminu. Tu peux lui dire si tu penses toujours la même chose (+100 kinahs) ; ta nouvelle réponse est rangée sous l’ancienne dans Réflexions.",
 "Fiches « Nouveau » : quand une mise à jour change une fiche que tu as déjà lue, un badge « Nouveau » apparaît dessus, et le haut du guide indique combien de fiches ont changé. Ouvre la fiche pour retirer le badge.",
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "114e2b73"
+"h": "ab7facd7"
 },
 {
 "id": "pause",

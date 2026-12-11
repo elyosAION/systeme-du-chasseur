@@ -5387,6 +5387,9 @@ async function chatSend(id, text) {
     try { const Z = quizSt(), mm = text.match(/Ma réponse :\s*([\s\S]+)$/);
       if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && mm && mm[1].trim().length >= 9) { const J = Z.dqLog || (Z.dqLog = []);
         J.push({ wk: Z.dq.wk, d: dk(), q: dqText(Z.dq), a: mm[1].trim().slice(0, 2000), r: String(reply || '').slice(0, 4000) }); if (J.length > 200) J.splice(0, J.length - 200); }
+      const ma = id === 'daminu' && ui.dqAnnI != null && text.match(/Aujourd’hui, ma réponse :\s*([\s\S]+)$/), ea = ma && (Z.dqLog || [])[ui.dqAnnI];
+      if (ea && !ea.re && ma[1].trim().length >= 9) { ea.re = { d: dk(), a: ma[1].trim().slice(0, 2000), r: String(reply || '').slice(0, 4000) }; ui.dqAnnI = null; state.bonus = state.bonus || [];
+        state.bonus.push({ date: dk(), k: DQ_ANN_K, x: 0, why: 'Réflexion relue un an après' }); toast(`${icon('rotate-ccw', 'w-4 h-4')}<span>Un an de chemin. <b class="kinah">+${DQ_ANN_K} kinahs</b><span class="block text-[11px] muted">Ta nouvelle réponse est gardée dans Réflexions.</span></span>`); }
       if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && !Z.dq.done && /Ma réponse :\s*\S.{8,}/s.test(text)) { Z.dq.done = dk(); Z.dqN = (Z.dqN || 0) + 1; state.bonus = state.bonus || [];
       state.bonus.push({ date: dk(), k: DQ_K, x: 0, why: 'La question de Daminu' }); toast(`${icon('trees', 'w-4 h-4')}<span>Merci pour ta réponse. <b class="kinah">+${DQ_K} kinahs</b><span class="block text-[11px] muted">Gardée dans Codex → Réflexions.</span></span>`); } } catch (e) {} }
   if (conv.length > 80) conv.splice(0, conv.length - 80);
@@ -10506,7 +10509,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=189';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=190';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11375,6 +11378,14 @@ function dqWeek() {
   return Z.dq;
 }
 function dqText(D) { const it = D.it; return it.k === 'v' ? `« ${it.verse} » (${it.ref}) ouvre « ${it.where} ». ${D.q}` : `Dans « ${it.where} », tu as choisi : « ${it.c} ». ${D.q}`; }
+const DQ_ANN_K = 100, DQ_ANN_D = 365;
+function dqAnn() { const J = quizSt().dqLog || [], t = fromKey(dk()); for (let i = 0; i < J.length; i++) { const e = J[i]; if (e.re || !e.d) continue;
+  if ((t - fromKey(e.d)) / 864e5 >= DQ_ANN_D - 0.5) { if (J.slice(0, i).some(f => f.wk === e.wk && !f.re)) continue; return { i, e }; } } return null; }
+function viewDqAnn() { const A = dqAnn(); if (!A) return ''; const e = A.e;
+  return `<div class="dq-ann mt-3"><div class="label text-[10px] flex items-center gap-1">${icon('rotate-ccw', 'w-3 h-3')} Il y a un an · ${esc(fromKey(e.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+    <p class="text-[12.5px] muted mt-1" style="font-style:italic">${esc(e.q)}</p><p class="text-[14px] mt-1">Tu répondais : « ${esc(e.a.length > 220 ? e.a.slice(0, 220) + '…' : e.a)} »</p>
+    <p class="text-[12.5px] mt-1">Penses-tu toujours la même chose ? Dis-le à Daminu : +${DQ_ANN_K} kinahs.</p>
+    <button type="button" class="btn sm mt-2" data-a="dq-ann" data-i="${A.i}">${icon('messages-square', 'w-3.5 h-3.5')}Répondre à nouveau</button></div>`; }
 function viewDqCard() {
   let D; try { D = dqWeek(); } catch (e) { return ''; } if (!D) return ''; const it = D.it, key = !!aiCfg().key;
   return `<div class="sys dq-card" id="dq-card"><div class="flex items-center justify-between gap-2"><span class="sys-title">${icon('trees', 'w-4 h-4')}La question de Daminu</span><span class="text-[11px] ${D.done ? 'glow' : 'muted'}">${D.done ? icon('check', 'w-3.5 h-3.5') + ' répondue' : 'cette semaine'}</span></div>
@@ -11383,6 +11394,7 @@ function viewDqCard() {
     <p class="text-[14px] mt-2">${esc(D.q)}</p>
     <p class="text-[11.5px] muted mt-1">Une question ouverte : pas de bonne ou de mauvaise réponse. Réponds à Daminu avec tes mots, et discutez-en. ${D.done ? '' : `Première réponse de la semaine : +${DQ_K} kinahs.`}</p>
     <button type="button" class="btn sm ${D.done ? 'ghost' : 'solid'} mt-2" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}${D.done ? 'Reprendre la discussion' : 'Répondre à Daminu'}</button>
+    ${viewDqAnn()}
     ${(quizSt().dqLog || []).length ? `<button type="button" class="btn sm ghost mt-2 ml-1" data-a="dq-log">${icon('list-checks', 'w-3.5 h-3.5')}Mes réflexions (${quizSt().dqLog.length})</button>` : ''}
     ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : Réglages → Discussion IA.</p>`}</div>`;
 }
@@ -11397,7 +11409,9 @@ function codexReflex() {
   return head + J.map(e => `<details class="card refl"><summary class="flex items-center gap-2"><span class="flex-1 min-w-0"><span class="block text-[11px] muted">${esc(fromKey(e.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span><span class="block text-[13.5px] truncate">${esc(e.q)}</span></span><span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></summary>
     <div class="mt-3 flex flex-col gap-2"><p class="text-[13px] muted" style="font-style:italic">${esc(e.q)}</p>
       <div class="refl-me"><div class="label text-[10px]">Ta réponse</div><p class="text-[14px] mt-1" style="white-space:pre-wrap">${esc(e.a)}</p></div>
-      ${e.r ? `<div class="refl-dam"><div class="label text-[10px] flex items-center gap-1">${icon('trees', 'w-3 h-3')} Daminu</div><p class="text-[14px] mt-1" style="white-space:pre-wrap;font-family:var(--font-prose)">${esc(e.r)}</p></div>` : ''}</div></details>`).join('');
+      ${e.r ? `<div class="refl-dam"><div class="label text-[10px] flex items-center gap-1">${icon('trees', 'w-3 h-3')} Daminu</div><p class="text-[14px] mt-1" style="white-space:pre-wrap;font-family:var(--font-prose)">${esc(e.r)}</p></div>` : ''}
+      ${e.re ? `<div class="refl-year"><div class="label text-[10px] flex items-center gap-1">${icon('rotate-ccw', 'w-3 h-3')} Un an plus tard · ${esc(fromKey(e.re.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</div><p class="text-[14px] mt-1" style="white-space:pre-wrap">${esc(e.re.a)}</p>
+        ${e.re.r ? `<p class="text-[13.5px] mt-2 muted" style="white-space:pre-wrap;font-family:var(--font-prose)">Daminu : ${esc(e.re.r)}</p>` : ''}</div>` : ''}</div></details>`).join('');
 }
 
 /* Défi entre amis : 10 questions identiques, un code à partager, comparaison des scores */
@@ -11407,33 +11421,50 @@ function dfCode(o) { return 'EQ1.' + btoa(unescape(encodeURIComponent(JSON.strin
 function dfParse(str) { const mm = String(str || '').match(/EQ1\.([A-Za-z0-9_-]+)/); if (!mm || typeof QUIZ === 'undefined') return null;
   try { let b = mm[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; const o = JSON.parse(decodeURIComponent(escape(atob(b))));
     const ids = (Array.isArray(o.q) ? o.q : []).filter(id => QUIZ.some(x => x.id === id)).slice(0, DF_N); if (ids.length < 5) return null;
-    return { q: ids, n: String(o.n || 'Un Chasseur').replace(/[<>]/g, '').slice(0, 24), s: o.s == null ? null : Math.max(0, Math.min(ids.length, +o.s || 0)), m: typeof o.m === 'string' ? o.m.slice(0, ids.length) : '', key: ids.join(',') }; } catch (e) { return null; } }
-function dfNew() { const L = QUIZ.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+    return { q: ids, n: String(o.n || 'Un Chasseur').replace(/[<>]/g, '').slice(0, 24), s: o.s == null ? null : Math.max(0, Math.min(ids.length, +o.s || 0)), m: typeof o.m === 'string' ? o.m.slice(0, ids.length) : '', t: QUIZ_THEMES.some(x => x.id === o.t) ? o.t : '', key: ids.join(',') }; } catch (e) { return null; } }
+function dfThemeName(t) { const th = t && QUIZ_THEMES.find(x => x.id === t); return th ? th.t : ''; }
+function dfNew(t) { const th = t && QUIZ_THEMES.find(x => x.id === t), L = th ? QUIZ.filter(x => th.cats.includes(x.cat)) : QUIZ.slice(); if (th) { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, DF_N).map(x => x.id); } for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
   const pick = [], cats = {}; for (const x of L) { if (pick.length >= DF_N) break; if ((cats[x.cat] || 0) < 2) { pick.push(x); cats[x.cat] = (cats[x.cat] || 0) + 1; } } return pick.map(x => x.id); }
-function dfStart(R) { const D = dfSt(); D.cur = { q: R ? R.q : dfNew(), from: R ? { n: R.n, s: R.s, m: R.m } : null, ans: {}, i: 0, key: R ? R.key : null }; if (!D.cur.key) D.cur.key = D.cur.q.join(','); }
+function dfStart(R, o) { o = o || {}; const D = dfSt(), t = R ? R.t : (o.t || ''); D.cur = { q: R ? R.q : dfNew(t), t, vs: o.vs || null, from: R ? { n: R.n, s: R.s, m: R.m } : null, ans: {}, i: 0, key: R ? R.key : null }; if (!D.cur.key) D.cur.key = D.cur.q.join(',');
+  /* réponse d'un ami à un défi déjà joué : on montre directement la comparaison */
+  const mine = R && R.s != null && D.mine && D.mine[R.key]; if (mine) { D.cur.ans = Object.assign({}, mine.ans); D.cur.i = R.q.length;
+    if (R.n === (state.profile.name || 'Chasseur') && mine.s === R.s) D.cur.from = null; /* son propre code, rouvert */ else { D.cur.back = 1; dfRival(D.cur); } } }
+/* Rivalités : victoires / défaites / égalités contre chaque ami, comptées une fois par défi */
+function dfRival(C) { const F = C.from; if (!F || F.s == null) return; const D = dfSt(), k = C.key + '|' + F.n; D.rk = D.rk || {}; if (D.rk[k]) return;
+  const ks = Object.keys(D.rk); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(q => delete D.rk[q]);
+  D.rk[k] = dk(); const s = dfMine(C).s, v = (D.riv = D.riv || {})[F.n] || (D.riv[F.n] = [0, 0, 0]); v[s > F.s ? 0 : s < F.s ? 1 : 2]++; }
+function dfRivLine(n) { const v = (dfSt().riv || {})[n]; if (!v) return ''; return `<p class="df-riv mt-2">Toi <b>${v[0]}</b> – <b>${v[1]}</b> ${esc(n)}${v[2] ? ` <span class="muted">· ${v[2]} égalité${v[2] > 1 ? 's' : ''}</span>` : ''}</p>`; }
 function dfMine(C) { const qs = C.q.map(id => QUIZ.find(x => x.id === id)); return { s: qs.filter(x => x && C.ans[x.id] === x.a).length, m: qs.map(x => x && C.ans[x.id] === x.a ? '1' : '0').join('') }; }
 function dfLink(code) { return location.origin + location.pathname + '#defi=' + code; }
 function dfOverlay() {
   const D = dfSt(), C = D.cur, head = `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('swords', 'w-4 h-4')}Défi entre amis</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
   if (!C) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
     <p class="text-[13.5px] mt-2">Joue ${DF_N} questions, puis envoie le même défi à un ami : il répond aux <b>mêmes questions</b> et vous comparez vos scores.</p>
-    <button type="button" class="btn solid w-full mt-3" data-a="df-new">${icon('play', 'w-4 h-4')}Créer un défi</button>
+    <div class="label text-[10px] mt-3">Sur quel thème ?</div>
+    <div class="df-ths mt-1">${[['', 'Tous les thèmes', 'shuffle']].concat(QUIZ_THEMES.map(x => [x.id, x.t, x.icon])).map(([id, t, ic]) => `<button type="button" class="df-th${(ui.dfTheme || '') === id ? ' on' : ''}" data-a="df-th" data-t="${id}">${icon(ic, 'w-3.5 h-3.5')}${esc(t)}</button>`).join('')}</div>
+    <button type="button" class="btn solid w-full mt-3" data-a="df-new">${icon('play', 'w-4 h-4')}Créer un défi${ui.dfTheme ? ' · ' + esc(dfThemeName(ui.dfTheme)) : ''}</button>
+    ${(() => { const R = Object.entries(D.riv || {}).sort((a, b) => (b[1][0] + b[1][1] + b[1][2]) - (a[1][0] + a[1][1] + a[1][2])).slice(0, 5); return R.length ? `<div class="label text-[10px] mt-4">Tes rivalités</div><div class="flex flex-col gap-1 mt-1">${R.map(([n, v]) => `<div class="df-row"><span class="flex-1 truncate">${esc(n)}</span><span class="text-[12px]">Toi <b>${v[0]}</b> – <b>${v[1]}</b>${v[2] ? ` <span class="muted">(${v[2]} nul${v[2] > 1 ? 's' : ''})</span>` : ''}</span><button type="button" class="btn sm ghost" data-a="df-rev" data-n="${esc(n)}" aria-label="Revanche contre ${esc(n)}">${icon('rotate-ccw', 'w-3.5 h-3.5')}</button></div>`).join('')}</div>` : ''; })()}
     <div class="label text-[10px] mt-4">Tu as reçu un défi ?</div>
     <div class="flex gap-1.5 mt-1"><input id="df-code" type="text" autocomplete="off" class="flex-1" placeholder="Colle le lien ou le code EQ1.…"><button type="button" class="btn sm" data-a="df-import">${icon('download', 'w-3.5 h-3.5')}Jouer</button></div>
     <p class="text-[11px] muted mt-2">Relever le défi d’un ami rapporte ${DF_K} kinahs (une fois par défi, ${DF_DAY} par jour au plus).</p></div>`;
   const qs = C.q.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), done = qs.every(x => C.ans[x.id] != null);
-  if (done && C.i >= qs.length) { const M = dfMine(C), F = C.from, code = dfCode({ q: C.q, n: state.profile.name || 'Chasseur', s: M.s, m: M.m });
+  if (done && C.i >= qs.length) { const M = dfMine(C), F = C.from, code = dfCode(Object.assign({ q: C.q, n: state.profile.name || 'Chasseur', s: M.s, m: M.m }, C.t ? { t: C.t } : {}));
     const verdict = !F || F.s == null ? '' : M.s > F.s ? `Tu bats ${esc(F.n)} !` : M.s < F.s ? `${esc(F.n)} l’emporte cette fois.` : 'Égalité parfaite !';
     const row = (n, s, m, me) => `<div class="df-row${me ? ' me' : ''}"><span class="flex-1 truncate">${esc(n)}</span><span class="flex gap-0.5">${qs.map((_, j) => `<span class="qz-dot ${m[j] === '1' ? 'ok' : m[j] === '0' ? 'ko' : ''}"></span>`).join('')}</span><b class="f-mono">${s}/${qs.length}</b></div>`;
     return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
       <div class="text-center mt-3"><div class="f-display" style="font-size:40px;color:${qsColor(Math.round(100 * M.s / qs.length))}">${M.s}/${qs.length}</div>${verdict ? `<p class="f-display text-[17px] mt-1">${verdict}</p>` : ''}${C.paid ? `<p class="text-[12px] kinah mt-1">+${DF_K} kinahs</p>` : ''}</div>
+      ${C.t ? `<p class="text-center text-[11.5px] muted mt-1">Thème : ${esc(dfThemeName(C.t))}</p>` : ''}
       <div class="flex flex-col gap-1.5 mt-3">${row((state.profile.name ? state.profile.name + ' (toi)' : 'Toi'), M.s, M.m, true)}${F && F.s != null ? row(F.n, F.s, F.m || '', false) : ''}</div>
-      <p class="text-[12.5px] mt-3">${F ? 'Renvoie-lui ton score avec le même défi :' : 'Envoie ce défi à un ami : il verra ton score et tentera de te battre.'}</p>
-      <button type="button" class="btn solid w-full mt-2" data-a="df-share" data-c="${esc(code)}">${icon('share-2', 'w-4 h-4')}Partager le défi</button>
+      ${F && F.s != null ? dfRivLine(F.n) : ''}
+      ${C.back ? `<p class="text-[12.5px] mt-3">${esc(F.n)} a relevé ton défi. À toi de lancer la suite :</p>`
+        : `<p class="text-[12.5px] mt-3">${F ? 'Renvoie-lui ton score avec le même défi :' : C.vs ? `Envoie cette revanche à ${esc(C.vs)} :` : 'Envoie ce défi à un ami : il verra ton score et tentera de te battre.'}</p>
+      <button type="button" class="btn solid w-full mt-2" data-a="df-share" data-c="${esc(code)}">${icon('share-2', 'w-4 h-4')}Partager ${C.vs ? 'la revanche' : 'le défi'}</button>`}
+      ${F ? `<button type="button" class="btn ${C.back ? 'solid' : 'sm'} w-full mt-2" data-a="df-rev" data-n="${esc(F.n)}">${icon('rotate-ccw', 'w-4 h-4')}Lancer la revanche</button>` : ''}
       <button type="button" class="btn sm ghost w-full mt-2" data-a="df-reset">Nouveau défi</button></div>`; }
   const i = Math.min(C.i, qs.length - 1), x = qs[i], a = C.ans[x.id], answered = a != null;
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
-    ${C.from ? `<p class="text-[12px] muted mt-1">Défi de <b>${esc(C.from.n)}</b>${C.from.s != null ? ` · son score : ${C.from.s}/${qs.length}` : ''}</p>` : ''}
+    ${C.from ? `<p class="text-[12px] muted mt-1">Défi de <b>${esc(C.from.n)}</b>${C.from.s != null ? ` · son score : ${C.from.s}/${qs.length}` : ''}</p>` : C.vs ? `<p class="text-[12px] muted mt-1">Revanche contre <b>${esc(C.vs)}</b></p>` : ''}
+    ${C.t ? `<p class="text-[11.5px] muted">Thème : ${esc(dfThemeName(C.t))}</p>` : ''}
     <div class="flex items-center justify-between mt-2"><span class="label text-[10px]">Question ${i + 1} / ${qs.length}</span><span class="flex gap-1">${qs.map((y, j) => { const r = C.ans[y.id]; return `<span class="qz-dot ${j === i ? 'cur' : ''} ${r == null ? '' : r === y.a ? 'ok' : 'ko'}"></span>`; }).join('')}</span></div>
     <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
     <div class="flex flex-col gap-1.5 mt-3">${quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
@@ -11557,22 +11588,29 @@ function quizOverlay() {
 }
 Object.assign(handlers, {
   'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'dq-ann': el => { const i = +el.dataset.i, e = (quizSt().dqLog || [])[i]; if (!e) return; closeOverlay(); ui.guide = false; state.tab = 'realm'; state.realmTab = 'conseil'; ui.chatWith = 'daminu'; ui.dqAnnI = i;
+    ui.chatDraft = `Il y a un an, à ta question « ${e.q} », j’ai répondu : « ${e.a} ».\nAujourd’hui, ma réponse : `; save(); render(); window.scrollTo({ top: 0 }); },
   'dq-log': () => { state.tab = 'realm'; state.realmTab = 'codex'; ui.codexTab = 'reflex'; ui.person = null; save(); render(); window.scrollTo({ top: 0 }); },
   'df-open': () => { save(); showOverlay(dfOverlay()); },
-  'df-new': () => { dfStart(null); save(); ovRedraw(dfOverlay()); },
+  'df-new': () => { dfStart(null, { t: ui.dfTheme || '' }); save(); ovRedraw(dfOverlay()); },
+  'df-th': el => { ui.dfTheme = el.dataset.t || ''; ovRedraw(dfOverlay()); },
+  'df-rev': el => { const C = dfSt().cur; dfStart(null, { t: (C && C.t) || '', vs: el.dataset.n }); save(); ovRedraw(dfOverlay()); },
   'df-reset': () => { dfSt().cur = null; save(); ovRedraw(dfOverlay()); },
   'df-import': () => { const inp = document.getElementById('df-code'), R = dfParse(inp && inp.value);
     if (!R) { toast(`${icon('x', 'w-4 h-4')}<span>Code non reconnu : colle le lien ou le code EQ1.… reçu.</span>`); return; } dfStart(R); save(); ovRedraw(dfOverlay()); },
   'df-ans': el => { const C = dfSt().cur; if (!C) return; const x = QUIZ.find(y => y.id === C.q[Math.min(C.i, C.q.length - 1)]); if (!x || C.ans[x.id] != null) return;
     C.ans[x.id] = el.dataset.o; quizMark(x, el.dataset.o === x.a); save(); ovRedraw(dfOverlay()); },
   'df-next': () => { const D = dfSt(), C = D.cur; if (!C) return; C.i++;
-    if (C.i >= C.q.length) { const t = dk(); D.n = (D.n || 0) + 1;
+    if (C.i >= C.q.length) { const t = dk(); D.n = (D.n || 0) + 1; const M = dfMine(C);
+      D.mine = D.mine || {}; D.mine[C.key] = { s: M.s, ans: Object.assign({}, C.ans), d: t }; { const ks = Object.keys(D.mine); if (ks.length > 60) ks.sort((a, b) => D.mine[a].d < D.mine[b].d ? -1 : 1).slice(0, ks.length - 60).forEach(k => delete D.mine[k]); }
+      dfRival(C);
       if (C.from && !D.done[C.key]) { D.done[C.key] = t; const today = Object.values(D.done).filter(v => v === t).length;
         if (today <= DF_DAY) { C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: t, k: DF_K, x: 0, why: 'Défi d’un ami relevé' }); } }
       save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } } else save();
     ovRedraw(dfOverlay()); },
   'df-share': async el => { const code = el.dataset.c, R = dfParse(code), link = dfLink(code);
-    const t = `${R && R.s != null ? `J’ai fait ${R.s}/${R.q.length} au Quiz du Chasseur d’Elyos. ` : ''}Tu peux faire mieux ? Mêmes ${R ? R.q.length : DF_N} questions pour toi :\n${link}\n\nOu colle ce code dans « Défi entre amis » : ${code}`;
+    const C = dfSt().cur, th = R && R.t ? ` (thème ${dfThemeName(R.t)})` : '';
+    const t = `${C && C.vs ? 'Revanche ! ' : ''}${R && R.s != null ? `J’ai fait ${R.s}/${R.q.length} au Quiz du Chasseur d’Elyos${th}. ` : ''}Tu peux faire mieux ? Mêmes ${R ? R.q.length : DF_N} questions pour toi :\n${link}\n\nOu colle ce code dans « Défi entre amis » : ${code}`;
     try { if (navigator.share) { await navigator.share({ title: 'Défi du Quiz du Chasseur', text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Lien et code copiés : envoie-les à ton ami.</span>`); }
     catch (e) { toast(`<span>Code du défi : <b class="f-mono" style="word-break:break-all">${esc(code)}</b></span>`, '', 12000); } },
