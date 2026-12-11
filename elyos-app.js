@@ -2241,34 +2241,95 @@ function showPenalties(fails, afterScene) {
 /* ==========================================================================
    Minuteur de repos et compte à rebours
    ========================================================================== */
-const timer = { end: 0, total: 0, label: '' };
-function startTimer(seconds, label) { timer.end = Date.now() + seconds * 1000; timer.total = seconds; timer.label = label; drawTimer(); }
-function stopTimer() { timer.end = 0; $('#timer').hidden = true; }
+const timer = { end: 0, total: 0, label: '', paused: 0, beep: 0, done: 0 };
+let timerLock = null;
+async function timerWake(on) {
+  try {
+    if (on && !timerLock && 'wakeLock' in navigator && document.visibilityState === 'visible') { timerLock = await navigator.wakeLock.request('screen'); timerLock.addEventListener('release', () => { timerLock = null; }); }
+    else if (!on && timerLock) { const l = timerLock; timerLock = null; await l.release(); }
+  } catch (e) { timerLock = null; }
+}
+function timerSound(kind) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime, out = sceneOut(A);
+    const tone = (f, d, len, v, type = 'sine') => { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len); o.connect(g).connect(out); o.start(t + d); o.stop(t + d + len + 0.05); };
+    if (kind === 'tick') tone(1320, 0, 0.09, 0.12, 'square');
+    else { tone(880, 0, 0.18, 0.14, 'square'); tone(1320, 0.16, 0.22, 0.14, 'square'); tone(660, 0.36, 1.6, 0.18, 'triangle'); tone(1320, 0.36, 1.2, 0.05); }
+  } catch (e) { /* audio indisponible */ }
+}
+function timerLeft() { return timer.paused ? timer.paused : Math.max(0, Math.ceil((timer.end - Date.now()) / 1000)); }
+function startTimer(seconds, label) {
+  Object.assign(timer, { end: Date.now() + seconds * 1000, total: seconds, label, paused: 0, beep: 0, done: 0 });
+  try { if (!rkuSound.ac && (window.AudioContext || window.webkitAudioContext)) rkuSound.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  timerWake(true); drawTimer();
+}
+function stopTimer() { timer.end = 0; timer.paused = 0; timer.done = 0; const box = $('#timer'); box.hidden = true; box.classList.remove('done'); timerWake(false); }
+function timerAdjust(d) {
+  const left = timerLeft() + d;
+  if (left <= 0) { timerFinish(); return; }
+  if (timer.paused) timer.paused = left; else timer.end = Date.now() + left * 1000;
+  timer.total = Math.max(timer.total, left); timer.beep = 0; drawTimer();
+}
+function timerPause() {
+  if (timer.paused) { timer.end = Date.now() + timer.paused * 1000; timer.paused = 0; timerWake(true); }
+  else { timer.paused = Math.max(1, timerLeft()); timer.end = 0; }
+  drawTimer();
+}
+async function timerFinish() {
+  const label = timer.label;
+  timer.end = 0; timer.paused = 0; timer.done = Date.now() + 2500;
+  timerSound('end');
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]); } catch (e) {}
+  if (document.visibilityState === 'hidden' && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Repos terminé', { body: `${label} : série suivante !`, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'elyos-repos', renotify: true, vibrate: [200, 100, 200], data: { url: './' } }); } catch (e) {}
+  } else toast(`${icon('bell-ring', 'w-4 h-4 text-neon')}<span>Repos terminé. Série suivante.</span>`);
+  drawTimer();
+}
 function drawTimer() {
   const box = $('#timer');
-  if (!timer.end) { box.hidden = true; return; }
-  const left = Math.max(0, Math.ceil((timer.end - Date.now()) / 1000));
-  if (left <= 0) {
-    stopTimer();
-    try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
-    toast(`${icon('bell-ring', 'w-4 h-4 text-neon')}<span>Repos terminé. Série suivante.</span>`);
+  if (timer.done) {
+    if (Date.now() > timer.done) { stopTimer(); return; }
+    box.hidden = false; box.classList.add('done'); box.classList.remove('last', 'paused');
+    const t = box.querySelector('[data-t]'); if (t) t.textContent = 'GO';
+    const r = box.querySelector('[data-ring]'); if (r) r.style.strokeDashoffset = '0';
+    const l = box.querySelector('[data-l]'); if (l) l.textContent = 'Série suivante · ' + timer.label;
     return;
   }
-  box.hidden = false;
-  box.innerHTML = `
-    <div class="sys" style="padding:10px 12px">
+  if (!timer.end && !timer.paused) { box.hidden = true; return; }
+  const left = timerLeft();
+  if (!timer.paused && left <= 0) { timerFinish(); return; }
+  if (!timer.paused && left <= 3 && timer.beep !== left) { timer.beep = left; timerSound('tick'); try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} }
+  box.hidden = false; box.classList.remove('done');
+  if (!box.querySelector('.rt')) {
+    box.innerHTML = `
+    <div class="sys rt" style="padding:10px 12px">
       <div class="flex items-center gap-3">
-        <span class="glow">${icon('timer', 'w-5 h-5')}</span>
+        <div class="rt-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="rt-bg"/><circle cx="22" cy="22" r="19" class="rt-fg" data-ring pathLength="100"/></svg><b data-t></b></div>
         <div class="flex-1 min-w-0">
-          <div class="text-[11px] muted truncate">Repos · ${esc(timer.label)}</div>
-          <div class="bar thin mt-1"><i style="width:${left / timer.total * 100}%;transition:none"></i></div>
+          <div class="text-[11px] muted truncate" data-l></div>
+          <div class="flex gap-1.5 mt-1.5">
+            <button type="button" class="rt-b" data-a="timer-adj" data-d="-15">−15 s</button>
+            <button type="button" class="rt-b" data-a="timer-adj" data-d="15">+15 s</button>
+            <button type="button" class="rt-b" data-a="timer-pause" data-p aria-label="Pause">${icon('pause', 'w-3.5 h-3.5')}</button>
+          </div>
         </div>
-        <div class="f-mono text-xl font-bold glow">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div>
         <button type="button" class="pip" style="width:30px;height:30px" data-a="timer-skip" aria-label="Arrêter le minuteur">${icon('x', 'w-4 h-4')}</button>
       </div>
     </div>`;
-  refreshIcons();
+    refreshIcons();
+  }
+  box.querySelector('[data-t]').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  box.querySelector('[data-l]').textContent = (timer.paused ? 'En pause · ' : 'Repos · ') + timer.label;
+  box.querySelector('[data-ring]').style.strokeDashoffset = String(100 - left / timer.total * 100);
+  box.classList.toggle('paused', !!timer.paused); box.classList.toggle('last', !timer.paused && left <= 3);
+  const pb = box.querySelector('[data-p]'), want = timer.paused ? 'play' : 'pause';
+  if (pb.dataset.ic !== want) { pb.dataset.ic = want; pb.innerHTML = icon(want, 'w-3.5 h-3.5'); pb.setAttribute('aria-label', timer.paused ? 'Reprendre' : 'Pause'); refreshIcons(); }
 }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && timer.end) { timerWake(true); drawTimer(); } });
 function updateCountdown() {
   const el = document.getElementById('countdown');
   if (!el) return;
@@ -2500,6 +2561,8 @@ const handlers = {
   'arm': el => { ui.armed = el.dataset.k; render(); },
   'disarm': () => { ui.armed = null; render(); },
   'timer-skip': () => stopTimer(),
+  'timer-adj': el => timerAdjust(+el.dataset.d || 0),
+  'timer-pause': () => timerPause(),
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
   'download-backup': () => {
@@ -8380,7 +8443,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=142';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=143';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9435,7 +9498,7 @@ function boot() {
   checkLevel();
   maybeWeeklyRecap();
 }
-setInterval(() => { updateCountdown(); if (timer.end) drawTimer(); }, 250);
+setInterval(() => { updateCountdown(); if (timer.end || timer.done) drawTimer(); }, 250);
 setInterval(dayRollover, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dayRollover(); });
 boot();

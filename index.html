@@ -557,6 +557,26 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .ev-n{font-family:var(--font-display);font-weight:700;font-size:15px;color:#f3e6ff;margin-top:3px}
 .ev-n span{font-family:var(--font-mono,monospace);font-weight:500;font-size:11px;color:#c77dff;margin-left:6px}
 .ev-card p{font-size:12px;color:#b9bdc9;margin-top:4px;line-height:1.4}
+
+/* Minuteur de repos */
+.rt-ring{position:relative;width:54px;height:54px;flex:none}
+.rt-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rt-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3.5}
+.rt-fg{fill:none;stroke:#00f0ff;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .25s linear;filter:drop-shadow(0 0 4px rgba(0,240,255,.7))}
+.rt-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-mono,monospace);font-size:14px;font-weight:700;color:#e8f9ff}
+.rt-b{font-family:var(--font-mono,monospace);font-size:11.5px;padding:4px 9px;border:1px solid #2c3242;background:#11141c;color:#cfe9f2;display:inline-flex;align-items:center;gap:4px}
+.rt-b:active{border-color:#00f0ff;color:#00f0ff}
+.timer.paused .rt-fg{stroke:#8b93a7;filter:none}
+.timer.paused .rt-ring b{color:#8b93a7;animation:rtBlink 1.2s steps(2) infinite}
+@keyframes rtBlink{50%{opacity:.35}}
+.timer.last .rt-fg{stroke:#ffd479;filter:drop-shadow(0 0 6px rgba(255,212,121,.9))}
+.timer.last .rt-ring b{color:#ffd479;animation:rtPulse .5s ease-out infinite}
+@keyframes rtPulse{from{transform:scale(1.25)}to{transform:scale(1)}}
+.timer.done .sys{border-color:#5fe0a0;box-shadow:0 0 26px rgba(95,224,160,.35);animation:rtDone .6s ease-out}
+.timer.done .rt-fg{stroke:#5fe0a0;filter:drop-shadow(0 0 6px rgba(95,224,160,.9))}
+.timer.done .rt-ring b{color:#5fe0a0;font-family:var(--font-display);font-size:16px}
+.timer.done .rt-b,.timer.done [data-a="timer-skip"]{visibility:hidden}
+@keyframes rtDone{0%{transform:scale(1.06)}100%{transform:none}}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -577,8 +597,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=142"></script>
-<script src="elyos-app.js?v=142"></script>
+<script src="elyos-data.js?v=143"></script>
+<script src="elyos-app.js?v=143"></script>
 
 </body>
 </html>
