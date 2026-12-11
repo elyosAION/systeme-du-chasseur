@@ -1,6 +1,8 @@
 /* Service worker : appli disponible hors connexion */
-const CACHE = 'elyos-system-v190';
-const CORE = ['./', './index.html', './elyos3d.js?v=190', './elyos-app.js?v=190', './elyos-data.js?v=190', './elyos-guide.js?v=190', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const CACHE = 'elyos-system-v191';
+const CORE = ['./', './index.html', './elyos3d.js?v=191', './elyos-app.js?v=191', './elyos-data.js?v=191', './elyos-guide.js?v=191', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+/* Modèles 3D fournis (.vrm, plusieurs Mo) : cache à part, gardé d'une version à l'autre */
+const VRM_CACHE = 'elyos-vrm-1';
 const CDN = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js',
@@ -16,7 +18,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== 'elyos-rappel') await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== 'elyos-rappel' && k !== VRM_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -29,6 +31,10 @@ self.addEventListener('fetch', e => {
     /* Page : réseau d'abord (mises à jour), cache si hors connexion */
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
       .catch(() => caches.match('./index.html')));
+    return;
+  }
+  if (/\/vrm\/[^?]+\.vrm(\?|$)/.test(req.url)) {
+    e.respondWith(caches.open(VRM_CACHE).then(c => c.match(req).then(hit => hit || fetch(req).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }
   /* Ressources : cache d'abord, rafraîchi en arrière-plan */

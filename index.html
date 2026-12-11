@@ -866,6 +866,14 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .df-riv{text-align:center;font-size:14px}
 .dq-ann{border:1px dashed rgba(250,204,21,.45);border-radius:12px;padding:10px 12px;background:rgba(250,204,21,.04)}
 .refl-year{border-left:3px solid rgba(250,204,21,.6);padding:4px 10px}
+.pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:640px){.pf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pf-card{position:relative;display:flex;flex-direction:column;border:1px solid #2a2a35;background:#141418;border-radius:10px;overflow:hidden;padding:0;transition:border-color .15s,box-shadow .15s}
+.pf-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:radial-gradient(circle at 50% 35%,#2a2440,#111118)}
+.pf-card span{font-size:12px;padding:5px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-card.on{border-color:var(--neon,#00f0ff);box-shadow:0 0 0 1px var(--neon,#00f0ff),0 0 18px rgba(0,240,255,.25)}
+.pf-card.on span{color:var(--neon,#00f0ff)}
+.pf-dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -886,9 +894,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=190"></script>
-<script src="elyos-guide.js?v=190"></script>
-<script src="elyos-app.js?v=190"></script>
+<script src="elyos-data.js?v=191"></script>
+<script src="elyos-guide.js?v=191"></script>
+<script src="elyos-app.js?v=191"></script>
 
 </body>
 </html>
