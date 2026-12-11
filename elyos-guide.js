@@ -325,16 +325,18 @@ const GUIDE = [
 "Pernos et Daminu dans le Conseil : pose-leur tes questions (voir la fiche « Parler aux personnages »).",
 "Quiz du Chasseur (Statut) : chaque jour, 3 questions tirées de ce guide. +50 kinahs par bonne réponse, +100 si tout est juste. Après chaque réponse, une explication et un lien vers la fiche du guide.",
 "Réviser un thème (carte du quiz ou haut du guide) : 10 questions sur un seul thème (Nutrition, Musculation, Règles et aides, Héros et combats, Histoire, Monde ouvert), autant de fois que tu veux. Un sans-faute 10/10 rapporte 200 kinahs, une fois par jour et par thème.",
-"Trophées du savoir : « Apprenti érudit » (7 jours de quiz), « Érudit du Système » (30 jours) et « Mémoire de Daminu » (chaque question réussie au moins une fois). Chacun donne son titre.",
+"Trophées du savoir : « Apprenti érudit » (7 jours de quiz), « Érudit du Système » (30 jours), « Mémoire de Daminu » (chaque question réussie au moins une fois), « Flamme éternelle » (100 jours de quiz d’affilée) et « Déjoueur de pièges » (10 questions pièges de la semaine réussies). Chacun donne son titre.",
 "Astuce du jour (en haut de Statut) : une phrase de ce guide, avec un lien vers sa fiche. « une autre » en affiche une nouvelle.",
 "Fiches lues : chaque fiche du guide que tu ouvres reçoit une coche verte, et le haut du guide compte tes fiches lues (par partie aussi). Quand tu as ouvert toutes les fiches, tu gagnes 500 kinahs, une seule fois.",
 "Question piège de la semaine (carte du quiz, Statut) : une question plus difficile, tirée des détails « Pour aller plus loin ». Un seul essai : une bonne réponse rapporte 300 kinahs. Une nouvelle question chaque lundi.",
 "Série de quiz : la flamme compte les jours d’affilée où tu termines le Quiz du jour. 7 jours d’affilée : +250 kinahs ; 30 jours : +1 000 kinahs. Les jours de pause ne cassent pas la série ; un jour oublié, elle repart à 1.",
+"Carnet d’erreurs (carte du quiz, ou « Réviser un thème ») : chaque question ratée, dans n’importe quel quiz, y est rangée. Reprends-les par séries de 10 : chaque question réussie sort du carnet et rapporte 20 kinahs.",
+"Défi du Monarque (carte du quiz) : une fois par mois, 20 questions d’affilée sans une seule erreur, dont 5 questions pièges à la fin. Un seul essai par mois : à la première erreur, le défi s’arrête. Si tu vas au bout : 2 000 kinahs et une puce Savoir Légendaire (+13 % d’XP). Tu peux fermer et reprendre plus tard dans le mois.",
 "Fiches « Nouveau » : quand une mise à jour change une fiche que tu as déjà lue, un badge « Nouveau » apparaît dessus, et le haut du guide indique combien de fiches ont changé. Ouvre la fiche pour retirer le badge.",
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "673e8501"
+"h": "33126316"
 },
 {
 "id": "pause",

@@ -4303,7 +4303,7 @@ function trophyCtx() {
     rarities: new Set(state.inv.map(i => i.r)).size, cosmetics: COSMETICS.filter(c => cosmOwned(c.id, true)).length,
     ...(typeof arenaCtx === 'function' ? arenaCtx() : {}),
     ...(() => { try { const E = eliteStats(); return { eliteBest: E.best, eliteDays: E.days }; } catch (e) { return {}; } })(),
-    ...(() => { try { const Q = quizEverInfo(); return { quizDays: (state.quiz && state.quiz.days) || 0, quizEver: Q.n, quizTotal: Q.tot, quizAll: Q.all }; } catch (e) { return {}; } })()
+    ...(() => { try { const Q = quizEverInfo(); return { quizDays: (state.quiz && state.quiz.days) || 0, quizEver: Q.n, quizTotal: Q.tot, quizAll: Q.all, quizStreakBest: (state.quiz && state.quiz.sBest) || 0, quizPgOk: (state.quiz && state.quiz.pgOk) || 0 }; } catch (e) { return {}; } })()
   };
 }
 const CHIP_BOOST = { regen: 'regen', soin: 'soin', savoir: 'xp', fortune: 'kin', prospect: 'rar', recolte: 'mat', critique: 'crit', force: 'force', vitesse: 'vitesse', rempart: 'rempart', arcane: 'arcane', garde: 'garde', echo: 'echo' };
@@ -10500,7 +10500,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=186';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=187';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11294,6 +11294,11 @@ function quizToday() {
   const good = qs.filter(x => Z.ans[x.id] === x.a).length, done = qs.every(x => Z.ans[x.id] != null);
   return { qs, good, done, Z };
 }
+/* Carnet d’erreurs : chaque question ratée y entre, elle en sort quand elle est réussie */
+const QUIZ_ERR_K = 20;
+function quizMiss() { const Z = quizSt(); if (!Z.miss || typeof Z.miss !== 'object') Z.miss = {}; return Z.miss; }
+function quizMark(x, ok) { const M = quizMiss(); if (ok) { quizSt().ever[x.id] = 1; delete M[x.id]; } else M[x.id] = dk(); }
+function quizMissN() { const M = quizMiss(); return typeof QUIZ !== 'undefined' ? QUIZ.filter(x => M[x.id]).length : 0; }
 /* Série de jours de quiz (flamme) */
 const QUIZ_STREAK = [[7, 250], [30, 1000]];
 function quizStreakPrev(t) { let k = addDays(t, -1), g = 0; while (isPaused(k) && g++ < 120) k = addDays(k, -1); return k; }
@@ -11304,6 +11309,46 @@ function quizStreakTick() {
   for (const [n, k] of QUIZ_STREAK) if (Z.streak === n) { state.bonus.push({ date: t, k, x: 0, why: `Série de quiz : ${n} jours d’affilée` });
     toast(`${icon('flame', 'w-4 h-4')}<span>Série de ${n} jours de quiz ! <b class="kinah">+${fmtK(k)} kinahs</b></span>`); }
 }
+/* Défi du Monarque : une fois par mois, 20 questions d’affilée, sans droit à l’erreur */
+const MON_N = 20, MON_HARD = 5, MON_K = 2000, MON_CHIP = ['savoir', 4];
+function monMonth() { return dk().slice(0, 7); }
+function monMonthName(m = monMonth()) { return fromKey(m + '-01').toLocaleDateString('fr-FR', { month: 'long' }); }
+function monSt() { const Z = quizSt(); if (!Z.mon || Z.mon.m !== monMonth()) Z.mon = { m: monMonth(), ids: null, i: 0, ans: {}, end: null }; return Z.mon; }
+function monStart() { const M = monSt(); if (M.ids || typeof QUIZ === 'undefined') return;
+  const sh = L => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  const hard = sh(QUIZ.filter(x => x.d)).slice(0, MON_HARD), easy = [], cats = {};
+  for (const x of sh(QUIZ.filter(x => !x.d))) { if (easy.length >= MON_N - MON_HARD) break; if ((cats[x.cat] || 0) < 3) { easy.push(x); cats[x.cat] = (cats[x.cat] || 0) + 1; } }
+  M.ids = [...easy, ...hard].map(x => x.id); M.i = 0; M.ans = {}; M.end = null; }
+function monOverlay() {
+  const M = monSt(), mn = monMonthName(), ch = CHIP_TYPES[MON_CHIP[0]], R = RARITIES[MON_CHIP[1]];
+  const head = `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('crown', 'w-4 h-4')}Défi du Monarque · ${esc(mn)}</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
+  const prize = `<b class="kinah">${fmtK(MON_K)} kinahs</b> et une puce <b style="color:${R.color}">${esc(ch.name)} ${esc(R.name)}</b> (+${CHIP_VALUES[MON_CHIP[1]]} % ${esc(ch.desc.split(' (')[0])})`;
+  if (!M.ids) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
+    <p class="text-[13.5px] mt-2">Le Monarque du savoir te défie : <b>${MON_N} questions d’affilée, sans une seule erreur</b>. Les ${MON_HARD} dernières sont des questions pièges.</p>
+    <p class="text-[13px] mt-2">Un seul essai par mois. À la première erreur, le défi s’arrête : revanche le mois prochain.</p>
+    <p class="text-[13px] mt-2">Si tu vas au bout : ${prize}.</p>
+    <p class="text-[11.5px] muted mt-2">Tu peux fermer et reprendre plus tard dans le mois : la question en cours t’attend.</p>
+    <button type="button" class="btn solid w-full mt-3" data-a="mon-start">${icon('swords', 'w-4 h-4')}Relever le défi</button></div>`;
+  const qs = M.ids.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), i = Math.min(M.i, qs.length - 1), x = qs[i], a = M.ans[x.id], answered = a != null, gd = GUIDE.find(g => g.id === x.g);
+  const dots = `<div class="mon-dots">${qs.map((y, j) => { const r = M.ans[y.id]; return `<span class="qz-dot ${j === i && !M.end ? 'cur' : ''} ${r == null ? '' : r === y.a ? 'ok' : 'ko'}${y.d ? ' hard' : ''}"></span>`; }).join('')}</div>`;
+  if (M.end === 'won') return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}${dots}
+    <div class="text-center mt-4"><div class="flex justify-center" style="color:#ffd56a">${icon('crown', 'w-10 h-10')}</div><div class="f-display mt-2" style="font-size:26px;color:#ffd56a">Le Monarque s’incline</div>
+    <p class="text-sm mt-2">${MON_N}/${MON_N}, sans une erreur. Tu remportes ${prize}.</p><p class="text-[12px] muted mt-2">Nouveau défi en ${esc(monMonthName(addDays(dk().slice(0, 8) + '28', 7).slice(0, 7)))}.</p></div></div>`;
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}${dots}
+    <div class="flex items-center justify-between mt-2"><span class="label text-[10px]">Question ${i + 1} / ${qs.length}${x.d ? ' · piège' : ''}</span><span class="text-[11px] muted">${QUIZ_CAT[x.cat] || ''}</span></div>
+    <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
+    <div class="flex flex-col gap-1.5 mt-3">${quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
+      return `<button type="button" class="qz-opt ${cls}" data-a="mon-ans" data-o="${esc(o)}" ${answered ? 'disabled' : ''}>${answered && o === x.a ? icon('check', 'w-4 h-4') : answered && o === a ? icon('x', 'w-4 h-4') : ''}<span>${esc(o)}</span></button>`; }).join('')}</div>
+    ${answered ? `<div class="qz-ex mt-3"><b style="color:${a === x.a ? '#4ade80' : '#ff6b8a'}">${a === x.a ? 'Juste !' : `Défi perdu à la question ${i + 1}. Revanche en ${esc(monMonthName(addDays(dk().slice(0, 8) + '28', 7).slice(0, 7)))}.`}</b><p class="text-[13px] mt-1">${esc(x.e)}</p>
+      ${a !== x.a && gd ? `<button type="button" class="btn sm ghost mt-2" data-a="quiz-guide" data-g="${gd.id}">${icon('book-open', 'w-3.5 h-3.5')}Lire la fiche « ${esc(gd.t)} »</button>` : ''}</div>` : ''}
+    ${answered && a === x.a && !M.end ? `<button type="button" class="btn sm solid w-full mt-3" data-a="mon-next">${i === qs.length - 1 ? 'Affronter le verdict' : 'Question suivante'}${icon('arrow-right', 'w-3.5 h-3.5')}</button>` : ''}</div>`;
+}
+function viewMonBtn() {
+  const M = monSt(), n = M.ids ? Object.keys(M.ans).length : 0, mn = monMonthName();
+  const sub = M.end === 'won' ? `Vaincu ce mois-ci ! Nouveau défi le mois prochain` : M.end === 'lost' ? `Perdu à la question ${n} · revanche le mois prochain` : M.ids ? `En cours : ${n}/${MON_N} · reprends où tu en étais` : `${MON_N} questions sans erreur · ${fmtK(MON_K)} kinahs et une puce Légendaire`;
+  return `<button type="button" class="qz-pg qz-mon mt-2${M.end ? ' done' : ''}" data-a="mon-open">${icon('crown', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Défi du Monarque · ${esc(mn)}</b><span class="block text-[11px] muted">${sub}</span></span>${M.end === 'won' ? `<span style="color:#4ade80;display:inline-flex">${icon('check', 'w-4 h-4')}</span>` : M.end ? icon('x', 'w-4 h-4 muted') : icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+}
+
 /* Question piège de la semaine : une question difficile (d), tirée des détails du guide */
 const QUIZ_PG_K = 300;
 function quizPg() {
@@ -11338,6 +11383,8 @@ function viewQuizCard() {
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'}" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button>
       <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button></div>
     ${PG ? `<button type="button" class="qz-pg mt-2${PG.P.ans != null ? ' done' : ''}" data-a="pg-open">${icon('zap', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Question piège de la semaine</b><span class="block text-[11px] muted">${PG.P.ans == null ? `Plus difficile, un seul essai : +${QUIZ_PG_K} kinahs` : PG.P.ans === PG.x.a ? `Déjouée ! +${QUIZ_PG_K} kinahs · nouvelle lundi` : 'Ratée · nouvelle question lundi'}</span></span>${PG.P.ans == null ? icon('chevron-right', 'w-4 h-4 muted') : PG.P.ans === PG.x.a ? `<span style="color:#4ade80;display:inline-flex">${icon('check', 'w-4 h-4')}</span>` : icon('x', 'w-4 h-4 muted')}</button>` : ''}
+    ${viewMonBtn()}
+    ${(() => { const n = quizMissN(); return n ? `<button type="button" class="qz-pg qz-errb mt-2" data-a="qt-err">${icon('target', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Carnet d’erreurs</b><span class="block text-[11px] muted">${n} question${n > 1 ? 's' : ''} ratée${n > 1 ? 's' : ''} à reprendre · +${QUIZ_ERR_K} kinahs par question corrigée</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>` : ''; })()}
     <p class="text-[11px] muted mt-2 flex items-center gap-1">${icon('flame', 'w-3 h-3 shrink-0')}<span>Série : ${st} jour${st > 1 ? 's' : ''} d’affilée${nx ? ` · encore ${nx[0] - st} pour +${fmtK(nx[1])} kinahs` : ` · record ${T.Z.sBest || st}`}</span></p>
     ${(() => { const E = quizEverInfo(), Z = T.Z; return `<p class="text-[11px] muted mt-2">${E.n}/${E.tot} questions réussies au moins une fois · ${Z.days || 0} jour${(Z.days || 0) > 1 ? 's' : ''} de quiz${E.all ? ' · ' + icon('trophy', 'w-3 h-3') + ' toutes réussies !' : ''}</p>`; })()}</div>`;
 }
@@ -11360,13 +11407,26 @@ function quizOverlay() {
 }
 Object.assign(handlers, {
   'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'mon-open': () => { monSt(); save(); showOverlay(monOverlay()); },
+  'mon-start': () => { monStart(); save(); ovRedraw(monOverlay()); },
+  'mon-ans': el => { const M = monSt(); if (!M.ids || M.end) return; const x = QUIZ.find(y => y.id === M.ids[Math.min(M.i, M.ids.length - 1)]); if (!x || M.ans[x.id] != null) return;
+    const o = el.dataset.o, ok = o === x.a; M.ans[x.id] = o; quizMark(x, ok); if (!ok) M.end = 'lost';
+    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(monOverlay()); },
+  'mon-next': () => { const M = monSt(); if (!M.ids || M.end) return; const x = QUIZ.find(y => y.id === M.ids[M.i]); if (!x || M.ans[x.id] !== x.a) return;
+    if (M.i >= M.ids.length - 1) { M.end = 'won'; const Z = quizSt(); Z.monWon = (Z.monWon || 0) + 1; state.bonus = state.bonus || [];
+      state.bonus.push({ date: dk(), k: MON_K, x: 0, why: 'Défi du Monarque remporté' }); addChip(MON_CHIP[0], MON_CHIP[1]);
+      toast(`${icon('crown', 'w-4 h-4')}<span>Défi du Monarque remporté ! <b class="kinah">+${fmtK(MON_K)} kinahs</b> et une puce Légendaire</span>`);
+      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+    else { M.i++; save(); }
+    ovRedraw(monOverlay()); },
+  'qt-err': () => { qtStart('err'); save(); showOverlay(qtOverlay()); },
   'pg-open': () => { if (!quizPg()) return; save(); showOverlay(pgOverlay()); },
-  'pg-ans': el => { const G_ = quizPg(); if (!G_ || G_.P.ans != null) return; const { x, P } = G_, Z = quizSt(), o = el.dataset.o; P.ans = o; state.bonus = state.bonus || [];
+  'pg-ans': el => { const G_ = quizPg(); if (!G_ || G_.P.ans != null) return; const { x, P } = G_, Z = quizSt(), o = el.dataset.o; P.ans = o; state.bonus = state.bonus || []; quizMark(x, o === x.a);
     if (o === x.a) { Z.ever[x.id] = 1; Z.pgOk = (Z.pgOk || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_PG_K, x: 0, why: 'Question piège de la semaine' }); }
     save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(pgOverlay()); },
   'quiz-nav': el => { ui.quizI = Math.max(0, (ui.quizI || 0) + (+el.dataset.d || 0)); ovRedraw(quizOverlay()); },
   'quiz-ans': el => { const T = quizToday(); if (!T) return; const x = T.qs[Math.min(ui.quizI || 0, T.qs.length - 1)], Z = T.Z; if (Z.ans[x.id] != null) return;
-    const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || [];
+    const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || []; quizMark(x, o === x.a);
     if (o === x.a) { Z.ok[x.id] = 1; Z.ever[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
     const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; quizStreakTick(); if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
     save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
@@ -11386,8 +11446,10 @@ const QUIZ_THEMES = [
   { id: 'monde', t: 'Monde ouvert', icon: 'map', cats: ['monde'] }
 ];
 function qtSt() { const Z = quizSt(); return Z.th || (Z.th = { cur: null, best: {}, paid: {} }); }
-function qtPool(th) { return (typeof QUIZ !== 'undefined' ? QUIZ : []).filter(x => th.cats.includes(x.cat)); }
-function qtStart(id) { const th = QUIZ_THEMES.find(x => x.id === id); if (!th) return; const L = qtPool(th).slice();
+const QT_ERR = { id: 'err', t: 'Carnet d’erreurs', icon: 'target', cats: [] };
+function qtTheme(id) { return id === 'err' ? QT_ERR : QUIZ_THEMES.find(x => x.id === id); }
+function qtPool(th) { const Q = typeof QUIZ !== 'undefined' ? QUIZ : []; if (th.id === 'err') { const M = quizMiss(); return Q.filter(x => M[x.id]); } return Q.filter(x => th.cats.includes(x.cat)); }
+function qtStart(id) { const th = qtTheme(id); if (!th) return; const L = qtPool(th).slice();
   for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
   qtSt().cur = { th: id, ids: L.slice(0, QUIZ_TH_N).map(x => x.id), ans: {}, i: 0, day: dk() }; }
 function qtOptHtml(x, a) { const answered = a != null;
@@ -11397,9 +11459,16 @@ function qtOverlay() {
   const H = qtSt(), C = H.cur, head = t => `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('list-checks', 'w-4 h-4')}${esc(t)}</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
   if (!C) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head('Réviser un thème')}
     <p class="text-[13px] muted mt-1">${QUIZ_TH_N} questions sur un seul thème, autant de fois que tu veux. Un sans-faute (${QUIZ_TH_N}/${QUIZ_TH_N}) rapporte <b>${QUIZ_TH_K} kinahs</b>, une fois par jour et par thème.</p>
+    ${(() => { const n = quizMissN(); return `<button type="button" class="qz-opt qz-err mt-3" data-a="qt-start" data-t="err" ${n ? '' : 'disabled'}>${icon('target', 'w-4 h-4')}<span class="flex-1">Carnet d’erreurs<span class="block text-[11px] muted">${n ? `${n} question${n > 1 ? 's' : ''} ratée${n > 1 ? 's' : ''} à corriger · elles sortent du carnet quand tu les réussis` : 'Vide : aucune question ratée à reprendre. Bravo !'}</span></span>${n ? `<span class="text-[11px]" style="color:#ffd56a">+${QUIZ_ERR_K} / corrigée</span>` : ''}</button>`; })()}
     <div class="flex flex-col gap-1.5 mt-3">${QUIZ_THEMES.map(th => { const b = H.best[th.id], paid = H.paid[th.id] === dk(), n = qtPool(th).length;
       return `<button type="button" class="qz-opt" data-a="qt-start" data-t="${th.id}">${icon(th.icon, 'w-4 h-4')}<span class="flex-1">${esc(th.t)}<span class="block text-[11px] muted">${n} questions${b != null ? ` · meilleur score ${b}/${QUIZ_TH_N}` : ''}</span></span>${paid ? `<span class="text-[11px] glow">${icon('check', 'w-3.5 h-3.5')} payé aujourd’hui</span>` : `<span class="text-[11px]" style="color:#ffd56a">+${QUIZ_TH_K}</span>`}</button>`; }).join('')}</div></div>`;
-  const th = QUIZ_THEMES.find(x => x.id === C.th), qs = C.ids.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), good = qs.filter(x => C.ans[x.id] === x.a).length, done = qs.every(x => C.ans[x.id] != null);
+  const th = qtTheme(C.th), qs = C.ids.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), good = qs.filter(x => C.ans[x.id] === x.a).length, done = qs.every(x => C.ans[x.id] != null);
+  if (done && C.i >= qs.length && th.id === 'err') { const left = quizMissN();
+    return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head(th.t)}
+      <div class="text-center mt-4"><div class="f-display" style="font-size:44px;color:${good === qs.length ? '#4ade80' : '#ffd56a'}">${good}/${qs.length}</div>
+      <p class="text-sm mt-1">${good ? `${good} question${good > 1 ? 's' : ''} corrigée${good > 1 ? 's' : ''} et retirée${good > 1 ? 's' : ''} du carnet : +${good * QUIZ_ERR_K} kinahs.` : 'Aucune corrigée cette fois : relis les fiches et retente.'} ${left ? `Il reste ${left} question${left > 1 ? 's' : ''} dans le carnet.` : 'Ton carnet est vide !'}</p></div>
+      <div class="flex flex-col gap-1 mt-3">${qs.filter(x => C.ans[x.id] !== x.a).map(x => { const g = GUIDE.find(y => y.id === x.g); return `<div class="qz-ex"><div class="text-[13px]">${esc(x.q)}</div><div class="text-[12px] mt-1 flex items-center gap-1" style="color:#bbf7d0">${icon('check', 'w-3.5 h-3.5 shrink-0')}<span>${esc(x.a)}</span></div>${g ? `<button type="button" class="text-[11px] glow mt-1" style="background:none;border:0;padding:0;text-decoration:underline" data-a="quiz-guide" data-g="${g.id}">Lire « ${esc(g.t)} »</button>` : ''}</div>`; }).join('')}</div>
+      <div class="flex gap-2 mt-3">${left ? `<button type="button" class="btn sm solid flex-1" data-a="qt-start" data-t="err">${icon('rotate-ccw', 'w-3.5 h-3.5')}Continuer le carnet</button>` : ''}<button type="button" class="btn sm ghost" data-a="qt-menu">Autre thème</button></div></div>`; }
   if (done && C.i >= qs.length) { const perfect = good === qs.length, paid = H.paid[th.id] === dk();
     return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head(th.t)}
       <div class="text-center mt-4"><div class="f-display" style="font-size:44px;color:${perfect ? '#4ade80' : good >= qs.length * 0.7 ? '#ffd56a' : '#ff6b8a'}">${good}/${qs.length}</div>
@@ -11421,11 +11490,14 @@ Object.assign(handlers, {
   'qt-menu': () => { qtSt().cur = null; save(); ovRedraw(qtOverlay()); },
   'qt-start': el => { qtStart(el.dataset.t); save(); ovRedraw(qtOverlay()); },
   'qt-ans': el => { const H = qtSt(), C = H.cur; if (!C) return; const x = QUIZ.find(y => y.id === C.ids[Math.min(C.i, C.ids.length - 1)]); if (!x || C.ans[x.id] != null) return;
-    C.ans[x.id] = el.dataset.o; if (el.dataset.o === x.a) quizSt().ever[x.id] = 1; save(); ovRedraw(qtOverlay()); },
+    const ok = el.dataset.o === x.a; C.ans[x.id] = el.dataset.o;
+    if (C.th === 'err') { if (ok) { quizMark(x, true); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_ERR_K, x: 0, why: 'Carnet d’erreurs : question corrigée' }); } }
+    else quizMark(x, ok);
+    save(); ovRedraw(qtOverlay()); },
   'qt-next': () => { const H = qtSt(), C = H.cur; if (!C) return; C.i++;
     if (C.i >= C.ids.length) { const good = C.ids.filter(id => { const x = QUIZ.find(y => y.id === id); return x && C.ans[id] === x.a; }).length;
-      H.best[C.th] = Math.max(H.best[C.th] || 0, good);
-      if (good === C.ids.length && H.paid[C.th] !== dk()) { H.paid[C.th] = dk(); C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_TH_K, x: 0, why: 'Révision sans faute : ' + (QUIZ_THEMES.find(t => t.id === C.th) || {}).t }); }
+      if (C.th !== 'err') H.best[C.th] = Math.max(H.best[C.th] || 0, good);
+      if (C.th !== 'err' && good === C.ids.length && H.paid[C.th] !== dk()) { H.paid[C.th] = dk(); C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_TH_K, x: 0, why: 'Révision sans faute : ' + (QUIZ_THEMES.find(t => t.id === C.th) || {}).t }); }
       save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } }
     else save();
     ovRedraw(qtOverlay()); }
