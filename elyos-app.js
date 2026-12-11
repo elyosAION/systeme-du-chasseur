@@ -315,7 +315,19 @@ const FOOD_DB = [
   { id: 'huile_olive', name: 'Huile d’olive', k: 900, p: 0, c: 0, f: 100, grp: 'gras', u: 10, un: 'c. à soupe' },
   { id: 'beurre', name: 'Beurre', k: 740, p: 0.7, c: 0.6, f: 82, grp: 'gras', u: 10, un: 'noisette' },
   { id: 'miel', name: 'Miel', k: 320, p: 0.4, c: 80, f: 0, grp: 'sucre', u: 10, un: 'c. à café' },
-  { id: 'chocolat_noir', name: 'Chocolat noir 70 %', k: 580, p: 8, c: 33, f: 42, grp: 'sucre', u: 10, un: 'carré' }
+  { id: 'chocolat_noir', name: 'Chocolat noir 70 %', k: 580, p: 8, c: 33, f: 42, grp: 'sucre', u: 10, un: 'carré' },
+  /* aliments express (prêts ou presque), valeurs moyennes du commerce */
+  { id: 'poulet_roti', name: 'Poulet rôti (du commerce, avec peau)', k: 210, p: 25, c: 0, f: 12, grp: 'prot' },
+  { id: 'saumon_fume', name: 'Saumon fumé', k: 170, p: 22, c: 0.5, f: 9, grp: 'prot', u: 25, un: 'tranche' },
+  { id: 'sardines', name: 'Sardines (conserve, égouttées)', k: 210, p: 24, c: 0, f: 13, grp: 'prot', u: 95, un: 'boîte' },
+  { id: 'surimi', name: 'Surimi', k: 105, p: 7, c: 14, f: 1.5, grp: 'prot', u: 17, un: 'bâtonnet' },
+  { id: 'soja_emince', name: 'Émincés de soja prêts à poêler', k: 180, p: 20, c: 3, f: 9, grp: 'prot' },
+  { id: 'cottage', name: 'Cottage cheese', k: 98, p: 11, c: 3.4, f: 4.3, grp: 'lait' },
+  { id: 'barre_prot', name: 'Barre protéinée', k: 350, p: 30, c: 33, f: 11, grp: 'supp', u: 50, un: 'barre' },
+  { id: 'pois_chiches', name: 'Pois chiches en conserve (égouttés)', k: 140, p: 7.7, c: 17, f: 2.4, grp: 'fec' },
+  { id: 'wrap', name: 'Galette de blé (wrap)', k: 310, p: 8.5, c: 52, f: 7, grp: 'fec', u: 60, un: 'wrap' },
+  { id: 'pain_mie', name: 'Pain de mie complet', k: 250, p: 9, c: 43, f: 4, grp: 'fec', u: 25, un: 'tranche' },
+  { id: 'houmous', name: 'Houmous', k: 300, p: 7.5, c: 14, f: 24, grp: 'gras' }
 ];
 
 /* ---------- Préférences alimentaires : régimes, aliments exclus ou aimés, préparation express ---------- */
@@ -323,7 +335,8 @@ const FOOD_DB = [
 const FOOD_TAGS = { jambon: ['porc'], steak5: ['boeuf'], steak15: ['boeuf'], poulet: ['volaille'], dinde: ['volaille'], nuggets: ['volaille', 'gluten'],
   thon: ['poisson'], saumon: ['poisson'], oeuf: ['oeuf'], blanc_oeuf: ['oeuf'], fb0: ['lait'], fb3: ['lait'], skyr: ['lait'], yaourt: ['lait'], lait_demi: ['lait'],
   lait_ecreme: ['lait'], emmental: ['lait'], whey: ['lait'], beurre: ['lait'], cacahuetes: ['arachide'], beurre_cacahuete: ['arachide'], amandes: ['fruitcoque'],
-  pain: ['gluten'], pain_complet: ['gluten'], pates_cuites: ['gluten'], pates_crues: ['gluten'], semoule: ['gluten'], cereales: ['gluten'], avoine: ['gluten'], miel: ['miel'], chocolat_noir: ['lait'] };
+  pain: ['gluten'], pain_complet: ['gluten'], pates_cuites: ['gluten'], pates_crues: ['gluten'], semoule: ['gluten'], cereales: ['gluten'], avoine: ['gluten'], miel: ['miel'], chocolat_noir: ['lait'],
+  poulet_roti: ['volaille'], saumon_fume: ['poisson'], sardines: ['poisson'], surimi: ['poisson', 'oeuf', 'gluten'], cottage: ['lait'], barre_prot: ['lait'], wrap: ['gluten'], pain_mie: ['gluten'] };
 const DIETS = [['porc', 'Sans porc', ['porc']], ['boeuf', 'Sans bœuf', ['boeuf']], ['poisson', 'Sans poisson', ['poisson']],
   ['vege', 'Végétarien', ['porc', 'boeuf', 'volaille', 'poisson']], ['vegan', 'Végétalien', ['porc', 'boeuf', 'volaille', 'poisson', 'oeuf', 'lait', 'miel']],
   ['lactose', 'Sans produits laitiers', ['lait']], ['gluten', 'Sans gluten', ['gluten']], ['arachide', 'Sans arachide', ['arachide']], ['noix', 'Sans fruits à coque', ['fruitcoque']]];
@@ -332,12 +345,14 @@ const FOOD_PREP = { avoine: 'pret', cereales: 'pret', pain: 'pret', pain_complet
   emmental: 'pret', whey: 'pret', creatine: 'pret', poulet: 'pret', jambon: 'pret', thon: 'pret', tofu: 'pret', kiwi: 'pret', banane: 'pret', pomme: 'pret', orange: 'pret',
   cacahuetes: 'pret', beurre_cacahuete: 'pret', amandes: 'pret', avocat: 'pret', huile_olive: 'pret', beurre: 'pret', miel: 'pret', chocolat_noir: 'pret',
   riz_cuit: 'micro', quinoa: 'micro', lentilles: 'micro', legumes: 'micro', brocoli: 'micro', haricots_verts: 'micro', nuggets: 'micro', semoule: 'micro',
-  steak5: 'poele', steak15: 'poele', oeuf: 'poele', blanc_oeuf: 'poele' };
+  steak5: 'poele', steak15: 'poele', oeuf: 'poele', blanc_oeuf: 'poele',
+  poulet_roti: 'pret', saumon_fume: 'pret', sardines: 'pret', surimi: 'pret', soja_emince: 'poele', cottage: 'pret', barre_prot: 'pret', pois_chiches: 'pret', wrap: 'pret', pain_mie: 'pret', houmous: 'pret' };
 const PREP_TXT = { pret: 'prêt à manger', micro: 'micro-ondes 1–3 min', poele: '3 min poêle' };
 const PREP_HINT = { riz_cuit: 'sachet micro-ondes, 2 min', quinoa: 'sachet micro-ondes, 2 min', lentilles: 'conserve ou sachet, 2 min (ou froid)', legumes: 'sachet vapeur surgelé, 3 min',
   brocoli: 'surgelé vapeur, 3 min', haricots_verts: 'conserve, 2 min', nuggets: 'précuits, 1 min 30 au micro-ondes', semoule: 'eau chaude de la bouilloire, couvrir 5 min',
   poulet: 'émincés déjà cuits, froid ou 1 min au micro-ondes', thon: 'boîte', avoine: 'dans du lait ou du fromage blanc, sans cuisson', oeuf: 'au plat ou brouillé, 3 min',
-  blanc_oeuf: 'blancs en brique, omelette 3 min', steak5: '3–4 min à la poêle', steak15: '3–4 min à la poêle', tofu: 'tel quel ou 3 min à la poêle' };
+  blanc_oeuf: 'blancs en brique, omelette 3 min', poulet_roti: 'acheté rôti, froid ou 1 min au micro-ondes', pois_chiches: 'conserve rincée, froid ou 2 min au micro-ondes',
+  soja_emince: '3 min à la poêle', wrap: 'garni à froid ou 30 s à la poêle', sardines: 'boîte, sur du pain', steak5: '3–4 min à la poêle', steak15: '3–4 min à la poêle', tofu: 'tel quel ou 3 min à la poêle' };
 function fprefs() { state.foodPrefs = Object.assign({ diets: [], ban: {}, like: {}, only: false, quick: false }, state.foodPrefs || {}); return state.foodPrefs; }
 function prepOf(f) { return !f ? null : f.prep !== undefined ? (f.prep || null) : FOOD_PREP[f.id] || null; }
 function foodTags(f) { return (f && (f.tags || FOOD_TAGS[f.id])) || []; }
@@ -357,6 +372,59 @@ function foodOk(f, P = fprefs()) {
 }
 function prepBadge(f) { const t = prepOf(f); return t ? `<span class="pq prep" title="${esc(PREP_HINT[f.id] || PREP_TXT[t])}">⚡ ${PREP_TXT[t]}</span>` : ''; }
 function blockBadge(f) { const b = foodBlock(f); const P = fprefs(); return b ? `<span class="pq blk">${b === 'exclu' ? 'exclu' : esc(b)}</span>` : P.like[f.id] ? `<span class="pq lik">♥ aimé</span>` : ''; }
+/* ---------- Repas express tout faits : 5 minutes au plus, riches en protéines, filtrés selon le régime ---------- */
+const EXPRESS_MEALS = [
+  { id: 'x_skyr', name: 'Bol skyr, avoine, banane', min: 2, how: 'Tout dans un bol, sans cuisson.', items: [['skyr', 300], ['avoine', 50], ['banane', 120]] },
+  { id: 'x_shake', name: 'Shake whey, lait, banane', min: 1, how: 'Au shaker ou au mixeur.', items: [['whey', 30], ['lait_ecreme', 300], ['banane', 120]] },
+  { id: 'x_cottage', name: 'Tartines cottage et saumon fumé', min: 2, how: 'Cottage sur le pain, tranches de saumon par-dessus.', items: [['pain_mie', 75], ['cottage', 150], ['saumon_fume', 75]] },
+  { id: 'x_wrap', name: 'Wrap poulet rôti et houmous', min: 3, how: 'Houmous étalé, poulet et crudités, on roule.', items: [['wrap', 60], ['poulet_roti', 120], ['houmous', 30], ['legumes', 60]] },
+  { id: 'x_rizthon', name: 'Riz minute au thon', min: 3, how: 'Sachet de riz 2 min au micro-ondes, thon égoutté, un filet d’huile.', items: [['riz_cuit', 250], ['thon', 140], ['huile_olive', 5]] },
+  { id: 'x_omelette', name: 'Omelette express et pain complet', min: 4, how: 'Œufs et blancs battus, 3 min à la poêle.', items: [['oeuf', 180], ['blanc_oeuf', 150], ['pain_complet', 60]] },
+  { id: 'x_steak', name: 'Steak haché, riz minute, légumes vapeur', min: 5, how: 'Steak 4 min à la poêle pendant que riz et légumes passent au micro-ondes.', items: [['steak5', 100], ['riz_cuit', 250], ['legumes', 200]] },
+  { id: 'x_poulet', name: 'Poulet rôti, quinoa, haricots verts', min: 4, how: 'Quinoa en sachet et haricots en conserve au micro-ondes, poulet froid ou tiède.', items: [['poulet_roti', 150], ['quinoa', 250], ['haricots_verts', 150]] },
+  { id: 'x_sardines', name: 'Sardines sur pain complet', min: 2, how: 'Une boîte égouttée sur deux tartines, crudités à côté.', items: [['sardines', 95], ['pain_complet', 80], ['legumes', 100]] },
+  { id: 'x_jambon', name: 'Assiette jambon, cottage, pain de mie', min: 2, how: 'Sans cuisson.', items: [['jambon', 80], ['cottage', 150], ['pain_mie', 75]] },
+  { id: 'x_soja', name: 'Bol soja, pois chiches, riz minute', min: 5, how: 'Émincés de soja 3 min à la poêle, pois chiches et riz au micro-ondes.', items: [['soja_emince', 120], ['pois_chiches', 150], ['riz_cuit', 200]] },
+  { id: 'x_tofu', name: 'Tofu poêlé, riz minute, brocoli', min: 5, how: 'Tofu en dés 3 min à la poêle, riz et brocoli au micro-ondes.', items: [['tofu', 200], ['riz_cuit', 200], ['brocoli', 200]] },
+  { id: 'x_houmous', name: 'Wrap soja, pois chiches et houmous', min: 4, how: 'Émincés de soja 3 min à la poêle, pois chiches écrasés, houmous et crudités dans le wrap.', items: [['wrap', 60], ['soja_emince', 100], ['pois_chiches', 80], ['houmous', 25], ['legumes', 60]] },
+  { id: 'x_collation', name: 'Collation : barre protéinée et pomme', min: 0, how: 'À emporter.', items: [['barre_prot', 50], ['pomme', 150]] }
+];
+/* « 3 œufs », « 1 boîte de sardines… », « 150 g de cottage cheese » */
+function qtyTxt(f, g) {
+  const nm = f.name.toLowerCase();
+  if (f.u >= 50 && f.un && g % f.u === 0) { const n = g / f.u, un = f.un + (n > 1 && !/[s.]$/.test(f.un) ? 's' : '');
+    const a = norm(nm), b = norm(f.un);
+    if (a.startsWith(b)) { const rest = nm.slice(f.un.length).trim(); return n === 1 && rest ? `1 ${f.un} ${rest}` : `${n} ${un}`; }
+    if (a.includes('(' + b + ')')) return `${n} ${un}`;
+    return `${n} ${un} ${deFr(nm)}`; }
+  return `${g} g ${deFr(nm)}`;
+}
+function expressMeals() {
+  const P = fprefs(), likes = Object.keys(P.like).length;
+  return EXPRESS_MEALS.map(M => { const items = M.items.map(([fid, g]) => ({ fid, g, f: getFood(fid) })).filter(x => x.f);
+    const T = mealTot(items), blocked = items.find(x => foodBlock(x.f)), notLiked = P.only && likes ? items.filter(x => !P.like[x.fid] && x.f.grp !== 'leg') : [];
+    let cost = 0, priced = true; for (const x of items) { const c = costOf(x.fid, x.g); if (c == null) priced = false; else cost += c; }
+    return { ...M, items, T, r: protRatio(T), blocked, notLiked, cost: priced ? cost : null }; })
+    .filter(M => !M.blocked).sort((a, b) => (a.notLiked.length - b.notLiked.length) || (b.r - a.r));
+}
+function expressOverlay() {
+  const L = expressMeals(), P = fprefs(), hid = EXPRESS_MEALS.length - L.length, saved = new Set((state.meals || []).map(m => m.xid).filter(Boolean));
+  const r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Repas express</div>
+      <p class="text-[11px] muted mt-1">5 minutes au plus, riches en protéines.${P.diets.length || Object.keys(P.ban).length ? ` Adaptés à tes préférences${hid ? ` (${hid} écarté${hid > 1 ? 's' : ''})` : ''}.` : ''}</p></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    ${L.length ? L.map(M => `<div class="xm">
+      <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="f-display font-semibold text-sm">${esc(M.name)}</div>
+        <div class="text-[11px] muted">${M.items.map(x => esc(qtyTxt(x.f, x.g))).join(' · ')}</div></div>
+        <span class="xm-t">⚡ ${M.min ? M.min + ' min' : 'immédiat'}</span></div>
+      <div class="text-[11px] muted mt-1">${esc(M.how)}</div>
+      <div class="flex items-center gap-1.5 mt-1" style="flex-wrap:wrap"><span class="text-[11px] f-mono muted">${macroLine(M.T)}</span>${pqBadge(M.T)}${M.cost != null ? `<span class="pq pqc">≈ ${eur(M.cost)}</span>` : ''}${M.notLiked.length ? `<span class="pq blk">hors favoris : ${M.notLiked.map(x => esc(x.f.name.toLowerCase())).join(', ')}</span>` : ''}</div>
+      <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm u" data-a="xm-add" data-x="${M.id}">${icon('plus', 'w-3 h-3')}Ajouter aujourd’hui</button>
+        <button type="button" class="btn sm ghost" data-a="xm-save" data-x="${M.id}" ${saved.has(M.id) ? 'disabled' : ''}>${icon('bookmark-plus', 'w-3 h-3')}${saved.has(M.id) ? 'Dans mes repas types' : 'Garder comme repas type'}</button></div>
+    </div>`).join('') : `<p class="text-sm muted mt-3">Aucun repas express ne passe tes filtres actuels. Assouplis un régime ou retire une exclusion.</p>`}
+  </div>`;
+}
 function viewFoodPrefs() {
   const P = fprefs(), all = foodList(), nb = Object.keys(P.ban).length, nl = Object.keys(P.like).length;
   const blocked = all.filter(f => foodBlock(f) && !P.ban[f.id]).length, allowed = all.filter(f => f.k > 0 && foodOk(f)).length;
@@ -2042,7 +2110,7 @@ function eliteFix(k = dk()) {
     if (used.has(m)) continue; used.add(m); pick.push(o); if (pick.length === 3) break; }
   return pick;
 }
-const deFr = n => (/^[aeiouyéèêœh]/i.test(n) ? 'd’' : 'de ') + n;
+const deFr = n => (/^[aeiouyéèêœ]/i.test(n) ? 'd’' : 'de ') + n;
 function eliteFixTxt(o) { return [o.meal ? `repas type « ${o.meal.name} »` : ''].concat(o.items.map(x => x.f.u >= 50 && x.f.un ? `${Math.round(x.g / x.f.u)} ${x.f.un}${x.g / x.f.u > 1 && !/[s.]$/.test(x.f.un) ? 's' : ''} (${x.g} g) ${deFr(x.f.name.toLowerCase())}` : `${x.g} g ${deFr(x.f.name.toLowerCase())}`)).filter(Boolean).join(' + '); }
 function eliteEvening() { const now = new Date(); return now.getHours() * 60 + now.getMinutes() >= hhmm((state.remind && state.remind.eliteAt) || '19:00'); }
 function viewEliteFix(E) {
@@ -2072,9 +2140,9 @@ function viewElite() {
 }
 /* ---------- Optimiseur de repas type : même famille d'aliments, plus de protéines pour les mêmes calories ---------- */
 function mealTot(items) { const T = { kcal: 0, p: 0, c: 0, f: 0 }; for (const it of items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; T.kcal += f.k * r; T.p += f.p * r; T.c += f.c * r; T.f += f.f * r; } } return T; }
-const OPT_FAM = {}; [['poulet', 'dinde', 'nuggets', 'steak5', 'steak15', 'jambon', 'oeuf', 'blanc_oeuf', 'tofu', 'thon', 'saumon'], ['avoine', 'cereales'],
-  ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles'], ['riz_cru', 'pates_crues'], ['pain', 'pain_complet'],
-  ['fb0', 'fb3', 'skyr', 'yaourt'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes', 'emmental']].forEach((L, i) => L.forEach(id => OPT_FAM[id] = i));
+const OPT_FAM = {}; [['poulet', 'dinde', 'nuggets', 'steak5', 'steak15', 'jambon', 'oeuf', 'blanc_oeuf', 'tofu', 'thon', 'saumon', 'poulet_roti', 'saumon_fume', 'sardines', 'surimi', 'soja_emince'], ['avoine', 'cereales'],
+  ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles', 'pois_chiches'], ['riz_cru', 'pates_crues'], ['pain', 'pain_complet', 'pain_mie', 'wrap'],
+  ['fb0', 'fb3', 'skyr', 'yaourt', 'cottage'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes', 'emmental']].forEach((L, i) => L.forEach(id => OPT_FAM[id] = i));
 function mealOptRound(a, g) { return a.u >= 50 && a.un ? Math.max(1, Math.round(g / a.u)) * a.u : Math.max(5, Math.round(g / 5) * 5); }
 function mealOptions(m) {
   const base = foodList(), out = [];
@@ -2224,6 +2292,7 @@ function viewFoodAdder() {
           <div class="flex gap-2"><input id="meal-name" class="input sm" placeholder="Ex. Déjeuner riz-poulet"><button type="button" class="btn sm u" data-a="save-meal">Créer</button><button type="button" class="btn sm ghost" data-a="cancel-meal">Annuler</button></div>
           <p class="text-[11px] muted mt-1">Seuls les aliments de la base sont repris (pas les saisies libres).</p>`
         : `<button type="button" class="btn sm ghost" data-a="open-meal">${icon('bookmark-plus', 'w-3.5 h-3.5')}Enregistrer le journal du jour comme repas type</button>`}
+        <button type="button" class="btn sm mt-2" data-a="xm-open">${icon('zap', 'w-3.5 h-3.5')}Repas express tout faits (5 min max)</button>
       </div>`;
   } else if (ui.foodMode === 'free') {
     inner = `
@@ -5984,7 +6053,8 @@ function shopNeeds(P, nDays) {
 const PRICE_DB = { avoine: 2, cereales: 4, riz_cuit: 2, riz_cru: 2, pates_cuites: 1.6, pates_crues: 1.6, semoule: 1.8, quinoa: 6, pdt: 1.5, patate_douce: 3, lentilles: 3, pain: 3.5, pain_complet: 4.5,
   fb0: 2.8, fb3: 2.8, skyr: 4.5, yaourt: 2.5, lait_demi: 1.1, lait_ecreme: 1, emmental: 9, whey: 25, creatine: 30, poulet: 11, dinde: 11, nuggets: 9, steak5: 12, steak15: 9, thon: 14, saumon: 22,
   jambon: 13, oeuf: 5, blanc_oeuf: 6, tofu: 8, legumes: 3, brocoli: 3.5, haricots_verts: 3.5, kiwi: 4, banane: 2, pomme: 2.5, orange: 2.5, cacahuetes: 7, beurre_cacahuete: 9, amandes: 15,
-  avocat: 6, huile_olive: 10, beurre: 10, miel: 10, chocolat_noir: 12 };
+  avocat: 6, huile_olive: 10, beurre: 10, miel: 10, chocolat_noir: 12,
+  poulet_roti: 12, saumon_fume: 35, sardines: 12, surimi: 8, soja_emince: 16, cottage: 9, barre_prot: 28, pois_chiches: 3, wrap: 6, pain_mie: 4, houmous: 11 };
 function priceOf(fid) { const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
 function buyFactor(fid) { const c = SHOP_COOKED[fid]; return c ? c[0] : 1; }
 /* coût en € de g grammes (tels qu'on les mange) */
@@ -5997,8 +6067,8 @@ function shopBudget(P, nDays) {
   const L = shopNeeds(P, nDays), list = L.reduce((a, x) => a + (x.cost || 0), 0), noPrice = L.filter(x => priceOf(x.f.id) == null).map(x => x.f);
   return { days, wk, day: wk / 7, list, noPrice, L };
 }
-const SWAP_FAM = {}; [['poulet', 'dinde', 'steak5', 'steak15', 'jambon', 'tofu', 'oeuf'], ['thon', 'saumon'], ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles'], ['riz_cru', 'pates_crues'],
-  ['avoine', 'cereales'], ['pain', 'pain_complet'], ['fb0', 'fb3', 'skyr', 'yaourt'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes'], ['huile_olive', 'beurre'], ['legumes', 'brocoli', 'haricots_verts'], ['kiwi', 'banane', 'pomme', 'orange']]
+const SWAP_FAM = {}; [['poulet', 'dinde', 'steak5', 'steak15', 'jambon', 'tofu', 'oeuf', 'poulet_roti', 'soja_emince'], ['thon', 'saumon', 'saumon_fume', 'sardines'], ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles', 'pois_chiches'], ['riz_cru', 'pates_crues'],
+  ['avoine', 'cereales'], ['pain', 'pain_complet', 'pain_mie'], ['fb0', 'fb3', 'skyr', 'yaourt', 'cottage'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes'], ['huile_olive', 'beurre'], ['legumes', 'brocoli', 'haricots_verts'], ['kiwi', 'banane', 'pomme', 'orange']]
   .forEach((L, i) => L.forEach(id => SWAP_FAM[id] = i));
 /* idées d'économie : même rayon, profil de macros proche, quantité équivalente pour le même apport */
 function shopSavings(P, nDays) {
@@ -6168,6 +6238,14 @@ Object.assign(handlers, {
   'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
     for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
+  'xm-open': () => showOverlay(expressOverlay()),
+  'xm-add': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; const d = dayEntry(dk());
+    for (const [fid, g] of M.items) { const f = getFood(fid); if (f) d.food.push(mkEntry(f, g)); } save(); render(); ovRedraw(expressOverlay());
+    toast(`${icon('check', 'w-4 h-4')}<span>${esc(M.name)} ajouté au journal.</span>`); },
+  'xm-save': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; state.meals = state.meals || [];
+    if (state.meals.some(m => m.xid === M.id)) return;
+    state.meals.push({ id: gid('meal'), xid: M.id, name: M.name, items: M.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => ({ fid, g })) }); save(); render(); ovRedraw(expressOverlay());
+    toast(`${icon('check', 'w-4 h-4')}<span>${esc(M.name)} rejoint tes repas types.</span>`); },
   'food-quick': () => { ui.foodQuick = !ui.foodQuick; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'fp-diet': el => { const P = fprefs(), v = el.dataset.v; P.diets = P.diets.includes(v) ? P.diets.filter(x => x !== v) : P.diets.concat(v); const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
   'fp-quick': () => { const P = fprefs(); P.quick = !P.quick; const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
@@ -10195,7 +10273,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=176';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=177';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10923,7 +11001,7 @@ const GUIDE = [
     'Un jour sans séance prévue est un jour de repos : ta quête ce jour-là, c’est seulement la nourriture.'
   ] },
   { id: 'nutri', icon: 'apple', t: 'La nutrition expliquée simplement', p: [
-    'Dans la Nutrition, « Mes préférences alimentaires » : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aimés (boutons « J’aime » et « Exclure » sur la fiche d’un aliment), mode « Ne me proposer que mes favoris » et mode « Express » (seulement des aliments prêts à manger, 1 à 3 min au micro-ondes ou 3 min à la poêle, badge ⚡). Le Système en tient compte dans ses suggestions, l’optimiseur, les idées du soir et les économies des courses.',
+    'Dans la Nutrition, « Mes préférences alimentaires » : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aimés (boutons « J’aime » et « Exclure » sur la fiche d’un aliment), mode « Ne me proposer que mes favoris » et mode « Express » (seulement des aliments prêts à manger, 1 à 3 min au micro-ondes ou 3 min à la poêle, badge ⚡). Le Système en tient compte dans ses suggestions, l’optimiseur, les idées du soir et les économies des courses. Dans Repas types, « Repas express tout faits » propose 14 repas de 5 minutes au plus, riches en protéines, filtrés selon le régime, à ajouter au journal ou à garder comme repas type.',
     'En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés.',
     'Les calories (kcal), c’est l’énergie que tu manges. Pour prendre du muscle, on mange un peu plus que ce qu’on dépense. Pour perdre du gras, un peu moins.',
     'Les protéines construisent et réparent les muscles. On en trouve dans la viande, le poisson, les œufs, le fromage blanc, le yaourt grec, les lentilles, le tofu.',
