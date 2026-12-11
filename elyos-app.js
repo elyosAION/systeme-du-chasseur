@@ -10514,7 +10514,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=191';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=192';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10537,9 +10537,9 @@ function heroEnsure() {
 function heroAfterRender() {
   if (typeof document === 'undefined' || !document.getElementById) return;
   const slot = document.getElementById('hero-slot');
-  if (!slot || HERO.failed || HERO.draft || !heroWant()) return;
+  if (!slot || HERO.failed || HERO.draft || HERO.studio || !heroWant()) return;
   heroEnsure().then(v => {
-    const s = document.getElementById('hero-slot'); if (!s || HERO.draft) return;
+    const s = document.getElementById('hero-slot'); if (!s || HERO.draft || HERO.studio) return;
     const d = heroDesc(); d.armed = !!HERO.armed; if (window.Elyos3D && Elyos3D.setHairQuality) Elyos3D.setHairQuality(heroRealHair()); const j = JSON.stringify(d) + heroRealHair();
     if (j !== HERO.last) { v.set(d); HERO.last = j; }
     v.setZoom('body');
@@ -10563,11 +10563,13 @@ function viewHeroCard() {
       <div class="sys-title u">Personnage</div>
       <div class="flex gap-2 flex-wrap justify-end min-w-0" style="max-width:100%">
         ${state.gear && state.gear.main ? `<button type="button" class="btn sm ghost" data-a="hero-draw" aria-pressed="${!!HERO.armed}">${icon('sword', 'w-3.5 h-3.5')}${HERO.armed ? 'Rengainer' : 'Dégainer'}</button>` : ''}
+        <button type="button" class="btn sm ghost" data-a="ps-open">${icon('camera', 'w-3.5 h-3.5')}Photo</button>
         <button type="button" class="btn sm ghost" data-a="hero-show" aria-pressed="${!!HERO.showPanel}">${icon('eye', 'w-3.5 h-3.5')}Affichage</button>
         <button type="button" class="btn sm u" data-a="hero-create">${icon('user-pen', 'w-3.5 h-3.5')}${isNew ? 'Créer' : 'Modifier'}</button>
       </div>
     </div>
     ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Tenue masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
+    ${viewLooksRow()}
     ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
     <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
     <div class="hero-opts">
@@ -10625,6 +10627,96 @@ function heroCreatorPanel() {
   else body = `<div class="label mb-1">Peau</div>${heroSwatches('skin', HERO_SKINS)}<div class="label mt-3 mb-1">Yeux</div>${heroSwatches('eyeColor', HERO_EYES)}<div class="label mt-3 mb-1">Lèvres</div>${heroSwatches('lips', HERO_LIPS)}`;
   return `<div class="cc-tabs">${tabs.map(([id, n]) => `<button type="button" class="${tab === id ? 'on' : ''}" data-cctab="${id}">${n}</button>`).join('')}</div><div class="cc-body">${body}</div>`;
 }
+/* ---------- Looks enregistrés : plusieurs apparences à changer d'un toucher ---------- */
+const LOOKS_MAX = 8;
+function heroLooks() { return (state.profile && state.profile.looks) || []; }
+function lookKey(L) { const o = Object.assign({}, HERO_DEFAULT, L || {}); delete o.vrmMeta; return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); }
+function lookActive() { const k = lookKey(state.profile && state.profile.look); return heroLooks().findIndex(x => lookKey(x.L) === k); }
+function viewLooksRow() { const L = heroLooks(); if (!L.length) return ''; const a = lookActive();
+  return `<div class="lk-row mt-2"><span class="label text-[10px]">Looks</span>${L.map((x, i) => `<button type="button" class="lk-chip${a === i ? ' on' : ''}" data-a="look-use" data-i="${i}" aria-pressed="${a === i}">${esc(x.n)}</button>`).join('')}</div>`; }
+function heroLooksPanel() { const L = heroLooks(), k = lookKey(HERO.draft);
+  return `<div class="label mt-4 mb-1">Mes looks</div>
+    <p class="text-xs muted mb-2">Enregistre l’apparence actuelle (profil, corps, visage, couleurs, tenue) sous un nom, puis passe d’un look à l’autre d’un toucher, ici ou dans Statut.</p>
+    ${L.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${L.map((x, i) => `<span class="lk-item${lookKey(x.L) === k ? ' on' : ''}"><button type="button" data-ccact="lookload" data-i="${i}">${esc(x.n)}</button><button type="button" data-ccact="lookdel" data-i="${i}" aria-label="Supprimer le look ${esc(x.n)}">${icon('x', 'w-3 h-3')}</button></span>`).join('')}</div>` : ''}
+    ${L.length < LOOKS_MAX ? `<div class="flex gap-1.5"><input id="lk-name" type="text" maxlength="20" autocomplete="off" class="input flex-1" placeholder="Nom : Combat, Ville, Fête…" style="padding:8px 10px;font-size:14px"><button type="button" class="btn sm u" data-ccact="looksave">${icon('save', 'w-3.5 h-3.5')}Enregistrer</button></div>`
+      : `<p class="text-xs muted">${LOOKS_MAX} looks au maximum : supprimes-en un pour en ajouter.</p>`}`; }
+
+/* ---------- Studio photo : pose, cadrage et fond, puis une image à garder ou partager ---------- */
+const PS_BG = { donjon: 'Donjon', royaume: 'Royaume', monde: 'Monde ouvert', systeme: 'Système', aube: 'Aube', nuit: 'Nuit étoilée' };
+function psDrawBg(g, W, H, id) {
+  const lin = (cs) => { const G = g.createLinearGradient(0, 0, 0, H); cs.forEach(([o, c]) => G.addColorStop(o, c)); g.fillStyle = G; g.fillRect(0, 0, W, H); };
+  const rad = (x, y, r, c0, c1) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c0); G.addColorStop(1, c1); g.fillStyle = G; g.fillRect(0, 0, W, H); };
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  if (id === 'donjon') { lin([[0, '#170708'], [1, '#050203']]); rad(W / 2, H * .55, H * .6, 'rgba(160,30,20,.55)', 'rgba(0,0,0,0)');
+    g.strokeStyle = 'rgba(255,120,80,.16)'; g.lineWidth = W * .012; for (const k of [.36, .46]) { g.beginPath(); g.arc(W / 2, H * .5, W * k, Math.PI, 0); g.lineTo(W / 2 + W * k, H); g.moveTo(W / 2 - W * k, H * .5); g.lineTo(W / 2 - W * k, H); g.stroke(); }
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(255,${120 + rnd() * 100 | 0},60,${.25 + rnd() * .6})`; g.beginPath(); g.arc(rnd() * W, rnd() * H, W * (.002 + rnd() * .005), 0, 6.3); g.fill(); } }
+  else if (id === 'royaume') { lin([[0, '#2a1a48'], [.6, '#5a3a5a'], [1, '#c99a4a']]); rad(W / 2, H * .62, W * .7, 'rgba(255,215,140,.45)', 'rgba(0,0,0,0)');
+    g.fillStyle = 'rgba(20,12,30,.75)'; const by = H * .8; g.beginPath(); g.moveTo(0, H); g.lineTo(0, by);
+    for (const [x, h, w] of [[.08, .12, .06], [.22, .2, .05], [.34, .08, .1], [.5, .3, .07], [.66, .1, .1], [.8, .22, .05], [.93, .12, .06]]) { g.lineTo(W * (x - w / 2), by); g.lineTo(W * (x - w / 2), by - H * h); g.lineTo(W * x, by - H * h - H * .05); g.lineTo(W * (x + w / 2), by - H * h); g.lineTo(W * (x + w / 2), by); }
+    g.lineTo(W, by); g.lineTo(W, H); g.fill(); }
+  else if (id === 'monde') { lin([[0, '#4f8fd6'], [.55, '#f3c89a'], [1, '#3e6b3a']]); rad(W * .75, H * .3, W * .25, 'rgba(255,245,200,.9)', 'rgba(255,245,200,0)');
+    for (const [y, c, a] of [[.68, '#5b7f86', .05], [.76, '#476b45', .07], [.86, '#2e4d2c', .05]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= 1.0001; x += .05) g.lineTo(W * x, H * (y - a * Math.sin(x * 7 + y * 20) - a * .5 * Math.sin(x * 17))); g.lineTo(W, H); g.fill(); } }
+  else if (id === 'systeme') { lin([[0, '#03070d'], [1, '#071823']]); rad(W / 2, H * .5, H * .55, 'rgba(0,240,255,.22)', 'rgba(0,0,0,0)');
+    g.strokeStyle = 'rgba(0,240,255,.18)'; g.lineWidth = Math.max(1, W * .0015); const hz = H * .62;
+    for (let i = -12; i <= 12; i++) { g.beginPath(); g.moveTo(W / 2 + i * W * .02, hz); g.lineTo(W / 2 + i * W * .16, H); g.stroke(); }
+    for (let k = 0; k < 9; k++) { const y = hz + (H - hz) * Math.pow(k / 8, 1.8); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+  else if (id === 'aube') { lin([[0, '#30264f'], [.45, '#e0789a'], [.75, '#f8b878'], [1, '#2b2138']]); rad(W / 2, H * .72, W * .35, 'rgba(255,230,170,.95)', 'rgba(255,200,140,0)'); }
+  else { lin([[0, '#02030a'], [1, '#121836']]); for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .8})`; g.fillRect(rnd() * W, rnd() * H * .85, W * .002 * (1 + rnd() * 1.5), W * .002 * (1 + rnd() * 1.5)); }
+    rad(W * .25, H * .22, W * .5, 'rgba(120,90,220,.25)', 'rgba(0,0,0,0)'); }
+}
+function psBgUrl(id) { const c = document.createElement('canvas'); c.width = 270; c.height = 480; psDrawBg(c.getContext('2d'), 270, 480, id); return c.toDataURL('image/jpeg', .85); }
+function psDesc() { const P = HERO.ps, L = Object.assign(heroLook(), { stance: P.stance, expr: P.expr }); const d = heroDesc(L); d.armed = !!P.armed; return d; }
+function psPanel() { const P = HERO.ps, chips = (k, o) => `<div class="cc-chips">${Object.entries(o).map(([id, n]) => `<button type="button" class="${P[k] === id ? 'on' : ''}" data-psset="${k}" data-v="${id}">${n}</button>`).join('')}</div>`;
+  if (P.shot) return `<div class="ps-shot"><img src="${P.shot}" alt="Photo du personnage"></div>
+    <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="share">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="dl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
+    <button type="button" class="btn sm ghost w-full mt-2" data-psact="again">${icon('rotate-ccw', 'w-3.5 h-3.5')}Reprendre une photo</button>`;
+  return `<div class="label mb-1">Fond</div>${chips('bg', PS_BG)}
+    <div class="label mt-3 mb-1">Cadrage</div>${chips('zoom', { body: 'En pied', face: 'Portrait' })}
+    <div class="label mt-3 mb-1">Pose</div>${chips('stance', Object.fromEntries(Object.entries(HERO_STANCES).map(([k, v]) => [k, v[0]])))}
+    <div class="label mt-3 mb-1">Expression</div>${chips('expr', HERO_EXPRS)}
+    ${state.gear && state.gear.main ? `<div class="label mt-3 mb-1">Arme</div>${chips('armed', { '': 'Au fourreau', '1': 'En main' })}` : ''}
+    <div class="label mt-3 mb-1">Texte</div>${chips('txt', { '1': 'Nom, titre et rang', '': 'Sans texte' })}
+    <p class="text-xs muted mt-2">Fais tourner le personnage avec le doigt avant la photo.</p>`; }
+function psCompose(src) { return new Promise(res => { const im = new Image(); im.onload = () => {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); psDrawBg(g, W, H, HERO.ps.bg);
+  const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  if (HERO.ps.txt) { const G = g.createLinearGradient(0, H * .74, 0, H); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = G; g.fillRect(0, H * .74, W, H * .26);
+    const t = totals(), lv = levelInfo(t.xp).level, rk = rankOf(lv), ti = cosmOf('titre'), cl = CLASSES[state.profile.cls];
+    g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 64px Oxanium, sans-serif'; g.fillText(state.profile.name || 'Chasseur', W / 2, H - 150);
+    if (ti) { g.fillStyle = '#e8d9a0'; g.font = 'italic 500 34px Spectral, serif'; g.fillText('« ' + ti.name + ' »', W / 2, H - 98); }
+    g.fillStyle = rk.color || '#9ffcff'; g.font = '600 28px "JetBrains Mono", monospace'; g.fillText(`${rk.title.toUpperCase()} · NIV. ${lv}${cl ? ' · ' + cl.name.toUpperCase() : ''}`, W / 2, H - 52); }
+  g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 22px Oxanium, sans-serif'; g.fillText('ELYOS SYSTEM', W - 30, 44);
+  const m = state.profile.look && state.profile.look.vrm && heroLook().vrmMeta; if (m && m.credit) { g.textAlign = 'left'; g.font = '18px Barlow, sans-serif'; g.fillText(`Modèle 3D « ${m.title} » par ${m.author}`, 30, 44); }
+  res(c.toDataURL('image/jpeg', .9)); }; im.src = src; }); }
+function psOpen() {
+  HERO.ps = Object.assign({ bg: 'systeme', zoom: 'body', stance: heroLook().stance || 'neutre', expr: heroLook().expr || 'neutre', armed: '', txt: '1', shot: '' }, HERO.psLast || {}, { shot: '' }); HERO.studio = true;
+  document.body.insertAdjacentHTML('beforeend', `<div id="ps" class="cc" role="dialog" aria-modal="true" aria-label="Studio photo">
+    <div class="cc-stage" id="ps-stage"><div id="ps-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div>
+      <div class="cc-top"><div class="sys-title u">Studio photo</div><button type="button" class="ibtn" data-psact="close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+      <div class="cc-view"><button type="button" class="btn solid" data-psact="snap">${icon('camera', 'w-4 h-4')}Prendre la photo</button></div></div>
+    <div class="cc-panel"><div id="ps-panel" class="cc-body"></div></div></div>`);
+  document.body.style.overflow = 'hidden';
+  const root = document.getElementById('ps'), stage = document.getElementById('ps-stage');
+  const paint = () => { document.getElementById('ps-panel').innerHTML = psPanel(); stage.style.backgroundImage = `url(${psBgUrl(HERO.ps.bg)})`; stage.style.backgroundSize = 'cover'; root.querySelector('.cc-view').hidden = !!HERO.ps.shot; refreshIcons(); };
+  const apply = () => { if (!HERO.view) return; HERO.view.set(psDesc()); HERO.view.setZoom(HERO.ps.zoom); HERO.last = ''; };
+  paint();
+  heroEnsure().then(v => { const s = document.getElementById('ps-slot'); if (!s) return; s.innerHTML = ''; s.appendChild(HERO.cv); apply(); v.setYaw(-0.35); })
+    .catch(() => { const s = document.getElementById('ps-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
+  root.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.psset) { HERO.ps[b.dataset.psset] = b.dataset.v; HERO.psLast = Object.assign({}, HERO.ps, { shot: '' }); apply(); paint(); return; }
+    const a = b.dataset.psact; if (!a) return;
+    if (a === 'close') { psClose(); return; }
+    if (a === 'snap') { if (!HERO.view || !HERO.view.snapshot) return; b.disabled = true; try { HERO.ps.shot = await psCompose(HERO.view.snapshot()); } catch (err) { toast(`${icon('x', 'w-4 h-4')}<span>Photo impossible sur cet appareil.</span>`); } b.disabled = false; paint(); return; }
+    if (a === 'again') { HERO.ps.shot = ''; paint(); return; }
+    const name = `elyos-${(state.profile.name || 'chasseur').replace(/[^\w-]+/g, '_')}.jpg`;
+    if (a === 'share') { try { const blob = await (await fetch(HERO.ps.shot)).blob(), f = new File([blob], name, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Mon personnage — Elyos System' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+      toast(`${icon('download', 'w-4 h-4')}<span>Partage indisponible ici : l’image est enregistrée à la place.</span>`); }
+    const l = document.createElement('a'); l.href = HERO.ps.shot; l.download = name; document.body.appendChild(l); l.click(); l.remove(); });
+}
+function psClose() { const root = document.getElementById('ps'); HERO.studio = false; HERO.ps = null; HERO.last = '';
+  if (HERO.cv && HERO.cv.parentNode) HERO.cv.parentNode.removeChild(HERO.cv); if (root) root.remove(); document.body.style.overflow = ''; render(); }
+
 const HERO_CLOTH = ['#f4f4f2', '#c9cbd1', '#6b6f78', '#1d1d22', '#3b4452', '#2f5f8f', '#1f6f6a', '#3a7d3a', '#6b7a3a', '#7a1f2b', '#b0412e', '#d9a441', '#5d3f80', '#c46aa0', '#7a5a3a', '#e8d9a0'];
 function heroTenuePanel() {
   const D = HERO.draft, te = cosmOf('tenue'), T = TENUES[(te && te.id) || 'ten_e'] || TENUES.ten_e, m = D.vrmCloth || 'modele';
@@ -10645,6 +10737,7 @@ function heroVrmPanel() {
   return `<div class="label mb-1">Choisis ton profil</div>
     <p class="text-xs muted mb-2">Chaque profil se modifie ensuite entièrement : corps, visage, cheveux, couleurs et tenue.</p>
     ${heroProfCards(heroProfSel(D), 'data-ccprof')}
+    ${heroLooksPanel()}
     ${L.length ? `<div class="label mt-3 mb-1">Vos modèles importés</div><div class="cc-chips">${L.map(chip).join('')}</div>` : ''}
     <div class="label mt-3 mb-1">Importer</div>
     <p class="text-xs muted mb-2">Importez un modèle au format .vrm (VRoid Studio, VRoid Hub…). Le fichier reste sur cet appareil : il n’est ni envoyé ni publié, et les autres joueurs voient votre personnage du jeu.</p>
@@ -10715,6 +10808,11 @@ function heroCreatorOpen() {
     const a = b.dataset.ccact; if (!a) return;
     if (a === 'vrmsel') { HERO.vrmPicked = true; const id = b.dataset.id, m = id && (HERO.vrms || []).concat(window.Elyos3D && window.Elyos3D.vrm.builtin ? window.Elyos3D.vrm.builtin() : []).find(x => x.id === id); if (id && !m) return; HERO.draft.vrm = id || ''; HERO.draft.vrmMeta = m ? m.meta : null; apply(); paint(); return; }
     if (a === 'vrmdel') { const id = b.dataset.id; if (!confirm('Supprimer ce modèle de l’appareil ?')) return; load3D().then(E => E.vrm.remove(id)).then(() => { HERO.vrms = null; if (HERO.draft.vrm === id) { HERO.draft.vrm = ''; HERO.draft.vrmMeta = null; apply(); } const p = state.profile && state.profile.look; if (p && p.vrm === id) { p.vrm = ''; p.vrmMeta = null; save(); } paint(); }); return; }
+    if (a === 'looksave') { const inp = document.getElementById('lk-name'), n = (inp && inp.value || '').trim().slice(0, 20); if (!n) { inp && inp.focus(); toast(`<span>Donne un nom à ce look.</span>`); return; }
+      const P = state.profile, L = P.looks = P.looks || [], i = L.findIndex(x => x.n.toLowerCase() === n.toLowerCase()), item = { n, L: Object.assign({}, HERO.draft) };
+      if (i >= 0) L[i] = item; else if (L.length < LOOKS_MAX) L.push(item); save(); paint(); toast(`${icon('check', 'w-4 h-4')}<span>Look « ${esc(n)} » enregistré.</span>`); return; }
+    if (a === 'lookload') { const x = heroLooks()[+b.dataset.i]; if (!x) return; HERO.vrmPicked = true; HERO.draft = Object.assign({}, HERO_DEFAULT, x.L); apply(); paint(); return; }
+    if (a === 'lookdel') { const L = heroLooks(), x = L[+b.dataset.i]; if (!x || !confirm(`Supprimer le look « ${x.n} » ?`)) return; L.splice(+b.dataset.i, 1); save(); paint(); return; }
     if (a === 'walk') { HERO.walk = !HERO.walk; if (HERO.view) HERO.view.setWalk(HERO.walk); paint(); return; }
     if (a === 'body' || a === 'face') { HERO.zoom = a; if (HERO.view) { HERO.view.setZoom(a); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === a)); }
     else if (a === 'random') { const r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), p = l => l[Math.floor(Math.random() * l.length)]; const D = HERO.draft; Object.assign(D, { height: r(0.82, 1.2), build: r(0.88, 1.18), shoulders: r(0.9, 1.15), legs: r(0.94, 1.08), headSize: r(0.95, 1.08), chest: r(0.94, 1.1), waist: r(0.9, 1.1), hips: r(0.94, 1.08), limbs: r(0.9, 1.15), arms: r(0.97, 1.04), eyes: r(0.9, 1.25), eyeGap: r(0.92, 1.1), brows: r(-0.6, 0.6), nose: r(0.8, 1.3), mouth: r(0.85, 1.2), jaw: r(0.88, 1.14), skin: p(HERO_SKINS), hairColor: p(HERO_HAIRS), eyeColor: p(HERO_EYES), lips: p(HERO_LIPS), hair: p(Object.keys(D.gender === 'f' ? HERO_HAIR_F : HERO_HAIR_M)), beard: D.gender === 'm' ? p(['aucune', 'aucune', 'troisjours', 'courte', 'moustache', 'bouc', 'collier', 'pleine']) : 'aucune', eyeShape: p(Object.keys(HERO_EYESHAPES)), browShape: p(Object.keys(HERO_BROWSHAPES)), eyeOpen: r(0.88, 1.1), cheek: r(0.7, 1.4), chin: r(0.8, 1.3), noseBr: r(0.7, 1.35), lipVol: r(0.8, 1.3), browW: r(0.75, 1.35), blush: r(0.6, 1.3) }); apply(); paint(); }
@@ -10731,6 +10829,8 @@ function heroCreatorClose() {
 }
 Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
+  'ps-open': () => psOpen(),
+  'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
   'hero-draw': () => { HERO.armed = !HERO.armed; render(); },
   'hero-armor': () => { const L = heroLook(); L.showArmor = L.showArmor === false; state.profile.look = L; save(); render(); },
   'hero-on': () => { HERO.on = true; render(); },

@@ -452,6 +452,8 @@ const GUIDE = [
 "Profils de départ : à ton arrivée, tu choisis un profil parmi 11 (Moongirl, Neko Witch, Silas, Emi, Renarde, Eden, Nuro, Kimi, Fish, ou le Chasseur / la Chasseuse du jeu). Tu peux en changer à tout moment dans Créer / Modifier → Profil.",
 "Avec un profil 3D, tout se règle : taille, carrure, épaules, torse, taille, hanches, épaisseur des membres, tête ; yeux, bouche, sourcils, expression, crocs ; couleur de peau, des yeux et des cheveux (ou une coiffure du jeu à la place).",
 "Onglet Tenue : garde les couleurs d’origine des vêtements, prends les couleurs de la tenue que tu as équipée (chaque tenue gagnée change ton look), ou choisis tes propres couleurs pour le haut, le bas, les chaussures et les accessoires. Tu peux aussi retirer les accessoires du modèle (casquette, lunettes, cravate…). Les armures, armes, ailes et auras gagnées s’affichent par-dessus.",
+"Mes looks : dans Créer / Modifier → Profil, enregistre ton apparence sous un nom (Combat, Ville, Fête…), jusqu’à 8. Ensuite, un toucher sur le nom, sous ton personnage dans Statut, change de look.",
+"Studio photo : le bouton « Photo » du cadre Personnage ouvre un studio. Choisis le fond (Donjon, Royaume, Monde ouvert, Système, Aube, Nuit étoilée), le cadrage, la pose, l’expression et l’arme, fais tourner le personnage, puis « Prendre la photo ». L’image (avec ton nom, ton titre et ton rang si tu veux) se partage ou s’enregistre.",
 "Tu peux aussi importer ton propre modèle 3D (fichier .vrm) : il reste sur ton appareil."
 ],
 "x": [
@@ -463,7 +465,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "1cbea988"
+"h": "b574fabc"
 },
 {
 "id": "histoire",
