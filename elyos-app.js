@@ -475,6 +475,7 @@ function loadState() {
   return freshState();
 }
 let state = loadState();
+if (typeof window !== 'undefined') window.ElyosAudio = Object.assign({ all: 1, fx: 1, amb: 1, pas: 1 }, state.audio || {});
 
 /* Garde les instantanés du jour à jour (objectifs + séance), puis enregistre */
 function syncToday() {
@@ -853,6 +854,41 @@ function act(fn, opts = {}) {
   }
   checkLevel();
 }
+/* ---------- Volumes audio (réglages) ---------- */
+function audioPrefs() { state.audio = Object.assign({ all: 1, fx: 1, amb: 1, pas: 1 }, state.audio || {}); return state.audio; }
+function applyAudio() { if (typeof window !== 'undefined') window.ElyosAudio = Object.assign({}, audioPrefs()); }
+function sceneOut(A) {
+  const P = audioPrefs(), v = Math.max(0, Math.min(1, P.all)) * Math.max(0, Math.min(1, P.fx));
+  if (!A._sOut) { A._sOut = A.createGain(); A._sOut.connect(A.destination); }
+  A._sOut.gain.value = v; return A._sOut;
+}
+const AUDIO_ROWS = [['all', 'volume-2', 'Volume général', 'Tous les sons du jeu et des scènes'], ['fx', 'swords', 'Effets', 'Combat, interface du monde, scènes de rang, victoire et pénalité'], ['amb', 'trees', 'Ambiance', 'Oiseaux, grillons, vent, eau, pluie, orage, cloches'], ['pas', 'footprints', 'Pas', 'Bruits de pas et sabots dans le monde ouvert']];
+function viewAudioSettings() {
+  const P = audioPrefs(), off = state.world && state.world.prefs && state.world.prefs.sound === false;
+  return `
+  <details class="sys" ${ui.openAudio ? 'open' : ''} data-det="audio">
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Audio</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <div class="mt-4 flex flex-col gap-4">
+      ${off ? `<p class="text-[11px] red">Le son est coupé dans le monde ouvert (bouton « Son » du monde). Les volumes s’appliqueront quand il sera rallumé.</p>` : ''}
+      ${AUDIO_ROWS.map(([k, ic, n, d]) => `
+        <div>
+          <div class="flex items-center gap-2">${icon(ic, 'w-4 h-4')}<label for="vol-${k}" class="f-display text-sm flex-1">${n}</label><span class="f-mono text-xs glow" data-vol-l="${k}">${Math.round(P[k] * 100)} %</span></div>
+          <input id="vol-${k}" type="range" min="0" max="100" step="5" value="${Math.round(P[k] * 100)}" data-vol="${k}" class="vol-range" aria-label="${n}">
+          <p class="text-[11px] muted">${d}</p>
+        </div>`).join('')}
+      <button type="button" class="btn sm ghost self-start" data-a="vol-test">${icon('play', 'w-3.5 h-3.5')}Tester les effets</button>
+    </div>
+  </details>`;
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  let volT = 0;
+  document.addEventListener('input', e => {
+    const k = e.target && e.target.dataset && e.target.dataset.vol; if (!k) return;
+    audioPrefs()[k] = Math.max(0, Math.min(100, +e.target.value || 0)) / 100; applyAudio();
+    const l = document.querySelector(`[data-vol-l="${k}"]`); if (l) l.textContent = Math.round(state.audio[k] * 100) + ' %';
+    clearTimeout(volT); volT = setTimeout(save, 300);
+  });
+}
 /* Écran « Quête quotidienne accomplie » */
 function vicSound() {
   try {
@@ -864,7 +900,7 @@ function vicSound() {
       const o = A.createOscillator(), g = A.createGain(); o.type = i === 3 ? 'triangle' : 'square';
       const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
       g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(i === 3 ? 0.07 : 0.035, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (i === 3 ? 1.1 : 0.16));
-      o.frequency.value = f; o.connect(lp).connect(g).connect(A.destination); o.start(t + d); o.stop(t + d + 1.2);
+      o.frequency.value = f; o.connect(lp).connect(g).connect(sceneOut(A)); o.start(t + d); o.stop(t + d + 1.2);
     });
   } catch (e) { /* audio indisponible */ }
 }
@@ -1625,6 +1661,7 @@ function viewSettings() {
     <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
     ${viewNutritionSettings(N, macroKcal, diff)}
     ${viewProgramEditor()}
+    ${viewAudioSettings()}
     ${viewPauseSettings()}
     ${viewSoftSettings()}
     ${viewInstall()}
@@ -1814,7 +1851,7 @@ function rkuSound(kind) {
     if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
     const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
     if (A.state === 'suspended') A.resume();
-    const t = A.currentTime, g = A.createGain(); g.connect(A.destination);
+    const t = A.currentTime, g = A.createGain(); g.connect(sceneOut(A));
     if (kind === 'rise') {
       const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(420, t + 2.3);
       const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2600, t + 2.3);
@@ -1827,7 +1864,7 @@ function rkuSound(kind) {
       for (const [fq, d] of [[1318, 0.1], [1760, 0.22], [2637, 0.34]]) {
         const s = A.createOscillator(), h = A.createGain(); s.type = 'triangle'; s.frequency.value = fq;
         h.gain.setValueAtTime(0.0001, t + d); h.gain.exponentialRampToValueAtTime(0.035, t + d + 0.02); h.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.4);
-        s.connect(h).connect(A.destination); s.start(t + d); s.stop(t + d + 1.5);
+        s.connect(h).connect(sceneOut(A)); s.start(t + d); s.stop(t + d + 1.5);
       }
     }
   } catch (e) { /* audio indisponible */ }
@@ -1904,13 +1941,13 @@ function pnlSound(kind) {
         const o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); o.type = 'square'; o.frequency.value = k % 2 ? 620 : 880;
         f.type = 'lowpass'; f.frequency.value = 2400; const t0 = t + k * 0.25;
         g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.01); g.gain.setValueAtTime(0.06, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
-        o.connect(f).connect(g).connect(A.destination); o.start(t0); o.stop(t0 + 0.25);
+        o.connect(f).connect(g).connect(sceneOut(A)); o.start(t0); o.stop(t0 + 0.25);
       }
     } else {
       const o = A.createOscillator(), g = A.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.4);
       const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.45, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
-      o.connect(f).connect(g).connect(A.destination); o.start(t); o.stop(t + 1.9);
+      o.connect(f).connect(g).connect(sceneOut(A)); o.start(t); o.stop(t + 1.9);
     }
   } catch (e) { /* audio indisponible */ }
 }
@@ -2260,6 +2297,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.sess) { if (t.open) ui.openSessions.add(t.dataset.sess); else ui.openSessions.delete(t.dataset.sess); }
   if (t.dataset.det === 'program') ui.openProgram = t.open;
   if (t.dataset.det === 'nutri') ui.openNutri = t.open;
+  if (t.dataset.det === 'audio') ui.openAudio = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
 
@@ -8068,7 +8106,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=136';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=137';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -8963,6 +9001,7 @@ function viewGuide() {
 }
 Object.assign(handlers, {
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); },
+  'vol-test': () => vicSound(),
   'guide-close': () => { ui.guide = false; render(); window.scrollTo({ top: 0 }); }
 });
 
