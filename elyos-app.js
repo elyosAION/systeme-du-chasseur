@@ -937,6 +937,7 @@ function checkTrophies() {
   if (!Array.isArray(state.troSeen)) { state.troSeen = got.filter(id => { const t = TROPHIES.find(x => x.id === id); return !t || t.cat !== 'Discipline'; }); if (state.troSeen.length === got.length) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} return; } }
   const fresh = got.filter(id => !state.troSeen.includes(id));
   if (!fresh.length) return;
+  state.troDates = state.troDates || {}; for (const id of fresh) state.troDates[id] = state.troDates[id] || dk();
   state.troSeen.push(...fresh);
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   const list = fresh.map(id => TROPHIES.find(x => x.id === id)).filter(Boolean);
@@ -2307,6 +2308,7 @@ function viewSettings() {
     ${viewNutritionSettings(N, macroKcal, diff)}
     ${viewProgramEditor()}
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
     ${viewReminderSettings()}
     ${viewPauseSettings()}
@@ -9000,7 +9002,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=157';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=158';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9902,6 +9904,7 @@ Object.assign(handlers, {
   'remind-test': () => { const I = remindInfo(); remindShow('⚠ Quête quotidienne inachevée', I.done ? 'Test : la quête du jour est accomplie, ce rappel ne partirait pas ce soir.' : I.body, true); },
   'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
   'recap-week': el => showWeeklyRecap(el.dataset.w),
+  'recap-month': el => showMonthlyRecap(el.dataset.m || monthShift(monthKey(dk()), -1)),
   'prog-metric': el => { ui.progM = el.dataset.m; render(); },
   'prog-range': el => { ui.progN = +el.dataset.n || 8; render(); },
   'bw-save': () => { const inp = document.getElementById('bw-in'), v = parseFloat(String(inp && inp.value || '').replace(',', '.'));
@@ -9973,6 +9976,84 @@ function showWeeklyRecap(mon) {
       <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button>
     </div>`);
 }
+
+/* ---------- Bilan mensuel : poids, 1RM, régularité et trophées du mois ---------- */
+function monthKey(k) { return k.slice(0, 7); }
+function monthShift(ym, n) { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function monthLabel(ym) { const [y, m] = ym.split('-').map(Number), t = new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+function monthStats(ym) {
+  const today = dk(), first = ym + '-01', last = addDays(monthShift(ym, 1) + '-01', -1), days = [];
+  let counted = 0, succ = 0, ses = 0, sesPlan = 0, sets = 0, vol = 0, xp = 0, prs = 0, best = 0, run = 0;
+  for (let k = first; k <= last; k = addDays(k, 1)) {
+    if (!state.profile || k < state.profile.created || k > today) { days.push({ k, st: 'off' }); continue; }
+    if (isPaused(k)) { days.push({ k, st: 'pause' }); continue; }
+    const r = dayResult(k), d = state.days[k]; xp += r.xp;
+    if (d && d.ex) { const S = sessionStats(k); sets += S.sets; vol += S.vol || 0; prs += (d.prs || []).length; }
+    if (r.plan && r.plan.sid && r.n > 0) { sesPlan++; if (r.workoutDone) ses++; }
+    if (k === today && !r.success) { days.push({ k, st: 'now' }); continue; }
+    counted++;
+    if (r.success) { succ++; run++; best = Math.max(best, run); } else run = 0;
+    days.push({ k, st: r.success ? 'ok' : (r.workoutDone || r.nutritionDone) ? 'part' : 'no' });
+  }
+  /* poids : première et dernière pesée du mois */
+  const W = Object.keys(state.bodyW || {}).filter(k => k >= first && k <= last).sort(), w0 = W.length ? state.bodyW[W[0]] : null, w1 = W.length ? state.bodyW[W[W.length - 1]] : null;
+  /* 1RM : meilleur du mois comparé au meilleur d'avant (ou à la première séance du mois) */
+  const { H, names } = loadHistory(); let up = 0, top = null;
+  for (const id in H) {
+    const E = H[id].filter(x => x.e1), inM = E.filter(x => x.k >= first && x.k <= last); if (!inM.length) continue;
+    const before = E.filter(x => x.k < first), ref = before.length ? Math.max(...before.map(x => x.e1)) : inM[0].e1, bm = Math.max(...inM.map(x => x.e1)), g = bm - ref;
+    if (g > 0) { up++; if (!top || g > top.g) top = { n: names[id] || id, g, v: bm, pc: ref ? g / ref * 100 : 0 }; }
+  }
+  const tro = Object.keys(state.troDates || {}).filter(id => monthKey(state.troDates[id]) === ym).map(id => (TROPHIES.find(t => t.id === id) || {}).name).filter(Boolean);
+  return { ym, first, last, days, counted, succ, ses, sesPlan, sets, vol, xp, prs, best, w0, w1, wN: W.length, up, top, tro };
+}
+function showMonthlyRecap(ym) {
+  const m = monthStats(ym), p = monthStats(monthShift(ym, -1)), cur = ym === monthKey(dk());
+  /* régularité : moitié séances faites, moitié quêtes du jour accomplies */
+  const qS = m.sesPlan ? m.ses / m.sesPlan : null, qQ = m.counted ? m.succ / m.counted : null, q = qS == null ? qQ : qQ == null ? qS : (qS + qQ) / 2;
+  const g = q == null ? null : q >= .97 ? 'S' : q >= .85 ? 'A' : q >= .7 ? 'B' : q >= .5 ? 'C' : q >= .3 ? 'D' : 'E';
+  const rk = g && RANKS.find(r => r.r === g), col = rk ? rk.color : '#8b8f9c', f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  const reg = q == null ? null : Math.round(q * 100), cmp = (a, b, u = '') => b > 0 ? `${a >= b ? '▲' : '▼'} ${Math.abs(Math.round((a - b) / b * 100))} % vs ${monthLabel(monthShift(ym, -1)).split(' ')[0].toLowerCase()}` : '';
+  const minYm = state.profile ? monthKey(state.profile.created) : ym, canPrev = monthShift(ym, -1) >= minYm, canNext = !cur;
+  const stat = (lbl, val, sub, cls = '') => `<div class="wk-s ${cls}"><b>${val}</b><i>${lbl}</i>${sub ? `<u>${sub}</u>` : ''}</div>`;
+  const off = (fromKey(m.first).getDay() + 6) % 7;
+  const dw = m.w0 != null && m.w1 != null && m.wN > 1 ? m.w1 - m.w0 : null;
+  showOverlay(`
+    <div class="sys pop w-full max-w-sm wk mo" style="padding:22px 18px;--c:${col}">
+      <div class="sys-title mb-1"><span class="bang">!</span>Bilan mensuel</div>
+      <div class="flex items-center justify-between gap-2 mt-1">
+        <button type="button" class="icon-btn" data-a="recap-month" data-m="${monthShift(ym, -1)}" ${canPrev ? '' : 'disabled style="opacity:.3"'} aria-label="Mois précédent">${icon('chevron-left', 'w-4 h-4')}</button>
+        <div class="f-display font-semibold">${esc(monthLabel(ym))}${cur ? ' <span class="text-[11px] muted">· en cours</span>' : ''}</div>
+        <button type="button" class="icon-btn" data-a="recap-month" data-m="${monthShift(ym, 1)}" ${canNext ? '' : 'disabled style="opacity:.3"'} aria-label="Mois suivant">${icon('chevron-right', 'w-4 h-4')}</button>
+      </div>
+      <div class="wk-top">
+        <div class="wk-grade">${g || '–'}</div>
+        <div class="min-w-0"><div class="label">Régularité ${reg != null ? reg + ' %' : ''}</div><p class="text-sm mt-1">${g ? WEEK_MSG[g].replace('semaine', 'mois') : 'Pas encore de jour évalué ce mois-ci.'}</p></div>
+      </div>
+      <div class="mo-cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="mo-h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${m.days.map(d => `<span class="mo-d ${d.st}" title="${esc(prettyDate(d.k))}">${fromKey(d.k).getDate()}</span>`).join('')}</div>
+      <div class="wk-grid">
+        ${stat('Séances', `${m.ses}/${m.sesPlan}`, cmp(m.ses, p.ses))}
+        ${stat('Volume soulevé', m.vol ? fmtT(m.vol) : '—', cmp(m.vol, p.vol))}
+        ${stat('Poids', m.w1 != null ? f1(m.w1) + ' kg' : '—', dw != null ? `${dw > 0 ? '+' : ''}${f1(dw)} kg sur le mois` : m.wN === 1 ? 'une seule pesée' : 'aucune pesée', dw == null ? '' : dw <= 0 ? 'up' : '')}
+        ${stat('Meilleure série', `${m.best} j.`, `${m.succ} quête${m.succ > 1 ? 's' : ''} accomplie${m.succ > 1 ? 's' : ''}`)}
+        ${stat('1RM en hausse', `${m.up} exercice${m.up > 1 ? 's' : ''}`, m.prs ? `${m.prs} record${m.prs > 1 ? 's' : ''} battu${m.prs > 1 ? 's' : ''}` : '')}
+        ${stat('Trophées', String(m.tro.length), m.tro.slice(0, 2).map(esc).join(' · '))}
+        ${m.top ? stat('Exercice du mois', esc(m.top.n), `1RM ${f1(m.top.v)} kg · +${f1(m.top.g)} kg (+${Math.round(m.top.pc)} %)`, 'wide up') : ''}
+        ${stat('XP gagnée', '+' + m.xp.toLocaleString('fr-FR'), cmp(m.xp, p.xp), 'wide ' + (p.xp > 0 ? (m.xp >= p.xp ? 'up' : 'down') : ''))}
+      </div>
+      <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button>
+    </div>`);
+}
+function maybeMonthlyRecap(tries = 0) {
+  if (!state.profile || typeof document === 'undefined') return;
+  const cur = monthKey(dk()), prev = monthShift(cur, -1);
+  if (state.recapMonth === cur) return;
+  if (!state.recapMonth || state.profile.created > addDays(cur + '-01', -1)) { state.recapMonth = cur; save(); return; }
+  const ov = document.getElementById('overlay');
+  if (document.getElementById('elx') || (ov && ov.innerHTML.trim()) || document.querySelector('#rku,#pnl,#vic,#ses')) { if (tries < 400) setTimeout(() => maybeMonthlyRecap(tries + 1), 900); return; }
+  state.recapMonth = cur; save();
+  showMonthlyRecap(prev);
+}
 function maybeWeeklyRecap(tries = 0) {
   if (!state.profile || typeof document === 'undefined') return;
   const thisMon = weekMon(dk()), prevMon = addDays(thisMon, -7);
@@ -9997,6 +10078,7 @@ function dayRollover() {
   if (fails.length) showPenalties(fails);
   checkLevel();
   maybeWeeklyRecap();
+  maybeMonthlyRecap();
 }
 /* Reprise : si le téléphone ferme l'appli en arrière-plan, on revient là où l'on était
    (onglet, défilement, minuteur de repos, musique) sans repasser par l'écran d'accueil. */
@@ -10054,6 +10136,7 @@ function boot() {
   if (fails.length) { render(); showPenalties(fails); }
   checkLevel();
   maybeWeeklyRecap();
+  maybeMonthlyRecap();
 }
 setInterval(() => { updateCountdown(); if (timer.end || timer.done) drawTimer(); }, 250);
 setInterval(dayRollover, 30000);

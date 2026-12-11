@@ -697,6 +697,16 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .goal.done{border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.06)}.goal.done .bar i{background:#4ade80}
 .goal-f{padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:9px;color:#a9adb8;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}.icon-btn:active{transform:scale(.94)}
+
+.mo-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.mo-h{font:10px var(--font-mono);color:#6b7080;text-align:center}
+.mo-d{display:flex;align-items:center;justify-content:center;height:22px;border-radius:7px;font:11px var(--font-mono);color:#8b8f9c;background:rgba(255,255,255,.04)}
+.mo-d.ok{background:rgba(0,240,255,.22);color:#e8f9ff;box-shadow:inset 0 0 0 1px rgba(0,240,255,.45)}
+.mo-d.part{background:rgba(245,158,11,.16);color:#fbbf24}
+.mo-d.no{background:rgba(255,77,109,.12);color:#ff8aa0}
+.mo-d.pause{background:rgba(159,123,255,.14);color:#c4a8ff}
+.mo-d.now{box-shadow:inset 0 0 0 1px #ffd56a;color:#ffd56a}
+.mo-d.off{opacity:.35}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -717,8 +727,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=157"></script>
-<script src="elyos-app.js?v=157"></script>
+<script src="elyos-data.js?v=158"></script>
+<script src="elyos-app.js?v=158"></script>
 
 </body>
 </html>
