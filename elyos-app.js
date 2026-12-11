@@ -1896,14 +1896,24 @@ function macroBar(key, nu) {
       <div class="text-[11px] mt-1 muted">${status}</div>
     </div>`;
 }
+/* Rapport protéines / calories : grammes de protéines pour 100 kcal */
+function protRatio(f) { return f && f.k > 0 ? f.p / f.k * 100 : null; }
+function protGrade(r) { return r == null ? null : r >= 10 ? ['q4', 'excellent'] : r >= 6 ? ['q3', 'bon'] : r >= 3 ? ['q2', 'moyen'] : ['q1', 'faible']; }
+function pqBadge(f, long) {
+  const r = protRatio(f), g = protGrade(r); if (!g) return '';
+  const v = (Math.round(r * 10) / 10).toLocaleString('fr-FR');
+  return `<span class="pq ${g[0]}" title="${v} g de protéines pour 100 kcal (${g[1]})">${long ? `${v} g prot. / 100 kcal · ${g[1]}` : `${v} g P/100 kcal`}</span>`;
+}
 function foodResults() {
   const q = norm(ui.foodQuery.trim());
-  const list = foodList().filter(f => !q || norm(f.name).includes(q)).slice(0, q ? 12 : 8);
+  let list = foodList().filter(f => !q || norm(f.name).includes(q));
+  if (ui.foodSortP) list = list.slice().sort((a, b) => (protRatio(b) ?? -1) - (protRatio(a) ?? -1));
+  list = list.slice(0, q ? 12 : ui.foodSortP ? 12 : 8);
   if (!list.length) return `<p class="text-sm muted py-2">Aucun aliment trouvé. Crée-le dans « Nouvel aliment » avec les valeurs de l’étiquette.</p>`;
   return list.map(f => `
     <button type="button" class="res ${ui.selFood === f.id ? 'on' : ''}" data-a="sel-food" data-f="${f.id}">
       <span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}${f.mine ? ' <span class="text-[10px] glow-umbra">perso</span>' : f.edited ? ' <span class="text-[10px] glow-umbra">modifié</span>' : ''}</span>
-      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span></span>
+      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}</span>
       ${icon('chevron-right', 'w-4 h-4 muted')}
     </button>`).join('');
 }
@@ -1920,11 +1930,12 @@ function viewFoodAdder() {
       <div class="relative">
         <input id="food-q" class="input" placeholder="Rechercher : riz, poulet, kiwi…" autocomplete="off" value="${esc(ui.foodQuery)}">
       </div>
+      <div class="flex items-center gap-2 mt-1.5"><button type="button" class="chip sm ${ui.foodSortP ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button></div>
       <div id="food-results" class="mt-1">${foodResults()}</div>
       ${f ? `
         <div class="card mt-3" style="border-color:rgba(139,92,246,.5)">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div></div>
+            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div>${pqBadge(f, true)}</div>
             <button type="button" class="btn sm ghost" data-a="edit-food" data-f="${f.id}">${icon('pencil', 'w-3 h-3')}Valeurs</button>
           </div>
           <div class="flex items-end gap-2 mt-3 flex-wrap">
@@ -2074,7 +2085,7 @@ function viewNutrition() {
           ${sg.list.map(s => `
             <div class="res" style="cursor:default">
               <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${s.food.u ? `${s.g / s.food.u} ${esc(s.food.un)}${s.g / s.food.u > 1 && !/\./.test(s.food.un) ? 's' : ''} (${s.g} g)` : `${s.g} g`} · ${esc(s.food.name)}</span>
-              <span class="text-[11px] muted f-mono">${selPreview(s.food, s.g)}</span></span>
+              <span class="text-[11px] muted f-mono">${selPreview(s.food, s.g)}</span>${pqBadge(s.food)}</span>
               <button type="button" class="btn sm" data-a="sugg-add" data-f="${s.food.id}" data-g="${s.g}">${icon('plus', 'w-3 h-3')}Ajouter</button>
             </div>`).join('')}`
         : `<p class="text-sm muted">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond. Ajuste à la main.</p>`}
@@ -3338,7 +3349,7 @@ function viewMyFoods() {
     <div class="flex items-center gap-2 py-2 border-t border-[#22222a]">
       <div class="flex-1 min-w-0">
         <div class="truncate">${esc(f.name)}</div>
-        <div class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}${f.u ? ` · 1 ${esc(f.un || 'unité')} = ${f.u} g` : ''}</div>
+        <div class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}${f.u ? ` · 1 ${esc(f.un || 'unité')} = ${f.u} g` : ''}</div>${pqBadge(f)}
       </div>
       <button type="button" class="ibtn" data-a="edit-my-food" data-f="${f.id}" aria-label="Modifier ${esc(f.name)}">${icon('pencil', 'w-4 h-4')}</button>
     </div>`;
@@ -5742,7 +5753,7 @@ function shopExample() {
 function shopResults() {
   const q = norm((ui.shopQ || '').trim()); if (!q) return '';
   const L = foodList().filter(f => norm(f.name).includes(q)).slice(0, 6);
-  return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span></span>${icon('plus', 'w-4 h-4')}</button>`).join('')
+  return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}</span>${icon('plus', 'w-4 h-4')}</button>`).join('')
     + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
 }
 function viewCourses() {
@@ -5861,6 +5872,7 @@ Object.assign(handlers, {
   'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
     for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
+  'food-sortp': () => { ui.foodSortP = !ui.foodSortP; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${D.items.length} aliments ajoutés au journal du jour.</span>`); }
@@ -9881,7 +9893,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=167';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=168';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
