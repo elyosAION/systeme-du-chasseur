@@ -577,6 +577,11 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .timer.done .rt-ring b{color:#5fe0a0;font-family:var(--font-display);font-size:16px}
 .timer.done .rt-b,.timer.done [data-a="timer-skip"]{visibility:hidden}
 @keyframes rtDone{0%{transform:scale(1.06)}100%{transform:none}}
+
+.fx-xp.pr{color:#ffd479;text-shadow:0 0 12px rgba(255,212,121,.8);font-size:15px;white-space:nowrap}
+
+.prog-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.prog-tabs .chip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:9.5px;letter-spacing:.06em;justify-content:center;min-width:0}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -597,8 +602,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=143"></script>
-<script src="elyos-app.js?v=143"></script>
+<script src="elyos-data.js?v=144"></script>
+<script src="elyos-app.js?v=144"></script>
 
 </body>
 </html>

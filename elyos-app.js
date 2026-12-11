@@ -1751,14 +1751,35 @@ function viewFoodWeek() {
 }
 /* ---------- Journal ---------- */
 
+
+/* Nouveau record personnel de charge */
+function prAnnounce(input, id, kg, prev) {
+  const { names } = loadHistory(), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), name = names[id] || 'cet exercice';
+  try { const r = input.getBoundingClientRect(); fx.tap = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: performance.now() }; } catch (e) {}
+  if (!fxCalm()) { const { x, y } = fxPoint(); fxBurst(x, y, 26, ['#ffd479', '#fff1b8', '#ffb35f']); fxAdd('fx-xp pr', x, y - 8, `RECORD · ${f1(kg)} kg`); }
+  try { troSound(); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([40, 40, 90]); } catch (e) {}
+  toast(`${icon('trophy', 'w-4 h-4')}<span><b>Nouveau record</b> · ${esc(name)} : ${f1(kg)} kg <span class="muted">(+${f1(kg - prev)} kg)</span></span>`);
+}
 /* ---------- Progression sur plusieurs semaines : XP, régularité, poids ---------- */
+
+/* Volume soulevé (estimé) : séries cochées × répétitions moyennes prévues × charge notée */
+function dayVolume(k) {
+  const d = state.days[k]; if (!d || !d.w) return 0;
+  const plan = planOf(k); let v = 0;
+  for (const e of plan.ex || []) { const kg = parseFloat(String(d.w[e.id] ?? '').replace(',', '.')); if (!(kg > 0)) continue;
+    const n = effCount(d.ex && d.ex[e.id]); if (!n) continue; v += n * ((+e.repMin || 10) + (+e.repMax || +e.repMin || 10)) / 2 * kg; }
+  return Math.round(v);
+}
+const fmtT = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + ' t' : Math.round(v).toLocaleString('fr-FR') + ' kg';
 function progWeeks(n) {
   const cur = weekMon(dk()), out = [];
   for (let i = n - 1; i >= 0; i--) {
     const mon = addDays(cur, -7 * i);
     if (state.profile && addDays(mon, 6) < state.profile.created) continue;
     const w = weekStats(mon);
-    out.push({ mon, xp: w.xp, reg: w.counted ? Math.round(w.succ / w.counted * 100) : null, ses: w.ses, cur: i === 0 });
+    let vol = 0, vs = 0, best = 0; for (let j = 0; j < 7; j++) { const v = dayVolume(addDays(mon, j)); if (v > 0) { vol += v; vs++; best = Math.max(best, v); } }
+    out.push({ mon, xp: w.xp, reg: w.counted ? Math.round(w.succ / w.counted * 100) : null, ses: w.ses, cur: i === 0, vol, vs, best });
   }
   return out;
 }
@@ -1794,7 +1815,7 @@ function progChart(pts, o) {
 }
 function viewProgress() {
   const m = ui.progM || 'xp', n = ui.progN || 8;
-  const tabs = [['xp', 'zap', 'XP'], ['reg', 'flame', 'Régularité'], ['bw', 'scale', 'Poids']];
+  const tabs = [['xp', 'zap', 'XP'], ['reg', 'flame', 'Régularité'], ['vol', 'dumbbell', 'Volume'], ['bw', 'scale', 'Poids']];
   const dd = k => { const d = fromKey(k); return d.getDate() + '/' + (d.getMonth() + 1); };
   let chart = '', sum = '';
   if (m !== 'bw') {
@@ -1804,6 +1825,13 @@ function viewProgress() {
       const best = W.reduce((b, w) => w.xp > (b ? b.xp : -1) ? w : b, null);
       chart = progChart(W.map(w => ({ x: dd(w.mon), v: w.xp, hi: w.cur, t: `Semaine du ${dd(w.mon)} : ${w.xp.toLocaleString('fr-FR')} XP` })), { kind: 'bar', fmt: v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + 'k' : Math.round(v), avg, empty: 'Pas encore de semaine enregistrée.', aria: 'XP gagnée par semaine' });
       sum = `<div class="prog-sum"><div><b>${avg == null ? '–' : avg.toLocaleString('fr-FR')}</b><i>XP / semaine en moyenne</i></div><div><b>${best ? best.xp.toLocaleString('fr-FR') : '–'}</b><i>meilleure semaine${best ? ' (' + dd(best.mon) + ')' : ''}</i></div><div><b>${W.reduce((a, w) => a + w.ses, 0)}</b><i>séances sur la période</i></div></div>`;
+    } else if (m === 'vol') {
+      const done = W.filter(w => !w.cur && w.vol > 0), avg = done.length ? Math.round(done.reduce((a, w) => a + w.vol, 0) / done.length) : null;
+      const tot = W.reduce((a, w) => a + w.vol, 0), ns = W.reduce((a, w) => a + w.vs, 0), best = Math.max(0, ...W.map(w => w.best));
+      chart = progChart(W.map(w => ({ x: dd(w.mon), v: w.vol || (w.cur ? null : 0), hi: w.cur, t: `Semaine du ${dd(w.mon)} : ${fmtT(w.vol)} en ${w.vs} séance${w.vs > 1 ? 's' : ''}` })), { kind: 'bar', fmt: v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + 't' : Math.round(v), avg, empty: 'Note la charge de tes exercices dans le Donjon : le volume apparaîtra ici.', aria: 'Volume soulevé par semaine' });
+      if (!tot) chart = progChart([], { empty: 'Note la charge de tes exercices dans le Donjon et coche tes séries : le volume apparaîtra ici.' });
+      sum = `<div class="prog-sum"><div><b>${fmtT(tot)}</b><i>soulevés sur la période</i></div><div><b>${ns ? fmtT(Math.round(tot / ns)) : '–'}</b><i>par séance en moyenne</i></div><div><b>${best ? fmtT(best) : '–'}</b><i>meilleure séance</i></div></div>
+      <p class="text-[11px] muted mt-2">Estimation : séries cochées × répétitions moyennes du programme × charge notée. Les exercices sans charge (poids du corps) ne comptent pas.</p>`;
     } else {
       const done = W.filter(w => w.reg != null), avg = done.length ? Math.round(done.reduce((a, w) => a + w.reg, 0) / done.length) : null;
       const perfect = W.filter(w => w.reg === 100 && !w.cur).length;
@@ -1832,7 +1860,7 @@ function viewProgress() {
         <div class="sys-title">Progression</div>
         <div class="flex gap-1">${[8, 12, 26].map(x => `<button type="button" class="chip sm ${n === x ? 'on' : ''}" data-a="prog-range" data-n="${x}">${x} sem.</button>`).join('')}</div>
       </div>
-      <div class="flex gap-2 mb-3">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${m === id ? 'on' : ''} flex items-center gap-1.5" data-a="prog-metric" data-m="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}</button>`).join('')}</div>
+      <div class="prog-tabs mb-3">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${m === id ? 'on' : ''}" data-a="prog-metric" data-m="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}</button>`).join('')}</div>
       ${chart}${sum}
     </div>`;
 }
@@ -2620,8 +2648,12 @@ document.addEventListener('change', ev => {
   }
   if (t.dataset.w) {
     const d = dayEntry(today), v = t.value.trim();
-    if (v === '') delete d.w[t.dataset.w]; else d.w[t.dataset.w] = Math.max(0, parseFloat(v.replace(',', '.')) || 0);
-    save(); return;
+    const id = t.dataset.w, kg = Math.max(0, parseFloat(v.replace(',', '.')) || 0);
+    if (v === '') delete d.w[id]; else d.w[id] = kg;
+    save();
+    if (kg > 0) { const L = (loadHistory().H[id] || []).filter(x => x.k < today), prev = L.length ? Math.max(...L.map(x => x.kg)) : 0;
+      if (prev > 0 && kg > prev && d.prN !== id + ':' + kg) { d.prN = id + ':' + kg; save(); prAnnounce(t, id, kg, prev); } }
+    return;
   }
   if (t.dataset.eg) {
     const v = parseFloat(String(t.value).replace(',', '.'));
@@ -8443,7 +8475,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=143';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=144';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
