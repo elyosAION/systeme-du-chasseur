@@ -3036,11 +3036,11 @@ const handlers = {
     toast(after.length ? `${icon('info', 'w-4 h-4')}<span>Semaine améliorée (${before} → ${after.length} chevauchement${after.length > 1 ? 's' : ''}). Le reste vient des exercices : remplace ceux en cause (bouton ⇄).</span>` : `${icon('check', 'w-4 h-4 text-neon')}<span>Semaine réorganisée${r.moved ? ' (jours modifiés)' : ''} : 48 h de repos pour chaque muscle.</span>`);
   },
   'gen-open': () => { genDefaults(); showOverlay(genOverlay()); },
-  'gen-set': el => { const g = genDefaults(), k = el.dataset.k; g[k] = k === 'goal' ? el.dataset.v : +el.dataset.v; ovRedraw(genOverlay()); },
+  'gen-set': el => { const g = genDefaults(), k = el.dataset.k; if (k === 'pec') { g.pec = el.dataset.v === '1'; g.pecSet = true; } else g[k] = k === 'goal' ? el.dataset.v : +el.dataset.v; ovRedraw(genOverlay()); },
   'gen-apply': () => {
-    const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
+    const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl, g.pec);
     for (const S of Object.values(P.sessions)) delete S.sh;
-    act(() => { state.program = P; const d = state.days[dk()]; if (d) delete d.sid; plog({ kind: 'tpl', txt: `Programme sur mesure : ${G.label}, ${g.days} jours, ${g.lvl === 2 ? 'confirmé' : 'débutant'}` }); });
+    act(() => { state.program = P; const d = state.days[dk()]; if (d) delete d.sid; plog({ kind: 'tpl', txt: `Programme sur mesure : ${G.label}, ${g.days} jours, ${g.lvl === 2 ? 'confirmé' : 'débutant'}${g.pec ? '' : ', sans pectoraux'}` }); });
     closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
   },
@@ -5697,7 +5697,6 @@ function exAlternatives(name, muscle, pain, nb) {
 const GEN_GOALS = {
   galbe: { label: 'Galbe · fessiers et cuisses', short: 'Galbe', who: 'Souvent choisi par les femmes', desc: 'Grand, moyen et petit fessier en priorité, cuisses ensuite. Le haut du corps est travaillé aussi pour garder une silhouette harmonieuse. Trois séances fessiers par semaine au maximum : au-delà, les 48 h de repos ne peuvent plus être respectées.', reps: { main: [4, 4, 8, 12, 150], comp: [3, 4, 10, 12, 120], iso: [3, 3, 12, 15, 75] } },
   ppl: { label: 'Masse · Push / Pull / Legs', short: 'PPL', who: 'Souvent choisi par les hommes', desc: 'Poussée (pecs, épaules, triceps), tirage (dos, biceps) et jambes dans des séances séparées. Le grand classique pour prendre du muscle partout.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 3, 10, 15, 75] } },
-  vshape: { label: 'Silhouette en V', short: 'En V', who: 'Épaules larges, taille fine', desc: 'Priorité au dos (largeur) et aux deltoïdes latéraux, pectoraux et bras ensuite, jambes entretenues.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 4, 12, 15, 60] } },
   force: { label: 'Force', short: 'Force', who: 'Charges lourdes', desc: 'Gros mouvements polyarticulaires en séries courtes et lourdes, avec de longues pauses. Les isolations restent en complément.', reps: { main: [4, 5, 4, 6, 180], comp: [3, 4, 6, 10, 150], iso: [3, 3, 10, 12, 90] } },
   forme: { label: 'Remise en forme', short: 'Forme', who: 'Débuter ou reprendre', desc: 'Tout le corps, mouvements simples et sûrs, séries modérées. Idéal pour reprendre ou débuter.', reps: { main: [3, 3, 10, 12, 120], comp: [3, 3, 10, 15, 90], iso: [3, 3, 12, 15, 60] } }
 };
@@ -5706,15 +5705,15 @@ const GEN_SESS = {
   glA: { sh: 'Fessiers lourds', name: 'Fessiers lourds', muscles: 'Grand fessier · Moyen fessier · Cuisses', stat: 'end', slots: ['!thrust', 'lunge', 'abd', 'glkick', 'hamIso'] },
   glB: { sh: 'Fessiers ischios', name: 'Fessiers et ischios', muscles: 'Fessiers · Arrière des cuisses', stat: 'end', slots: ['!hinge', 'thrust', 'hamIso', 'abd', 'add'] },
   glC: { sh: 'Fessiers quadri', name: 'Fessiers et quadriceps', muscles: 'Fessiers · Avant des cuisses', stat: 'end', slots: ['!squat', 'lunge', 'quadIso', 'abd', 'calf'] },
-  glU1: { sh: 'Bas + haut A', name: 'Bas du corps + haut A', muscles: 'Fessiers · Cuisses · Dos · Pectoraux', stat: 'end', slots: ['!thrust', 'squat', 'abd', 'hamIso', 'vpull', 'hpress'] },
+  glU1: { sh: 'Bas + haut A', name: 'Bas du corps + haut A', muscles: 'Fessiers · Cuisses · Dos · Pectoraux', stat: 'end', slots: ['!thrust', 'squat', 'abd', 'hamIso', 'vpull', 'hpress'], np: ['!thrust', 'squat', 'abd', 'hamIso', 'vpull', 'lateral'], npm: 'Fessiers · Cuisses · Dos · Épaules' },
   glU2: { sh: 'Bas + haut B', name: 'Bas du corps + haut B', muscles: 'Fessiers · Ischios · Dos · Épaules', stat: 'end', slots: ['!hinge', 'lunge', 'glkick', 'hrow', 'vpress', 'lateral'] },
-  upG: { sh: 'Haut + fessiers', name: 'Haut du corps + fessiers', muscles: 'Dos · Épaules · Pectoraux · Fessiers', stat: 'agi', slots: ['vpull', 'ipress', 'hrow', 'lateral', 'glkick', 'abd'] },
-  upF: { sh: 'Haut du corps', name: 'Haut du corps', muscles: 'Dos · Épaules · Pectoraux · Bras', stat: 'agi', slots: ['vpull', 'hpress', 'hrow', 'lateral', 'reardelt', 'triext'] },
+  upG: { sh: 'Haut + fessiers', name: 'Haut du corps + fessiers', muscles: 'Dos · Épaules · Pectoraux · Fessiers', stat: 'agi', slots: ['vpull', 'ipress', 'hrow', 'lateral', 'glkick', 'abd'], np: ['vpull', 'hrow', 'lateral', 'triext', 'glkick', 'abd'], npm: 'Dos · Épaules · Triceps · Fessiers' },
+  upF: { sh: 'Haut du corps', name: 'Haut du corps', muscles: 'Dos · Épaules · Pectoraux · Bras', stat: 'agi', slots: ['vpull', 'hpress', 'hrow', 'lateral', 'reardelt', 'triext'], np: ['vpull', 'hrow', 'lateral', 'curl', 'triext', 'core'], npm: 'Dos · Épaules · Bras · Abdos' },
   push: { sh: 'Push', name: 'Push', muscles: 'Pectoraux · Épaules · Triceps', stat: 'str', slots: ['!hpress', 'ipress', 'vpress', 'lateral', 'fly', 'triext'] },
   pull: { sh: 'Pull', name: 'Pull', muscles: 'Dos · Arrière d’épaule · Biceps', stat: 'agi', slots: ['!vpull', 'hrow', 'hrow', 'reardelt', 'curl', 'curl'] },
   legs: { sh: 'Legs', name: 'Legs', muscles: 'Quadriceps · Ischios · Fessiers · Mollets', stat: 'end', slots: ['!squat', 'hinge', 'lunge', 'quadIso', 'hamIso', 'calf'] },
   upper: { sh: 'Haut du corps', name: 'Haut du corps', muscles: 'Pectoraux · Dos · Épaules · Bras', stat: 'str', slots: ['!hpress', 'vpull', 'vpress', 'hrow', 'lateral', 'curl', 'triext'] },
-  upV: { sh: 'Dos épaules', name: 'Dos et épaules', muscles: 'Grand dorsal · Deltoïdes · Haut des pecs', stat: 'agi', slots: ['!vpull', 'vpress', 'lateral', 'hrow', 'ipress', 'reardelt'] },
+  upV: { sh: 'Dos épaules', name: 'Dos et épaules', muscles: 'Grand dorsal · Deltoïdes · Haut des pecs', stat: 'agi', slots: ['!vpull', 'vpress', 'lateral', 'hrow', 'ipress', 'reardelt'], np: ['!vpull', 'vpress', 'lateral', 'hrow', 'reardelt', 'core'], npm: 'Dos · Épaules · Abdos' },
   arms: { sh: 'Épaules bras', name: 'Épaules et bras', muscles: 'Deltoïdes · Biceps · Triceps', stat: 'str', slots: ['vpress', 'lateral', 'reardelt', 'curl', 'triext', 'curl', 'triext'] },
   lower: { sh: 'Bas du corps', name: 'Bas du corps', muscles: 'Quadriceps · Ischios · Fessiers', stat: 'end', slots: ['!squat', 'hinge', 'lunge', 'hamIso', 'calf', 'core'] },
   fullA: { sh: 'Corps entier A', name: 'Corps entier A', muscles: 'Corps entier', stat: 'str', slots: ['!squat', 'hpress', 'hrow', 'vpress', 'hamIso', 'core'] },
@@ -5724,7 +5723,6 @@ const GEN_SESS = {
 const GEN_SPLIT = {
   galbe: { 2: ['glU1', 'glU2'], 3: ['glA', 'upG', 'glB'], 4: ['glA', 'upF', 'glC', 'upG'], 5: ['glA', 'upF', 'glB', 'upV', 'glC'], 6: ['glA', 'upF', 'glB', 'upV', 'glC', 'upF'] },
   ppl: { 2: ['fullA', 'fullB'], 3: ['push', 'pull', 'legs'], 4: ['push', 'pull', 'legs', 'upper'], 5: ['push', 'pull', 'legs', 'push', 'pull'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
-  vshape: { 2: ['upV', 'fullA'], 3: ['upV', 'lower', 'upper'], 4: ['upV', 'lower', 'upper', 'arms'], 5: ['push', 'pull', 'legs', 'upV', 'arms'], 6: ['push', 'pull', 'legs', 'upV', 'arms', 'lower'] },
   force: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
   forme: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'fullC', 'upper', 'lower'], 6: ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'] },
 };
@@ -5743,6 +5741,8 @@ function genDefaults() {
   if (!g.goal) g.goal = state.profile && state.profile.look && state.profile.look.gender === 'f' ? 'galbe' : 'ppl';
   if (!g.days) { const n = (state.program.week || []).filter(Boolean).length; g.days = n >= 2 && n <= 6 ? n : 3; }
   if (!g.lvl) g.lvl = 1;
+  /* pectoraux : pas travaillés par défaut pour les femmes et pour l'objectif galbe */
+  g.pec = g.pecSet ? g.pec : !(g.goal === 'galbe' || (state.profile && state.profile.look && state.profile.look.gender === 'f'));
   return g;
 }
 /* ---------- Règle des 48 h de repos par muscle ----------
@@ -5827,14 +5827,25 @@ function viewRestWeek() {
   const C = restConflicts(state.program); if (!C.length) return '';
   return `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0"><span>${esc(restTxt(C))}</span><button type="button" class="btn sm mt-2" data-a="rest-fix">${icon('calendar-days', 'w-3.5 h-3.5')}Réorganiser la semaine</button></div></div>`;
 }
-function genProgram(goal, days, lvl) {
+const PEC_SLOTS = new Set(['hpress', 'ipress', 'fly']), NOPEC_FILL = ['core', 'curl', 'triext', 'lateral', 'reardelt', 'hrow', 'vpress'];
+/* séance sans pectoraux : version prévue, sinon on remplace les familles pectoraux par dos, épaules, bras, abdos */
+function genSlots(T) {
+  if (T.np) return { slots: T.np, muscles: T.npm };
+  if (!T.slots.some(r => PEC_SLOTS.has(r.replace('!', '')))) return { slots: T.slots, muscles: T.muscles };
+  const keep = T.slots.filter(r => !PEC_SLOTS.has(r.replace('!', ''))), n = T.slots.length - keep.length, have = new Set(keep.map(r => r.replace('!', '')));
+  if (!keep.some(r => r[0] === '!')) { const i = keep.findIndex(r => COMPOUND_SLOTS.has(r)); if (i >= 0) keep[i] = '!' + keep[i]; }
+  const iso = keep.map(r => r.replace('!', '')).filter(x => ['triext', 'lateral', 'curl', 'reardelt'].includes(x));
+  const add = [...(have.has('core') ? [] : ['core']), ...iso, ...NOPEC_FILL.filter(x => !have.has(x))].slice(0, n);
+  return { slots: keep.concat(add), muscles: T.muscles.replace(/(Haut des )?[Pp]ectoraux( · )?|Haut des pecs( · )?/g, '').replace(/ · $/, '') + (add.includes('core') ? ' · Abdos' : '') };
+}
+function genProgram(goal, days, lvl, pec = true) {
   const G = GEN_GOALS[goal], split = GEN_SPLIT[goal][days], ban = exBanned(), { names, H } = loadHistory();
   /* exercices déjà pratiqués : on garde le même identifiant pour que l'historique des charges continue */
   const known = {}; for (const id of Object.keys(H)) { if (!H[id].length || !names[id]) continue; const x = exInfo(names[id]); if (x && !known[x.id]) known[x.id] = id; }
   const cand = {}, turn = {}, usedIds = new Set();
   const pool = slot => cand[slot] || (cand[slot] = (() => {
     const pref = GEN_PREF[slot] || [], rk = x => { const i = pref.indexOf(x.id); return i < 0 ? 99 + EXDB.indexOf(x) / 1000 : i; };
-    let L = EXDB.filter(x => x.slot === slot && !ban.has(x.id)).sort((a, b) => rk(a) - rk(b));
+    let L = EXDB.filter(x => x.slot === slot && !ban.has(x.id) && (pec || ((x.R.pec || 0) < REST_MIN && (x.R.pecS || 0) < REST_MIN))).sort((a, b) => rk(a) - rk(b));
     /* objectif galbe : les variantes qui sollicitent le plus les fessiers d'abord */
     if (goal === 'galbe' && GLUTE_SLOTS.has(slot)) { const gs = x => (x.R.gmax || 0) + 0.6 * (x.R.gmed || 0) + 0.4 * (x.R.gmin || 0); L.sort((a, b) => gs(b) - gs(a)); }
     if (lvl === 1) L = L.filter(x => x.lv === 1).concat(L.filter(x => x.lv !== 1));
@@ -5844,7 +5855,7 @@ function genProgram(goal, days, lvl) {
   const count = {}; split.forEach(t => count[t] = (count[t] || 0) + 1);
   const sessions = {}, order = [];
   split.forEach((t, si) => {
-    const T = GEN_SESS[t], sid = 'g' + (si + 1), inS = new Set();
+    const T0 = GEN_SESS[t], V = pec ? { slots: T0.slots, muscles: T0.muscles } : genSlots(T0), T = Object.assign({}, T0, V), sid = 'g' + (si + 1), inS = new Set();
     const ex = [];
     for (const raw of T.slots) {
       const main = raw[0] === '!', slot = main ? raw.slice(1) : raw, L = pool(slot); if (!L.length) continue;
@@ -5872,7 +5883,7 @@ function genProgram(goal, days, lvl) {
   return P;
 }
 function genOverlay() {
-  const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
+  const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl, g.pec);
   const dn = ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'];
   return `<div class="sys pop w-full max-w-md gen" style="padding:18px 16px">
     <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('target', 'w-4 h-4')}Programme sur mesure</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
@@ -5883,6 +5894,9 @@ function genOverlay() {
     <div class="flex gap-1.5">${[2, 3, 4, 5, 6].map(n => `<button type="button" class="chip ${g.days === n ? 'on' : ''}" data-a="gen-set" data-k="days" data-v="${n}">${n} j</button>`).join('')}</div>
     <div class="label mt-3 mb-1.5">3 · Niveau</div>
     <div class="flex gap-1.5"><button type="button" class="chip ${g.lvl === 1 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="1">Débutant</button><button type="button" class="chip ${g.lvl === 2 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="2">Confirmé</button></div>
+    <div class="label mt-3 mb-1.5">4 · Pectoraux</div>
+    <div class="flex gap-1.5"><button type="button" class="chip ${!g.pec ? 'on' : ''}" data-a="gen-set" data-k="pec" data-v="0">Ne pas travailler</button><button type="button" class="chip ${g.pec ? 'on' : ''}" data-a="gen-set" data-k="pec" data-v="1">Travailler</button></div>
+    ${!g.pec ? '<p class="text-[11px] muted mt-1">Haut du corps : dos, épaules, biceps, triceps et abdos uniquement.</p>' : ''}
     <div class="label mt-4 mb-1.5">Proposition du Système</div>
     <div class="gen-wk">${WEEK_ORDER.map(d => { const sid = P.week[d]; if (!sid) return `<span><i>${dn[d]}</i>Repos</span>`; return `<span class="on"><i>${dn[d]}</i>${esc(P.sessions[sid].sh || P.sessions[sid].name)}</span>`; }).join('')}</div>
     ${(() => { const C = restConflicts(P); return C.length ? `<p class="rest-w mt-2">${icon('info', 'w-3.5 h-3.5')}<span>${restTxt(C)}</span></p>` : `<p class="rest-ok mt-2">${icon('check', 'w-3.5 h-3.5')}<span>48 h de repos respectées pour chaque muscle entre deux séances.</span></p>`; })()}
@@ -9512,7 +9526,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=163';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=164';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
