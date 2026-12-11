@@ -1562,7 +1562,7 @@ function viewTraining() {
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title">Semaine</div>
-        <div class="text-xs muted truncate">${esc(prog.name)}</div>
+        <span class="flex items-center gap-2 min-w-0"><span class="text-xs muted truncate">${esc(prog.name)}</span><button type="button" class="chip sm shrink-0 inline-flex items-center gap-1" data-a="gen-open">${icon('target', 'w-3 h-3')}Sur mesure</button></span>
       </div>
       ${viewWeekStrip()}
       <div class="label mt-4 mb-2">Séance d’aujourd’hui</div>
@@ -1804,7 +1804,7 @@ function viewExercise(e, i, d, today) {
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <h3 class="f-display font-semibold text-base leading-tight ${done ? 'glow' : ''}">${esc(e.name)}</h3>
-          ${done ? `<span class="text-[10px] f-display tracking-widest uppercase glow shrink-0 mt-0.5">Validé</span>` : ''}
+          <span class="flex items-center gap-1 shrink-0">${done ? `<span class="text-[10px] f-display tracking-widest uppercase glow mr-1">Validé</span>` : ''}${(() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); return sid ? `<button type="button" class="ibtn sm" data-a="ex-info" data-n="${esc(e.name)}" data-m="${esc(e.muscle)}" data-sid="${sid}" data-eid="${e.id}" aria-label="Efficacité par muscle">${icon('info', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm" data-a="ex-swap" data-sid="${sid}" data-eid="${e.id}" aria-label="Remplacer l’exercice">${icon('repeat', 'w-3.5 h-3.5')}</button>` : ''; })()}</span>
         </div>
         <div class="text-xs muted mt-0.5">${esc(e.muscle)}${e.muscle ? ' · ' : ''}${e.setsMin === e.setsMax ? e.setsMin : `${e.setsMin}–${e.setsMax}`} × ${e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`} reps · pause ${fmtSec(e.rest)}</div>
         ${e.note ? `<p class="text-xs mt-1.5" style="color:#a9adb8">${esc(e.note)}</p>` : ''}
@@ -2371,6 +2371,20 @@ function plog(o) {
   L.push(Object.assign({ ts: now, date: dk(), src: 'manuel' }, o));
   if (L.length > 300) L.splice(0, L.length - 300);
 }
+function ovRedraw(html, top) { const o = $('#overlay .overlay'), y = o && !top ? o.scrollTop : 0; showOverlay(html); const n = $('#overlay .overlay'); if (n) n.scrollTop = y; }
+function exSwapDo(sid, eid, xid) {
+  const S = findSession(sid), i = S ? S.ex.findIndex(e => e.id === eid) : -1, x = EXDB_BY[xid]; if (i < 0 || !x) return;
+  const e = S.ex[i], d = state.days[dk()];
+  if (d && d.ex && effCount(d.ex[eid]) > 0 && livePlan(dk()).sid === sid) { toast('Exercice déjà commencé aujourd’hui : remplace-le après la séance.'); return; }
+  const old = exInfo(e.name), same = old && old.slot === x.slot, { H, names } = loadHistory(), inS = new Set(S.ex.map(y => y.id));
+  /* déjà pratiqué un jour ? on reprend son identifiant pour retrouver ses charges */
+  let id = Object.keys(H).find(k => H[k].length && !inS.has(k) && names[k] && exInfo(names[k]) === x) || gid('e');
+  const n = same ? { warm: e.warm, setsMin: e.setsMin, setsMax: e.setsMax, repMin: e.repMin, repMax: e.repMax }
+    : { warm: COMPOUND_SLOTS.has(x.slot) ? 2 : 1, setsMin: x.s[0], setsMax: x.s[x.s.length - 1], repMin: x.r[0], repMax: x.r[1] };
+  act(() => { S.ex[i] = E(id, x.name, exMuscleTxt(x), same ? e.rest : x.rest, x.note, n); plog({ kind: 'swap', ex: id, txt: `Exercice remplacé dans ${S.name}`, from: e.name, to: x.name }); });
+  closeOverlay(); render();
+  toast(`${icon('repeat', 'w-4 h-4 text-neon')}<span>${esc(e.name)} → <b>${esc(x.name)}</b></span>`);
+}
 function plogFieldTxt(e, k) { return k === 'setsMin' || k === 'setsMax' ? (e.setsMin === e.setsMax ? String(e.setsMin) : e.setsMin + '–' + e.setsMax) : k === 'repMin' || k === 'repMax' ? (e.repMin === e.repMax ? String(e.repMin) : e.repMin + '–' + e.repMax) : k === 'rest' ? fmtSec(e[k]) : String(e[k]); }
 function plogEffect(x) {
   /* effet sur le 1RM estimé : 4 semaines avant le changement contre 4 semaines après */
@@ -2388,7 +2402,7 @@ function viewProgLog() {
   const rows = L.slice(0, n).map(x => {
     const ef = plogEffect(x);
     const eff = !ef ? '' : ef.wait ? `<span class="pl-e muted">effet mesurable dans ${ef.wait} j.</span>` : `<span class="pl-e">1RM ${ef.before != null ? `<i class="${ef.before > 0 ? 'up' : ef.before < 0 ? 'dn' : ''}">${f1(ef.before)} kg</i> avant → ` : ''}<b class="${ef.after > 0 ? 'up' : ef.after < 0 ? 'dn' : ''}">${f1(ef.after)} kg</b> ${ef.partial ? 'depuis' : 'en 4 sem. après'}${ef.before != null && ef.after > ef.before + .4 ? ` <u>${icon('trending-up', 'w-3 h-3 inline -mt-0.5')} a aidé</u>` : ''}</span>`;
-    return `<div class="pl-i ${x.src}"><span class="pl-ic">${icon(x.src === 'conseil' ? 'brain' : x.kind === 'tpl' ? 'list-checks' : x.kind === 'add' ? 'plus' : x.kind === 'del' ? 'trash-2' : x.kind === 'week' ? 'calendar-days' : x.kind === 'deload' ? 'battery-charging' : 'pencil', 'w-3.5 h-3.5')}</span>
+    return `<div class="pl-i ${x.src}"><span class="pl-ic">${icon(x.src === 'conseil' ? 'brain' : x.kind === 'tpl' ? 'list-checks' : x.kind === 'add' ? 'plus' : x.kind === 'del' ? 'trash-2' : x.kind === 'week' ? 'calendar-days' : x.kind === 'deload' ? 'battery-charging' : x.kind === 'swap' ? 'repeat' : 'pencil', 'w-3.5 h-3.5')}</span>
       <div class="min-w-0 flex-1"><div class="pl-t">${esc(x.txt)}${x.from != null && x.to != null ? ` : <span class="f-mono">${esc(x.from)} → ${esc(x.to)}</span>` : ''}</div>
       <div class="pl-m">${fd(x.date)} · ${x.src === 'conseil' ? 'Conseil du Système' : 'modification manuelle'}${eff ? ' · ' + eff : ''}</div></div></div>`; }).join('');
   return `<details class="sys" data-det="plog" ${ui.openPlog ? 'open' : ''}>
@@ -2404,6 +2418,7 @@ function viewProgramEditor() {
   <details class="sys" ${ui.openProgram ? 'open' : ''} data-det="program">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">Programme</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-4">
+      <button type="button" class="gen-cta" data-a="gen-open">${icon('target', 'w-5 h-5')}<span class="min-w-0"><b>Programme sur mesure</b><i>Ton objectif, tes jours de salle : le Système choisit les exercices.</i></span>${icon('chevron-right', 'w-4 h-4')}</button>
       <div>
         <div class="label mb-2">Partir d’un modèle</div>
         <div class="flex flex-wrap gap-2">${Object.entries(PROGRAM_TEMPLATES).map(([id, t]) => `<button type="button" class="chip ${ui.tplPick === id ? 'on' : ''}" data-a="tpl-pick" data-t="${id}">${esc(t.label)}</button>`).join('')}</div>
@@ -2458,6 +2473,7 @@ function viewSessionEditor(sid, S) {
             <div class="min-w-0"><label for="em-${e.id}" class="text-[10px] label block mb-1">Muscle</label><input id="em-${e.id}" data-ef="muscle" data-sid="${sid}" data-eid="${e.id}" class="input sm" value="${esc(e.muscle)}"></div>
             <div class="min-w-0"><label for="eo-${e.id}" class="text-[10px] label block mb-1">Note</label><input id="eo-${e.id}" data-ef="note" data-sid="${sid}" data-eid="${e.id}" class="input sm" value="${esc(e.note)}"></div>
           </div>
+          <div class="flex gap-2"><button type="button" class="btn sm ghost flex-1" data-a="ex-info" data-n="${esc(e.name)}" data-m="${esc(e.muscle)}" data-sid="${sid}" data-eid="${e.id}">${icon('info', 'w-3.5 h-3.5')}Efficacité</button><button type="button" class="btn sm ghost flex-1" data-a="ex-swap" data-sid="${sid}" data-eid="${e.id}">${icon('repeat', 'w-3.5 h-3.5')}Remplacer</button></div>
         </div>`).join('')}
       <div class="flex flex-wrap gap-2 justify-between">
         <span class="flex gap-2 flex-wrap"><button type="button" class="btn sm" data-a="lib-open" data-sid="${sid}">${icon('library', 'w-3.5 h-3.5')}Bibliothèque</button><button type="button" class="btn sm ghost" data-a="ex-add" data-sid="${sid}">${icon('plus', 'w-3.5 h-3.5')}Exercice vide</button></span>
@@ -2528,6 +2544,7 @@ function viewBackup() {
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn sm" data-a="csv-train">${icon('dumbbell', 'w-3.5 h-3.5')}Entraînement (.csv)</button>
           <button type="button" class="btn sm" data-a="csv-daily">${icon('calendar-days', 'w-3.5 h-3.5')}Journal quotidien (.csv)</button>
+          <button type="button" class="btn sm" data-a="csv-plog">${icon('list-checks', 'w-3.5 h-3.5')}Historique du programme (.csv)</button>
         </div>
       </div>
       <div class="border-t border-[#24242c] pt-3 flex flex-wrap items-center gap-2">
@@ -2847,6 +2864,13 @@ function csvDaily() {
   }
   return csvOf(['Date', 'Quête accomplie', 'Pause', 'Séance', 'Exercices validés', 'Séries', 'Volume (kg)', 'Durée (min)', 'Nutrition', 'Kcal', 'Protéines (g)', 'Glucides (g)', 'Lipides (g)', 'Eau (L)', 'Sommeil (h)', 'Poids (kg)', 'XP'], rows);
 }
+function csvProgLog() {
+  const K = { tpl: 'Programme', add: 'Ajout', del: 'Suppression', week: 'Planning', deload: 'Décharge', swap: 'Remplacement', edit: 'Réglage' };
+  const rows = (state.progLog || []).map(x => { const ef = plogEffect(x), t = new Date(x.ts);
+    return [x.date, isFinite(t) ? t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '', x.src === 'conseil' ? 'Conseil du Système' : 'Manuel', K[x.kind] || 'Réglage', x.txt || '', x.from ?? '', x.to ?? '',
+      ef && !ef.wait && ef.before != null ? ef.before : '', ef && !ef.wait ? ef.after : '', ef && ef.wait ? `mesurable dans ${ef.wait} j` : ef ? (ef.partial ? 'partiel' : '4 semaines') : '']; });
+  return csvOf(['Date', 'Heure', 'Origine', 'Type', 'Modification', 'Avant', 'Après', '1RM : progression 4 sem. avant (kg)', '1RM : progression après (kg)', 'Mesure'], rows);
+}
 function restoreFrom(text) {
   const parsed = JSON.parse(text);
   if (!parsed || !parsed.profile || !parsed.days) throw new Error('format');
@@ -3002,6 +3026,19 @@ const handlers = {
   'fit-carbs': () => { const N = state.nutrition; act(() => { N.c.g = Math.max(0, r0((N.kcal - 4 * N.p.g - 9 * N.f.g) / 4)); }); },
 
   /* Programme */
+  'gen-open': () => { genDefaults(); showOverlay(genOverlay()); },
+  'gen-set': el => { const g = genDefaults(), k = el.dataset.k; g[k] = k === 'goal' ? el.dataset.v : +el.dataset.v; ovRedraw(genOverlay()); },
+  'gen-apply': () => {
+    const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
+    act(() => { state.program = P; const d = state.days[dk()]; if (d) delete d.sid; plog({ kind: 'tpl', txt: `Programme sur mesure : ${G.label}, ${g.days} jours, ${g.lvl === 2 ? 'confirmé' : 'débutant'}` }); });
+    closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
+    toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
+  },
+  'ex-info': el => { const D = el.dataset; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
+  'ex-swap': el => { if (!el.dataset.keep) ui.swapPain = ''; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid), !!el.dataset.keep); },
+  'swap-pain': el => { ui.swapPain = el.dataset.v; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
+  'swap-ban': el => { const id = el.dataset.x, B = new Set(state.exBan || []); if (B.has(id)) B.delete(id); else B.add(id); state.exBan = [...B]; save(); ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
+  'swap-do': el => exSwapDo(el.dataset.sid, el.dataset.eid, el.dataset.x),
   'tpl-pick': el => { ui.tplPick = el.dataset.t; ui.openProgram = true; render(); },
   'tpl-cancel': () => { ui.tplPick = null; render(); },
   'tpl-apply': () => {
@@ -3064,6 +3101,7 @@ const handlers = {
   'deload-later': () => { deloadSt().snooze = addDays(dk(), 7); save(); render(); },
   'csv-train': () => { const t = csvTraining(), n = t.split('\r\n').length - 2; if (n < 1) { toast('Aucune série enregistrée pour l’instant.'); return; } toast(downloadText(`elyos-entrainement-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} ligne${n > 1 ? 's' : ''} exportée${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
   'csv-daily': () => { const t = csvDaily(), n = t.split('\r\n').length - 2; toast(downloadText(`elyos-journal-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} jour${n > 1 ? 's' : ''} exporté${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
+  'csv-plog': () => { const t = csvProgLog(), n = t.split('\r\n').length - 2; if (n < 1) { toast('Aucune modification du programme enregistrée pour l’instant.'); return; } toast(downloadText(`elyos-historique-programme-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} modification${n > 1 ? 's' : ''} exportée${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
   'wq-claim': el => wqClaim(el.dataset.q),
   'wq-chest': () => wqChest(),
   'wn-buy': el => wnBuy(el.dataset.id),
@@ -5472,6 +5510,329 @@ function viewSoftSettings() {
 
 /* ---------- Bibliothèque d'exercices : 7 par groupe musculaire ---------- */
 function LX(name, sets, reps, rest, note, stat) { return { name, sets, reps, rest, note }; }
+/* ==========================================================================
+   Base d'exercices notés par muscle (1 à 10 : efficacité estimée pour ce muscle,
+   d'après la biomécanique et les mesures EMG publiées : ce sont des repères, pas des vérités absolues)
+   ========================================================================== */
+const MUSC = {
+  quad: 'Quadriceps', gmax: 'Grand fessier', gmed: 'Moyen fessier', gmin: 'Petit fessier', ham: 'Ischio-jambiers', add: 'Adducteurs', calf: 'Mollets',
+  pecS: 'Haut des pectoraux', pec: 'Pectoraux (milieu et bas)', deltA: 'Deltoïde antérieur', deltL: 'Deltoïde latéral', deltP: 'Deltoïde postérieur',
+  lat: 'Grand dorsal', upb: 'Trapèzes · rhomboïdes', low: 'Lombaires', bic: 'Biceps', brach: 'Brachial · avant-bras', tri: 'Triceps', abs: 'Abdominaux', obl: 'Obliques'
+};
+const MUSC_SHORT = { quad: 'Quadriceps', gmax: 'Grand fessier', gmed: 'Moyen fessier', gmin: 'Petit fessier', ham: 'Ischios', add: 'Adducteurs', calf: 'Mollets', pecS: 'Haut des pecs', pec: 'Pectoraux', deltA: 'Avant d’épaule', deltL: 'Épaules', deltP: 'Arrière d’épaule', lat: 'Dos', upb: 'Haut du dos', low: 'Lombaires', bic: 'Biceps', brach: 'Avant-bras', tri: 'Triceps', abs: 'Abdos', obl: 'Obliques' };
+const SLOTS = {
+  squat: 'Squat et presse', lunge: 'Fentes', hinge: 'Charnière de hanche', thrust: 'Poussée de hanche', glkick: 'Extension de hanche isolée', abd: 'Abduction (côté des fesses)', add: 'Adduction',
+  quadIso: 'Isolation quadriceps', hamIso: 'Isolation ischios', calf: 'Mollets', hpress: 'Développé horizontal', ipress: 'Développé incliné', fly: 'Écarté', vpress: 'Développé vertical',
+  lateral: 'Élévation latérale', front: 'Élévation frontale', reardelt: 'Arrière d’épaule', vpull: 'Tirage vertical', latIso: 'Isolation grand dorsal', hrow: 'Rowing', trap: 'Trapèzes', curl: 'Curl', triext: 'Triceps', core: 'Gainage et abdos'
+};
+const COMPOUND_SLOTS = new Set(['squat', 'lunge', 'hinge', 'thrust', 'hpress', 'ipress', 'vpress', 'vpull', 'hrow']);
+/* XD(id, nom, famille, notes « muscle note », { lv: 2 = technique, j: articulations sollicitées, s: [séries], r: [reps], rest, rx: reconnaissance du nom, note }) */
+function XD(id, name, slot, r, o = {}) {
+  const R = {}; for (const t of r.split(' ')) { const m = /^([a-zA-Z]+)(\d+)$/.exec(t); if (m) R[m[1]] = +m[2]; }
+  return { id, name, slot, R, lv: o.lv || 1, j: o.j || '', s: o.s || [3, 4], r: o.r || [10, 15], rest: o.rest || 90, rx: o.rx, note: o.note || '' };
+}
+const EXDB = [
+  /* --- Squat et presse --- */
+  XD('presse_h', 'Presse à jambes, pieds hauts', 'squat', 'gmax8 quad6 add7 ham4 gmed2', { j: 'genoux', rest: 120, rx: /presse.*pieds? (hauts?|haut)/, note: 'Pieds hauts et écartés sur le plateau : le travail passe des quadriceps vers les fessiers.' }),
+  XD('presse', 'Presse à jambes', 'squat', 'quad9 gmax6 add6 ham2 gmed2 calf1', { j: 'genoux', rest: 120, rx: /presse a (jambes|cuisses)|^presse$|leg press/, note: 'Le plus simple et sûr pour charger lourd. Ne décolle pas le bas du dos du dossier.' }),
+  XD('squat_gob', 'Squat gobelet', 'squat', 'quad8 gmax7 add6 abs5 gmed3 low3 ham2', { j: 'genoux', rest: 120, rx: /gobelet|goblet/, note: 'Haltère contre la poitrine : apprend le squat facilement.' }),
+  XD('hack', 'Hack squat', 'squat', 'quad10 gmax6 add5 gmed2', { j: 'genoux', rest: 150, rx: /hack/, note: 'Dos guidé par la machine : quadriceps très ciblés, dos protégé.' }),
+  XD('squat_smith', 'Squat à la Smith machine', 'squat', 'quad8 gmax7 add6 low3 gmed3 ham2', { j: 'genoux', rest: 150, rx: /squat.*smith|smith.*squat/, note: 'Barre guidée : plus simple que la barre libre. Pieds légèrement devant.' }),
+  XD('squat_bar', 'Squat barre', 'squat', 'quad9 gmax8 add7 low6 abs4 gmed4 ham3 calf2', { lv: 2, j: 'genoux dos', s: [3, 4], r: [6, 10], rest: 150, rx: /squat( a la)? barre|back squat|^squat$|squat arriere/, note: 'Le roi des jambes. Plus technique : apprendre d’abord avec le gobelet.' }),
+  XD('sumo', 'Squat sumo (haltère)', 'squat', 'add8 gmax8 quad6 gmed4 ham3 low3', { j: 'genoux', rest: 120, rx: /sumo/, note: 'Pieds très écartés, pointes vers l’extérieur : intérieur des cuisses et fessiers.' }),
+  /* --- Fentes --- */
+  XD('bulgare', 'Fente bulgare', 'lunge', 'gmax9 quad8 gmed6 add6 gmin4 ham3', { lv: 2, j: 'genoux', s: [3], rest: 120, rx: /bulgare/, note: 'Pied arrière sur un banc. Buste penché et grand pas : plus de fessiers. Par jambe.' }),
+  XD('fente_r', 'Fente arrière', 'lunge', 'gmax8 quad7 gmed5 add5 ham3', { s: [3], rest: 90, rx: /fentes? arriere|reverse lunge/, note: 'Reculer d’un grand pas. Plus douce pour les genoux que la fente avant. Par jambe.' }),
+  XD('fente_m', 'Fente marchée', 'lunge', 'quad8 gmax8 gmed5 add5 ham3', { j: 'genoux', s: [3], rest: 90, rx: /fentes? (marchee|avant|alternee|chassee)|^fentes?$|walking lunge/, note: 'Grands pas, genou arrière vers le sol. Par jambe.' }),
+  XD('stepup', 'Step-up sur banc', 'lunge', 'gmax8 quad7 gmed6 gmin4 ham3', { s: [3], rest: 90, rx: /step ?up|montee sur banc/, note: 'Monter en poussant sur le talon de la jambe posée sur le banc. Par jambe.' }),
+  /* --- Charnière de hanche --- */
+  XD('rdl_db', 'Soulevé de terre roumain aux haltères', 'hinge', 'ham9 gmax8 low6 add4 upb3 brach3', { j: 'dos', s: [3], r: [8, 12], rest: 120, rx: /roumain.*halter|halter.*roumain/, note: 'Comme à la barre, plus facile à apprendre. Dos plat, fesses en arrière.' }),
+  XD('rdl', 'Soulevé de terre roumain', 'hinge', 'ham9 gmax8 low7 add5 upb3 brach3', { lv: 2, j: 'dos', s: [3, 4], r: [8, 12], rest: 120, rx: /roumain|rdl|jambes tendues/, note: 'Jambes presque tendues, dos plat, pousser les fesses en arrière.' }),
+  XD('hyper', 'Hyperextension orientée fessiers', 'hinge', 'gmax8 ham7 low5', { s: [3], r: [12, 15], rest: 75, rx: /hyperext|banc a lombaires|extension lombaire|banc 45/, note: 'Banc à 45°, dos légèrement arrondi, serrer les fesses en haut.' }),
+  XD('pullthr', 'Pull-through à la poulie', 'hinge', 'gmax8 ham6 add3 low3', { s: [3], r: [12, 15], rest: 75, rx: /pull ?through/, note: 'Dos à la poulie basse, corde entre les jambes : charnière douce pour le dos.' }),
+  XD('deadlift', 'Soulevé de terre', 'hinge', 'low9 gmax8 ham7 quad6 upb6 brach5 lat4 abs4', { lv: 2, j: 'dos', s: [3], r: [5, 8], rest: 180, rx: /^souleve de terre( classique| barre| conventionnel)?$|deadlift/, note: 'Le plus complet du corps entier, mais le plus exigeant techniquement.' }),
+  XD('goodm', 'Good morning', 'hinge', 'ham8 low8 gmax6', { lv: 2, j: 'dos', s: [3], r: [8, 12], rest: 120, rx: /good ?morning/, note: 'Barre sur le dos, pencher le buste vers l’avant, jambes légèrement fléchies.' }),
+  /* --- Poussée de hanche --- */
+  XD('hipthrust', 'Hip thrust', 'thrust', 'gmax10 gmed5 ham4 quad4 add4 gmin4', { rest: 120, rx: /hip ?thrust(?!.*machine)/, note: 'Le meilleur pour les grands fessiers. Dos sur un banc, menton rentré, pause d’une seconde en haut.' }),
+  XD('hipthrust_m', 'Hip thrust à la machine', 'thrust', 'gmax9 gmed4 ham3 quad3 gmin3', { rest: 120, rx: /hip ?thrust.*machine|machine.*hip ?thrust/, note: 'Aussi efficace, plus rapide à installer qu’une barre.' }),
+  XD('bridge_1', 'Glute bridge unilatéral', 'thrust', 'gmax9 gmed6 ham5 gmin5', { s: [3], r: [10, 15], rest: 60, rx: /bridge.*(unilat|une jambe)/, note: 'Une jambe tendue en l’air : sans matériel et très efficace. Par jambe.' }),
+  XD('bridge', 'Glute bridge au sol', 'thrust', 'gmax8 gmed4 ham4', { s: [3], r: [12, 20], rest: 60, rx: /glute ?bridge|pont (fessier|de hanche|au sol)/, note: 'Sans matériel, idéal pour débuter. Charge possible sur le bassin.' }),
+  /* --- Extension de hanche isolée --- */
+  XD('tri_kick', 'Kickback triceps à l’haltère', 'triext', 'tri7', { s: [3], r: [12, 15], rest: 60, rx: /kickback.*halter|kickback triceps|kick ?back.*triceps/, note: 'Buste penché, coude collé au corps, tendre le bras vers l’arrière.' }),
+  XD('kick_m', 'Kickback à la machine', 'glkick', 'gmax9 gmed4 ham4 gmin3', { s: [3], r: [12, 15], rest: 60, rx: /glute (kick|machine)|kick ?back.*machine/, note: 'Machine fessiers : charge réglable, gainage facile. Par jambe.' }),
+  XD('kick_c', 'Kickback à la poulie basse', 'glkick', 'gmax8 gmed5 ham4 gmin4', { s: [3], r: [12, 15], rest: 60, rx: /kick ?back|extension de hanche|ruade/, note: 'Sangle à la cheville, pousser la jambe vers l’arrière sans cambrer. Par jambe.' }),
+  XD('quadru', 'Extension de hanche à quatre pattes', 'glkick', 'gmax7 gmed5 ham3', { s: [3], r: [15, 20], rest: 45, rx: /quatre pattes|quadrupedie|donkey/, note: 'Sans matériel, lestée d’une chevillère si possible. Par jambe.' }),
+  /* --- Abduction --- */
+  XD('abd_lean', 'Abducteurs à la machine, buste penché', 'abd', 'gmax7 gmed8 gmin7', { s: [3], r: [15, 20], rest: 60, rx: /abduc.*(penche|en avant|incline)/, note: 'Buste penché vers l’avant : le haut du grand fessier travaille aussi.' }),
+  XD('abd_m', 'Abducteurs à la machine', 'abd', 'gmed9 gmin8 gmax5', { s: [3], r: [15, 20], rest: 60, rx: /abducteur|abduction.*machine/, note: 'Écarter les jambes : côté des fesses (moyen et petit fessier).' }),
+  XD('abd_c', 'Abduction debout à la poulie', 'abd', 'gmed9 gmin8 gmax4', { s: [3], r: [12, 15], rest: 45, rx: /abduction.*(poulie|cable|debout)/, note: 'Sangle à la cheville, écarter la jambe sur le côté sans pencher le buste. Par jambe.' }),
+  XD('bandwalk', 'Marche latérale avec élastique', 'abd', 'gmed8 gmin7 gmax4 quad2', { s: [3], r: [15, 20], rest: 45, rx: /marche laterale|monster|band walk|pas chasses? elastique/, note: 'Élastique aux genoux ou aux chevilles, petits pas sur le côté en restant fléchi.' }),
+  XD('abd_side', 'Abduction allongé sur le côté', 'abd', 'gmed8 gmin7 gmax3', { s: [3], r: [15, 25], rest: 45, rx: /allonge sur le cote|side lying|abduction couche/, note: 'Sans matériel. Jambe du dessus légèrement vers l’arrière.' }),
+  /* --- Adduction --- */
+  XD('add_m', 'Adducteurs à la machine', 'add', 'add9 gmax2', { s: [3], r: [12, 15], rest: 60, rx: /adducteur|adduction/, note: 'Serrer les jambes : intérieur des cuisses.' }),
+  XD('copenhague', 'Gainage Copenhague', 'add', 'add8 obl6 abs4', { lv: 2, s: [3], r: [20, 40], rest: 45, rx: /copenhag/, note: 'Gainage latéral, jambe du dessus posée sur un banc. Répétitions = secondes.' }),
+  /* --- Isolation quadriceps et ischios --- */
+  XD('legext', 'Leg extension', 'quadIso', 'quad10', { s: [3], r: [12, 15], rest: 75, rx: /leg extension|extension (des )?(jambes|quadri)/, note: 'Avant des cuisses. Le droit fémoral travaille mieux dossier incliné vers l’arrière.' }),
+  XD('sissy', 'Sissy squat', 'quadIso', 'quad9 abs3', { lv: 2, j: 'genoux', s: [3], r: [10, 15], rest: 75, rx: /sissy/, note: 'Talons levés, genoux vers l’avant, buste en arrière. Très intense pour les quadriceps.' }),
+  XD('curl_lying', 'Leg curl allongé', 'hamIso', 'ham10 calf3', { s: [3], r: [10, 15], rest: 75, rx: /leg curl.*(allong|couche)/, note: 'Arrière des cuisses. Ne pas décoller le bassin.' }),
+  XD('curl_seat', 'Leg curl assis', 'hamIso', 'ham10', { s: [3], r: [10, 15], rest: 75, rx: /leg curl|curl (des )?ischio|flexion (des )?jambes/, note: 'Arrière des cuisses. Assis, les ischios sont étirés : souvent un peu plus efficace qu’allongé.' }),
+  XD('curl_stand', 'Leg curl debout à la poulie', 'hamIso', 'ham8 gmax2', { s: [3], r: [12, 15], rest: 60, rx: /curl.*ischio.*poulie/, note: 'Sangle à la cheville, ramener le talon vers la fesse. Par jambe.' }),
+  XD('nordic', 'Nordic curl', 'hamIso', 'ham10 gmax2', { lv: 2, j: 'genoux', s: [3], r: [4, 8], rest: 120, rx: /nordi/, note: 'Genoux au sol, chevilles bloquées, descendre le buste lentement. Très dur.' }),
+  /* --- Mollets --- */
+  XD('calf_press', 'Mollets à la presse', 'calf', 'calf9', { s: [3], r: [12, 20], rest: 60, rx: /mollets?.*presse|presse.*mollets?/, note: 'Pousser avec la pointe des pieds, amplitude complète.' }),
+  XD('calf_seat', 'Mollets assis', 'calf', 'calf8', { s: [3], r: [15, 20], rest: 60, rx: /mollets? assis/, note: 'Genoux pliés : vise surtout le soléaire.' }),
+  XD('calf_st', 'Mollets debout', 'calf', 'calf10', { s: [3], r: [10, 15], rest: 60, rx: /mollet/, note: 'Descendre le talon le plus bas possible, pause en haut.' }),
+  /* --- Pectoraux --- */
+  XD('close_bench', 'Développé couché prise serrée', 'triext', 'tri8 pec6 deltA5 pecS4', { lv: 2, j: 'poignets', s: [3], r: [8, 12], rest: 120, rx: /prise serree/, note: 'Mains à largeur d’épaules, coudes près du corps.' }),
+  XD('incl_m', 'Développé incliné à la machine', 'ipress', 'pecS8 pec6 deltA6 tri5', { s: [3, 4], r: [10, 12], rest: 120, rx: /incline.*machine|machine.*incline/, note: 'Trajectoire guidée, haut des pectoraux.' }),
+  XD('incl_db', 'Développé incliné aux haltères', 'ipress', 'pecS9 pec6 deltA7 tri5', { s: [3, 4], r: [10, 12], rest: 120, rx: /incline.*halter|halter.*incline/, note: 'Banc à 30°, cible le haut des pectoraux.' }),
+  XD('incl_bar', 'Développé incliné à la barre', 'ipress', 'pecS9 pec6 deltA7 tri5', { lv: 2, j: 'epaules', s: [3, 4], r: [8, 12], rest: 120, rx: /developpe incline|incline barre|incline a la barre/, note: 'Banc à 30°, barre vers le haut de la poitrine.' }),
+  XD('bench_db', 'Développé couché aux haltères', 'hpress', 'pec9 pecS5 deltA6 tri5', { s: [3, 4], r: [8, 12], rest: 120, rx: /couche.*halter|halter.*couche/, note: 'Plus d’amplitude et plus sûr seul qu’à la barre.' }),
+  XD('chest_m', 'Développé à la machine convergente', 'hpress', 'pec9 pecS4 deltA5 tri5', { s: [3, 4], r: [10, 12], rest: 90, rx: /machine convergente|chest press|developpe (couche )?(a la )?machine$|presse pectorale/, note: 'Idéal pour débuter et pour finir lourd sans partenaire.' }),
+  XD('bench_bar', 'Développé couché à la barre', 'hpress', 'pec9 pecS5 deltA6 tri6', { lv: 2, j: 'epaules poignets', s: [3, 4], r: [6, 10], rest: 150, rx: /developpe couche|bench/, note: 'Omoplates serrées, barre vers le bas des pectoraux.' }),
+  XD('pushup_inc', 'Pompes pieds surélevés', 'ipress', 'pecS7 pec6 deltA7 tri6 abs4', { j: 'poignets', s: [3], r: [8, 20], rest: 60, rx: /pompes?.*(pieds|declin)/, note: 'Pieds sur un banc : le haut des pectoraux travaille davantage.' }),
+  XD('pushup', 'Pompes', 'hpress', 'pec8 deltA6 tri6 pecS4 abs4', { j: 'poignets', s: [3], r: [8, 20], rest: 60, rx: /pompe|push ?up/, note: 'Partout, sans matériel. Sur les genoux si c’est trop dur.' }),
+  XD('dips_ch', 'Dips, buste penché', 'hpress', 'pec8 tri7 deltA7 pecS3', { lv: 2, j: 'epaules', s: [3], r: [6, 12], rest: 120, rx: /dips.*(penche|pector)|^dips$/, note: 'Pencher le buste en avant pour viser les pectoraux.' }),
+  XD('rev_deck', 'Oiseau à la machine (reverse pec deck)', 'reardelt', 'deltP10 upb6 deltL3', { s: [3], r: [12, 15], rest: 60, rx: /reverse|pec ?deck inverse|oiseau.*machine|butterfly inverse/, note: 'Face à la machine, écarter les bras vers l’arrière.' }),
+  XD('fly_low', 'Écarté poulie basse vers le haut', 'fly', 'pecS9 pec5 deltA5', { s: [3], r: [12, 15], rest: 60, rx: /poulie basse vers le haut|low to high|ecarte.*bas vers le haut/, note: 'Mains qui montent jusqu’au menton : haut des pectoraux.' }),
+  XD('fly_c', 'Écarté à la poulie (vis-à-vis)', 'fly', 'pec9 pecS6 deltA4', { s: [3], r: [12, 15], rest: 60, rx: /ecarte.*(poulie|cable)|vis a vis|crossover|cable fly/, note: 'Bras légèrement fléchis, serrer les mains devant soi.' }),
+  XD('pec_deck', 'Pec deck (butterfly)', 'fly', 'pec9 pecS5 deltA3', { s: [3], r: [12, 15], rest: 60, rx: /pec ?deck|butterfly/, note: 'Très simple et sûr pour les épaules.' }),
+  XD('fly_db', 'Écarté couché aux haltères', 'fly', 'pec8 pecS5 deltA4', { j: 'epaules', s: [3], r: [10, 15], rest: 75, rx: /ecarte/, note: 'Descendre en arc de cercle sans dépasser la ligne des épaules.' }),
+  /* --- Épaules --- */
+  XD('shoulder_m', 'Développé épaules à la machine', 'vpress', 'deltA9 deltL5 tri6', { s: [3, 4], r: [10, 12], rest: 120, rx: /(developpe|presse).*epaules?.*machine|machine.*epaules?|shoulder press/, note: 'Trajectoire guidée, dos calé.' }),
+  XD('ohp_db', 'Développé aux haltères assis', 'vpress', 'deltA9 deltL6 tri6 pecS3', { s: [3, 4], r: [8, 12], rest: 120, rx: /developpe.*halter.*assis|developpe.*assis.*halter|militaire.*halter|developpe epaules? halter|developpe aux halteres assis/, note: 'Plus confortable pour les épaules que la barre.' }),
+  XD('arnold', 'Développé Arnold', 'vpress', 'deltA9 deltL7 tri5', { s: [3], r: [10, 12], rest: 90, rx: /arnold/, note: 'Paumes vers soi en bas, vers l’avant en haut : plus de deltoïde latéral.' }),
+  XD('landmine', 'Landmine press', 'vpress', 'deltA8 pecS6 tri5 deltL4 abs4', { s: [3], r: [8, 12], rest: 90, rx: /landmine/, note: 'Barre calée dans un coin, poussée en diagonale : très doux pour les épaules.' }),
+  XD('ohp', 'Développé militaire', 'vpress', 'deltA9 deltL5 tri6 pecS4 abs4 upb3', { lv: 2, j: 'epaules dos', s: [3, 4], r: [6, 10], rest: 150, rx: /developpe militaire|overhead press|militaire/, note: 'Pousser au-dessus de la tête, fesses et abdos serrés.' }),
+  XD('lat_c', 'Élévations latérales à la poulie', 'lateral', 'deltL10 deltA2 upb3', { s: [3], r: [12, 15], rest: 60, rx: /laterales?.*(poulie|cable)/, note: 'Tension constante, un bras à la fois.' }),
+  XD('lat_m', 'Élévations latérales à la machine', 'lateral', 'deltL9 deltA2 upb3', { s: [3], r: [12, 15], rest: 60, rx: /laterales?.*machine/, note: 'Simple et précis.' }),
+  XD('lat_db', 'Élévations latérales aux haltères', 'lateral', 'deltL10 deltA3 upb4', { s: [3, 4], r: [12, 20], rest: 60, rx: /elevations? laterales?|lateral raise/, note: 'Monter jusqu’à l’horizontale, coudes légèrement fléchis, petits poids.' }),
+  XD('upright', 'Tirage menton prise large', 'lateral', 'deltL8 upb7 deltA4 bic3', { lv: 2, j: 'epaules', s: [3], r: [10, 15], rest: 75, rx: /tirage menton|rowing menton|upright/, note: 'Mains écartées, coudes jamais plus hauts que les épaules.' }),
+  XD('front', 'Élévations frontales', 'front', 'deltA9 pecS3 deltL3', { s: [3], r: [10, 15], rest: 60, rx: /frontales?/, note: 'Bras tendus devant soi jusqu’à hauteur des yeux.' }),
+  XD('face_pull', 'Face pull à la poulie', 'reardelt', 'deltP9 upb8 deltL4 bic2', { s: [3], r: [12, 15], rest: 60, rx: /face ?pull/, note: 'Tirer la corde vers le visage, coudes hauts. Excellent pour la posture.' }),
+  XD('oiseau_c', 'Oiseau à la poulie', 'reardelt', 'deltP10 upb5 deltL3', { s: [3], r: [12, 15], rest: 60, rx: /oiseau.*(poulie|cable)/, note: 'Câbles croisés, écarter les bras vers l’arrière.' }),
+  XD('oiseau', 'Oiseau aux haltères', 'reardelt', 'deltP9 upb6 deltL3', { s: [3], r: [12, 15], rest: 60, rx: /oiseau|arriere d.?epaule|rear delt/, note: 'Buste penché, écarter les bras comme des ailes.' }),
+  XD('shrug', 'Shrugs (haussements d’épaules)', 'trap', 'upb9', { s: [3], r: [10, 15], rest: 60, rx: /shrug|haussement/, note: 'Monter les épaules vers les oreilles, pause en haut.' }),
+  /* --- Dos --- */
+  XD('pullup', 'Tractions', 'vpull', 'lat9 bic7 brach6 upb5 deltP3 abs3', { lv: 2, s: [3, 4], r: [6, 12], rest: 120, rx: /traction|pull ?up|chin ?up/, note: 'Le roi du dos. Trop dur : machine d’assistance ou élastique.' }),
+  XD('pulldown_c', 'Tirage vertical prise serrée', 'vpull', 'lat9 bic7 brach6 upb4', { s: [3, 4], r: [10, 12], rest: 120, rx: /tirage vertical.*(serre|rapproch|neutre|triangle)/, note: 'Poignée triangle, tirer vers le haut de la poitrine, coudes le long du corps.' }),
+  XD('pulldown', 'Tirage vertical à la poulie', 'vpull', 'lat9 upb5 bic6 brach5 deltP3', { s: [3, 4], r: [10, 12], rest: 120, rx: /tirage vertical|lat ?pull|tirage poitrine|tirage nuque/, note: 'Tirer la barre vers le haut de la poitrine, coudes vers le bas.' }),
+  XD('pullover', 'Pull-over à la poulie haute', 'latIso', 'lat9 tri3 abs3 pec2', { s: [3], r: [12, 15], rest: 75, rx: /pull ?over/, note: 'Bras presque tendus, ramener la barre vers les cuisses.' }),
+  XD('row_chest', 'Rowing poitrine appuyée', 'hrow', 'upb9 lat7 deltP7 bic5 brach4', { s: [3, 4], r: [10, 12], rest: 90, rx: /poitrine appuyee|chest supported|rowing.*banc incline|banc incline.*rowing/, note: 'Poitrine sur un banc incliné : aucun effort pour le bas du dos.' }),
+  XD('row_m', 'Rowing à la machine guidée', 'hrow', 'upb8 lat7 deltP6 bic5 brach4', { s: [3, 4], r: [10, 12], rest: 90, rx: /(rowing|tirage horizontal).*machine|machine.*(rowing|tirage horizontal)/, note: 'Très simple pour débuter : la machine guide le mouvement.' }),
+  XD('row_db', 'Rowing haltère un bras', 'hrow', 'lat8 upb7 deltP5 bic5 brach4 low2', { s: [3, 4], r: [8, 12], rest: 90, rx: /rowing.*(halter|un bras)|row.*dumbbell/, note: 'Un genou sur le banc, dos plat, tirer le coude vers la hanche.' }),
+  XD('row_c', 'Tirage horizontal à la poulie', 'hrow', 'upb8 lat8 deltP5 bic5 brach4 low3', { s: [3, 4], r: [10, 12], rest: 90, rx: /tirage horizontal|seated row|rowing (a la )?poulie|rowing assis/, note: 'Poitrine sortie, tirer vers le nombril, omoplates serrées.' }),
+  XD('tbar', 'Rowing T-bar', 'hrow', 'upb8 lat8 deltP5 bic5 low5 brach4', { lv: 2, j: 'dos', s: [3, 4], r: [8, 12], rest: 120, rx: /(^| )t ?bar( |$)/, note: 'Lourd et efficace, gainage du dos indispensable.' }),
+  XD('row_bar', 'Rowing barre buste penché', 'hrow', 'upb8 lat8 deltP6 low6 bic5 brach4', { lv: 2, j: 'dos', s: [3, 4], r: [8, 12], rest: 120, rx: /rowing barre|rowing buste|barbell row|rowing penche/, note: 'Dos bien droit. Plus technique : commencer léger.' }),
+  /* --- Biceps --- */
+  XD('hammer', 'Curl marteau', 'curl', 'brach9 bic6', { s: [3], r: [10, 15], rest: 75, rx: /marteau|hammer/, note: 'Pouces vers le haut. Travaille aussi l’avant-bras.' }),
+  XD('curl_incl', 'Curl incliné aux haltères', 'curl', 'bic10 brach4', { s: [3], r: [10, 12], rest: 75, rx: /curl incline/, note: 'Banc incliné, bras qui pendent : étirement maximal.' }),
+  XD('preacher', 'Curl au pupitre', 'curl', 'bic9 brach6', { s: [3], r: [10, 12], rest: 75, rx: /pupitre|larry|preacher/, note: 'Bras posés sur le pupitre : impossible de tricher.' }),
+  XD('concentr', 'Curl concentré', 'curl', 'bic9 brach4', { s: [3], r: [10, 15], rest: 60, rx: /concentr/, note: 'Assis, coude contre l’intérieur de la cuisse.' }),
+  XD('curl_c', 'Curl à la poulie basse', 'curl', 'bic9 brach5', { s: [3], r: [12, 15], rest: 75, rx: /curl.*(poulie|cable)/, note: 'Tension continue tout le long du mouvement.' }),
+  XD('curl_ez', 'Curl à la barre EZ', 'curl', 'bic9 brach6', { j: 'poignets', s: [3], r: [8, 12], rest: 75, rx: /curl.*barre|curl ez/, note: 'Ne pas balancer le dos.' }),
+  XD('curl_db', 'Curl aux haltères', 'curl', 'bic9 brach5', { s: [3], r: [10, 15], rest: 75, rx: /curl.*halter|^curl( biceps)?$|curl biceps/, note: 'Coudes fixes, tourner la paume vers le haut en montant.' }),
+  /* --- Triceps --- */
+  XD('tri_low', 'Extension à la poulie basse dos à la poulie', 'triext', 'tri9', { s: [3], r: [10, 15], rest: 75, rx: /(extension|triceps).*poulie basse|poulie basse.*(dos|triceps)/, note: 'Bras au-dessus de la tête : étire bien la longue portion du triceps.' }),
+  XD('tri_rope', 'Extension à la poulie haute (corde)', 'triext', 'tri9', { s: [3], r: [10, 15], rest: 75, rx: /(extension|triceps).*poulie haute|poulie haute.*triceps|pushdown|extension (des )?triceps/, note: 'Coudes collés au corps, écarter la corde en bas.' }),
+  XD('skull', 'Barre au front (barre EZ)', 'triext', 'tri9', { j: 'coudes', s: [3], r: [10, 12], rest: 75, rx: /barre au front|skull/, note: 'Descendre la barre vers le front, coudes fixes.' }),
+  XD('tri_oh', 'Extension nuque à un haltère', 'triext', 'tri9', { j: 'coudes epaules', s: [3], r: [10, 15], rest: 75, rx: /nuque|au dessus de la tete|overhead extension/, note: 'Assis, haltère derrière la tête, coudes vers le plafond.' }),
+  XD('dips_bench', 'Dips entre deux bancs', 'triext', 'tri8 deltA5 pec3', { j: 'epaules', s: [3], r: [10, 15], rest: 60, rx: /dips/, note: 'Sans matériel. Jambes pliées pour faciliter.' }),
+  /* --- Abdos --- */
+  XD('cable_crunch', 'Crunch à la poulie haute', 'core', 'abs9 obl4', { s: [3], r: [12, 15], rest: 60, rx: /crunch.*poulie/, note: 'À genoux, enrouler le buste vers le sol.' }),
+  XD('legraise', 'Relevé de jambes suspendu', 'core', 'abs8 obl5', { lv: 2, s: [3], r: [10, 15], rest: 60, rx: /releve de (jambes|genoux)|leg raise/, note: 'Suspendu ou sur la chaise romaine, enrouler le bassin.' }),
+  XD('wheel', 'Roulette abdominale', 'core', 'abs9 obl5 lat3', { lv: 2, j: 'dos', s: [3], r: [8, 12], rest: 60, rx: /roulette|ab wheel/, note: 'À genoux, rouler vers l’avant sans creuser le dos.' }),
+  XD('crunch', 'Crunch', 'core', 'abs8 obl3', { s: [3], r: [15, 20], rest: 45, rx: /crunch|abdo/, note: 'Enrouler le haut du dos, pas tirer sur la nuque.' }),
+  XD('pallof', 'Pallof press', 'core', 'obl8 abs6', { s: [3], r: [10, 15], rest: 45, rx: /pallof/, note: 'De profil à la poulie, tendre les bras sans se laisser tourner.' }),
+  XD('plank', 'Gainage (planche)', 'core', 'abs7 obl5 low3', { s: [3], r: [30, 60], rest: 45, rx: /gainage|planche|plank/, note: 'Corps aligné, fesses serrées. Répétitions = secondes.' })
+];
+const EXDB_BY = Object.fromEntries(EXDB.map(x => [x.id, x]));
+const JOINTS = { genoux: 'Genoux', dos: 'Bas du dos', epaules: 'Épaules', coudes: 'Coudes', poignets: 'Poignets' };
+function exNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+const _exMatch = new Map();
+function exInfo(name) {
+  const n = exNorm(name); if (!n) return null;
+  if (_exMatch.has(n)) return _exMatch.get(n);
+  let r = EXDB.find(x => exNorm(x.name) === n) || EXDB.find(x => x.rx && x.rx.test(n)) || null;
+  _exMatch.set(n, r); return r;
+}
+/* exercice inconnu de la base : un profil approximatif d'après le champ « muscle » */
+const MUSC_GUESS = [[/quadri|avant des cuisses/, 'quad'], [/fess|fesse|glute/, 'gmax'], [/moyen fessier|cote des fesses/, 'gmed'], [/ischio|arriere des cuisses/, 'ham'], [/adducteur|interieur des cuisses/, 'add'], [/cuisse|jambe/, 'quad'], [/mollet/, 'calf'],
+  [/haut des pec/, 'pecS'], [/pec|poitrine/, 'pec'], [/arriere d.?epaule/, 'deltP'], [/epaule/, 'deltL'], [/dos|dorsal/, 'lat'], [/trapez/, 'upb'], [/lombaire/, 'low'], [/biceps/, 'bic'], [/avant bras/, 'brach'], [/triceps/, 'tri'], [/abdo|gainage/, 'abs'], [/oblique/, 'obl']];
+function exGuessR(muscle) { const m = exNorm(muscle), R = {}; for (const [rx, k] of MUSC_GUESS) if (rx.test(m)) R[k] = Math.max(R[k] || 0, 8); return Object.keys(R).length ? R : null; }
+function exCos(A, B) { let d = 0, a = 0, b = 0; for (const k in MUSC) { const x = A[k] || 0, y = B[k] || 0; d += x * y; a += x * x; b += y * y; } return a && b ? d / Math.sqrt(a * b) : 0; }
+function exTop(R, n = 3, min = 6) { return Object.entries(R).filter(([, v]) => v >= min).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k); }
+function exMuscleTxt(x) { const t = exTop(x.R, 3, 7); return (t.length ? t : exTop(x.R, 2, 1)).map(k => MUSC_SHORT[k]).filter((v, i, a) => a.indexOf(v) === i).join(' · '); }
+function exBanned() { return new Set(state.exBan || []); }
+/* alternatives : même famille de mouvement d'abord, puis profils musculaires proches (similarité cosinus) */
+function exAlternatives(name, muscle, pain) {
+  const me = exInfo(name), R = me ? me.R : exGuessR(muscle); if (!R) return [];
+  const ban = exBanned();
+  return EXDB.filter(x => (!me || x.id !== me.id) && !ban.has(x.id))
+    .map(x => { const c = exCos(R, x.R), same = me && x.slot === me.slot; return { x, c, same, sc: c + (same ? 0.12 : 0) - (pain && x.j.includes(pain) ? 1 : 0) }; })
+    .filter(o => o.c >= 0.6 || o.same).filter(o => !pain || !o.x.j.includes(pain))
+    .sort((a, b) => b.sc - a.sc).slice(0, 6);
+}
+
+/* ==========================================================================
+   Générateur de programme : objectif + jours par semaine
+   ========================================================================== */
+const GEN_GOALS = {
+  galbe: { label: 'Galbe · fessiers et cuisses', short: 'Galbe', who: 'Souvent choisi par les femmes', desc: 'Grand, moyen et petit fessier en priorité, cuisses ensuite. Le haut du corps est travaillé aussi pour garder une silhouette harmonieuse.', reps: { main: [4, 4, 8, 12, 150], comp: [3, 4, 10, 12, 120], iso: [3, 3, 12, 15, 75] } },
+  ppl: { label: 'Masse · Push / Pull / Legs', short: 'PPL', who: 'Souvent choisi par les hommes', desc: 'Poussée (pecs, épaules, triceps), tirage (dos, biceps) et jambes dans des séances séparées. Le grand classique pour prendre du muscle partout.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 3, 10, 15, 75] } },
+  vshape: { label: 'Silhouette en V', short: 'En V', who: 'Épaules larges, taille fine', desc: 'Priorité au dos (largeur) et aux deltoïdes latéraux, pectoraux et bras ensuite, jambes entretenues.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 4, 12, 15, 60] } },
+  force: { label: 'Force', short: 'Force', who: 'Charges lourdes', desc: 'Gros mouvements polyarticulaires en séries courtes et lourdes, avec de longues pauses. Les isolations restent en complément.', reps: { main: [4, 5, 4, 6, 180], comp: [3, 4, 6, 10, 150], iso: [3, 3, 10, 12, 90] } },
+  forme: { label: 'Remise en forme', short: 'Forme', who: 'Débuter ou reprendre', desc: 'Tout le corps, mouvements simples et sûrs, séries modérées. Idéal pour reprendre ou débuter.', reps: { main: [3, 3, 10, 12, 120], comp: [3, 3, 10, 15, 90], iso: [3, 3, 12, 15, 60] } }
+};
+/* types de séances : familles d'exercices dans l'ordre (« ! » = exercice principal) */
+const GEN_SESS = {
+  glA: { sh: 'Fessiers lourds', name: 'Fessiers lourds', muscles: 'Grand fessier · Moyen fessier · Cuisses', stat: 'end', slots: ['!thrust', 'lunge', 'abd', 'glkick', 'hamIso'] },
+  glB: { sh: 'Fessiers ischios', name: 'Fessiers et ischios', muscles: 'Fessiers · Arrière des cuisses', stat: 'end', slots: ['!hinge', 'thrust', 'hamIso', 'abd', 'add'] },
+  glC: { sh: 'Fessiers quadri', name: 'Fessiers et quadriceps', muscles: 'Fessiers · Avant des cuisses', stat: 'end', slots: ['!squat', 'lunge', 'quadIso', 'abd', 'calf'] },
+  glU1: { sh: 'Bas + haut A', name: 'Bas du corps + haut A', muscles: 'Fessiers · Cuisses · Dos · Pectoraux', stat: 'end', slots: ['!thrust', 'squat', 'abd', 'hamIso', 'vpull', 'hpress'] },
+  glU2: { sh: 'Bas + haut B', name: 'Bas du corps + haut B', muscles: 'Fessiers · Ischios · Dos · Épaules', stat: 'end', slots: ['!hinge', 'lunge', 'glkick', 'hrow', 'vpress', 'lateral'] },
+  upG: { sh: 'Haut + fessiers', name: 'Haut du corps + fessiers', muscles: 'Dos · Épaules · Pectoraux · Fessiers', stat: 'agi', slots: ['vpull', 'ipress', 'hrow', 'lateral', 'glkick', 'abd'] },
+  upF: { sh: 'Haut du corps', name: 'Haut du corps', muscles: 'Dos · Épaules · Pectoraux · Bras', stat: 'agi', slots: ['vpull', 'hpress', 'hrow', 'lateral', 'reardelt', 'triext'] },
+  push: { sh: 'Push', name: 'Push', muscles: 'Pectoraux · Épaules · Triceps', stat: 'str', slots: ['!hpress', 'ipress', 'vpress', 'lateral', 'fly', 'triext'] },
+  pull: { sh: 'Pull', name: 'Pull', muscles: 'Dos · Arrière d’épaule · Biceps', stat: 'agi', slots: ['!vpull', 'hrow', 'hrow', 'reardelt', 'curl', 'curl'] },
+  legs: { sh: 'Legs', name: 'Legs', muscles: 'Quadriceps · Ischios · Fessiers · Mollets', stat: 'end', slots: ['!squat', 'hinge', 'lunge', 'quadIso', 'hamIso', 'calf'] },
+  upper: { sh: 'Haut du corps', name: 'Haut du corps', muscles: 'Pectoraux · Dos · Épaules · Bras', stat: 'str', slots: ['!hpress', 'vpull', 'vpress', 'hrow', 'lateral', 'curl', 'triext'] },
+  upV: { sh: 'Dos épaules', name: 'Dos et épaules', muscles: 'Grand dorsal · Deltoïdes · Haut des pecs', stat: 'agi', slots: ['!vpull', 'vpress', 'lateral', 'hrow', 'ipress', 'reardelt'] },
+  arms: { sh: 'Épaules bras', name: 'Épaules et bras', muscles: 'Deltoïdes · Biceps · Triceps', stat: 'str', slots: ['vpress', 'lateral', 'reardelt', 'curl', 'triext', 'curl', 'triext'] },
+  lower: { sh: 'Bas du corps', name: 'Bas du corps', muscles: 'Quadriceps · Ischios · Fessiers', stat: 'end', slots: ['!squat', 'hinge', 'lunge', 'hamIso', 'calf', 'core'] },
+  fullA: { sh: 'Corps entier A', name: 'Corps entier A', muscles: 'Corps entier', stat: 'str', slots: ['!squat', 'hpress', 'hrow', 'vpress', 'hamIso', 'core'] },
+  fullB: { sh: 'Corps entier B', name: 'Corps entier B', muscles: 'Corps entier', stat: 'str', slots: ['!hinge', 'vpull', 'ipress', 'lunge', 'lateral', 'core'] },
+  fullC: { sh: 'Corps entier C', name: 'Corps entier C', muscles: 'Corps entier', stat: 'str', slots: ['!thrust', 'hpress', 'vpull', 'squat', 'curl', 'triext'] }
+};
+const GEN_SPLIT = {
+  galbe: { 2: ['glU1', 'glU2'], 3: ['glA', 'upG', 'glB'], 4: ['glA', 'upF', 'glC', 'upG'], 5: ['glA', 'upF', 'glB', 'upG', 'glC'], 6: ['glA', 'upF', 'glB', 'upG', 'glC', 'glA'] },
+  ppl: { 2: ['fullA', 'fullB'], 3: ['push', 'pull', 'legs'], 4: ['push', 'pull', 'legs', 'upper'], 5: ['push', 'pull', 'legs', 'push', 'pull'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
+  vshape: { 2: ['upV', 'fullA'], 3: ['upV', 'lower', 'upper'], 4: ['upV', 'lower', 'upper', 'arms'], 5: ['push', 'pull', 'legs', 'upV', 'arms'], 6: ['push', 'pull', 'legs', 'upV', 'arms', 'lower'] },
+  force: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
+  forme: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'fullC', 'upper', 'lower'], 6: ['upper', 'lower', 'fullA', 'upper', 'lower', 'fullB'] }
+};
+const GLUTE_SLOTS = new Set(['squat', 'lunge', 'hinge', 'thrust', 'glkick', 'abd']);
+const GEN_PREF = {
+  squat: ['squat_bar', 'presse', 'hack', 'squat_gob', 'squat_smith', 'presse_h', 'sumo'], lunge: ['bulgare', 'fente_m', 'fente_r', 'stepup'], hinge: ['rdl', 'rdl_db', 'hyper', 'pullthr', 'deadlift', 'goodm'],
+  thrust: ['hipthrust', 'hipthrust_m', 'bridge_1', 'bridge'], glkick: ['kick_c', 'kick_m', 'quadru'], abd: ['abd_m', 'abd_lean', 'abd_c', 'bandwalk', 'abd_side'], hamIso: ['curl_seat', 'curl_lying', 'curl_stand', 'nordic'],
+  calf: ['calf_st', 'calf_press', 'calf_seat'], hpress: ['bench_bar', 'bench_db', 'chest_m', 'pushup', 'dips_ch'], ipress: ['incl_db', 'incl_bar', 'incl_m', 'pushup_inc'], fly: ['fly_c', 'pec_deck', 'fly_low', 'fly_db'],
+  vpress: ['ohp', 'ohp_db', 'shoulder_m', 'arnold', 'landmine'], lateral: ['lat_db', 'lat_c', 'lat_m', 'upright'], reardelt: ['face_pull', 'rev_deck', 'oiseau', 'oiseau_c'], vpull: ['pullup', 'pulldown', 'pulldown_c'],
+  hrow: ['row_c', 'row_db', 'row_chest', 'row_m', 'row_bar', 'tbar'], curl: ['curl_db', 'hammer', 'curl_incl', 'curl_c', 'curl_ez', 'preacher', 'concentr'], triext: ['tri_rope', 'tri_oh', 'skull', 'tri_low', 'close_bench', 'dips_bench', 'tri_kick'],
+  core: ['cable_crunch', 'plank', 'legraise', 'crunch', 'pallof', 'wheel']
+};
+const GEN_DAYS = { 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
+function genDefaults() {
+  const g = ui.gen || (ui.gen = {});
+  if (!g.goal) g.goal = state.profile && state.profile.look && state.profile.look.gender === 'f' ? 'galbe' : 'ppl';
+  if (!g.days) { const n = (state.program.week || []).filter(Boolean).length; g.days = n >= 2 && n <= 6 ? n : 3; }
+  if (!g.lvl) g.lvl = 1;
+  return g;
+}
+function genProgram(goal, days, lvl) {
+  const G = GEN_GOALS[goal], split = GEN_SPLIT[goal][days], ban = exBanned(), { names, H } = loadHistory();
+  /* exercices déjà pratiqués : on garde le même identifiant pour que l'historique des charges continue */
+  const known = {}; for (const id of Object.keys(H)) { if (!H[id].length || !names[id]) continue; const x = exInfo(names[id]); if (x && !known[x.id]) known[x.id] = id; }
+  const cand = {}, turn = {}, usedIds = new Set();
+  const pool = slot => cand[slot] || (cand[slot] = (() => {
+    const pref = GEN_PREF[slot] || [], rk = x => { const i = pref.indexOf(x.id); return i < 0 ? 99 + EXDB.indexOf(x) / 1000 : i; };
+    let L = EXDB.filter(x => x.slot === slot && !ban.has(x.id)).sort((a, b) => rk(a) - rk(b));
+    /* objectif galbe : les variantes qui sollicitent le plus les fessiers d'abord */
+    if (goal === 'galbe' && GLUTE_SLOTS.has(slot)) { const gs = x => (x.R.gmax || 0) + 0.6 * (x.R.gmed || 0) + 0.4 * (x.R.gmin || 0); L.sort((a, b) => gs(b) - gs(a)); }
+    if (lvl === 1) L = L.filter(x => x.lv === 1).concat(L.filter(x => x.lv !== 1));
+    /* exercices déjà pratiqués en tête : ton suivi des charges continue */
+    return L.filter(x => known[x.id]).concat(L.filter(x => !known[x.id]));
+  })());
+  const seen = {}, count = {}; split.forEach(t => count[t] = (count[t] || 0) + 1);
+  const sessions = {}, order = [];
+  split.forEach((t, si) => {
+    const T = GEN_SESS[t], sid = 'g' + (si + 1), inS = new Set(); seen[t] = (seen[t] || 0) + 1;
+    const ex = [];
+    for (const raw of T.slots) {
+      const main = raw[0] === '!', slot = main ? raw.slice(1) : raw, L = pool(slot); if (!L.length) continue;
+      let k = turn[slot] || 0, x = null;
+      for (let tries = 0; tries < L.length; tries++) { const c = L[(k + tries) % Math.min(L.length, 3)] || L[0]; if (!inS.has(c.id)) { x = c; turn[slot] = k + tries + 1; break; } }
+      if (!x) x = L.find(c => !inS.has(c.id)); if (!x) continue; inS.add(x.id);
+      const role = main ? 'main' : COMPOUND_SLOTS.has(slot) ? 'comp' : 'iso', P = G.reps[role];
+      const high = slot === 'abd' || slot === 'calf' || slot === 'core' || slot === 'add';
+      const rep = high ? x.r : [P[2], P[3]];
+      let id = known[x.id] && !usedIds.has(known[x.id]) ? known[x.id] : null;
+      if (id) usedIds.add(id); else id = gid('e');
+      ex.push(E(id, x.name, exMuscleTxt(x), high ? Math.min(P[4], 75) : P[4], x.note, { warm: role === 'main' ? 3 : role === 'comp' ? 2 : 1, setsMin: P[0], setsMax: P[1], repMin: rep[0], repMax: rep[1] }));
+    }
+    sessions[sid] = { name: T.name + (count[t] > 1 ? ' ' + 'ABC'[seen[t] - 1] : ''), muscles: T.muscles, stat: T.stat, ex };
+    order.push(sid);
+  });
+  const week = [null, null, null, null, null, null, null]; GEN_DAYS[days].forEach((dow, i) => week[dow] = order[i]);
+  return { name: `${G.short} · ${days} jours`, order, sessions, week };
+}
+function genOverlay() {
+  const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
+  const dn = ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'];
+  return `<div class="sys pop w-full max-w-md gen" style="padding:18px 16px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('target', 'w-4 h-4')}Programme sur mesure</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="label mt-3 mb-1.5">1 · Ton objectif final</div>
+    <div class="gen-goals">${Object.entries(GEN_GOALS).map(([id, x]) => `<button type="button" class="gen-g ${g.goal === id ? 'on' : ''}" data-a="gen-set" data-k="goal" data-v="${id}"><b>${esc(x.label)}</b><i>${esc(x.who)}</i></button>`).join('')}</div>
+    <p class="text-xs muted mt-2">${esc(G.desc)}</p>
+    <div class="label mt-3 mb-1.5">2 · Jours de salle par semaine</div>
+    <div class="flex gap-1.5">${[2, 3, 4, 5, 6].map(n => `<button type="button" class="chip ${g.days === n ? 'on' : ''}" data-a="gen-set" data-k="days" data-v="${n}">${n} j</button>`).join('')}</div>
+    <div class="label mt-3 mb-1.5">3 · Niveau</div>
+    <div class="flex gap-1.5"><button type="button" class="chip ${g.lvl === 1 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="1">Débutant</button><button type="button" class="chip ${g.lvl === 2 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="2">Confirmé</button></div>
+    <div class="label mt-4 mb-1.5">Proposition du Système</div>
+    <div class="gen-wk">${WEEK_ORDER.map(d => { const sid = P.week[d]; if (!sid) return `<span><i>${dn[d]}</i>Repos</span>`; const nm = P.sessions[sid].name, T = GEN_SESS[GEN_SPLIT[g.goal][g.days][P.order.indexOf(sid)]], suf = / [ABC]$/.test(nm) && !/ [ABC]$/.test(T.sh) ? nm.slice(-2) : ''; return `<span class="on"><i>${dn[d]}</i>${esc(T.sh + suf)}</span>`; }).join('')}</div>
+    <div class="flex flex-col gap-2 mt-2">${P.order.map(sid => { const S = P.sessions[sid]; return `<div class="gen-s"><div class="f-display font-semibold text-sm">${esc(S.name)} <span class="muted text-[11px] font-normal">· ${esc(S.muscles)}</span></div>
+      ${S.ex.map(e => `<div class="gen-e"><span class="min-w-0 flex-1">${esc(e.name)}<i>${esc(e.muscle)}</i></span><span class="f-mono text-[11px] muted shrink-0">${e.setsMin === e.setsMax ? e.setsMin : e.setsMin + '–' + e.setsMax}×${e.repMin}–${e.repMax}</span><button type="button" class="ibtn sm" data-a="ex-info" data-n="${esc(e.name)}" data-back="gen" aria-label="Efficacité par muscle">${icon('info', 'w-3.5 h-3.5')}</button></div>`).join('')}</div>`; }).join('')}</div>
+    <p class="text-[11px] muted mt-2">Les exercices que tu pratiques déjà sont gardés en priorité pour que ton suivi des charges continue. Chaque exercice pourra ensuite être remplacé par une alternative (bouton ${icon('repeat', 'w-3 h-3 inline -mt-0.5')} sur la séance).</p>
+    <div class="flex gap-2 mt-3"><button type="button" class="btn flex-1" data-a="gen-apply">${icon('check', 'w-4 h-4')}Appliquer ce programme</button><button type="button" class="btn ghost" data-a="close-overlay">Annuler</button></div>
+    <p class="text-[11px] muted mt-1.5">Remplace le programme actuel. L’historique et les charges notées restent.</p>
+  </div>`;
+}
+function exBars(R) {
+  return Object.entries(R).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="exb"><span class="exb-n">${esc(MUSC[k])}</span><span class="exb-t"><i style="width:${v * 10}%;background:${v >= 8 ? '#00f0ff' : v >= 5 ? '#7b8cff' : '#555a6a'}"></i></span><b class="f-mono">${v}</b></div>`).join('');
+}
+function exInfoOverlay(name, muscle, ctx) {
+  const x = exInfo(name);
+  if (!x) {
+    const R = exGuessR(muscle);
+    return `<div class="sys pop w-full max-w-md" style="padding:18px 16px"><div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('info', 'w-4 h-4')}${esc(name)}</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+      <p class="text-sm mt-3">Cet exercice n’est pas encore dans la base du Système : pas de notes par muscle.</p>${R ? `<p class="text-xs muted mt-1">D’après le muscle indiqué (« ${esc(muscle)} »), des exercices proches peuvent quand même être proposés.</p>` : ''}
+      ${ctx && R ? `<button type="button" class="btn sm mt-3" data-a="ex-swap" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('repeat', 'w-3.5 h-3.5')}Voir des alternatives</button>` : ''}</div>`;
+  }
+  const n = Object.keys(x.R).length, poly = Object.values(x.R).filter(v => v >= 5).length >= 2;
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('info', 'w-4 h-4')}<span>${esc(x.name)}</span></div>
+      <div class="flex flex-wrap gap-1.5 mt-1.5"><span class="exi-tag">${esc(SLOTS[x.slot])}</span><span class="exi-tag ${poly ? 'on' : ''}">${poly ? 'Polyarticulaire' : 'Isolation'}</span>${x.lv === 2 ? '<span class="exi-tag warn">Technique</span>' : '<span class="exi-tag">Accessible</span>'}</div></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (reconnu dans « ${esc(name)} »).</p>` : ''}
+    <div class="label mt-3 mb-1.5">Efficacité par muscle (sur 10)</div>
+    <div class="flex flex-col gap-1">${exBars(x.R)}</div>
+    <p class="text-[11px] muted mt-2">${n > 1 ? `${n} muscles sollicités. ` : ''}10 = parmi les meilleurs exercices pour ce muscle ; 5 = travail réel mais secondaire ; moins de 4 = rôle de stabilisation. Estimations tirées de la biomécanique et des études EMG.</p>
+    ${x.note ? `<p class="text-sm mt-2" style="color:#a9adb8">${esc(x.note)}</p>` : ''}
+    ${x.j ? `<p class="text-xs mt-2" style="color:#ffb86b">${icon('info', 'w-3.5 h-3.5 inline -mt-0.5')} Sollicite : ${x.j.split(' ').map(j => JOINTS[j]).join(', ')}. En cas de douleur, prends une alternative.</p>` : ''}
+    ${ctx && ctx.back === 'gen' ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="gen-open">${icon('chevron-left', 'w-3.5 h-3.5')}Retour à la proposition</button>`
+      : ctx && ctx.back ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="ex-swap" data-keep="1" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('chevron-left', 'w-3.5 h-3.5')}Retour aux alternatives</button>`
+      : ctx ? `<button type="button" class="btn sm mt-3 w-full" data-a="ex-swap" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('repeat', 'w-3.5 h-3.5')}Remplacer par un exercice similaire</button>` : ''}
+  </div>`;
+}
+function exSwapOverlay(sid, eid) {
+  const e = findEx(sid, eid); if (!e) return '';
+  const pain = ui.swapPain || '', me = exInfo(e.name), alts = exAlternatives(e.name, e.muscle, pain), banned = me && exBanned().has(me.id);
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('repeat', 'w-4 h-4')}Remplacer</div><div class="f-display font-semibold mt-1">${esc(e.name)}</div>
+      <div class="text-[11px] muted">${me ? exTop(me.R, 4, 5).map(k => `${esc(MUSC[k])} ${me.R[k]}`).join(' · ') : esc(e.muscle)}</div></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="label mt-3 mb-1.5">Pourquoi ?</div>
+    <div class="flex flex-wrap gap-1.5"><button type="button" class="chip sm ${!pain ? 'on' : ''}" data-a="swap-pain" data-v="" data-sid="${sid}" data-eid="${eid}">Je n’aime pas</button>${Object.entries(JOINTS).map(([k, l]) => `<button type="button" class="chip sm ${pain === k ? 'on' : ''}" data-a="swap-pain" data-v="${k}" data-sid="${sid}" data-eid="${eid}">Douleur ${esc(l.toLowerCase())}</button>`).join('')}</div>
+    ${pain ? `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Les exercices qui sollicitent ${pain === 'dos' ? 'le' : 'les'} ${esc(JOINTS[pain].toLowerCase())} sont écartés. Une douleur qui dure mérite l’avis d’un professionnel de santé.</p>` : ''}
+    <div class="flex flex-col gap-2 mt-3">${alts.length ? alts.map(o => `<div class="swp">
+      <div class="min-w-0 flex-1"><div class="text-sm font-semibold">${esc(o.x.name)}${o.x.lv === 2 ? ' <span class="exi-tag warn">Technique</span>' : ''}</div>
+        <div class="text-[11px] muted">${exTop(o.x.R, 3, 5).map(k => `${esc(MUSC_SHORT[k])} ${o.x.R[k]}`).join(' · ')}</div>
+        <div class="swp-sim"><i style="width:${Math.round(o.c * 100)}%"></i></div><div class="text-[10px] muted f-mono">${Math.round(o.c * 100)} % similaire${o.same ? ' · même mouvement' : ''}</div></div>
+      <div class="flex flex-col gap-1 shrink-0"><button type="button" class="btn sm" data-a="swap-do" data-sid="${sid}" data-eid="${eid}" data-x="${o.x.id}">Choisir</button><button type="button" class="btn sm ghost" data-a="ex-info" data-n="${esc(o.x.name)}" data-back="1" data-sid="${sid}" data-eid="${eid}">${icon('info', 'w-3.5 h-3.5')}Notes</button></div></div>`).join('')
+      : '<p class="text-sm muted">Aucune alternative trouvée avec ce filtre.</p>'}</div>
+    ${me ? `<button type="button" class="swp-ban ${banned ? 'on' : ''}" data-a="swap-ban" data-x="${me.id}" data-sid="${sid}" data-eid="${eid}">${icon(banned ? 'check' : 'x', 'w-3.5 h-3.5')}<span>${banned ? `« ${esc(me.name)} » ne sera plus proposé dans les programmes générés` : `Ne plus me proposer « ${esc(me.name)} » dans les programmes générés`}</span></button>` : ''}
+  </div>`;
+}
+
 const EXERCISE_LIBRARY = {
   'Dos': [
     LX('Tractions (ou tractions assistées)', [3, 4], [6, 12], 120, 'Le roi du dos. Trop dur : machine d’assistance ou élastique.'),
@@ -9044,7 +9405,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=161';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=162';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

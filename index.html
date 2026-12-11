@@ -723,6 +723,30 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .pl-i.conseil .pl-ic{background:rgba(159,123,255,.16);color:#c4a8ff}
 .pl-t{font-size:13px;color:#e8ecff;line-height:1.35}.pl-m{font-size:11px;color:#8b8f9c;margin-top:2px;line-height:1.4}
 .pl-e i,.pl-e b{font-style:normal;font-family:var(--font-mono)}.pl-e .up{color:#4ade80}.pl-e .dn{color:#ff7a8a}.pl-e u{text-decoration:none;color:#4ade80}
+
+.ibtn.sm{width:28px;height:28px}
+.gen-cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid rgba(0,240,255,.45);background:linear-gradient(90deg,rgba(0,240,255,.10),rgba(0,240,255,.02));color:var(--neon)}
+.gen-cta b{display:block;font-family:var(--f-display,inherit);color:var(--text);font-size:15px}.gen-cta i{display:block;font-style:normal;font-size:12px;color:var(--muted)}.gen-cta>span{flex:1}
+.gen-goals{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gen-g{text-align:left;padding:8px 10px;border:1px solid #343442;background:#131317;min-width:0}
+.gen-g b{display:block;font-size:13px;line-height:1.25;color:var(--text)}.gen-g i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.gen-g.on{border-color:var(--neon);box-shadow:0 0 12px rgba(0,240,255,.22) inset}.gen-g.on b{color:var(--neon)}
+.gen-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.gen-wk span{font-size:9.5px;line-height:1.2;text-align:center;padding:5px 2px;border:1px solid #24242c;color:var(--muted);min-width:0;overflow:hidden;word-break:break-word}
+.gen-wk span i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-bottom:2px}
+.gen-wk span.on{border-color:rgba(0,240,255,.5);color:#bffaff;background:rgba(0,240,255,.07)}
+.gen-s{border:1px solid #24242c;background:#121216;padding:8px 10px}
+.gen-e{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid #1d1d24}.gen-e:first-of-type{border-top:0}
+.gen-e i{display:block;font-style:normal;font-size:10.5px;color:var(--muted)}
+.exb{display:grid;grid-template-columns:minmax(0,1fr) 42% 22px;align-items:center;gap:8px;font-size:12.5px}
+.exb-t{height:8px;background:#1b1b22;display:block;position:relative}.exb-t i{position:absolute;left:0;top:0;bottom:0}
+.exb b{text-align:right;font-size:12px}
+.exi-tag{font-size:10px;padding:2px 6px;border:1px solid #343442;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
+.exi-tag.on{border-color:rgba(0,240,255,.5);color:var(--neon)}.exi-tag.warn{border-color:rgba(255,184,107,.5);color:#ffb86b}
+.swp{display:flex;gap:10px;align-items:center;border:1px solid #24242c;background:#121216;padding:8px 10px}
+.swp-sim{height:4px;background:#1b1b22;margin:5px 0 2px;max-width:160px}.swp-sim i{display:block;height:100%;background:var(--neon)}
+.swp-ban{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:12px;font-size:12px;color:var(--muted);padding:8px 10px;border:1px dashed #343442}
+.swp-ban.on{color:#ffb86b;border-color:rgba(255,184,107,.5)}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -743,8 +767,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=161"></script>
-<script src="elyos-app.js?v=161"></script>
+<script src="elyos-data.js?v=162"></script>
+<script src="elyos-app.js?v=162"></script>
 
 </body>
 </html>
