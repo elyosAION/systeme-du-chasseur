@@ -2101,7 +2101,7 @@ function viewNutrition() {
       }).join('') : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
     ${viewFoodWeek()}
-    ${viewShop()}
+    ${viewCourses()}
   </section>`;
 }
 
@@ -3199,6 +3199,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'goals') ui.openGoals = t.open;
   if (t.dataset.det === 'plog') ui.openPlog = t.open;
   if (t.dataset.det === 'shop') ui.openShop = t.open;
+  if (t.dataset.det === 'shopprix') ui.openShopPrix = t.open;
   if (/^shopd\d$/.test(t.dataset.det || '')) ui['openShopD' + t.dataset.det.slice(5)] = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
@@ -5670,7 +5671,46 @@ function shopNeeds(P, nDays) {
   for (let d = 0; d < nDays; d++) for (const x of P.days[d % 7].items) need[x.f.id] = (need[x.f.id] || 0) + x.g;
   return Object.entries(need).map(([fid, g]) => { const f = getFood(fid), h = S.have[fid]; let left = g;
     if (h === true) left = 0; else if (h > 0) left = Math.max(0, g - h);
-    return { f, g, left, have: h }; }).filter(x => x.f);
+    return { f, g, left, have: h, cost: costOf(fid, left) }; }).filter(x => x.f);
+}
+/* ---------- Budget : prix estimés (€/kg de produit acheté : sec ou cru pour les aliments notés cuits), modifiables ---------- */
+const PRICE_DB = { avoine: 2, cereales: 4, riz_cuit: 2, riz_cru: 2, pates_cuites: 1.6, pates_crues: 1.6, semoule: 1.8, quinoa: 6, pdt: 1.5, patate_douce: 3, lentilles: 3, pain: 3.5, pain_complet: 4.5,
+  fb0: 2.8, fb3: 2.8, skyr: 4.5, yaourt: 2.5, lait_demi: 1.1, lait_ecreme: 1, emmental: 9, whey: 25, creatine: 30, poulet: 11, dinde: 11, nuggets: 9, steak5: 12, steak15: 9, thon: 14, saumon: 22,
+  jambon: 13, oeuf: 5, blanc_oeuf: 6, tofu: 8, legumes: 3, brocoli: 3.5, haricots_verts: 3.5, kiwi: 4, banane: 2, pomme: 2.5, orange: 2.5, cacahuetes: 7, beurre_cacahuete: 9, amandes: 15,
+  avocat: 6, huile_olive: 10, beurre: 10, miel: 10, chocolat_noir: 12 };
+function priceOf(fid) { const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
+function buyFactor(fid) { const c = SHOP_COOKED[fid]; return c ? c[0] : 1; }
+/* coût en € de g grammes (tels qu'on les mange) */
+function costOf(fid, g) { const p = priceOf(fid); return p == null ? null : g * buyFactor(fid) / 1000 * p; }
+function eur(x, d = 2) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d }); }
+function priceUnit(f) { const c = SHOP_COOKED[f.id]; return /^lait/i.test(f.name) ? '€/L' : c && c[0] !== 1 ? `€/kg ${c[1]}` : '€/kg'; }
+function shopDayCost(D) { let c = 0, miss = 0; for (const x of D.items) { const v = costOf(x.f.id, x.g); if (v == null) miss++; else c += v; } return { c, miss }; }
+function shopBudget(P, nDays) {
+  const days = P.days.map(shopDayCost), wk = days.reduce((a, d) => a + d.c, 0);
+  const L = shopNeeds(P, nDays), list = L.reduce((a, x) => a + (x.cost || 0), 0), noPrice = L.filter(x => priceOf(x.f.id) == null).map(x => x.f);
+  return { days, wk, day: wk / 7, list, noPrice, L };
+}
+const SWAP_FAM = {}; [['poulet', 'dinde', 'steak5', 'steak15', 'jambon', 'tofu', 'oeuf'], ['thon', 'saumon'], ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles'], ['riz_cru', 'pates_crues'],
+  ['avoine', 'cereales'], ['pain', 'pain_complet'], ['fb0', 'fb3', 'skyr', 'yaourt'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes'], ['huile_olive', 'beurre'], ['legumes', 'brocoli', 'haricots_verts'], ['kiwi', 'banane', 'pomme', 'orange']]
+  .forEach((L, i) => L.forEach(id => SWAP_FAM[id] = i));
+/* idées d'économie : même rayon, profil de macros proche, quantité équivalente pour le même apport */
+function shopSavings(P, nDays) {
+  const L = shopNeeds(P, nDays), base = foodList(), out = [];
+  const vec = f => [f.p * 4, f.c * 4, f.f * 9], cos = (a, b) => { let d = 0, x = 0, y = 0; for (let i = 0; i < 3; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return x && y ? d / Math.sqrt(x * y) : 0; };
+  const key = f => f.grp === 'prot' || f.grp === 'lait' ? 'p' : f.grp === 'gras' ? 'f' : f.grp === 'leg' ? null : 'c';
+  for (const x of L) {
+    const k = key(x.f), c0 = costOf(x.f.id, x.g); if (c0 == null || x.f.grp === 'supp' || x.f.grp === 'perso') continue;
+    let best = null;
+    for (const a of base) {
+      if (a.id === x.f.id || SWAP_FAM[a.id] == null || SWAP_FAM[a.id] !== SWAP_FAM[x.f.id] || priceOf(a.id) == null || L.some(y => y.f.id === a.id)) continue;
+      if (k && !(a[k] > 0)) continue;
+      if (cos(vec(a), vec(x.f)) < 0.75) continue;
+      const g = k ? x.g * x.f[k] / a[k] : x.g, c = costOf(a.id, g), save = c0 - c;
+      if (save > 0.5 && (!best || save > best.save)) best = { a, g, save };
+    }
+    if (best) out.push({ f: x.f, ...best, c0 });
+  }
+  return out.sort((a, b) => b.save - a.save).slice(0, 4);
 }
 function shopQty(f, g) {
   if (g <= 0) return '0';
@@ -5685,7 +5725,8 @@ function shopText(P) {
   const S = shopSt(), sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0], L = shopNeeds(P, sp[2]).filter(x => x.left > 0);
   const lines = [`Liste de courses — ${sp[1]} (${sp[2]} jours, à partir d’un lundi)`, ''];
   for (const [gk, gl] of SHOP_GRP) { const G = L.filter(x => (SHOP_GRP.some(z => z[0] === x.f.grp) ? x.f.grp : 'perso') === gk); if (!G.length) continue;
-    lines.push(gl.toUpperCase()); for (const x of G) { const ck = shopCookedTxt(x.f, x.left); lines.push(`☐ ${x.f.name} : ${shopQty(x.f, x.left)}${ck ? ` (${ck})` : ''}`); } lines.push(''); }
+    lines.push(gl.toUpperCase()); for (const x of G) { const ck = shopCookedTxt(x.f, x.left); lines.push(`☐ ${x.f.name} : ${shopQty(x.f, x.left)}${ck ? ` (${ck})` : ''}${x.cost != null ? ` ≈ ${eur(x.cost)}` : ''}`); } lines.push(''); }
+  const tot = L.reduce((a, x) => a + (x.cost || 0), 0); if (tot) lines.push(`Total estimé : ${eur(tot)}`, '');
   const had = shopNeeds(P, sp[2]).filter(x => x.have); if (had.length) lines.push('Déjà à la maison : ' + had.map(x => x.f.name + (x.have === true ? '' : ` (${x.have} g)`)).join(', '));
   return lines.join('\n').trim() + '\n';
 }
@@ -5704,14 +5745,14 @@ function shopResults() {
   return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span></span>${icon('plus', 'w-4 h-4')}</button>`).join('')
     + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
 }
-function viewShop() {
+function viewCourses() {
   const S = shopSt(), meal = ui.shopMeal || 'matin', menus = S.menus[meal], miss = shopMissing(), empty = SHOP_MEALS.every(([m]) => !S.menus[m].length);
   const P = shopPlan(), r0_ = x => Math.round(x).toLocaleString('fr-FR'), tg = P.tg;
   const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
   const editor = `
     <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
     <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${ui.shopTo === i ? 'on' : ''}">
-      <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEF'[i]}${ui.shopTo === i ? ' <span class="text-[10px] glow">· ajout ici</span>' : ''}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
+      <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEF'[i]}${ui.shopTo === i ? ' <span class="text-[10px] glow">· ajout ici</span>' : ''}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
       ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 truncate ${f ? '' : 'miss'}">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>
         <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes"><span class="text-[10px] muted">g</span>
         <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : choisis ce menu puis cherche un aliment ci-dessous.</p>'}
@@ -5731,6 +5772,7 @@ function viewShop() {
       <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span>${D.tg.cyc ? `<span class="cyc-tag ${D.tg.cyc}">${D.tg.cyc === 'train' ? 'séance' : 'repos'}</span>` : ''}<span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.items.length ? `${r0_(D.tot.kcal)}${D.tg.cyc ? '' : ' kcal'} · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
       <span class="shrink-0" style="color:${col}">${D.items.length ? icon(D.ok ? 'check' : 'info', 'w-4 h-4') : ''}</span></summary>
       ${D.items.length ? `<div class="mt-1.5 flex flex-col gap-0.5">${SHOP_MEALS.map(([m, l]) => { const X = D.items.filter(x => x.m === m); return X.length ? `<div class="text-[10px] label mt-1">${l} · menu ${'ABCDEF'[X[0].menu]}</div>${X.map(x => `<div class="flex justify-between gap-2 text-xs"><span class="min-w-0 truncate">${esc(x.f.name)}</span><span class="f-mono shrink-0">${x.f.u >= 50 && x.f.un ? `${x.g / x.f.u} ${esc(x.f.un)} · ` : ''}${x.g} g${x.it.g > 0 ? ' 📌' : ''}</span></div>`).join('')}` : ''; }).join('')}
+        ${(() => { const c = shopDayCost(D); return `<div class="flex justify-between text-[11px] mt-1.5 muted"><span>Coût estimé du jour</span><span class="f-mono">${eur(c.c)}${c.miss ? ` + ${c.miss} sans prix` : ''}</span></div>`; })()}
         ${D.ok ? '' : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Objectifs pas tous atteints${['kcal', 'p', 'c', 'f'].filter(k => D.met[k]).map(k => ` · ${({ kcal: 'kcal', p: 'protéines', c: 'glucides', f: 'lipides' })[k]} ${D.met[k] < 0 ? 'trop bas' : 'trop haut'}`).join('')}. Conseil : ${shopHint(D.met)}.</p>`}</div>` : ''}
     </details>`; }).join('');
   const needAll = shopNeeds(P, sp[2]);
@@ -5739,7 +5781,8 @@ function viewShop() {
     <div class="flex flex-col gap-1">${needAll.map(x => `<label class="shop-have"><input type="checkbox" data-shhave="${x.f.id}" ${x.have ? 'checked' : ''}><span class="flex-1 min-w-0 truncate">${esc(x.f.name)}</span>${x.have ? `<input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:76px" data-shhq="${x.f.id}" value="${x.have === true ? '' : x.have}" placeholder="assez"><span class="text-[10px] muted">g</span>` : `<span class="text-[10px] muted f-mono">besoin ${shopQty(x.f, x.g)}</span>`}</label>`).join('')}</div>`;
   const L = needAll.filter(x => x.left > 0);
   const list = ui.shopShow ? `<div class="shop-list mt-3"><div class="flex items-center justify-between gap-2"><div class="sys-title mb-1">${icon('shopping-cart', 'w-4 h-4')}Liste · ${sp[1]}</div><span class="text-[11px] muted f-mono">${L.length} article${L.length > 1 ? 's' : ''}</span></div>
-    ${SHOP_GRP.map(([gk, gl]) => { const G = L.filter(x => (SHOP_GRP.some(z => z[0] === x.f.grp) ? x.f.grp : 'perso') === gk); return G.length ? `<div class="text-[10px] label mt-2.5 mb-1">${gl}</div>${G.map(x => { const ck = shopCookedTxt(x.f, x.left), got = S.got[x.f.id]; return `<button type="button" class="shop-li ${got ? 'got' : ''}" data-a="shop-got" data-f="${x.f.id}"><span class="shop-box">${got ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left">${esc(x.f.name)}${ck ? `<i>${esc(ck)}</i>` : ''}</span><b class="f-mono">${shopQty(x.f, x.left)}</b></button>`; }).join('')}` : ''; }).join('')}
+    ${SHOP_GRP.map(([gk, gl]) => { const G = L.filter(x => (SHOP_GRP.some(z => z[0] === x.f.grp) ? x.f.grp : 'perso') === gk); return G.length ? `<div class="text-[10px] label mt-2.5 mb-1">${gl}</div>${G.map(x => { const ck = shopCookedTxt(x.f, x.left), got = S.got[x.f.id]; return `<button type="button" class="shop-li ${got ? 'got' : ''}" data-a="shop-got" data-f="${x.f.id}"><span class="shop-box">${got ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left">${esc(x.f.name)}${ck ? `<i>${esc(ck)}</i>` : ''}</span><span class="shop-q"><b class="f-mono">${shopQty(x.f, x.left)}</b>${x.cost != null ? `<i class="f-mono">${eur(x.cost)}</i>` : ''}</span></button>`; }).join('')}` : ''; }).join('')}
+    ${L.length ? `<div class="shop-tot"><span>Total estimé</span><b class="f-mono">${eur(L.reduce((a, x) => a + (x.cost || 0), 0))}</b></div>` : ''}
     ${!L.length ? '<p class="text-sm muted mt-2">Rien à acheter : tu as déjà tout.</p>' : ''}
     <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn sm" data-a="shop-share">${icon('share-2', 'w-3.5 h-3.5')}Partager / copier</button><button type="button" class="btn sm ghost" data-a="shop-dl">${icon('download', 'w-3.5 h-3.5')}Télécharger (.txt)</button>${Object.keys(S.got).length ? `<button type="button" class="btn sm ghost" data-a="shop-got-clear">Tout décocher</button>` : ''}</div></div>` : '';
   return `<details class="sys" data-det="shop" ${ui.openShop ? 'open' : ''}>
@@ -5755,9 +5798,28 @@ function viewShop() {
       <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
       ${haveStep}
       <button type="button" class="btn w-full mt-3" data-a="shop-gen">${icon('shopping-cart', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour la liste' : 'Rédiger la liste de courses'}</button>
-      ${list}`}
+      ${list}
+      ${viewShopBudget(P, sp)}`}
     </div>
   </details>`;
+}
+function viewShopBudget(P, sp) {
+  const S = shopSt(), B = shopBudget(P, sp[2]), bud = +S.budget || 0, over = bud && B.wk > bud, sav = shopSavings(P, 7);
+  const pct = bud ? Math.min(100, B.wk / bud * 100) : 0;
+  const foods = [...new Map(P.days.flatMap(D => D.items.map(x => [x.f.id, x.f]))).values()];
+  return `<div class="label mt-5 mb-1.5">5 · Budget</div>
+    <div class="shop-bud">
+      <div class="flex items-end justify-between gap-3"><div><div class="text-[10px] label">Ton alimentation</div><b class="f-mono text-xl">${eur(B.wk, 0)}</b><span class="muted text-xs"> / semaine</span><div class="text-[11px] muted">${eur(B.day)} par jour · ${eur(B.wk * 30 / 7, 0)} par mois</div></div>
+        <label class="w-28 shrink-0"><span class="text-[10px] label block mb-1">Budget / semaine</span><input type="number" inputmode="decimal" min="0" step="5" class="input sm f-mono" data-shbud="1" value="${bud || ''}" placeholder="— €"></label></div>
+      ${bud ? `<div class="bar mt-2"><i style="width:${pct}%;${over ? 'background:#ff4d6d' : ''}"></i></div><p class="text-[11px] mt-1 ${over ? '' : 'muted'}" style="${over ? 'color:#ff8fa3' : ''}">${over ? `Dépassement de ${eur(B.wk - bud)} par semaine. Regarde les idées d’économie ci-dessous.` : `Reste ${eur(bud - B.wk)} par semaine dans ton budget.`}</p>` : ''}
+      <p class="text-[11px] muted mt-2">Liste actuelle (${sp[1]}, après ce que tu as déjà) : <b class="f-mono">${eur(B.list)}</b>.</p>
+      ${B.noPrice.length ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Sans prix, pas compté : ${esc(B.noPrice.map(f => f.name).join(', '))}. Ajoute leur prix ci-dessous.</p>` : ''}
+    </div>
+    ${sav.length ? `<div class="label mt-3 mb-1.5">${over ? 'Pour rentrer dans ton budget' : 'Idées pour économiser'}</div><div class="flex flex-col gap-1.5">${sav.map(x => `<div class="swp"><div class="min-w-0 flex-1 text-sm">${esc(x.f.name)} → <b>${esc(x.a.name)}</b><div class="text-[11px] muted">Même apport en ${x.f.grp === 'prot' || x.f.grp === 'lait' ? 'protéines' : x.f.grp === 'gras' ? 'lipides' : x.f.grp === 'leg' ? 'quantité' : 'glucides'} · <span style="color:#4ade80">−${eur(x.save)} / semaine</span></div></div><button type="button" class="btn sm shrink-0" data-a="shop-swap" data-f="${x.f.id}" data-to="${x.a.id}">Remplacer</button></div>`).join('')}</div>` : ''}
+    <details class="card mt-3" style="padding:8px 10px" data-det="shopprix" ${ui.openShopPrix || B.noPrice.length ? 'open' : ''}><summary class="flex items-center justify-between" style="list-style:none;cursor:pointer"><span class="text-sm f-display">Prix des aliments</span><span class="text-[11px] muted">modifiables</span></summary>
+      <p class="text-[11px] muted mt-1.5">Prix moyens en supermarché, à ajuster avec ceux de ton magasin. Pour un aliment noté cuit, le prix est celui du produit sec ou cru acheté.</p>
+      <div class="flex flex-col mt-1">${foods.map(f => { const pr = priceOf(f.id), mine = state.prices && state.prices[f.id] != null; return `<label class="shop-have"><span class="flex-1 min-w-0 truncate">${esc(f.name)}${mine ? ' <span class="text-[10px] glow">perso</span>' : ''}</span>${f.u >= 50 && pr != null ? `<span class="text-[10px] muted f-mono">${eur(pr * f.u / 1000)}/${esc(f.un)}</span>` : ''}<input type="number" inputmode="decimal" min="0" step="0.1" class="input sm f-mono" style="width:70px" data-shprice="${f.id}" value="${pr ?? ''}" placeholder="?"><span class="text-[10px] muted w-14">${priceUnit(f)}</span></label>`; }).join('')}</div>
+    </details>`;
 }
 function shopRedraw() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
@@ -5796,6 +5858,9 @@ Object.assign(handlers, {
     try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Liste copiée : colle-la dans tes notes ou un message.</span>`); }
     catch (e) { toast(downloadText(`courses-${dk()}.txt`, t, 'text/plain;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>Liste téléchargée.</span>` : 'Impossible de copier sur cet appareil.'); } },
   'shop-dl': () => { toast(downloadText(`courses-${dk()}.txt`, shopText(shopPlan()), 'text/plain;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>Liste téléchargée.</span>` : 'Téléchargement impossible sur cet appareil.'); },
+  'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
+    for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
+    save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${D.items.length} aliments ajoutés au journal du jour.</span>`); }
@@ -5805,6 +5870,8 @@ document.addEventListener('change', ev => {
   const t = ev.target, D = t.dataset; if (!D) return;
   if (D.shg) { const [m, i, id] = D.shg.split('|'), mn = shopFindMenu(m, +i), it = mn && mn.items.find(x => x.id === id); if (!it) return; const v = parseFloat(String(t.value).replace(',', '.')); it.g = v > 0 ? v : null; save(); shopRedraw(); }
   else if (D.shhave) { const S = shopSt(); if (t.checked) S.have[D.shhave] = true; else delete S.have[D.shhave]; save(); shopRedraw(); }
+  else if (D.shbud) { const v = parseFloat(String(t.value).replace(',', '.')); shopSt().budget = v > 0 ? v : 0; save(); shopRedraw(); }
+  else if (D.shprice) { const v = parseFloat(String(t.value).replace(',', '.')); state.prices = state.prices || {}; if (v >= 0 && t.value !== '') state.prices[D.shprice] = v; else delete state.prices[D.shprice]; save(); shopRedraw(); }
   else if (D.shhq) { const S = shopSt(), v = parseFloat(String(t.value).replace(',', '.')); S.have[D.shhq] = v > 0 ? v : true; save(); shopRedraw(); }
 });
 
@@ -9814,7 +9881,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=166';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=167';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
