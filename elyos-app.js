@@ -1479,6 +1479,7 @@ function viewStatus() {
   };
   return `
   <section class="flex flex-col gap-4">
+    ${viewTip()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
@@ -4301,7 +4302,8 @@ function trophyCtx() {
     letters: Object.keys(S.read).length, members: Object.keys(state.followers).length,
     rarities: new Set(state.inv.map(i => i.r)).size, cosmetics: COSMETICS.filter(c => cosmOwned(c.id, true)).length,
     ...(typeof arenaCtx === 'function' ? arenaCtx() : {}),
-    ...(() => { try { const E = eliteStats(); return { eliteBest: E.best, eliteDays: E.days }; } catch (e) { return {}; } })()
+    ...(() => { try { const E = eliteStats(); return { eliteBest: E.best, eliteDays: E.days }; } catch (e) { return {}; } })(),
+    ...(() => { try { const Q = quizEverInfo(); return { quizDays: (state.quiz && state.quiz.days) || 0, quizEver: Q.n, quizTotal: Q.tot, quizAll: Q.all }; } catch (e) { return {}; } })()
   };
 }
 const CHIP_BOOST = { regen: 'regen', soin: 'soin', savoir: 'xp', fortune: 'kin', prospect: 'rar', recolte: 'mat', critique: 'crit', force: 'force', vitesse: 'vitesse', rempart: 'rempart', arcane: 'arcane', garde: 'garde', echo: 'echo' };
@@ -10498,7 +10500,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=183';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=184';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11216,6 +11218,7 @@ function viewGuide() {
       <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap">${parts.map(P => `<button type="button" class="chip sm" data-a="guide-part" data-p="${P.id}">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}</button>`).join('')}</div>
       <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm" data-a="guide-ask">${icon('trees', 'w-3.5 h-3.5')}Poser une question à Daminu</button>
         <button type="button" class="btn sm ghost" data-a="quiz-open">${icon('graduation-cap', 'w-3.5 h-3.5')}Quiz du jour</button>
+        <button type="button" class="btn sm ghost" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button>
         <button type="button" class="btn sm ghost" data-a="tour-start">${icon('play', 'w-3.5 h-3.5')}Visite guidée</button></div></div>
     ${parts.map(P => { const L = GUIDE.filter(g => (g.part || '') === P.id); if (!L.length) return '';
       return `<div class="gd-part" id="gdp-${P.id}"><div class="label mt-2 mb-2 flex items-center gap-1.5">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}</div><div class="flex flex-col gap-3">${L.map(g => card(g, ++n)).join('')}</div></div>`; }).join('')}
@@ -11235,7 +11238,8 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'guide
 /* ---------- Quiz du Chasseur : 3 questions par jour tirées du guide ---------- */
 const QUIZ_N = 3, QUIZ_K = 50, QUIZ_BONUS = 100;
 const QUIZ_CAT = { regles: 'Règles', muscu: 'Musculation', nutri: 'Nutrition', aides: 'Aides', heros: 'Héros', lore: 'Histoire', royaume: 'Combats et objets', monde: 'Monde ouvert' };
-function quizSt() { return state.quiz || (state.quiz = { day: '', ids: [], ans: {}, ok: {}, days: 0, perfect: 0 }); }
+function quizSt() { const Z = state.quiz || (state.quiz = { day: '', ids: [], ans: {}, ok: {}, days: 0, perfect: 0 }); if (!Z.ever) Z.ever = { ...(Z.ok || {}) }; return Z; }
+function quizEverInfo() { const Z = quizSt(), n = typeof QUIZ !== 'undefined' ? QUIZ.filter(x => Z.ever[x.id]).length : 0, tot = typeof QUIZ !== 'undefined' ? QUIZ.length : 0; return { n, tot, all: tot > 0 && n >= tot }; }
 function quizToday() {
   const Z = quizSt(), t = dk(); if (typeof QUIZ === 'undefined' || !QUIZ.length) return null;
   if (Z.day !== t) {
@@ -11257,7 +11261,9 @@ function viewQuizCard() {
   return `<div class="sys" id="quiz-card"><div class="flex items-center justify-between gap-2"><span class="sys-title">${icon('graduation-cap', 'w-4 h-4')}Quiz du Chasseur</span>
       <span class="text-[11px] ${T.done ? 'glow' : 'muted'} f-mono">${T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`}</span></div>
     <p class="text-[12.5px] muted mt-1">${T.done ? `Fait pour aujourd’hui : ${T.good} bonne${T.good > 1 ? 's' : ''} réponse${T.good > 1 ? 's' : ''}. Nouvelles questions demain.` : `${QUIZ_N} questions tirées du guide (sport, nutrition, règles, histoire…). +${QUIZ_K} kinahs par bonne réponse, +${QUIZ_BONUS} si tout est juste.`}</p>
-    <button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'} mt-2" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button></div>`;
+    <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'}" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button>
+      <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button></div>
+    ${(() => { const E = quizEverInfo(), Z = T.Z; return `<p class="text-[11px] muted mt-2">${E.n}/${E.tot} questions réussies au moins une fois · ${Z.days || 0} jour${(Z.days || 0) > 1 ? 's' : ''} de quiz${E.all ? ' · ' + icon('trophy', 'w-3 h-3') + ' toutes réussies !' : ''}</p>`; })()}</div>`;
 }
 function quizOverlay() {
   const T = quizToday(); if (!T) return '';
@@ -11281,12 +11287,80 @@ Object.assign(handlers, {
   'quiz-nav': el => { ui.quizI = Math.max(0, (ui.quizI || 0) + (+el.dataset.d || 0)); ovRedraw(quizOverlay()); },
   'quiz-ans': el => { const T = quizToday(); if (!T) return; const x = T.qs[Math.min(ui.quizI || 0, T.qs.length - 1)], Z = T.Z; if (Z.ans[x.id] != null) return;
     const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || [];
-    if (o === x.a) { Z.ok[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
+    if (o === x.a) { Z.ok[x.id] = 1; Z.ever[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
     const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
     save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
   'quiz-guide': el => { closeOverlay(); ui.guide = true; ui.guideOpen = el.dataset.g; ui.guideQ = ''; render(); guideFilter('');
     setTimeout(() => { const e = document.getElementById('gd-' + el.dataset.g); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } }, 30); }
 });
+
+/* ---------- Quiz par thème : 10 questions pour réviser, kinahs pour un sans-faute ---------- */
+const QUIZ_TH_N = 10, QUIZ_TH_K = 200;
+const QUIZ_THEMES = [
+  { id: 'nutri', t: 'Nutrition', icon: 'apple', cats: ['nutri'] },
+  { id: 'muscu', t: 'Musculation', icon: 'dumbbell', cats: ['muscu'] },
+  { id: 'regles', t: 'Règles et aides', icon: 'scale', cats: ['regles', 'aides'] },
+  { id: 'heros', t: 'Héros, combats et objets', icon: 'shield', cats: ['heros', 'royaume'] },
+  { id: 'lore', t: 'Histoire', icon: 'book-open', cats: ['lore'] },
+  { id: 'monde', t: 'Monde ouvert', icon: 'map', cats: ['monde'] }
+];
+function qtSt() { const Z = quizSt(); return Z.th || (Z.th = { cur: null, best: {}, paid: {} }); }
+function qtPool(th) { return (typeof QUIZ !== 'undefined' ? QUIZ : []).filter(x => th.cats.includes(x.cat)); }
+function qtStart(id) { const th = QUIZ_THEMES.find(x => x.id === id); if (!th) return; const L = qtPool(th).slice();
+  for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  qtSt().cur = { th: id, ids: L.slice(0, QUIZ_TH_N).map(x => x.id), ans: {}, i: 0, day: dk() }; }
+function qtOptHtml(x, a) { const answered = a != null;
+  return quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
+    return `<button type="button" class="qz-opt ${cls}" data-a="qt-ans" data-o="${esc(o)}" ${answered ? 'disabled' : ''}>${answered && o === x.a ? icon('check', 'w-4 h-4') : answered && o === a ? icon('x', 'w-4 h-4') : ''}<span>${esc(o)}</span></button>`; }).join(''); }
+function qtOverlay() {
+  const H = qtSt(), C = H.cur, head = t => `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('list-checks', 'w-4 h-4')}${esc(t)}</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
+  if (!C) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head('Réviser un thème')}
+    <p class="text-[13px] muted mt-1">${QUIZ_TH_N} questions sur un seul thème, autant de fois que tu veux. Un sans-faute (${QUIZ_TH_N}/${QUIZ_TH_N}) rapporte <b>${QUIZ_TH_K} kinahs</b>, une fois par jour et par thème.</p>
+    <div class="flex flex-col gap-1.5 mt-3">${QUIZ_THEMES.map(th => { const b = H.best[th.id], paid = H.paid[th.id] === dk(), n = qtPool(th).length;
+      return `<button type="button" class="qz-opt" data-a="qt-start" data-t="${th.id}">${icon(th.icon, 'w-4 h-4')}<span class="flex-1">${esc(th.t)}<span class="block text-[11px] muted">${n} questions${b != null ? ` · meilleur score ${b}/${QUIZ_TH_N}` : ''}</span></span>${paid ? `<span class="text-[11px] glow">${icon('check', 'w-3.5 h-3.5')} payé aujourd’hui</span>` : `<span class="text-[11px]" style="color:#ffd56a">+${QUIZ_TH_K}</span>`}</button>`; }).join('')}</div></div>`;
+  const th = QUIZ_THEMES.find(x => x.id === C.th), qs = C.ids.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), good = qs.filter(x => C.ans[x.id] === x.a).length, done = qs.every(x => C.ans[x.id] != null);
+  if (done && C.i >= qs.length) { const perfect = good === qs.length, paid = H.paid[th.id] === dk();
+    return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head(th.t)}
+      <div class="text-center mt-4"><div class="f-display" style="font-size:44px;color:${perfect ? '#4ade80' : good >= qs.length * 0.7 ? '#ffd56a' : '#ff6b8a'}">${good}/${qs.length}</div>
+      <p class="text-sm mt-1">${perfect ? (C.paid ? `Sans-faute ! +${QUIZ_TH_K} kinahs` : 'Sans-faute ! La récompense de ce thème est déjà prise aujourd’hui.') : `Encore ${qs.length - good} erreur${qs.length - good > 1 ? 's' : ''}. Relis les fiches et retente : un sans-faute rapporte ${QUIZ_TH_K} kinahs${paid ? ' (demain pour ce thème)' : ''}.`}</p></div>
+      <div class="flex flex-col gap-1 mt-3">${qs.filter(x => C.ans[x.id] !== x.a).map(x => { const g = GUIDE.find(y => y.id === x.g); return `<div class="qz-ex"><div class="text-[13px]">${esc(x.q)}</div><div class="text-[12px] mt-1 flex items-center gap-1" style="color:#bbf7d0">${icon('check', 'w-3.5 h-3.5 shrink-0')}<span>${esc(x.a)}</span></div>${g ? `<button type="button" class="text-[11px] glow mt-1" style="background:none;border:0;padding:0;text-decoration:underline" data-a="quiz-guide" data-g="${g.id}">Lire « ${esc(g.t)} »</button>` : ''}</div>`; }).join('')}</div>
+      <div class="flex gap-2 mt-3"><button type="button" class="btn sm solid flex-1" data-a="qt-start" data-t="${th.id}">${icon('rotate-ccw', 'w-3.5 h-3.5')}Recommencer</button><button type="button" class="btn sm ghost" data-a="qt-menu">Autre thème</button></div></div>`; }
+  const i = Math.min(C.i, qs.length - 1), x = qs[i], a = C.ans[x.id], answered = a != null, gd = GUIDE.find(g => g.id === x.g);
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head(th.t)}
+    <div class="flex items-center justify-between mt-2"><span class="label text-[10px]">Question ${i + 1} / ${qs.length} · ${good} juste${good > 1 ? 's' : ''}</span><span class="flex gap-1">${qs.map((y, j) => { const r = C.ans[y.id]; return `<span class="qz-dot ${j === i ? 'cur' : ''} ${r == null ? '' : r === y.a ? 'ok' : 'ko'}"></span>`; }).join('')}</span></div>
+    <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
+    <div class="flex flex-col gap-1.5 mt-3">${qtOptHtml(x, a)}</div>
+    ${answered ? `<div class="qz-ex mt-3"><b style="color:${a === x.a ? '#4ade80' : '#ff6b8a'}">${a === x.a ? 'Bonne réponse !' : 'Pas tout à fait.'}</b><p class="text-[13px] mt-1">${esc(x.e)}</p>
+      ${gd ? `<button type="button" class="btn sm ghost mt-2" data-a="quiz-guide" data-g="${gd.id}">${icon('book-open', 'w-3.5 h-3.5')}Lire la fiche « ${esc(gd.t)} »</button>` : ''}</div>` : ''}
+    <div class="flex gap-2 mt-3"><button type="button" class="btn sm ghost" data-a="qt-menu">Abandonner</button>
+      ${answered ? `<button type="button" class="btn sm solid flex-1" data-a="qt-next">${i === qs.length - 1 ? 'Voir le résultat' : 'Question suivante'}${icon('arrow-right', 'w-3.5 h-3.5')}</button>` : ''}</div></div>`;
+}
+Object.assign(handlers, {
+  'qt-open': () => { const C = qtSt().cur; if (C && C.day !== dk() && Object.keys(C.ans).length < C.ids.length) qtSt().cur = null; showOverlay(qtOverlay()); },
+  'qt-menu': () => { qtSt().cur = null; save(); ovRedraw(qtOverlay()); },
+  'qt-start': el => { qtStart(el.dataset.t); save(); ovRedraw(qtOverlay()); },
+  'qt-ans': el => { const H = qtSt(), C = H.cur; if (!C) return; const x = QUIZ.find(y => y.id === C.ids[Math.min(C.i, C.ids.length - 1)]); if (!x || C.ans[x.id] != null) return;
+    C.ans[x.id] = el.dataset.o; if (el.dataset.o === x.a) quizSt().ever[x.id] = 1; save(); ovRedraw(qtOverlay()); },
+  'qt-next': () => { const H = qtSt(), C = H.cur; if (!C) return; C.i++;
+    if (C.i >= C.ids.length) { const good = C.ids.filter(id => { const x = QUIZ.find(y => y.id === id); return x && C.ans[id] === x.a; }).length;
+      H.best[C.th] = Math.max(H.best[C.th] || 0, good);
+      if (good === C.ids.length && H.paid[C.th] !== dk()) { H.paid[C.th] = dk(); C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_TH_K, x: 0, why: 'Révision sans faute : ' + (QUIZ_THEMES.find(t => t.id === C.th) || {}).t }); }
+      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+    else save();
+    ovRedraw(qtOverlay()); }
+});
+
+/* ---------- Astuce du jour : une phrase du guide, en haut de Statut ---------- */
+let _tips = null;
+function guideTips() { if (_tips) return _tips; _tips = [];
+  if (typeof GUIDE !== 'undefined') for (const g of GUIDE) { if (g.id === 'lexique') continue; for (const t of g.p || []) if (t.length >= 50 && t.length <= 240 && !/^\d\./.test(t)) _tips.push({ t, g: g.id, gt: g.t }); }
+  return _tips; }
+function viewTip() { const L = guideTips(); if (!L.length) return ''; const n = (wqHash(dk() + ':tip') + (ui.tipN || 0)) % L.length, T = L[n];
+  return `<div class="tip-card"><div class="flex items-center justify-between gap-2"><span class="label text-[10px]">${icon('sparkles', 'w-3.5 h-3.5')} Astuce du jour</span>
+    <button type="button" class="text-[11px] muted" style="background:none;border:0;cursor:pointer" data-a="tip-next" aria-label="Autre astuce">${icon('refresh-cw', 'w-3.5 h-3.5')} une autre</button></div>
+    <p class="text-[14px] mt-1 leading-relaxed">${esc(T.t)}</p>
+    <button type="button" class="text-[11.5px] glow mt-1" style="background:none;border:0;padding:0;cursor:pointer;text-decoration:underline" data-a="quiz-guide" data-g="${T.g}">Lire la fiche « ${esc(T.gt)} » →</button></div>`; }
+Object.assign(handlers, { 'tip-next': () => { ui.tipN = (ui.tipN || 0) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } });
 
 /* ---------- Visite guidée : au premier lancement, une bulle par étape ---------- */
 const TOUR = [

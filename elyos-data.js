@@ -10896,6 +10896,9 @@ const COSMETICS = [
   C_('tit_debutant', 'titre', 0, 'Débutant appliqué', { type: 'trophy' }),
   C_('tit_soupe', 'titre', 0, 'Mangeur de soupe', { type: 'shop' }),
   C_('tit_habitue', 'titre', 1, 'Habitué des Failles', { type: 'trophy' }),
+  C_('tit_qz7', 'titre', 1, 'Apprenti érudit', { type: 'trophy' }),
+  C_('tit_qz30', 'titre', 2, 'Érudit du Système', { type: 'trophy' }),
+  C_('tit_qzall', 'titre', 3, 'Mémoire de Daminu', { type: 'trophy' }),
   C_('tit_loups', 'titre', 1, 'Ami des loups', { type: 'story', req: [['II.wolves', '==', 'followed']], txt: 'Tome II, suivre les loups' }),
   C_('tit_levetot', 'titre', 1, 'Lève-tôt', { type: 'shop' }),
   C_('tit_briseur', 'titre', 2, 'Briseur de Failles', { type: 'trophy' }),
@@ -11193,6 +11196,9 @@ const TROPHIES = [
   { id: 'dis_e3', cat: 'Discipline', name: 'Chair d’élite', desc: '3 Repas d’élite d’affilée (densité protéique ≥ 8 g / 100 kcal).', test: c => (c.eliteBest || 0) >= 3, prog: c => [c.eliteBest || 0, 3], bonus: { kin: 1 } },
   { id: 'dis_e7', cat: 'Discipline', name: 'Série d’élite', desc: '7 Repas d’élite d’affilée.', test: c => (c.eliteBest || 0) >= 7, prog: c => [c.eliteBest || 0, 7], bonus: { kin: 2, xp: 1 } },
   { id: 'dis_e30', cat: 'Discipline', name: 'Forge protéique', desc: '30 jours de Repas d’élite au total.', test: c => (c.eliteDays || 0) >= 30, prog: c => [c.eliteDays || 0, 30], bonus: { xp: 3, kin: 2 } },
+  { id: 'qz7', cat: 'Accomplissement', name: 'Apprenti érudit', desc: 'Finir le Quiz du Chasseur 7 jours.', test: c => (c.quizDays || 0) >= 7, prog: c => [c.quizDays || 0, 7], bonus: { kin: 1 }, cosmetic: ['tit_qz7'] },
+  { id: 'qz30', cat: 'Accomplissement', name: 'Érudit du Système', desc: 'Finir le Quiz du Chasseur 30 jours.', test: c => (c.quizDays || 0) >= 30, prog: c => [c.quizDays || 0, 30], bonus: { xp: 1, kin: 2 }, cosmetic: ['tit_qz30'] },
+  { id: 'qzall', cat: 'Accomplissement', name: 'Mémoire de Daminu', desc: 'Réussir au moins une fois chaque question du quiz (quiz du jour ou révisions).', test: c => !!c.quizAll, prog: c => [c.quizEver || 0, c.quizTotal || 0], bonus: { xp: 2, kin: 2 }, cosmetic: ['tit_qzall'] },
   { id: 'dis_w12', cat: 'Discipline', name: 'Saison immaculée', desc: 'Réussir 12 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 12, prog: c => [c.perfectWeeks || 0, 12], bonus: { xp: 8, kin: 8, crit: 2 } }
 ];
 

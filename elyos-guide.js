@@ -305,7 +305,12 @@ const GUIDE = [
 "Conseil du Système : à la fin du bilan du mois, des conseils concrets (par exemple un repas type à améliorer). Un bouton les applique, un autre les annule.",
 "Profil du Chasseur (Donjon, sous les défis) : une belle image de ton héros (rang, classe, records, trophées) à partager.",
 "Export tableur (Réglages → Sauvegarde) : ton entraînement et ton journal quotidien dans des fichiers .csv qui s’ouvrent dans Excel.",
-"Pernos et Daminu dans le Conseil : pose-leur tes questions (voir la fiche « Parler aux personnages »)."
+"Pernos et Daminu dans le Conseil : pose-leur tes questions (voir la fiche « Parler aux personnages »).",
+"Quiz du Chasseur (Statut) : chaque jour, 3 questions tirées de ce guide. +50 kinahs par bonne réponse, +100 si tout est juste. Après chaque réponse, une explication et un lien vers la fiche du guide.",
+"Réviser un thème (carte du quiz ou haut du guide) : 10 questions sur un seul thème (Nutrition, Musculation, Règles et aides, Héros et combats, Histoire, Monde ouvert), autant de fois que tu veux. Un sans-faute 10/10 rapporte 200 kinahs, une fois par jour et par thème.",
+"Trophées du savoir : « Apprenti érudit » (7 jours de quiz), « Érudit du Système » (30 jours) et « Mémoire de Daminu » (chaque question réussie au moins une fois). Chacun donne son titre.",
+"Astuce du jour (en haut de Statut) : une phrase de ce guide, avec un lien vers sa fiche. « une autre » en affiche une nouvelle.",
+"Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": []
 },
@@ -1831,5 +1836,44 @@ const QUIZ = [
 "Jamais"
 ],
 "e": "Un boss à ta mesure, différent selon la semaine."
+},
+{
+"id": "w9",
+"cat": "monde",
+"g": "entrer",
+"q": "Comment voler dans le monde ouvert ?",
+"a": "Avec le bouton « Vol » (ou la touche B)",
+"w": [
+"C’est impossible",
+"Il faut une monture de rareté Éternel",
+"En sautant trois fois"
+],
+"e": "Tu peux voler depuis n’importe où dehors, aussi haut que tu veux."
+},
+{
+"id": "w10",
+"cat": "monde",
+"g": "explorer",
+"q": "Combien de coffres sont cachés dans le monde ouvert ?",
+"a": "60",
+"w": [
+"6",
+"600",
+"1"
+],
+"e": "10 coffres à chaque palier : 1, 5, 10, 20, 30 et 40 clés."
+},
+{
+"id": "w11",
+"cat": "monde",
+"g": "arene",
+"q": "Où se trouve l’arène des Chasseurs ?",
+"a": "À l’ouest de la ville",
+"w": [
+"Sous la cathédrale",
+"Au sommet des Monts du Silence",
+"Dans le Désert d’Ocre"
+],
+"e": "Menu → « Aller à l’arène » pour y aller directement."
 }
 ];
