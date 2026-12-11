@@ -887,20 +887,29 @@ function sessionSound() {
       o.connect(lp).connect(g).connect(out); o.start(t + d); o.stop(t + d + len + .05); });
   } catch (e) { /* audio indisponible */ }
 }
-function showSessionSummary(k, then) {
+
+function sessionDetail(k) {
+  const d = state.days[k] || {}, plan = planOf(k), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  const rows = (plan.ex || []).map(e => { const st = d.ex && d.ex[e.id], n = effCount(st); if (!n) return '';
+    const kg = parseFloat(String((d.w || {})[e.id] ?? '').replace(',', '.')), reps = st.r ? st.s.map((on, j) => on && st.r[j] > 0 ? st.r[j] : null).filter(Boolean) : [];
+    return `<div class="ses-ex"><span>${esc(e.name)}</span><b>${kg > 0 ? f1(kg) + ' kg' : 'PDC'}</b><i>${reps.length ? reps.join('/') + ' reps' : n + ' série' + (n > 1 ? 's' : '')}</i></div>`; }).join('');
+  return rows ? `<div class="ses-exs" style="animation-delay:.7s">${rows}</div>` : '';
+}
+function showSessionSummary(k, then, view) {
   if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
-  if (document.getElementById('elx')) { setTimeout(() => showSessionSummary(k, then), 300); return; }
+  if (document.getElementById('elx')) { setTimeout(() => showSessionSummary(k, then, view), 300); return; }
+  const old = document.getElementById('ses'); if (old) old.remove();
   const S = sessionStats(k);
   let prev = null;
   for (const kk of Object.keys(state.days).filter(x => x < k).sort().reverse()) { if (planOf(kk).sid === S.sid && dayVolume(kk) > 0) { prev = { k: kk, vol: dayVolume(kk) }; break; } }
-  const dur = S.t0 && S.tL && S.tL > S.t0 ? Math.round((Math.max(S.tL, Date.now()) - S.t0) / 60000) : null;
+  const dur = S.t0 && S.tL && S.tL > S.t0 ? Math.round(((view ? S.tL : Math.max(S.tL, Date.now())) - S.t0) / 60000) : null;
   const fd = x => fromKey(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   const dv = prev && S.vol ? Math.round((S.vol - prev.vol) / prev.vol * 100) : null;
   const cell = (lbl, val, sub, cls = '', i = 0) => `<div class="ses-c ${cls}" style="animation-delay:${(.45 + i * .12).toFixed(2)}s"><b>${val}</b><i>${lbl}</i>${sub ? `<u>${sub}</u>` : ''}</div>`;
   const el = document.createElement('div'); el.id = 'ses'; el.className = 'ses';
   el.innerHTML = `<div class="ses-bg"></div>
     <div class="ses-win">
-      <div class="ses-hd"><span class="bang">!</span>DONJON NETTOYÉ</div>
+      <div class="ses-hd"><span class="bang">!</span>${view ? 'SÉANCE DU ' + esc(fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()) : 'DONJON NETTOYÉ'}</div>
       <div class="ses-t">${esc(S.name)}</div>
       <div class="ses-sub">${S.ex}/${S.n} exercices · ${S.sets} séries${S.reps ? ` · ${S.reps} répétitions` : ''}</div>
       <div class="ses-grid">
@@ -908,11 +917,13 @@ function showSessionSummary(k, then) {
         ${cell('Volume', S.vol ? fmtT(S.vol) : '–', dv == null ? (S.vol ? 'première fois notée' : 'note tes charges') : `${dv >= 0 ? '▲' : '▼'} ${Math.abs(dv)} % vs le ${fd(prev.k)}`, dv == null ? '' : dv >= 0 ? 'up' : 'down', 1)}
       </div>
       ${S.prs.length ? `<div class="ses-pr" style="animation-delay:.8s"><div class="ses-prh">${icon('trophy', 'w-4 h-4')}${S.prs.length} record${S.prs.length > 1 ? 's' : ''} battu${S.prs.length > 1 ? 's' : ''}</div>${S.prs.map(p => `<div class="ses-pri"><span>${esc(p.name)}</span><b>${esc(p.txt)}</b><i>avant ${esc(p.was)}</i></div>`).join('')}</div>` : ''}
-      <p class="ses-msg" style="animation-delay:1s">${S.prs.length ? 'Le Système enregistre ta progression. Tes limites d’hier ne sont plus les tiennes.' : dv != null && dv > 0 ? 'Plus lourd que la dernière fois. C’est ainsi qu’on monte de rang.' : 'Séance accomplie. La régularité forge les Chasseurs.'}</p>
-      <button type="button" class="btn solid ses-go" data-ses="go" style="animation-delay:1.2s">Continuer</button>
+      ${view ? sessionDetail(k) : ''}
+      <p class="ses-msg" style="animation-delay:1s">${view ? '' : S.prs.length ? 'Le Système enregistre ta progression. Tes limites d’hier ne sont plus les tiennes.' : dv != null && dv > 0 ? 'Plus lourd que la dernière fois. C’est ainsi qu’on monte de rang.' : 'Séance accomplie. La régularité forge les Chasseurs.'}</p>
+      <button type="button" class="btn solid ses-go" data-ses="go" style="animation-delay:${view ? '.5s' : '1.2s'}">${view ? 'Fermer' : 'Continuer'}</button>
     </div>`;
   document.body.appendChild(el); refreshIcons();
-  sessionSound(); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {}
+  if (!view) { sessionSound(); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {} }
+  if (view) el.querySelector('.ses-bg').addEventListener('click', () => el.querySelector('[data-ses="go"]').click());
   const close = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); if (then) then(); }, 350); };
   el.querySelector('[data-ses="go"]').addEventListener('click', close);
 }
@@ -1466,6 +1477,7 @@ function viewTraining() {
       ${scheduled && prog.sessions[scheduled] && plan.sid !== scheduled ? `<p class="text-xs muted mt-2">Prévu par le programme : ${esc(prog.sessions[scheduled].name)}.</p>` : ''}
     </div>
     ${body}
+    ${viewSessionLog()}
     ${viewLoadTracker()}
     ${viewRules()}
   </section>`;
@@ -1484,6 +1496,28 @@ function sparkSVG(v, w = 92, h = 26) {
   if (v.length < 2) return '';
   const mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1, pts = v.map((x, i) => `${(i / (v.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 3 - (x - mn) / rg * (h - 6)).toFixed(1)}`).join(' ');
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#00f0ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${pts.split(' ').pop().split(',')[0]}" cy="${pts.split(' ').pop().split(',')[1]}" r="2.2" fill="#00f0ff"/></svg>`;
+}
+
+/* Journal des séances : chaque séance passée, avec son résumé */
+function viewSessionLog() {
+  const today = dk(), rows = [];
+  for (const k of Object.keys(state.days).sort().reverse()) {
+    const d = state.days[k]; if (!d || !d.ex) continue;
+    const S = sessionStats(k); if (!S.sets) continue;
+    rows.push({ k, S, done: dayResult(k).workoutDone });
+  }
+  const n = ui.sesN || 8, fd = k => { const t = fromKey(k).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const dur = S => S.t0 && S.tL && S.tL > S.t0 ? Math.round((S.tL - S.t0) / 60000) : null;
+  return `<details class="sys" data-det="seslog" ${ui.openSesLog ? 'open' : ''}>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('calendar-days', 'w-4 h-4')}Journal des séances</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${rows.length} séance${rows.length > 1 ? 's' : ''}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+    <div class="mt-3 flex flex-col gap-1.5">${rows.length ? rows.slice(0, n).map(({ k, S, done }) => { const m = dur(S);
+      return `<button type="button" class="slog ${done ? 'ok' : ''}" data-a="ses-open" data-k="${k}">
+        <span class="slog-d">${esc(fd(k))}${k === today ? ' · auj.' : ''}</span>
+        <span class="slog-n">${esc(S.name)}${done ? '' : ' <i>incomplète</i>'}</span>
+        <span class="slog-m">${S.sets} séries${S.vol ? ' · ' + fmtT(S.vol) : ''}${m != null && m < 300 ? ' · ' + m + ' min' : ''}${S.prs.length ? ` · <b>${icon('trophy', 'w-3 h-3 inline -mt-0.5')} ${S.prs.length}</b>` : ''}</span>
+      </button>`; }).join('') + (rows.length > n ? `<button type="button" class="btn sm ghost mt-1" data-a="ses-more">Voir plus (${rows.length - n})</button>` : '')
+      : '<p class="text-sm muted">Coche tes séries dans le Donjon : chaque séance apparaîtra ici avec son résumé.</p>'}</div>
+  </details>`;
 }
 function viewLoadTracker() {
   const { H, names, sess } = loadHistory(), ids = Object.keys(H).sort((a, b) => (sess[a] || '~').localeCompare(sess[b] || '~') || (names[a] || a).localeCompare(names[b] || b));
@@ -2692,6 +2726,8 @@ const handlers = {
   'timer-skip': () => stopTimer(),
   'timer-adj': el => timerAdjust(+el.dataset.d || 0),
   'timer-pause': () => timerPause(),
+  'ses-open': el => showSessionSummary(el.dataset.k, null, true),
+  'ses-more': () => { ui.sesN = (ui.sesN || 8) + 10; render(); },
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
@@ -2727,6 +2763,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'nutri') ui.openNutri = t.open;
   if (t.dataset.det === 'audio') ui.openAudio = t.open;
   if (t.dataset.det === 'remind') ui.openRemind = t.open;
+  if (t.dataset.det === 'seslog') ui.openSesLog = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
 
@@ -8591,7 +8628,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=147';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=148';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
