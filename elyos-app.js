@@ -1516,13 +1516,15 @@ function viewTraining() {
   </section>`;
 }
 /* ---------- Suivi des charges par exercice ---------- */
+/* 1RM estimé (formule d'Epley), arrondi au demi-kilo */
+function e1rm(kg, reps) { return reps <= 1 ? kg : Math.round(kg * (1 + Math.min(reps, 20) / 30) * 2) / 2; }
 function loadHistory() {
   const names = {}, sess = {}, prog = state.program;
   for (const id of prog.order) { const S = prog.sessions[id]; if (S) for (const e of S.ex) { names[e.id] = e.name; sess[e.id] = S.name; } }
   const H = {};
   for (const k of Object.keys(state.days).sort()) { const d = state.days[k]; if (!d || !d.w) continue;
     if (d.plan && d.plan.ex) for (const e of d.plan.ex) if (!names[e.id] && e.name) names[e.id] = e.name;
-    for (const id in d.w) { const kg = parseFloat(String(d.w[id]).replace(',', '.')); if (!(kg > 0)) continue; const st = d.ex && d.ex[id], reps = st && st.r && Array.isArray(st.s) ? st.s.map((on, j) => on && st.r[j] > 0 ? st.r[j] : null).filter(Boolean) : []; (H[id] = H[id] || []).push({ k, kg, sets: effCount(st), reps }); } }
+    for (const id in d.w) { const kg = parseFloat(String(d.w[id]).replace(',', '.')); if (!(kg > 0)) continue; const st = d.ex && d.ex[id], reps = st && st.r && Array.isArray(st.s) ? st.s.map((on, j) => on && st.r[j] > 0 ? st.r[j] : null).filter(Boolean) : []; (H[id] = H[id] || []).push({ k, kg, sets: effCount(st), reps, e1: reps.length ? Math.max(...reps.map(r => e1rm(kg, r))) : null }); } }
   return { H, names, sess };
 }
 function sparkSVG(v, w = 92, h = 26) {
@@ -1560,13 +1562,18 @@ function viewLoadTracker() {
     const head = sess[id] !== lastS ? `<div class="label mt-3 mb-1">${esc(sess[id] || 'Anciens exercices')}</div>` : ''; lastS = sess[id];
     return head + `<details class="card" style="padding:8px 10px"><summary class="flex items-center gap-2" style="list-style:none;cursor:pointer">
       <span class="flex-1 min-w-0"><span class="block text-sm f-display truncate">${esc(names[id] || id)}</span><span class="block text-[11px] muted f-mono">${f1(last.kg)} kg · record ${f1(best)} kg${L.length > 1 ? ` · <span style="color:${dk_ > 0 ? '#4ade80' : dk_ < 0 ? '#ff4d6d' : '#a9adb8'}">${dk_ > 0 ? '+' : ''}${f1(dk_)} kg (${dk_ > 0 ? '+' : ''}${Math.round(pc)} %)</span>` : ''}</span></span>
-      ${sparkSVG(L.slice(-12).map(x => x.kg))}</summary>
-      <table class="w-full text-[11px] f-mono mt-2"><thead><tr class="muted"><th class="text-left font-normal">Date</th><th class="text-right font-normal">Charge</th><th class="text-right font-normal">Séries</th><th class="text-right font-normal">Écart</th></tr></thead><tbody>
-      ${L.slice(-10).reverse().map((x, i, a) => { const prev = a[i + 1], dd = prev ? x.kg - prev.kg : 0; return `<tr><td>${fd(x.k)}</td><td class="text-right">${f1(x.kg)} kg${x.kg === best ? ' ★' : ''}</td><td class="text-right">${x.reps && x.reps.length ? x.reps.join('/') : x.sets || '—'}</td><td class="text-right" style="color:${dd > 0 ? '#4ade80' : dd < 0 ? '#ff4d6d' : '#7c8190'}">${prev ? (dd > 0 ? '+' : '') + f1(dd) : ''}</td></tr>`; }).join('')}
+      ${(() => { const E = L.filter(x => x.e1), bE = E.length ? Math.max(...E.map(x => x.e1)) : 0, lE = E.length ? E[E.length - 1] : null;
+        return (lE ? `<span class="rm-b" title="1RM estimé"><b>${f1(lE.e1)}</b><i>1RM${lE.e1 >= bE ? ' ★' : ''}</i></span>` : ''); })()}
+      ${sparkSVG(L.slice(-12).map(x => x.e1 || x.kg))}</summary>
+      ${(() => { const E = L.filter(x => x.e1).slice(-20); if (E.length < 2) return ''; const k0 = E[0].k, span = Math.max(1, (fromKey(E[E.length - 1].k) - fromKey(k0)) / 864e5);
+        const bE = Math.max(...E.map(x => x.e1)), g = E[E.length - 1].e1 - E[0].e1;
+        return `<div class="mt-2"><div class="flex justify-between text-[11px]"><span class="label">1RM estimé</span><span class="f-mono ${g > 0 ? 'text-[#4ade80]' : 'muted'}" style="color:${g > 0 ? '#4ade80' : g < 0 ? '#ff4d6d' : ''}">${g > 0 ? '+' : ''}${f1(g)} kg depuis le ${fd(E[0].k)}</span></div>${progChart(E.map(x => ({ x: fromKey(x.k).getDate() + '/' + (fromKey(x.k).getMonth() + 1), v: x.e1, hi: x.e1 === bE, pos: (fromKey(x.k) - fromKey(k0)) / 864e5 / span, t: `${fd(x.k)} : ${f1(x.e1)} kg (${f1(x.kg)} kg × ${Math.max(...x.reps)})` })), { kind: 'line', span: 4, fmt: v => f1(v), empty: '', aria: '1RM estimé' })}</div>`; })()}
+      <table class="w-full text-[11px] f-mono mt-2"><thead><tr class="muted"><th class="text-left font-normal">Date</th><th class="text-right font-normal">Charge</th><th class="text-right font-normal">Séries</th><th class="text-right font-normal">1RM</th><th class="text-right font-normal">Écart</th></tr></thead><tbody>
+      ${L.slice(-10).reverse().map((x, i, a) => { const prev = a[i + 1], dd = prev ? x.kg - prev.kg : 0; return `<tr><td>${fd(x.k)}</td><td class="text-right">${f1(x.kg)} kg${x.kg === best ? ' ★' : ''}</td><td class="text-right">${x.reps && x.reps.length ? x.reps.join('/') : x.sets || '—'}</td><td class="text-right">${x.e1 ? f1(x.e1) : '—'}</td><td class="text-right" style="color:${dd > 0 ? '#4ade80' : dd < 0 ? '#ff4d6d' : '#7c8190'}">${prev ? (dd > 0 ? '+' : '') + f1(dd) : ''}</td></tr>`; }).join('')}
       </tbody></table>${L.length > 10 ? `<div class="text-[10px] muted mt-1">${L.length} séances enregistrées, les 10 dernières affichées.</div>` : ''}</details>`; }).join('');
   return `<details class="sys" data-det="loads">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('trending-up', 'w-4 h-4')}Suivi des charges</span><span class="chev muted">${icon('chevron-down')}</span></summary>
-    <div class="mt-3">${ids.length ? `<p class="text-[11px] muted mb-1">Charge notée à chaque séance, par exercice. ★ : record. Touchez un exercice pour son historique.</p>${rows}` : '<p class="text-sm muted">Aucune charge enregistrée pour l’instant : notez le poids utilisé dans la case « Charge (kg) » de chaque exercice.</p>'}</div>
+    <div class="mt-3">${ids.length ? `<p class="text-[11px] muted mb-1">Charge notée à chaque séance, par exercice. ★ : record. 1RM : charge maximale estimée sur une répétition (formule d’Epley, d’après ta meilleure série notée). Touchez un exercice pour son historique.</p>${rows}` : '<p class="text-sm muted">Aucune charge enregistrée pour l’instant : notez le poids utilisé dans la case « Charge (kg) » de chaque exercice.</p>'}</div>
   </details>`;
 }
 function viewExercise(e, i, d, today) {
@@ -8704,7 +8711,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=150';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=151';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
