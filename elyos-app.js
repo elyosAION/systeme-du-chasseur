@@ -1551,6 +1551,7 @@ function viewTraining() {
         </div>
         <div class="bar mt-3"><i style="width:${pct}%"></i></div>
       </div>
+      ${viewRestToday(today, plan, S)}
       ${S.ex.length ? plan.ex.map((e, i) => viewExercise(e, i, d, today)).join('') : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
       ${r.workoutDone
         ? `<div class="sys pop"><div class="sys-title mb-2"><span class="bang">!</span>Donjon nettoyé</div><p class="f-display">Séance complète. +${xpK(fullXP())} XP et ${STATS[S.stat] ? STATS[S.stat].name : 'Force'} +${STAT_PART + STAT_BONUS}. Le Système prend acte.</p></div>`
@@ -1565,6 +1566,7 @@ function viewTraining() {
         <span class="flex items-center gap-2 min-w-0"><span class="text-xs muted truncate">${esc(prog.name)}</span><button type="button" class="chip sm shrink-0 inline-flex items-center gap-1" data-a="gen-open">${icon('target', 'w-3 h-3')}Sur mesure</button></span>
       </div>
       ${viewWeekStrip()}
+      ${viewRestWeek()}
       <div class="label mt-4 mb-2">Séance d’aujourd’hui</div>
       <div class="flex flex-wrap gap-2">${chips || '<span class="text-sm muted">Aucune séance dans le programme.</span>'}</div>
       ${scheduled && prog.sessions[scheduled] && plan.sid !== scheduled ? `<p class="text-xs muted mt-2">Prévu par le programme : ${esc(prog.sessions[scheduled].name)}.</p>` : ''}
@@ -2433,6 +2435,7 @@ function viewProgramEditor() {
             <select id="wk-${dow}" data-week="${dow}" class="input sm" style="padding:6px 2px;font-size:12px;background-image:none;text-align:center">${opts(P.week[dow])}</select></div>`).join('')}
         </div>
         <p class="text-[11px] muted mt-1">Un jour avec séance l’exige dans la quête. Un jour de repos ne demande que les macros.</p>
+        ${viewRestWeek()}
       </div>
       <div class="flex flex-col gap-3">
         ${P.order.filter(id => P.sessions[id]).map(sid => viewSessionEditor(sid, P.sessions[sid])).join('')}
@@ -3026,10 +3029,17 @@ const handlers = {
   'fit-carbs': () => { const N = state.nutrition; act(() => { N.c.g = Math.max(0, r0((N.kcal - 4 * N.p.g - 9 * N.f.g) / 4)); }); },
 
   /* Programme */
+  'rest-fix': () => {
+    const P = state.program, r = restFixWeek(P), before = restConflicts(P).length;
+    act(() => { const old = WEEK_ORDER.map(d => P.week[d] ? P.sessions[P.week[d]].name : 'repos').join(', '); P.week = r.week; plog({ kind: 'week', txt: 'Semaine réorganisée (règle des 48 h)', from: old, to: WEEK_ORDER.map(d => P.week[d] ? P.sessions[P.week[d]].name : 'repos').join(', ') }); });
+    const after = restConflicts(state.program);
+    toast(after.length ? `${icon('info', 'w-4 h-4')}<span>Semaine améliorée (${before} → ${after.length} chevauchement${after.length > 1 ? 's' : ''}). Le reste vient des exercices : remplace ceux en cause (bouton ⇄).</span>` : `${icon('check', 'w-4 h-4 text-neon')}<span>Semaine réorganisée${r.moved ? ' (jours modifiés)' : ''} : 48 h de repos pour chaque muscle.</span>`);
+  },
   'gen-open': () => { genDefaults(); showOverlay(genOverlay()); },
   'gen-set': el => { const g = genDefaults(), k = el.dataset.k; g[k] = k === 'goal' ? el.dataset.v : +el.dataset.v; ovRedraw(genOverlay()); },
   'gen-apply': () => {
     const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
+    for (const S of Object.values(P.sessions)) delete S.sh;
     act(() => { state.program = P; const d = state.days[dk()]; if (d) delete d.sid; plog({ kind: 'tpl', txt: `Programme sur mesure : ${G.label}, ${g.days} jours, ${g.lvl === 2 ? 'confirmé' : 'débutant'}` }); });
     closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
@@ -5594,10 +5604,10 @@ const EXDB = [
   XD('pushup', 'Pompes', 'hpress', 'pec8 deltA6 tri6 pecS4 abs4', { j: 'poignets', s: [3], r: [8, 20], rest: 60, rx: /pompe|push ?up/, note: 'Partout, sans matériel. Sur les genoux si c’est trop dur.' }),
   XD('dips_ch', 'Dips, buste penché', 'hpress', 'pec8 tri7 deltA7 pecS3', { lv: 2, j: 'epaules', s: [3], r: [6, 12], rest: 120, rx: /dips.*(penche|pector)|^dips$/, note: 'Pencher le buste en avant pour viser les pectoraux.' }),
   XD('rev_deck', 'Oiseau à la machine (reverse pec deck)', 'reardelt', 'deltP10 upb6 deltL3', { s: [3], r: [12, 15], rest: 60, rx: /reverse|pec ?deck inverse|oiseau.*machine|butterfly inverse/, note: 'Face à la machine, écarter les bras vers l’arrière.' }),
-  XD('fly_low', 'Écarté poulie basse vers le haut', 'fly', 'pecS9 pec5 deltA5', { s: [3], r: [12, 15], rest: 60, rx: /poulie basse vers le haut|low to high|ecarte.*bas vers le haut/, note: 'Mains qui montent jusqu’au menton : haut des pectoraux.' }),
-  XD('fly_c', 'Écarté à la poulie (vis-à-vis)', 'fly', 'pec9 pecS6 deltA4', { s: [3], r: [12, 15], rest: 60, rx: /ecarte.*(poulie|cable)|vis a vis|crossover|cable fly/, note: 'Bras légèrement fléchis, serrer les mains devant soi.' }),
+  XD('fly_low', 'Écarté poulie basse vers le haut', 'fly', 'pecS9 pec5 deltA5', { s: [3], r: [12, 15], rest: 60, rx: /poulie basse vers le haut|low to high|^ecartes?.*bas vers le haut/, note: 'Mains qui montent jusqu’au menton : haut des pectoraux.' }),
+  XD('fly_c', 'Écarté à la poulie (vis-à-vis)', 'fly', 'pec9 pecS6 deltA4', { s: [3], r: [12, 15], rest: 60, rx: /^ecartes?.*(poulie|cable)|vis a vis|crossover|cable fly/, note: 'Bras légèrement fléchis, serrer les mains devant soi.' }),
   XD('pec_deck', 'Pec deck (butterfly)', 'fly', 'pec9 pecS5 deltA3', { s: [3], r: [12, 15], rest: 60, rx: /pec ?deck|butterfly/, note: 'Très simple et sûr pour les épaules.' }),
-  XD('fly_db', 'Écarté couché aux haltères', 'fly', 'pec8 pecS5 deltA4', { j: 'epaules', s: [3], r: [10, 15], rest: 75, rx: /ecarte/, note: 'Descendre en arc de cercle sans dépasser la ligne des épaules.' }),
+  XD('fly_db', 'Écarté couché aux haltères', 'fly', 'pec8 pecS5 deltA4', { j: 'epaules', s: [3], r: [10, 15], rest: 75, rx: /^ecartes?( |$)/, note: 'Descendre en arc de cercle sans dépasser la ligne des épaules.' }),
   /* --- Épaules --- */
   XD('shoulder_m', 'Développé épaules à la machine', 'vpress', 'deltA9 deltL5 tri6', { s: [3, 4], r: [10, 12], rest: 120, rx: /(developpe|presse).*epaules?.*machine|machine.*epaules?|shoulder press/, note: 'Trajectoire guidée, dos calé.' }),
   XD('ohp_db', 'Développé aux haltères assis', 'vpress', 'deltA9 deltL6 tri6 pecS3', { s: [3, 4], r: [8, 12], rest: 120, rx: /developpe.*halter.*assis|developpe.*assis.*halter|militaire.*halter|developpe epaules? halter|developpe aux halteres assis/, note: 'Plus confortable pour les épaules que la barre.' }),
@@ -5665,11 +5675,18 @@ function exTop(R, n = 3, min = 6) { return Object.entries(R).filter(([, v]) => v
 function exMuscleTxt(x) { const t = exTop(x.R, 3, 7); return (t.length ? t : exTop(x.R, 2, 1)).map(k => MUSC_SHORT[k]).filter((v, i, a) => a.indexOf(v) === i).join(' · '); }
 function exBanned() { return new Set(state.exBan || []); }
 /* alternatives : même famille de mouvement d'abord, puis profils musculaires proches (similarité cosinus) */
-function exAlternatives(name, muscle, pain) {
+function sessNeighborMuscles(sid) {
+  const P = state.program, who = {};
+  for (let p = 0; p < 7; p++) { if (P.week[WEEK_ORDER[p]] !== sid) continue;
+    for (const q of [(p + 6) % 7, (p + 1) % 7]) { const o = P.week[WEEK_ORDER[q]]; if (!o || !P.sessions[o]) continue;
+      for (const k of sessMuscles(P.sessions[o])) who[k] = who[k] || DAY_NAMES[WEEK_ORDER[q]].toLowerCase(); } }
+  return who;
+}
+function exAlternatives(name, muscle, pain, nb) {
   const me = exInfo(name), R = me ? me.R : exGuessR(muscle); if (!R) return [];
   const ban = exBanned();
   return EXDB.filter(x => (!me || x.id !== me.id) && !ban.has(x.id))
-    .map(x => { const c = exCos(R, x.R), same = me && x.slot === me.slot; return { x, c, same, sc: c + (same ? 0.12 : 0) - (pain && x.j.includes(pain) ? 1 : 0) }; })
+    .map(x => { const c = exCos(R, x.R), same = me && x.slot === me.slot, rest = nb ? exTop(x.R, 20, REST_MIN).filter(k => nb[k]) : []; return { x, c, same, rest, sc: c + (same ? 0.12 : 0) - (pain && x.j.includes(pain) ? 1 : 0) - (rest.length ? 0.35 : 0) }; })
     .filter(o => o.c >= 0.6 || o.same).filter(o => !pain || !o.x.j.includes(pain))
     .sort((a, b) => b.sc - a.sc).slice(0, 6);
 }
@@ -5678,7 +5695,7 @@ function exAlternatives(name, muscle, pain) {
    Générateur de programme : objectif + jours par semaine
    ========================================================================== */
 const GEN_GOALS = {
-  galbe: { label: 'Galbe · fessiers et cuisses', short: 'Galbe', who: 'Souvent choisi par les femmes', desc: 'Grand, moyen et petit fessier en priorité, cuisses ensuite. Le haut du corps est travaillé aussi pour garder une silhouette harmonieuse.', reps: { main: [4, 4, 8, 12, 150], comp: [3, 4, 10, 12, 120], iso: [3, 3, 12, 15, 75] } },
+  galbe: { label: 'Galbe · fessiers et cuisses', short: 'Galbe', who: 'Souvent choisi par les femmes', desc: 'Grand, moyen et petit fessier en priorité, cuisses ensuite. Le haut du corps est travaillé aussi pour garder une silhouette harmonieuse. Trois séances fessiers par semaine au maximum : au-delà, les 48 h de repos ne peuvent plus être respectées.', reps: { main: [4, 4, 8, 12, 150], comp: [3, 4, 10, 12, 120], iso: [3, 3, 12, 15, 75] } },
   ppl: { label: 'Masse · Push / Pull / Legs', short: 'PPL', who: 'Souvent choisi par les hommes', desc: 'Poussée (pecs, épaules, triceps), tirage (dos, biceps) et jambes dans des séances séparées. Le grand classique pour prendre du muscle partout.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 3, 10, 15, 75] } },
   vshape: { label: 'Silhouette en V', short: 'En V', who: 'Épaules larges, taille fine', desc: 'Priorité au dos (largeur) et aux deltoïdes latéraux, pectoraux et bras ensuite, jambes entretenues.', reps: { main: [4, 4, 6, 10, 150], comp: [3, 4, 8, 12, 120], iso: [3, 4, 12, 15, 60] } },
   force: { label: 'Force', short: 'Force', who: 'Charges lourdes', desc: 'Gros mouvements polyarticulaires en séries courtes et lourdes, avec de longues pauses. Les isolations restent en complément.', reps: { main: [4, 5, 4, 6, 180], comp: [3, 4, 6, 10, 150], iso: [3, 3, 10, 12, 90] } },
@@ -5705,11 +5722,11 @@ const GEN_SESS = {
   fullC: { sh: 'Corps entier C', name: 'Corps entier C', muscles: 'Corps entier', stat: 'str', slots: ['!thrust', 'hpress', 'vpull', 'squat', 'curl', 'triext'] }
 };
 const GEN_SPLIT = {
-  galbe: { 2: ['glU1', 'glU2'], 3: ['glA', 'upG', 'glB'], 4: ['glA', 'upF', 'glC', 'upG'], 5: ['glA', 'upF', 'glB', 'upG', 'glC'], 6: ['glA', 'upF', 'glB', 'upG', 'glC', 'glA'] },
+  galbe: { 2: ['glU1', 'glU2'], 3: ['glA', 'upG', 'glB'], 4: ['glA', 'upF', 'glC', 'upG'], 5: ['glA', 'upF', 'glB', 'upV', 'glC'], 6: ['glA', 'upF', 'glB', 'upV', 'glC', 'upF'] },
   ppl: { 2: ['fullA', 'fullB'], 3: ['push', 'pull', 'legs'], 4: ['push', 'pull', 'legs', 'upper'], 5: ['push', 'pull', 'legs', 'push', 'pull'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
   vshape: { 2: ['upV', 'fullA'], 3: ['upV', 'lower', 'upper'], 4: ['upV', 'lower', 'upper', 'arms'], 5: ['push', 'pull', 'legs', 'upV', 'arms'], 6: ['push', 'pull', 'legs', 'upV', 'arms', 'lower'] },
   force: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
-  forme: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'fullC', 'upper', 'lower'], 6: ['upper', 'lower', 'fullA', 'upper', 'lower', 'fullB'] }
+  forme: { 2: ['fullA', 'fullB'], 3: ['fullA', 'fullB', 'fullC'], 4: ['upper', 'lower', 'upper', 'lower'], 5: ['upper', 'lower', 'fullC', 'upper', 'lower'], 6: ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'] },
 };
 const GLUTE_SLOTS = new Set(['squat', 'lunge', 'hinge', 'thrust', 'glkick', 'abd']);
 const GEN_PREF = {
@@ -5728,6 +5745,88 @@ function genDefaults() {
   if (!g.lvl) g.lvl = 1;
   return g;
 }
+/* ---------- Règle des 48 h de repos par muscle ----------
+   un muscle noté 6 ou plus dans un exercice est considéré comme vraiment travaillé ce jour-là */
+const REST_MIN = 6;
+function exMuscles(e) { const x = exInfo(e.name), R = x ? x.R : exGuessR(e.muscle || '') || {}; return Object.keys(R).filter(k => R[k] >= REST_MIN); }
+function sessMuscles(S) { const m = new Set(); if (S) for (const e of S.ex || []) for (const k of exMuscles(e)) m.add(k); return m; }
+function restConflicts(P) {
+  const out = [], M = {}, ms = sid => M[sid] || (M[sid] = sessMuscles(P.sessions[sid]));
+  for (let p = 0; p < 7; p++) {
+    const d1 = WEEK_ORDER[p], d2 = WEEK_ORDER[(p + 1) % 7], a = P.week[d1], b = P.week[d2];
+    if (!a || !b || !P.sessions[a] || !P.sessions[b]) continue;
+    const mb = ms(b), m = [...ms(a)].filter(k => mb.has(k));
+    if (m.length) out.push({ d1, d2, a, b, m });
+  }
+  return out;
+}
+function restTxt(C, max = 3) {
+  return 'Règle des 48 h non respectée : ' + C.slice(0, max).map(c => `${DAY_NAMES[c.d1].toLowerCase()} → ${DAY_NAMES[c.d2].toLowerCase()} (${c.m.map(k => MUSC[k]).join(', ')})`).join(' ; ') + (C.length > max ? ` ; +${C.length - max}` : '') + '.';
+}
+/* meilleure répartition : sets = muscles de chaque séance, pref = positions préférées (0 = lundi) ; keep = garder ces jours */
+function restArrange(sets, pref, keep) {
+  const n = sets.length, ov = sets.map(a => sets.map(b => { let c = 0; for (const k of a) if (b.has(k)) c++; return c; }));
+  const combos = []; if (keep) combos.push(pref.slice()); else (function rec(st, acc) { if (acc.length === n) { combos.push(acc.slice()); return; } for (let p = st; p < 7; p++) { acc.push(p); rec(p + 1, acc); acc.pop(); } })(0, []);
+  const perms = [], used = Array(n).fill(false), cur = []; (function rp() { if (cur.length === n) { perms.push(cur.slice()); return; } for (let i = 0; i < n; i++) if (!used[i]) { used[i] = true; cur.push(i); rp(); cur.pop(); used[i] = false; } })();
+  let best = null; const at = Array(7);
+  for (const D of combos) {
+    const dc = D.reduce((a, p) => a + (p === 6 ? 3 : p === 5 ? 1.5 : 0) + (pref.includes(p) ? 0 : 0.5), 0);
+    for (const pm of perms) {
+      at.fill(-1); D.forEach((p, i) => at[p] = pm[i]);
+      let o = 0; for (let p = 0; p < 7; p++) { const a = at[p], b = at[(p + 1) % 7]; if (a >= 0 && b >= 0) o += ov[a][b]; }
+      const cost = o * 1000 + dc + pm.reduce((a, v, i) => a + (v !== i ? 0.3 : 0), 0);
+      if (!best || cost < best.cost) best = { D, pm, cost, ov: o };
+    }
+  }
+  return best || { D: [], pm: [], cost: 0, ov: 0 };
+}
+/* conflit restant : remplacer l'exercice secondaire en cause par une variante qui épargne ce muscle, sinon le retirer */
+function genRepair(P, pool) {
+  for (let it = 0; it < 20; it++) {
+    const C = restConflicts(P); if (!C.length) return;
+    const c = C[0]; let fixed = false;
+    for (const sid of [c.b, c.a]) {
+      const S = P.sessions[sid];
+      for (let i = S.ex.length - 1; i >= 0 && !fixed; i--) {
+        const e = S.ex[i]; if (e.id === S._main || !exMuscles(e).some(k => c.m.includes(k))) continue;
+        const x0 = exInfo(e.name), alt = x0 && pool(x0.slot).find(x => !S.ex.some(y => exInfo(y.name) === x) && !exTop(x.R, 20, REST_MIN).some(k => c.m.includes(k)));
+        if (alt) { S.ex[i] = Object.assign({}, e, { id: gid('e'), name: alt.name, muscle: exMuscleTxt(alt), note: alt.note }); fixed = true; }
+        else if (S.ex.length > 4) { S.ex.splice(i, 1); fixed = true; }
+      }
+      if (fixed) break;
+    }
+    if (!fixed) return;
+  }
+}
+/* réorganiser la semaine d'un programme existant (mêmes jours d'abord, sinon d'autres jours) */
+function restFixWeek(P) {
+  const pos = [], items = []; for (let p = 0; p < 7; p++) { const sid = P.week[WEEK_ORDER[p]]; if (sid && P.sessions[sid]) { pos.push(p); items.push(sid); } }
+  const sets = items.map(sid => sessMuscles(P.sessions[sid]));
+  let best = restArrange(sets, pos, true), moved = false;
+  if (best.ov) { const b2 = restArrange(sets, pos, false); if (b2.ov < best.ov) { best = b2; moved = true; } }
+  const week = [null, null, null, null, null, null, null]; best.D.forEach((p, i) => week[WEEK_ORDER[p]] = items[best.pm[i]]);
+  return { week, ov: best.ov, moved };
+}
+/* séance du jour : muscles réellement travaillés hier (séries cochées) */
+function restYesterday(today) {
+  const y = addDays(today, -1), d = state.days[y]; if (!d || !d.ex) return null;
+  const pl = planOf(y), live = (state.program.sessions[pl.sid] || { ex: [] }).ex, m = new Set();
+  for (const e of pl.ex || []) if (effCount(d.ex[e.id]) > 0) exMuscles(live.find(x => x.id === e.id) || e).forEach(k => m.add(k));
+  return m.size ? { m, name: pl.name } : null;
+}
+function viewRestToday(today, plan, S) {
+  const Y = restYesterday(today); if (!Y || !S) return '';
+  const hit = S.ex.filter(e => exMuscles(e).some(k => Y.m.has(k))); if (!hit.length) return '';
+  const mus = [...new Set(hit.flatMap(e => exMuscles(e).filter(k => Y.m.has(k))))];
+  const prog = state.program, ok = prog.order.filter(id => id !== plan.sid && prog.sessions[id] && ![...sessMuscles(prog.sessions[id])].some(k => Y.m.has(k)));
+  return `<div class="rest-w big">${icon('battery-charging', 'w-4 h-4')}<div class="min-w-0"><b>Repos de 48 h</b> : ${esc(mus.map(k => MUSC[k]).join(', '))} ${mus.length > 1 ? 'ont été travaillés' : 'a été travaillé'} hier (${esc(Y.name || 'séance')}) et ne ${mus.length > 1 ? 'sont' : 'est'} pas encore récupéré${mus.length > 1 ? 's' : ''}.
+    ${ok.length ? `<div class="mt-1.5">Séance compatible aujourd’hui : ${ok.map(id => `<button type="button" class="chip sm" data-a="session" data-s="${id}">${esc(prog.sessions[id].name)}</button>`).join(' ')}</div>` : ''}
+    <div class="mt-1 muted">Sinon, allège ou garde pour demain : ${esc(hit.map(e => e.name).join(', '))}.</div></div></div>`;
+}
+function viewRestWeek() {
+  const C = restConflicts(state.program); if (!C.length) return '';
+  return `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0"><span>${esc(restTxt(C))}</span><button type="button" class="btn sm mt-2" data-a="rest-fix">${icon('calendar-days', 'w-3.5 h-3.5')}Réorganiser la semaine</button></div></div>`;
+}
 function genProgram(goal, days, lvl) {
   const G = GEN_GOALS[goal], split = GEN_SPLIT[goal][days], ban = exBanned(), { names, H } = loadHistory();
   /* exercices déjà pratiqués : on garde le même identifiant pour que l'historique des charges continue */
@@ -5742,10 +5841,10 @@ function genProgram(goal, days, lvl) {
     /* exercices déjà pratiqués en tête : ton suivi des charges continue */
     return L.filter(x => known[x.id]).concat(L.filter(x => !known[x.id]));
   })());
-  const seen = {}, count = {}; split.forEach(t => count[t] = (count[t] || 0) + 1);
+  const count = {}; split.forEach(t => count[t] = (count[t] || 0) + 1);
   const sessions = {}, order = [];
   split.forEach((t, si) => {
-    const T = GEN_SESS[t], sid = 'g' + (si + 1), inS = new Set(); seen[t] = (seen[t] || 0) + 1;
+    const T = GEN_SESS[t], sid = 'g' + (si + 1), inS = new Set();
     const ex = [];
     for (const raw of T.slots) {
       const main = raw[0] === '!', slot = main ? raw.slice(1) : raw, L = pool(slot); if (!L.length) continue;
@@ -5759,11 +5858,18 @@ function genProgram(goal, days, lvl) {
       if (id) usedIds.add(id); else id = gid('e');
       ex.push(E(id, x.name, exMuscleTxt(x), high ? Math.min(P[4], 75) : P[4], x.note, { warm: role === 'main' ? 3 : role === 'comp' ? 2 : 1, setsMin: P[0], setsMax: P[1], repMin: rep[0], repMax: rep[1] }));
     }
-    sessions[sid] = { name: T.name + (count[t] > 1 ? ' ' + 'ABC'[seen[t] - 1] : ''), muscles: T.muscles, stat: T.stat, ex };
+    sessions[sid] = { name: T.name, sh: T.sh, muscles: T.muscles, stat: T.stat, ex, _t: t, _main: ex.length && T.slots[0][0] === '!' ? ex[0].id : null };
     order.push(sid);
   });
-  const week = [null, null, null, null, null, null, null]; GEN_DAYS[days].forEach((dow, i) => week[dow] = order[i]);
-  return { name: `${G.short} · ${days} jours`, order, sessions, week };
+  /* règle des 48 h : on cherche l'ordre des séances et les jours où aucun muscle n'est retravaillé le lendemain */
+  const best = restArrange(order.map(sid => sessMuscles(sessions[sid])), GEN_DAYS[days].map(d => WEEK_ORDER.indexOf(d)));
+  const week = [null, null, null, null, null, null, null]; best.D.forEach((pos, i) => week[WEEK_ORDER[pos]] = order[best.pm[i]]);
+  const P = { name: `${G.short} · ${days} jours`, order, sessions, week };
+  if (best.ov) genRepair(P, pool);
+  /* noms A, B, C dans l'ordre de la semaine */
+  P.order = WEEK_ORDER.map(d => week[d]).filter(Boolean);
+  const k = {}; for (const sid of P.order) { const S = sessions[sid], t = S._t; k[t] = (k[t] || 0) + 1; if (count[t] > 1) { S.name += ' ' + 'ABC'[k[t] - 1]; if (!/ [ABC]$/.test(S.sh)) S.sh += ' ' + 'ABC'[k[t] - 1]; } delete S._t; delete S._main; }
+  return P;
 }
 function genOverlay() {
   const g = genDefaults(), G = GEN_GOALS[g.goal], P = genProgram(g.goal, g.days, g.lvl);
@@ -5778,7 +5884,8 @@ function genOverlay() {
     <div class="label mt-3 mb-1.5">3 · Niveau</div>
     <div class="flex gap-1.5"><button type="button" class="chip ${g.lvl === 1 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="1">Débutant</button><button type="button" class="chip ${g.lvl === 2 ? 'on' : ''}" data-a="gen-set" data-k="lvl" data-v="2">Confirmé</button></div>
     <div class="label mt-4 mb-1.5">Proposition du Système</div>
-    <div class="gen-wk">${WEEK_ORDER.map(d => { const sid = P.week[d]; if (!sid) return `<span><i>${dn[d]}</i>Repos</span>`; const nm = P.sessions[sid].name, T = GEN_SESS[GEN_SPLIT[g.goal][g.days][P.order.indexOf(sid)]], suf = / [ABC]$/.test(nm) && !/ [ABC]$/.test(T.sh) ? nm.slice(-2) : ''; return `<span class="on"><i>${dn[d]}</i>${esc(T.sh + suf)}</span>`; }).join('')}</div>
+    <div class="gen-wk">${WEEK_ORDER.map(d => { const sid = P.week[d]; if (!sid) return `<span><i>${dn[d]}</i>Repos</span>`; return `<span class="on"><i>${dn[d]}</i>${esc(P.sessions[sid].sh || P.sessions[sid].name)}</span>`; }).join('')}</div>
+    ${(() => { const C = restConflicts(P); return C.length ? `<p class="rest-w mt-2">${icon('info', 'w-3.5 h-3.5')}<span>${restTxt(C)}</span></p>` : `<p class="rest-ok mt-2">${icon('check', 'w-3.5 h-3.5')}<span>48 h de repos respectées pour chaque muscle entre deux séances.</span></p>`; })()}
     <div class="flex flex-col gap-2 mt-2">${P.order.map(sid => { const S = P.sessions[sid]; return `<div class="gen-s"><div class="f-display font-semibold text-sm">${esc(S.name)} <span class="muted text-[11px] font-normal">· ${esc(S.muscles)}</span></div>
       ${S.ex.map(e => `<div class="gen-e"><span class="min-w-0 flex-1">${esc(e.name)}<i>${esc(e.muscle)}</i></span><span class="f-mono text-[11px] muted shrink-0">${e.setsMin === e.setsMax ? e.setsMin : e.setsMin + '–' + e.setsMax}×${e.repMin}–${e.repMax}</span><button type="button" class="ibtn sm" data-a="ex-info" data-n="${esc(e.name)}" data-back="gen" aria-label="Efficacité par muscle">${icon('info', 'w-3.5 h-3.5')}</button></div>`).join('')}</div>`; }).join('')}</div>
     <p class="text-[11px] muted mt-2">Les exercices que tu pratiques déjà sont gardés en priorité pour que ton suivi des charges continue. Chaque exercice pourra ensuite être remplacé par une alternative (bouton ${icon('repeat', 'w-3 h-3 inline -mt-0.5')} sur la séance).</p>
@@ -5815,7 +5922,7 @@ function exInfoOverlay(name, muscle, ctx) {
 }
 function exSwapOverlay(sid, eid) {
   const e = findEx(sid, eid); if (!e) return '';
-  const pain = ui.swapPain || '', me = exInfo(e.name), alts = exAlternatives(e.name, e.muscle, pain), banned = me && exBanned().has(me.id);
+  const pain = ui.swapPain || '', me = exInfo(e.name), nb = sessNeighborMuscles(sid), alts = exAlternatives(e.name, e.muscle, pain, nb), banned = me && exBanned().has(me.id);
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
     <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('repeat', 'w-4 h-4')}Remplacer</div><div class="f-display font-semibold mt-1">${esc(e.name)}</div>
       <div class="text-[11px] muted">${me ? exTop(me.R, 4, 5).map(k => `${esc(MUSC[k])} ${me.R[k]}`).join(' · ') : esc(e.muscle)}</div></div>
@@ -5826,7 +5933,7 @@ function exSwapOverlay(sid, eid) {
     <div class="flex flex-col gap-2 mt-3">${alts.length ? alts.map(o => `<div class="swp">
       <div class="min-w-0 flex-1"><div class="text-sm font-semibold">${esc(o.x.name)}${o.x.lv === 2 ? ' <span class="exi-tag warn">Technique</span>' : ''}</div>
         <div class="text-[11px] muted">${exTop(o.x.R, 3, 5).map(k => `${esc(MUSC_SHORT[k])} ${o.x.R[k]}`).join(' · ')}</div>
-        <div class="swp-sim"><i style="width:${Math.round(o.c * 100)}%"></i></div><div class="text-[10px] muted f-mono">${Math.round(o.c * 100)} % similaire${o.same ? ' · même mouvement' : ''}</div></div>
+        <div class="swp-sim"><i style="width:${Math.round(o.c * 100)}%"></i></div><div class="text-[10px] muted f-mono">${Math.round(o.c * 100)} % similaire${o.same ? ' · même mouvement' : ''}</div>${o.rest.length ? `<div class="text-[10.5px] mt-0.5" style="color:#ffb86b">Casse les 48 h : ${esc(o.rest.map(k => `${MUSC[k]} (${nb[k]})`).join(', '))}</div>` : ''}</div>
       <div class="flex flex-col gap-1 shrink-0"><button type="button" class="btn sm" data-a="swap-do" data-sid="${sid}" data-eid="${eid}" data-x="${o.x.id}">Choisir</button><button type="button" class="btn sm ghost" data-a="ex-info" data-n="${esc(o.x.name)}" data-back="1" data-sid="${sid}" data-eid="${eid}">${icon('info', 'w-3.5 h-3.5')}Notes</button></div></div>`).join('')
       : '<p class="text-sm muted">Aucune alternative trouvée avec ce filtre.</p>'}</div>
     ${me ? `<button type="button" class="swp-ban ${banned ? 'on' : ''}" data-a="swap-ban" data-x="${me.id}" data-sid="${sid}" data-eid="${eid}">${icon(banned ? 'check' : 'x', 'w-3.5 h-3.5')}<span>${banned ? `« ${esc(me.name)} » ne sera plus proposé dans les programmes générés` : `Ne plus me proposer « ${esc(me.name)} » dans les programmes générés`}</span></button>` : ''}
@@ -9405,7 +9512,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=162';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=163';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
