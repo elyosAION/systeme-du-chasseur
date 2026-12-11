@@ -1750,7 +1750,78 @@ function viewBackup() {
 }
 
 /* ---------- Superpositions ---------- */
-function showLevelUp(level, gained, newRank) {
+/* Scène plein écran de changement de rang (façon « éveil »), puis la carte de niveau */
+function rkuSound(kind) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime, g = A.createGain(); g.connect(A.destination);
+    if (kind === 'rise') {
+      const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(420, t + 2.3);
+      const f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2600, t + 2.3);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      o.connect(f).connect(g); o.start(t); o.stop(t + 2.5);
+    } else {
+      const o = A.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 1.2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      o.connect(g); o.start(t); o.stop(t + 1.7);
+      for (const [fq, d] of [[1318, 0.1], [1760, 0.22], [2637, 0.34]]) {
+        const s = A.createOscillator(), h = A.createGain(); s.type = 'triangle'; s.frequency.value = fq;
+        h.gain.setValueAtTime(0.0001, t + d); h.gain.exponentialRampToValueAtTime(0.035, t + d + 0.02); h.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.4);
+        s.connect(h).connect(A.destination); s.start(t + d); s.stop(t + d + 1.5);
+      }
+    }
+  } catch (e) { /* audio indisponible */ }
+}
+function showRankUp(rk, then) {
+  if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  const prev = document.getElementById('rku'); if (prev) prev.remove();
+  const el = document.createElement('div'); el.id = 'rku'; el.className = 'rku'; el.style.setProperty('--c', rk.color || '#00f0ff');
+  const parts = Array.from({ length: 28 }, () => `<i class="rku-p" style="left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(1.2 + Math.random() * 3).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3.5).toFixed(2)}s"></i>`).join('');
+  const badge = rankBadge(rk), name = rk.r.length > 1 ? rk.r.toUpperCase() : 'RANG ' + rk.r;
+  el.innerHTML = `<div class="rku-bg"></div><div class="rku-rays rku-a"></div><div class="rku-col rku-a"></div><div class="rku-floor rku-a"></div>
+    <div class="rku-hero rku-a"></div>${parts}
+    <div class="rku-sys rku-a"><span class="bang">!</span><span class="rku-type"></span></div>
+    <div class="rku-rank"><div class="rku-hex rku-a"></div><div class="rku-ring rku-a"></div><div class="rku-ring2 rku-a"></div><div class="rku-letter rku-a">${esc(badge)}</div></div>
+    <div class="rku-txt"><div class="rku-title rku-a">${esc(name)}</div><div class="rku-sub rku-a">${esc(rk.title)}</div><div class="rku-msg rku-a">Le Système reconnaît votre nouvelle puissance.</div></div>
+    <button type="button" class="btn solid rku-go rku-a" data-rku="go">Continuer</button><div class="rku-skip rku-a">Toucher pour passer</div>
+    <div class="rku-flash rku-a"></div>`;
+  document.body.appendChild(el);
+  const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms));
+  const typeEl = el.querySelector('.rku-type');
+  let gen = 0; const typeTo = (txt, speed) => { let i = 0; const g = ++gen; const step = () => { if (!el.isConnected || g !== gen) return; typeEl.textContent = txt.slice(0, ++i); if (i < txt.length) T.push(setTimeout(step, speed)); }; step(); };
+  typeTo('Conditions d’éveil remplies.', 32);
+  at(1150, () => typeTo('Réévaluation du rang du joueur…', 26));
+  at(2400, () => { gen++; typeEl.textContent = `Nouveau rang attribué : ${badge}`; rkuSound('slam'); if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} });
+  rkuSound('rise');
+  let view = null;
+  if (!HERO.failed && typeof heroEnsure === 'function' && state.profile) {
+    heroEnsure().then(v => {
+      if (!el.isConnected) return; view = v;
+      const d = heroDesc(); d.armed = false; v.set(d); HERO.last = '';
+      v.setZoom('body'); if (v.setYaw) v.setYaw(0);
+      el.querySelector('.rku-hero').appendChild(HERO.cv);
+      at(2300, () => v.play && v.play('castUp', 1.25));
+    }).catch(() => {});
+  }
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true; T.forEach(clearTimeout); el.remove();
+    HERO.last = ''; if (typeof heroAfterRender === 'function') heroAfterRender();
+    if (then) then();
+  };
+  const t0 = Date.now();
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-rku="go"]')) { finish(); return; }
+    if (Date.now() - t0 < 3900 && !el.classList.contains('end')) {
+      el.classList.add('end'); T.forEach(clearTimeout); gen++; typeEl.textContent = `Nouveau rang attribué : ${badge}`;
+      if (view && view.play) view.play('castUp', 1.25);
+    }
+  });
+}
+function showLevelUp(level, gained, newRank, afterRk) {
+  if (newRank && !afterRk) { showRankUp(newRank, () => showLevelUp(level, gained, newRank, true)); return; }
   setTimeout(() => fxCelebrate(newRank ? [newRank.color || '#ffd479', '#00f0ff', '#fff'] : undefined), 120);
   showOverlay(`
     <div class="sys pop w-full max-w-sm" style="padding:28px 20px">
@@ -7881,7 +7952,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=131';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=132';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
