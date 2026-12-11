@@ -1934,7 +1934,7 @@ function dayVolume(k) {
   const d = state.days[k]; if (!d || !d.w) return 0;
   const plan = planOf(k); let v = 0;
   for (const e of plan.ex || []) { const kg = parseFloat(String(d.w[e.id] ?? '').replace(',', '.')); if (!(kg > 0)) continue;
-    const st = d.ex && d.ex[e.id]; if (!st || !Array.isArray(st.s)) continue; const mid = ((+e.repMin || 10) + (+e.repMax || +e.repMin || 10)) / 2;
+    const st = d.ex && d.ex[e.id]; if (!st || !Array.isArray(st.s)) continue; const fe = e.repMin ? e : (((state.program.sessions[plan.sid] || {}).ex || []).find(x => x.id === e.id) || e), mid = ((+fe.repMin || 10) + (+fe.repMax || +fe.repMin || 10)) / 2;
     st.s.forEach((on, j) => { if (on) v += ((st.r && st.r[j] > 0) ? st.r[j] : mid) * kg; }); }
   return Math.round(v);
 }
@@ -2263,6 +2263,14 @@ function viewBackup() {
       </div>
       <textarea id="backup-box" class="input f-mono text-xs" rows="3" placeholder="Ou colle ici une sauvegarde copiée, puis Restaurer"></textarea>
       <div><button type="button" class="btn sm ghost" data-a="import-backup">${icon('rotate-ccw', 'w-3.5 h-3.5')}Restaurer depuis le texte</button></div>
+      <div class="border-t border-[#24242c] pt-3">
+        <div class="label mb-1">Export tableur</div>
+        <p class="text-[12px] muted mb-2">Fichiers CSV à ouvrir dans Excel, Numbers ou Google Sheets (Fichier → Importer) : tout ton historique, une ligne par exercice ou par jour.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn sm" data-a="csv-train">${icon('dumbbell', 'w-3.5 h-3.5')}Entraînement (.csv)</button>
+          <button type="button" class="btn sm" data-a="csv-daily">${icon('calendar-days', 'w-3.5 h-3.5')}Journal quotidien (.csv)</button>
+        </div>
+      </div>
       <div class="border-t border-[#24242c] pt-3 flex flex-wrap items-center gap-2">
         ${ui.armed === 'reset'
           ? `<span class="text-sm red">Tout effacer, profil compris ?</span><button type="button" class="btn sm danger" data-a="reset-confirm">${icon('trash-2', 'w-3.5 h-3.5')}Oui, effacer</button><button type="button" class="btn sm ghost" data-a="disarm">Annuler</button>`
@@ -2540,15 +2548,45 @@ function findSession(sid) { return state.program.sessions[sid]; }
 function findEx(sid, eid) { const S = findSession(sid); return S ? S.ex.find(e => e.id === eid) : null; }
 function numIn(id) { const el = document.getElementById(id); const v = el ? parseFloat(String(el.value).replace(',', '.')) : NaN; return isFinite(v) ? v : NaN; }
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
-function downloadText(name, text) {
+function downloadText(name, text, type = 'application/json') {
   try {
-    const blob = new Blob([text], { type: 'application/json' });
+    const blob = new Blob([text], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     return true;
   } catch (e) { return false; }
+}
+
+/* ---------- Export tableur (CSV, séparateur « ; », virgule décimale : s'ouvre tel quel dans Excel en français) ---------- */
+function csvCell(v) { if (v == null) return ''; if (typeof v === 'number') return isFinite(v) ? String(Math.round(v * 100) / 100).replace('.', ',') : ''; const t = String(v); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+function csvOf(head, rows) { return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n'; }
+function csvTraining() {
+  const rows = [], { names } = loadHistory();
+  for (const k of Object.keys(state.days).sort()) {
+    const d = state.days[k]; if (!d || !d.ex) continue;
+    const plan = planOf(k), live = state.program.sessions[plan.sid] || {}, sname = live.name || plan.name || '';
+    const known = new Set();
+    for (const e of plan.ex || []) {
+      known.add(e.id); const st = d.ex[e.id], n = effCount(st); if (!n) continue;
+      const kg = parseFloat(String((d.w || {})[e.id] ?? '').replace(',', '.')), full = (live.ex || []).find(x => x.id === e.id) || e;
+      const reps = st.s.map((on, j) => on ? (st.r && st.r[j] > 0 ? st.r[j] : null) : undefined).filter(x => x !== undefined);
+      const mid = ((+full.repMin || 10) + (+full.repMax || +full.repMin || 10)) / 2, vol = kg > 0 ? reps.reduce((a, r) => a + (r || mid) * kg, 0) : 0;
+      rows.push([k, sname, e.name || names[e.id] || e.id, kg > 0 ? kg : '', n, reps.map(r => r || '?').join('/'), reps.filter(Boolean).reduce((a, b) => a + b, 0) || '', vol ? Math.round(vol) : '', isDeload(k) ? 'oui' : '']);
+    }
+  }
+  return csvOf(['Date', 'Séance', 'Exercice', 'Charge (kg)', 'Séries', 'Répétitions par série', 'Total répétitions', 'Volume (kg)', 'Décharge'], rows);
+}
+function csvDaily() {
+  const rows = [], B = state.bodyW || {}, keys = new Set([...Object.keys(state.days), ...Object.keys(B)]);
+  for (const k of [...keys].sort()) {
+    if (state.profile && k < state.profile.created) continue;
+    const d = state.days[k] || {}, r = dayResult(k), S = sessionStats(k), m = S.t0 && S.tL && S.tL > S.t0 ? Math.round((S.tL - S.t0) / 60000) : '';
+    rows.push([k, r.success ? 'oui' : 'non', isPaused(k) ? 'oui' : '', r.plan && r.plan.sid ? (r.plan.name || '') : 'repos', r.plan && r.plan.sid ? `${r.exDone}/${r.n}` : '', S.sets || '', S.vol || '', m,
+      `${r.nu.metCount}/4`, Math.round(r.nu.eat.kcal), Math.round(r.nu.eat.p), Math.round(r.nu.eat.c), Math.round(r.nu.eat.f), d.water || '', d.sleep ?? '', B[k] ?? '', r.xp]);
+  }
+  return csvOf(['Date', 'Quête accomplie', 'Pause', 'Séance', 'Exercices validés', 'Séries', 'Volume (kg)', 'Durée (min)', 'Nutrition', 'Kcal', 'Protéines (g)', 'Glucides (g)', 'Lipides (g)', 'Eau (L)', 'Sommeil (h)', 'Poids (kg)', 'XP'], rows);
 }
 function restoreFrom(text) {
   const parsed = JSON.parse(text);
@@ -2764,6 +2802,8 @@ const handlers = {
   'deload-on': () => { deloadSt().weeks[weekMon(dk())] = true; save(); render(); toast(`${icon('battery-charging', 'w-4 h-4 text-neon')}<span>Semaine de décharge activée.</span>`); },
   'deload-off': () => { delete deloadSt().weeks[weekMon(dk())]; deloadSt().snooze = addDays(weekMon(dk()), 7); save(); render(); },
   'deload-later': () => { deloadSt().snooze = addDays(dk(), 7); save(); render(); },
+  'csv-train': () => { const t = csvTraining(), n = t.split('\r\n').length - 2; if (n < 1) { toast('Aucune série enregistrée pour l’instant.'); return; } toast(downloadText(`elyos-entrainement-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} ligne${n > 1 ? 's' : ''} exportée${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
+  'csv-daily': () => { const t = csvDaily(), n = t.split('\r\n').length - 2; toast(downloadText(`elyos-journal-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} jour${n > 1 ? 's' : ''} exporté${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
@@ -8664,7 +8704,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=149';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=150';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
