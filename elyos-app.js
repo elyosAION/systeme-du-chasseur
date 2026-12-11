@@ -1321,6 +1321,7 @@ function viewStatus() {
     ${typeof viewSocialCard === 'function' ? viewSocialCard() : ''}
     ${typeof viewPowerCard === 'function' ? `<div class="sys" style="padding-top:4px">${viewPowerCard()}</div>` : ''}
     ${viewQuest()}
+    ${viewWeekQuests()}
     <div class="sys umbra">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title u">Statistiques</div>
@@ -1346,6 +1347,62 @@ function viewStatus() {
     ${viewRealmTeaser()}
   </section>
   <div class="mt-4">${viewLog()}</div>`;
+}
+
+/* ---------- Quêtes de la semaine : trois objectifs réels, renouvelés chaque lundi ---------- */
+function wqHash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function wqDays(mon) { const out = [], t = dk(); for (let i = 0; i < 7; i++) { const k = addDays(mon, i); if (k <= t) out.push(k); } return out; }
+function wqPlanned() { return Object.values(state.program.week || {}).filter(sid => sid && state.program.sessions[sid]).length; }
+const WQ_POOL = [
+  { id: 'ses', icon: 'swords', t: n => `Terminer ${n} séances complètes`, goal: () => Math.max(2, Math.min(4, wqPlanned() || 3)), val: D => D.filter(k => state.days[k] && dayResult(k).workoutDone).length, k: 900, mat: ['ferraille', 6] },
+  { id: 'quest', icon: 'crown', t: n => `Accomplir ${n} quêtes quotidiennes`, goal: () => 5, val: D => D.filter(k => dayResult(k).success).length, k: 1200, mat: ['ether', 3] },
+  { id: 'water', icon: 'droplets', t: n => `Boire entre ${String(WATER_MIN).replace('.', ',')} et ${WATER_MAX} L, ${n} jours`, goal: () => 5, val: D => D.filter(k => waterOk(state.days[k])).length, k: 700, mat: ['ether', 2] },
+  { id: 'sleep', icon: 'moon', t: n => `Dormir ${SLEEP_MIN} h ou plus, ${n} nuits`, goal: () => 4, val: D => D.filter(k => sleepOk(state.days[k])).length, k: 700, mat: ['ether', 2] },
+  { id: 'nut', icon: 'brain', t: n => `Atteindre les 4 objectifs nutritionnels, ${n} jours`, goal: () => 4, val: D => D.filter(k => state.days[k] && dayResult(k).nutritionDone).length, k: 1000, mat: ['coeur', 1] },
+  { id: 'reps', icon: 'list-checks', t: n => `Noter tes répétitions sur ${n} séances`, goal: () => 2, val: D => D.filter(k => { const d = state.days[k]; return d && d.ex && Object.values(d.ex).some(st => st && st.r && st.r.some(x => x > 0)); }).length, k: 600, mat: ['ferraille', 4] },
+  { id: 'pr', icon: 'trophy', t: n => `Battre ${n} record${n > 1 ? 's' : ''} personnel${n > 1 ? 's' : ''}`, goal: () => 1, val: D => D.reduce((a, k) => a + ((state.days[k] && state.days[k].prs) || []).length, 0), k: 1000, mat: ['coeur', 1] },
+  { id: 'weigh', icon: 'scale', t: n => `Te peser ${n} fois`, goal: () => 3, val: D => D.filter(k => state.bodyW && state.bodyW[k] != null).length, k: 500, mat: ['ferraille', 4] }
+];
+function weekQuests(mon = weekMon(dk())) {
+  /* la séance est toujours au programme ; deux autres tirées au sort selon la semaine */
+  const rest = WQ_POOL.filter(q => q.id !== 'ses').map(q => ({ q, h: wqHash(mon + q.id) })).sort((a, b) => a.h - b.h).slice(0, 2).map(x => x.q);
+  const D = wqDays(mon), C = ((state.wq || {})[mon] || {});
+  return [WQ_POOL[0], ...rest].map(q => { const g = q.goal(), v = Math.min(g, q.val(D)); return { q, g, v, done: v >= g, claimed: !!C[q.id] }; });
+}
+function viewWeekQuests() {
+  const mon = weekMon(dk()), L = weekQuests(mon), all = L.every(x => x.claimed), C = (state.wq || {})[mon] || {};
+  const left = 7 - wqDays(mon).length;
+  return `<div class="sys wq">
+    <div class="flex items-center justify-between gap-2 mb-3"><div class="sys-title">Quêtes de la semaine</div><span class="text-[11px] muted">${left ? `encore ${left + 1} jour${left ? 's' : ''}` : 'dernier jour'}</span></div>
+    ${L.map(({ q, g, v, done, claimed }) => `<div class="wq-i ${done ? 'done' : ''} ${claimed ? 'got' : ''}">
+      <span class="wq-ic">${icon(claimed ? 'check' : q.icon, 'w-4 h-4')}</span>
+      <div class="flex-1 min-w-0"><div class="wq-t">${esc(q.t(g))}</div><div class="wq-bar"><i style="width:${Math.round(v / g * 100)}%"></i></div>
+        <div class="wq-m"><span class="f-mono">${v}/${g}</span><span>${q.k.toLocaleString('fr-FR')} kinahs · ${q.mat[1]} ${esc(MATERIALS[q.mat[0]].name.toLowerCase())}</span></div></div>
+      ${done && !claimed ? `<button type="button" class="btn sm wq-b" data-a="wq-claim" data-q="${q.id}">Réclamer</button>` : ''}
+    </div>`).join('')}
+    <div class="wq-all ${all ? 'got' : ''}">${icon(all ? 'gift' : 'lock', 'w-4 h-4')}<span>${all ? (C._chest ? 'Coffre de la semaine ouvert' : '') : 'Les trois quêtes : coffre de la semaine (5 000 kinahs, cœurs de faille et un équipement Légendaire)'}</span>${all && !C._chest ? `<button type="button" class="btn sm solid wq-b" data-a="wq-chest">Ouvrir le coffre</button>` : ''}</div>
+  </div>`;
+}
+function wqClaim(id) {
+  const mon = weekMon(dk()), it = weekQuests(mon).find(x => x.q.id === id); if (!it || !it.done || it.claimed) return;
+  state.wq = state.wq || {}; (state.wq[mon] = state.wq[mon] || {})[id] = dk();
+  act(() => { state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: it.q.k, x: 0, why: 'Quête de la semaine : ' + it.q.t(it.g) }); state.mats[it.q.mat[0]] = (state.mats[it.q.mat[0]] || 0) + it.q.mat[1]; }, { noVictory: true });
+  toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Quête de la semaine accomplie · ${it.q.mat[1]} ${esc(MATERIALS[it.q.mat[0]].name.toLowerCase())}</span>`);
+  try { troSound(); } catch (e) {}
+}
+function wqChest() {
+  const mon = weekMon(dk()), C = (state.wq || {})[mon]; if (!C || C._chest || !weekQuests(mon).every(x => x.claimed)) return;
+  C._chest = dk(); const out = [];
+  const w = [...new Set([...classMains(), ...classOffs()])].filter(t => WEAPON_TYPES[t]), arm = ['casque', 'plastron', 'jambieres', 'bottes', 'bijou', 'ceinture'], pick = L => L[Math.floor(Math.random() * L.length)];
+  act(() => { state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: 5000, x: 0, why: 'Coffre de la semaine' }); state.mats.coeur = (state.mats.coeur || 0) + 2;
+    const it = makeItem(4, Math.random() < 0.5 && w.length ? pick(w) : pick(arm)); state.inv.push(it); out.push(itemName(it)); }, { noVictory: true });
+  showOverlay(`<div class="sys pop w-full max-w-sm text-center" style="padding:22px 18px">
+    <div class="sys-title mb-3" style="justify-content:center"><span class="bang">!</span>Coffre de la semaine</div>
+    <div class="wq-chest">${icon('gift', 'w-10 h-10')}</div>
+    <p class="text-sm mt-3">Trois quêtes accomplies. Le Système récompense la constance.</p>
+    <p class="f-mono text-sm mt-3 kinah">+5 000 kinahs · 2 cœurs de faille</p><p class="text-sm mt-1 glow">${esc(out.join(' · '))}</p>
+    <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button></div>`);
+  fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']); try { vicSound(); } catch (e) {}
 }
 function viewQuest() {
   if (pauseActive()) { const p = state.pauses.find(x => isPaused(dk()) && dk() >= x.from && (!x.to || dk() <= x.to)); return `<div class="sys umbra"><div class="sys-title u mb-2">${icon('pause', 'w-4 h-4')}Jeu en pause</div><p class="f-display text-sm">Le Système vous accorde du repos${p && p.to ? ` jusqu’au ${esc(fromKey(p.to).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}` : ''}. Aucune pénalité, votre série est préservée.</p><p class="text-xs muted mt-1">Ce que vous faites quand même (séances, repas, eau, sommeil) rapporte toujours XP et kinahs.</p><button type="button" class="btn sm mt-3" data-a="tab" data-tab="settings">Gérer la pause</button></div>`; }
@@ -2811,6 +2868,8 @@ const handlers = {
   'deload-later': () => { deloadSt().snooze = addDays(dk(), 7); save(); render(); },
   'csv-train': () => { const t = csvTraining(), n = t.split('\r\n').length - 2; if (n < 1) { toast('Aucune série enregistrée pour l’instant.'); return; } toast(downloadText(`elyos-entrainement-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} ligne${n > 1 ? 's' : ''} exportée${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
   'csv-daily': () => { const t = csvDaily(), n = t.split('\r\n').length - 2; toast(downloadText(`elyos-journal-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} jour${n > 1 ? 's' : ''} exporté${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
+  'wq-claim': el => wqClaim(el.dataset.q),
+  'wq-chest': () => wqChest(),
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
@@ -8711,7 +8770,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=151';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=152';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
