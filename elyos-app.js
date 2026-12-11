@@ -1420,7 +1420,7 @@ function viewHeader() {
       <div class="hdr-row">
         ${canInstall ? `<button type="button" class="btn sm" data-a="install">${icon('download', 'w-3.5 h-3.5')}Installer</button>` : ''}
         ${typeof musHeaderBtn === 'function' ? musHeaderBtn() : ''}
-        <button type="button" class="ibtn" data-a="guide-open" aria-label="Guide du débutant" title="Guide du débutant">${icon('circle-help', 'w-4 h-4')}</button>
+        <button type="button" class="ibtn${(() => { try { return guideNewN() ? ' has-dot' : ''; } catch (e) { return ''; } })()}" data-a="guide-open" aria-label="Guide du débutant" title="Guide du débutant">${icon('circle-help', 'w-4 h-4')}</button>
         <span class="glow font-bold f-mono hdr-lv" title="Niveau">${li.level >= LEVEL_MAX ? '∞' : 'Niv. ' + li.level}</span>
         <span class="px-1.5 py-0.5 border font-bold" style="color:${rk.color};border-color:${rk.color}">${rankBadge(rk)}</span>
       </div>
@@ -10500,7 +10500,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=185';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=186';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11201,19 +11201,28 @@ function guideRead() { if (!state.guideRead || typeof state.guideRead !== 'objec
 function guideReadN() { const R = guideRead(); return GUIDE.filter(g => R[g.id]).length; }
 function guideReadDom() {
   const R = guideRead(), n = guideReadN(), N = GUIDE.length;
-  document.querySelectorAll('.gd-card').forEach(c => c.classList.toggle('gd-read', !!R[c.id.slice(3)]));
+  document.querySelectorAll('.gd-card').forEach(c => { const id = c.id.slice(3), g = GUIDE.find(x => x.id === id); c.classList.toggle('gd-read', !!R[id]); c.classList.toggle('gd-upd', !!(g && guideIsNew(g))); });
+  const nn = guideNewN(), NB = document.getElementById('gd-new'); if (NB) { NB.hidden = !nn; const t = NB.querySelector('.t'); if (t) t.textContent = guideNewLine(nn); }
+  document.querySelectorAll('[data-a="guide-open"]').forEach(b => b.classList.toggle('has-dot', nn > 0));
   document.querySelectorAll('.gd-part').forEach(P => { const L = [...P.querySelectorAll('.gd-card')], k = L.filter(c => c.classList.contains('gd-read')).length, e = P.querySelector('.gd-pc');
     if (e) { e.textContent = `${k}/${L.length}`; e.classList.toggle('done', k === L.length); } });
   const T = document.getElementById('gd-read-t'), B = document.getElementById('gd-read-b');
   if (T) { T.innerHTML = guideReadLine(n, N); T.classList.toggle('glow', n >= N); T.classList.toggle('muted', n < N); } if (B) B.style.width = Math.round(100 * n / N) + '%';
 }
+function guideNewLine(n) { return `${n} fiche${n > 1 ? 's' : ''} que tu avais lue${n > 1 ? 's' : ''} ${n > 1 ? 'ont' : 'a'} changé avec une mise à jour`; }
 function guideReadLine(n, N) {
   return n >= N ? `${icon('check', 'w-3.5 h-3.5')}Guide entièrement lu : ${N}/${N} fiches${state.guideReadDone ? ` · +${fmtK(GUIDE_READ_K)} kinahs reçus` : ''}`
     : `${n}/${N} fiches lues · lis-les toutes pour gagner ${fmtK(GUIDE_READ_K)} kinahs`;
 }
+function guideSeenH() { if (!state.guideSeenH || typeof state.guideSeenH !== 'object') state.guideSeenH = {}; const H = state.guideSeenH, R = guideRead();
+  GUIDE.forEach(g => { if (R[g.id] && !H[g.id] && g.h) H[g.id] = g.h; }); return H; }
+function guideIsNew(g) { const H = guideSeenH(); return !!(g.h && guideRead()[g.id] && H[g.id] && H[g.id] !== g.h); }
+function guideNewN() { return GUIDE.filter(guideIsNew).length; }
 function guideMark(id) {
-  if (!GUIDE.some(g => g.id === id)) return; const R = guideRead(); if (R[id]) return;
-  R[id] = dk();
+  const G0 = GUIDE.find(g => g.id === id); if (!G0) return; const H = guideSeenH();
+  if (G0.h && H[id] !== G0.h) { H[id] = G0.h; save(); guideReadDom(); }
+  const R = guideRead(); if (R[id]) return;
+  R[id] = dk(); if (G0.h) H[id] = G0.h;
   if (guideReadN() >= GUIDE.length && !state.guideReadDone) {
     state.guideReadDone = dk(); state.bonus.push({ date: dk(), k: GUIDE_READ_K, x: 0, why: 'Guide entièrement lu' });
     toast(`${icon('graduation-cap', 'w-4 h-4')}<span>Tu as lu tout le guide ! <b class="kinah">+${fmtK(GUIDE_READ_K)} kinahs</b></span>`);
@@ -11226,8 +11235,8 @@ function guideText(g) { return norm([g.t, ...(g.p || []), ...(g.x || [])].join('
 function viewGuide() {
   const parts = typeof GUIDE_PARTS !== 'undefined' ? GUIDE_PARTS : [{ id: '', t: 'Guide', icon: 'book-open' }];
   const R = guideRead(), nr = guideReadN();
-  const card = (g, n) => `<details class="sys gd-card${R[g.id] ? ' gd-read' : ''}" id="gd-${g.id}" data-gd="${esc(guideText(g))}" ${ui.guideOpen === g.id ? 'open' : ''}>
-      <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(g.icon, 'w-4 h-4')}${n}. ${esc(g.t)}</span><span class="gd-ok" title="Fiche lue" aria-label="Fiche lue">${icon('check', 'w-3.5 h-3.5')}</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+  const card = (g, n) => `<details class="sys gd-card${R[g.id] ? ' gd-read' : ''}${guideIsNew(g) ? ' gd-upd' : ''}" id="gd-${g.id}" data-gd="${esc(guideText(g))}" ${ui.guideOpen === g.id ? 'open' : ''}>
+      <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(g.icon, 'w-4 h-4')}${n}. ${esc(g.t)}</span><span class="gd-new">Nouveau</span><span class="gd-ok" title="Fiche lue" aria-label="Fiche lue">${icon('check', 'w-3.5 h-3.5')}</span><span class="chev muted">${icon('chevron-down')}</span></summary>
       <div class="mt-3 flex flex-col gap-2 text-[15px] leading-relaxed">${g.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>
       ${(g.x || []).length ? `<details class="gd-more mt-3"><summary class="text-[12px] glow">${icon('plus', 'w-3.5 h-3.5')} Pour aller plus loin (détails et chiffres exacts)</summary>
         <div class="mt-2 flex flex-col gap-2 text-[13.5px] leading-relaxed muted">${g.x.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>` : ''}
@@ -11242,6 +11251,7 @@ function viewGuide() {
       <p class="text-sm">Tout ce que l’appli propose, expliqué simplement : le sport, la nourriture, les aides, ton héros, l’histoire, les combats et le monde ouvert. Commence par « Commencer », puis lis ce qui t’intéresse. Une question qui n’est pas ici ? Demande à Daminu.</p>
       <div class="gd-prog mt-3"><div class="text-[12px] flex items-center gap-1${nr >= GUIDE.length ? ' glow' : ' muted'}" id="gd-read-t">${guideReadLine(nr, GUIDE.length)}</div>
         <div class="gd-bar mt-1"><i id="gd-read-b" style="width:${Math.round(100 * nr / GUIDE.length)}%"></i></div></div>
+      ${(() => { const nn = guideNewN(); return `<div id="gd-new" class="gd-newbar mt-2" ${nn ? '' : 'hidden'}><span class="gd-new" style="display:inline-flex">Nouveau</span><span class="t flex-1">${guideNewLine(nn)}</span><button type="button" class="chip sm" data-a="guide-new">Voir</button></div>`; })()}
       <label for="guide-q" class="sr-only">Chercher dans le guide</label>
       <input id="guide-q" type="search" autocomplete="off" class="w-full mt-3" placeholder="Chercher : protéines, pause, arène, Monarque…" value="${esc(ui.guideQ || '')}">
       <p id="guide-count" class="text-[11px] muted mt-1"></p>
@@ -11284,15 +11294,51 @@ function quizToday() {
   const good = qs.filter(x => Z.ans[x.id] === x.a).length, done = qs.every(x => Z.ans[x.id] != null);
   return { qs, good, done, Z };
 }
+/* Série de jours de quiz (flamme) */
+const QUIZ_STREAK = [[7, 250], [30, 1000]];
+function quizStreakPrev(t) { let k = addDays(t, -1), g = 0; while (isPaused(k) && g++ < 120) k = addDays(k, -1); return k; }
+function quizStreakNow() { const Z = quizSt(), t = dk(); if (!Z.sLast) return 0; return (Z.sLast === t || Z.sLast === quizStreakPrev(t)) ? (Z.streak || 0) : 0; }
+function quizStreakTick() {
+  const Z = quizSt(), t = dk(); if (Z.sLast === t) return;
+  Z.streak = Z.sLast && Z.sLast === quizStreakPrev(t) ? (Z.streak || 0) + 1 : 1; Z.sLast = t; Z.sBest = Math.max(Z.sBest || 0, Z.streak);
+  for (const [n, k] of QUIZ_STREAK) if (Z.streak === n) { state.bonus.push({ date: t, k, x: 0, why: `Série de quiz : ${n} jours d’affilée` });
+    toast(`${icon('flame', 'w-4 h-4')}<span>Série de ${n} jours de quiz ! <b class="kinah">+${fmtK(k)} kinahs</b></span>`); }
+}
+/* Question piège de la semaine : une question difficile (d), tirée des détails du guide */
+const QUIZ_PG_K = 300;
+function quizPg() {
+  if (typeof QUIZ === 'undefined') return null; const Z = quizSt(), wk = weekMonday();
+  if (!Z.pg || Z.pg.wk !== wk) { const H = QUIZ.filter(x => x.d); if (!H.length) return null;
+    let pool = H.filter(x => !Z.ever[x.id]); if (!pool.length) pool = H;
+    const x = pool.map(x => ({ x, h: wqHash(wk + ':pg:' + x.id) })).sort((a, b) => a.h - b.h)[0].x;
+    Z.pg = { wk, id: x.id, ans: null }; }
+  const x = QUIZ.find(y => y.id === Z.pg.id); return x ? { x, P: Z.pg } : null;
+}
+function pgOverlay() {
+  const G_ = quizPg(); if (!G_) return ''; const { x, P } = G_, a = P.ans, answered = a != null, gd = GUIDE.find(g => g.id === x.g);
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('zap', 'w-4 h-4')}Question piège de la semaine</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <p class="text-[11.5px] muted mt-1">${QUIZ_CAT[x.cat] || ''} · tirée des détails « Pour aller plus loin ». Un seul essai : +${QUIZ_PG_K} kinahs si c’est juste.</p>
+    <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
+    <div class="flex flex-col gap-1.5 mt-3">${quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
+      return `<button type="button" class="qz-opt ${cls}" data-a="pg-ans" data-o="${esc(o)}" ${answered ? 'disabled' : ''}>${answered && o === x.a ? icon('check', 'w-4 h-4') : answered && o === a ? icon('x', 'w-4 h-4') : ''}<span>${esc(o)}</span></button>`; }).join('')}</div>
+    ${answered ? `<div class="qz-ex mt-3"><b style="color:${a === x.a ? '#4ade80' : '#ff6b8a'}">${a === x.a ? `Piège déjoué ! +${QUIZ_PG_K} kinahs` : 'Raté, c’était un piège. Nouvelle question lundi.'}</b><p class="text-[13px] mt-1">${esc(x.e)}</p>
+      ${gd ? `<button type="button" class="btn sm ghost mt-2" data-a="quiz-guide" data-g="${gd.id}">${icon('book-open', 'w-3.5 h-3.5')}Lire la fiche « ${esc(gd.t)} »</button>` : ''}</div>` : ''}
+  </div>`;
+}
+
 function quizOpts(x) { const L = [x.a, ...x.w]; return L.map(o => ({ o, h: wqHash(dk() + ':' + x.id + ':' + o) })).sort((a, b) => a.h - b.h).map(v => v.o); }
 function viewQuizCard() {
   const T = quizToday(); if (!T) return '';
-  const n = Object.keys(T.Z.ans).length;
+  const n = Object.keys(T.Z.ans).length, st = quizStreakNow(), PG = quizPg(), nx = QUIZ_STREAK.find(([d]) => d > st);
   return `<div class="sys" id="quiz-card"><div class="flex items-center justify-between gap-2"><span class="sys-title">${icon('graduation-cap', 'w-4 h-4')}Quiz du Chasseur</span>
-      <span class="text-[11px] ${T.done ? 'glow' : 'muted'} f-mono">${T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`}</span></div>
+      <span class="flex items-center gap-2"><span class="qz-flame${st ? ' on' : ''}" title="Série : jours de quiz d’affilée">${icon('flame', 'w-3.5 h-3.5')}${st}</span>
+      <span class="text-[11px] ${T.done ? 'glow' : 'muted'} f-mono">${T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`}</span></span></div>
     <p class="text-[12.5px] muted mt-1">${T.done ? `Fait pour aujourd’hui : ${T.good} bonne${T.good > 1 ? 's' : ''} réponse${T.good > 1 ? 's' : ''}. Nouvelles questions demain.` : `${QUIZ_N} questions tirées du guide (sport, nutrition, règles, histoire…). +${QUIZ_K} kinahs par bonne réponse, +${QUIZ_BONUS} si tout est juste.`}</p>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'}" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button>
       <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button></div>
+    ${PG ? `<button type="button" class="qz-pg mt-2${PG.P.ans != null ? ' done' : ''}" data-a="pg-open">${icon('zap', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Question piège de la semaine</b><span class="block text-[11px] muted">${PG.P.ans == null ? `Plus difficile, un seul essai : +${QUIZ_PG_K} kinahs` : PG.P.ans === PG.x.a ? `Déjouée ! +${QUIZ_PG_K} kinahs · nouvelle lundi` : 'Ratée · nouvelle question lundi'}</span></span>${PG.P.ans == null ? icon('chevron-right', 'w-4 h-4 muted') : PG.P.ans === PG.x.a ? `<span style="color:#4ade80;display:inline-flex">${icon('check', 'w-4 h-4')}</span>` : icon('x', 'w-4 h-4 muted')}</button>` : ''}
+    <p class="text-[11px] muted mt-2 flex items-center gap-1">${icon('flame', 'w-3 h-3 shrink-0')}<span>Série : ${st} jour${st > 1 ? 's' : ''} d’affilée${nx ? ` · encore ${nx[0] - st} pour +${fmtK(nx[1])} kinahs` : ` · record ${T.Z.sBest || st}`}</span></p>
     ${(() => { const E = quizEverInfo(), Z = T.Z; return `<p class="text-[11px] muted mt-2">${E.n}/${E.tot} questions réussies au moins une fois · ${Z.days || 0} jour${(Z.days || 0) > 1 ? 's' : ''} de quiz${E.all ? ' · ' + icon('trophy', 'w-3 h-3') + ' toutes réussies !' : ''}</p>`; })()}</div>`;
 }
 function quizOverlay() {
@@ -11314,11 +11360,15 @@ function quizOverlay() {
 }
 Object.assign(handlers, {
   'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'pg-open': () => { if (!quizPg()) return; save(); showOverlay(pgOverlay()); },
+  'pg-ans': el => { const G_ = quizPg(); if (!G_ || G_.P.ans != null) return; const { x, P } = G_, Z = quizSt(), o = el.dataset.o; P.ans = o; state.bonus = state.bonus || [];
+    if (o === x.a) { Z.ever[x.id] = 1; Z.pgOk = (Z.pgOk || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_PG_K, x: 0, why: 'Question piège de la semaine' }); }
+    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(pgOverlay()); },
   'quiz-nav': el => { ui.quizI = Math.max(0, (ui.quizI || 0) + (+el.dataset.d || 0)); ovRedraw(quizOverlay()); },
   'quiz-ans': el => { const T = quizToday(); if (!T) return; const x = T.qs[Math.min(ui.quizI || 0, T.qs.length - 1)], Z = T.Z; if (Z.ans[x.id] != null) return;
     const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || [];
     if (o === x.a) { Z.ok[x.id] = 1; Z.ever[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
-    const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
+    const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; quizStreakTick(); if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
     save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
   'quiz-guide': el => { closeOverlay(); ui.guide = true; ui.guideOpen = el.dataset.g; ui.guideQ = ''; render(); guideFilter('');
     guideMark(el.dataset.g);
@@ -11447,6 +11497,11 @@ document.addEventListener('keydown', e => { if (tourI < 0) return; if (e.key ===
 window.addEventListener('resize', () => { if (tourI >= 0) tourShow(tourI); });
 Object.assign(handlers, { 'tour-start': () => { state.tour = null; save(); tourStart(); } });
 Object.assign(handlers, {
+  'guide-new': () => { const L = [...document.querySelectorAll('.gd-card.gd-upd')]; if (!L.length) return; const q = document.getElementById('guide-q'); if (q) q.value = '';
+    guideFilter(''); document.querySelectorAll('.gd-card').forEach(c => { c.hidden = !c.classList.contains('gd-upd'); });
+    document.querySelectorAll('.gd-part').forEach(P => { P.hidden = ![...P.querySelectorAll('.gd-card')].some(c => !c.hidden); });
+    const C = document.getElementById('guide-count'); if (C) C.textContent = `${L.length} fiche${L.length > 1 ? 's' : ''} mise${L.length > 1 ? 's' : ''} à jour · efface la recherche pour tout revoir`;
+    L[0].scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); },
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); guideFilter(ui.guideQ || ''); },
   'guide-part': el => { const e = document.getElementById('gdp-' + el.dataset.p); if (e) { e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } },
   'guide-ask': el => { const g = el.dataset.id && GUIDE.find(x => x.id === el.dataset.id); ui.guide = false; state.tab = 'realm'; state.realmTab = 'conseil'; ui.chatWith = 'daminu';

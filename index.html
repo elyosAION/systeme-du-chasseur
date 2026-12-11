@@ -828,6 +828,18 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .gd-pc.done{color:#4ade80;border-color:rgba(74,222,128,.5);background:rgba(34,197,94,.12)}
 .gd-bar{height:5px;border-radius:99px;background:rgba(148,163,184,.18);overflow:hidden}
 .gd-bar>i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#4ade80);transition:width .4s}
+.gd-new{display:none;align-items:center;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:rgba(250,204,21,.16);color:#fde047;border:1px solid rgba(250,204,21,.55);flex-shrink:0;margin-left:auto}
+.gd-card.gd-upd .gd-new{display:inline-flex}
+.gd-card.gd-upd .gd-new+.gd-ok{margin-left:6px}
+.gd-newbar{display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 9px;border-radius:10px;border:1px solid rgba(250,204,21,.35);background:rgba(250,204,21,.07);color:#fef3c7}
+.gd-newbar[hidden]{display:none}
+.ibtn.has-dot{position:relative}
+.ibtn.has-dot::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#facc15;box-shadow:0 0 6px #facc15}
+.qz-flame{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid rgba(148,163,184,.3);color:#94a3b8;font-family:inherit}
+.qz-flame.on{color:#fb923c;border-color:rgba(251,146,60,.6);background:rgba(251,146,60,.12);text-shadow:0 0 8px rgba(251,146,60,.6)}
+.qz-pg{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:12px;border:1px solid rgba(250,204,21,.45);background:linear-gradient(90deg,rgba(250,204,21,.12),rgba(250,204,21,.03));color:#fef3c7;cursor:pointer}
+.qz-pg.done{border-color:rgba(148,163,184,.3);background:rgba(148,163,184,.06);color:inherit}
+.qz-pg>svg:first-child{color:#facc15}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -848,9 +860,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=185"></script>
-<script src="elyos-guide.js?v=185"></script>
-<script src="elyos-app.js?v=185"></script>
+<script src="elyos-data.js?v=186"></script>
+<script src="elyos-guide.js?v=186"></script>
+<script src="elyos-app.js?v=186"></script>
 
 </body>
 </html>

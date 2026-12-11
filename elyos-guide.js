@@ -21,7 +21,8 @@ const GUIDE = [
 "Quand tu fais ta séance en entier, tu gagnes 375 XP. Quand tu atteins tes 4 objectifs de nourriture (calories, protéines, glucides, lipides), tu gagnes 375 XP aussi. Le sport et l’assiette comptent autant : c’est fait exprès.",
 "L’XP te fait monter de niveau. Chaque niveau te donne des points de statistiques : 3 au rang E, puis 3 de plus à chaque nouveau rang (6 au rang D, 9 au C, 12 au B, 15 au A, 18 au S). Tu gagnes aussi des kinahs, la monnaie du jeu, pour acheter des choses dans la boutique.",
 "Le plus important : l’XP ne vient que de tes vrais efforts. Les combats du jeu donnent des kinahs et des objets, jamais d’XP. Pour devenir fort dans le jeu, il faut devenir fort pour de vrai."
-]
+],
+"h": "551e4ae8"
 },
 {
 "id": "jour1",
@@ -38,7 +39,8 @@ const GUIDE = [
 ],
 "x": [
 "4. Toujours dans « Nutrition », note l’eau que tu bois et tes heures de sommeil. Entre 2,5 et 3 litres d’eau : +75 kinahs. 8 heures de sommeil ou plus : +75 kinahs. Tes bonus de kinahs en % (Maison, équipement, puces) s’ajoutent aussi à ces primes."
-]
+],
+"h": "2962c0cd"
 },
 {
 "id": "onglets",
@@ -47,14 +49,15 @@ const GUIDE = [
 "t": "Les 5 onglets de l’appli",
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
-"Statut : ta fiche de héros. Niveau, rang, XP, kinahs, statistiques, quête du jour, quêtes de la semaine, ton personnage en 3D et le bouton pour entrer dans le monde ouvert.",
-"Donjon : tes séances de musculation. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records, tes défis et ton calendrier de l’année.",
+"Statut : ta fiche de héros. Niveau, rang, XP, kinahs, statistiques, quête du jour, quêtes de la semaine, ton année d’entraînement, ton personnage en 3D et le bouton pour entrer dans le monde ouvert.",
+"Donjon : tes séances de musculation. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges. Le journal du jour, la base d’aliments, les repas types, les repas express, l’eau, le sommeil, la semaine alimentaire et l’aide pour faire tes courses.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
 "Réglages : ton programme, tes objectifs de nourriture, la pause, le mode souple, les rappels, la musique, la sauvegarde, l’installation de l’appli et ce guide.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪) et le bouton « ? » qui ouvre ce guide."
 ],
-"x": []
+"x": [],
+"h": "0c2458e5"
 },
 {
 "id": "regles",
@@ -75,7 +78,8 @@ const GUIDE = [
 "La séance complète et la nutrition complète rapportent chacune au moins autant d’XP que ta meilleure journée d’arène. Exemple : si ton record est de 4 000 XP en une journée d’arène, la séance rapporte 4 000 XP et la nutrition 4 000 XP, soit 8 000 XP pour les deux. Une séance ou une nutrition partielle rapporte la même proportion.",
 "Ce record ne redescend pas les jours où tu ne vas pas à l’arène. Il ne s’applique qu’à partir du jour où tu l’as atteint. Les kinahs de la séance et de la nutrition gardent leur barème habituel.",
 "Prestige : seuls le Donjon et la Nutrition en donnent (jusqu’à 60 points par jour, et autant d’XP de prestige que d’XP de base). Il s’affiche en haut à côté des kinahs, et son niveau dans le Statut. Les pénalités retirent maintenant 40 points et 400 XP de prestige, et plus rien d’autre. Les points se dépensent dans la Boutique du prestige (Royaume → Boutique → Prestige, ou toucher le compteur en haut) : sceaux d’Ysolde qui absorbent une pénalité, titres, aura, ailes, lettres inédites, skin d’arme et armure De toute éternité au choix."
-]
+],
+"h": "784ec171"
 },
 {
 "id": "muscu",
@@ -94,7 +98,8 @@ const GUIDE = [
 "Si tu as une douleur dans une articulation (pas une simple fatigue musculaire), arrête l’exercice. Si elle revient, parles-en à un médecin ou un kiné.",
 "Si tu débutes, commence léger, demande au besoin à un coach de la salle de te montrer le mouvement, et soigne surtout ta technique. Le sommeil et les repas comptent autant que la séance."
 ],
-"x": []
+"x": [],
+"h": "732bd2cc"
 },
 {
 "id": "progression",
@@ -109,7 +114,8 @@ const GUIDE = [
 "Exemple : semaine 1, 50 kg, 12/11/10. Semaine 2, 50 kg, 13/12/11. Semaine 3, 50 kg, 15/14/12. Semaine 4, 52 kg, 12/11/10. C’est simple, et ça marche.",
 "Ce tableau est rappelé dans le Donjon, dans « Règles du Système »."
 ],
-"x": []
+"x": [],
+"h": "b442148b"
 },
 {
 "id": "donjon",
@@ -126,7 +132,8 @@ const GUIDE = [
 "x": [
 "Le Donjon montre la séance du jour. Chaque exercice a ses séries, ses répétitions et son temps de repos. Écris le poids utilisé : la prochaine fois, l’appli te le rappellera.",
 "Pour ajouter un exercice facilement, ouvre une séance et appuie sur « Bibliothèque ». Les exercices y sont rangés par muscle : dos, pectoraux, triceps, biceps, épaules, cuisses, fessiers. Il y en a 7 par muscle, choisis parce qu’ils sont simples et efficaces."
-]
+],
+"h": "81c911fe"
 },
 {
 "id": "programme",
@@ -143,7 +150,8 @@ const GUIDE = [
 "x": [
 "Pour changer ton programme : va dans « Réglages → Programme ». Tu peux choisir un programme d’exemple : le programme d’origine (PPL 5 jours), un programme Jambes (3 séances par semaine) ou un programme Fessiers (5 séances par semaine).",
 "Tu peux aussi tout faire toi-même : créer des séances, choisir quelle séance tombe quel jour de la semaine, régler les séries et les répétitions de chaque exercice."
-]
+],
+"h": "89e8959c"
 },
 {
 "id": "suivi",
@@ -161,7 +169,8 @@ const GUIDE = [
 ],
 "x": [
 "En bas du Donjon, « Suivi des charges » garde la charge notée à chaque séance, exercice par exercice : dernière charge, record (★), progression depuis le début et historique des 10 dernières séances."
-]
+],
+"h": "94bb3eda"
 },
 {
 "id": "nutri",
@@ -178,7 +187,8 @@ const GUIDE = [
 "Tu n’es pas obligé de manger matin, midi et soir. Tu peux faire 1, 2, 3, 4 repas ou plus : ce qui compte, c’est d’atteindre tes macros à la fin de la journée.",
 "Si tu as un rapport difficile avec la nourriture, ou un problème de santé, demande conseil à un médecin ou un diététicien avant de suivre des chiffres."
 ],
-"x": []
+"x": [],
+"h": "d33c7f47"
 },
 {
 "id": "journal",
@@ -196,7 +206,8 @@ const GUIDE = [
 ],
 "x": [
 "En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés."
-]
+],
+"h": "238227ca"
 },
 {
 "id": "objectifs",
@@ -211,7 +222,8 @@ const GUIDE = [
 ],
 "x": [
 "Les objectifs se règlent dans « Réglages → Nutrition ». Chaque objectif a un type : « Cible » (il faut être proche du chiffre, avec un écart en % que tu choisis, jusqu’à ±250 %), « Minimum » (au moins ce chiffre), « Maximum » (pas plus que ce chiffre). Pour les protéines seulement, il existe « Cible personnalisée » : tu choisis l’écart en dessous et l’écart au-dessus séparément, par exemple −5 % et +80 %."
-]
+],
+"h": "5e73de7a"
 },
 {
 "id": "proteines",
@@ -228,7 +240,8 @@ const GUIDE = [
 "Optimiseur : sur un repas type ou sur ton journal, il remplace des aliments par d’autres de la même famille, plus protéinés, pour les mêmes calories. Tu acceptes ou non chaque changement.",
 "Un graphique montre ta densité protéique semaine par semaine."
 ],
-"x": []
+"x": [],
+"h": "ca859bc7"
 },
 {
 "id": "prefs",
@@ -244,7 +257,8 @@ const GUIDE = [
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
-"x": []
+"x": [],
+"h": "42d1be8a"
 },
 {
 "id": "courses",
@@ -261,7 +275,8 @@ const GUIDE = [
 "Ensuite : la liste de courses, à partager ou télécharger, pour 1 semaine, 2, 3 ou un mois.",
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
-"x": []
+"x": [],
+"h": "45102cf6"
 },
 {
 "id": "express-semaine",
@@ -276,7 +291,8 @@ const GUIDE = [
 "Selon mon programme : choisis un profil pour les jours de séance et un pour les jours de repos (par exemple 4 repas quand tu t’entraînes, 2 quand tu te reposes). Si tu changes ton planning d’entraînement, le plan suit tout seul.",
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
-"x": []
+"x": [],
+"h": "ff80749f"
 },
 {
 "id": "eau",
@@ -289,7 +305,8 @@ const GUIDE = [
 "Ce ne sont pas des obligations de la quête : ce sont des bonus. Mais bien dormir et bien boire, c’est aussi de l’entraînement : c’est pendant le sommeil que le muscle se reconstruit.",
 "Il existe aussi des quêtes de la semaine sur l’eau et le sommeil."
 ],
-"x": []
+"x": [],
+"h": "64b57cbf"
 },
 {
 "id": "aides",
@@ -311,9 +328,13 @@ const GUIDE = [
 "Trophées du savoir : « Apprenti érudit » (7 jours de quiz), « Érudit du Système » (30 jours) et « Mémoire de Daminu » (chaque question réussie au moins une fois). Chacun donne son titre.",
 "Astuce du jour (en haut de Statut) : une phrase de ce guide, avec un lien vers sa fiche. « une autre » en affiche une nouvelle.",
 "Fiches lues : chaque fiche du guide que tu ouvres reçoit une coche verte, et le haut du guide compte tes fiches lues (par partie aussi). Quand tu as ouvert toutes les fiches, tu gagnes 500 kinahs, une seule fois.",
+"Question piège de la semaine (carte du quiz, Statut) : une question plus difficile, tirée des détails « Pour aller plus loin ». Un seul essai : une bonne réponse rapporte 300 kinahs. Une nouvelle question chaque lundi.",
+"Série de quiz : la flamme compte les jours d’affilée où tu termines le Quiz du jour. 7 jours d’affilée : +250 kinahs ; 30 jours : +1 000 kinahs. Les jours de pause ne cassent pas la série ; un jour oublié, elle repart à 1.",
+"Fiches « Nouveau » : quand une mise à jour change une fiche que tu as déjà lue, un badge « Nouveau » apparaît dessus, et le haut du guide indique combien de fiches ont changé. Ouvre la fiche pour retirer le badge.",
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
-"x": []
+"x": [],
+"h": "673e8501"
 },
 {
 "id": "pause",
@@ -326,7 +347,8 @@ const GUIDE = [
 "Le mode souple (Réglages → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
 "Malade, blessé, en vacances, en période d’examens ? Mets le jeu en pause sans hésiter. Ce jeu est fait pour t’aider, pas pour te stresser."
 ],
-"x": []
+"x": [],
+"h": "893c79e9"
 },
 {
 "id": "conseil",
@@ -344,7 +366,8 @@ const GUIDE = [
 ],
 "x": [
 "Conseil : discute avec Pernos (ton coach de sport et de nutrition), Daminu (il connaît toute l’histoire et toutes les règles du jeu) et les membres de ta Maison. Il faut une clé personnelle : suis les 4 étapes dans « Réglages → Discussion IA »."
-]
+],
+"h": "ee246146"
 },
 {
 "id": "save",
@@ -356,7 +379,8 @@ const GUIDE = [
 "Tu peux installer l’appli comme une vraie application : sur Android ou un ordinateur, avec le bouton « Installer » ; sur iPhone, avec Safari → Partager → « Sur l’écran d’accueil ».",
 "Tes données restent sur ton appareil : rien n’est envoyé ailleurs (sauf les messages que tu écris aux personnages du Conseil, envoyés à l’intelligence artificielle)."
 ],
-"x": []
+"x": [],
+"h": "cf8e1e84"
 },
 {
 "id": "stats",
@@ -381,7 +405,8 @@ const GUIDE = [
 "Répartir ses points pour le plus de dégâts : seules la Force et l’Agilité comptent. La Force donne l’Attaque (1,1 par point) ; l’Agilité donne le critique (0,18 % par point, plafonné à 50 % au total) et la force des critiques (+0,4 % par point, sans plafond). L’Endurance donne des PV et de la Défense, l’Intelligence des gains d’XP et de kinahs : rien pour les dégâts. La règle : 1) tout en Force au début ; 2) quand la Force dépasse environ 400, monte l’Agilité jusqu’au plafond de critique (environ 195 d’Agilité avec une dague, 220 avec les autres armes, moins avec des puces Critique) ; 3) ensuite, garde la Force au-dessus de l’Agilité d’un écart fixe et monte les deux au même rythme : 820 avec une dague, 770 avec épée, masse ou pistolet, 700 avec espadon, guisarme, bâton, arc ou anneaux, 620 avec orbe, grimoire, répercuteur, harpe ou lame-clé. Le bouton « Répartir pour le plus de dégâts », dans le Statut, fait ce calcul exactement avec ton arme, tes puces, tes cosmétiques et ta monture.",
 "Points de statistiques : dans le Statut, écris le nombre de points voulu à côté de la statistique, puis touche + (ou Entrée) : tout est attribué d’un coup.",
 "Puissance de combat (Statut, classement du Codex, barre de l’ennemi) : une seule échelle pour tout l’univers, la vague d’arène la plus haute que l’on tient. Elle ne mesure que ce qui décide d’un combat : les dégâts par seconde (attaques par seconde, part des PV de la cible retirée à chaque attaque, exécution), les coups critiques, la vitesse d’attaque et la résistance (PV, ténacité, esquive). La carte du Statut affiche aussi le DPS : les dégâts bruts par seconde (Attaque × critique moyen × attaques par seconde) et la part des PV d’une cible retirée chaque seconde. Aux vagues hautes, les PV ennemis sont si grands que seule cette part compte : la Force n’y change presque plus rien, l’Agilité plafonne vite (critique 50 %, esquive 30 %), et l’Endurance fait la ténacité (armure × (0,9 + 1,5 × Endurance / (Endurance + 20 × niveau + 200))). Pour monter sa puissance : optimiseur → « Puissance de combat »."
-]
+],
+"h": "7e35af27"
 },
 {
 "id": "classes",
@@ -402,7 +427,8 @@ const GUIDE = [
 "Rôdeur : ses coups critiques étourdissent l’ennemi (environ 1 s dans le monde ouvert, un tour au tour par tour).",
 "Chaque classe a sa signature visuelle, inspirée d’Aion : tourbillons d’acier, fissures et rage rouge du gladiateur ; sceaux dorés, chaînes, ailes et barrières du templier ; toxines bleues et pourpres et rémanences de l’assassin ; flèches de feu, de givre et de foudre et runes de pièges du rôdeur ; cercles runiques et explosions élémentaires du sorcier ; esprits immenses, fumées et mains fantomatiques du spiritualiste ; vagues harmoniques et bannières de l’aède ; rayons du ciel, pétales et dômes du clerc ; pigments, cadres et calligraphie du peintre ; traînées d’éther et bras chauffés au rouge du pistolero ; vapeur, missiles, lasers et boucliers hexagonaux de l’éthertech ; ondes arc-en-ciel, clés de sol et partitions du barde.",
 "Les armes ont chacune leur caractère, repris d’Aion : vitesse, nombre de coups par attaque, critique de base, force des coups critiques et régularité des dégâts. Dague : très rapide (1,2), 1 coup, critique +10 %, critiques ×2,3, dégâts très réguliers. Épée : rapide (1,4), 2 coups, +5 %, ×2,1. Masse : 1,5, 2 coups, +1 %, ×2,1. Espadon : lent (2,4), 3 coups, +5 %, ×1,85, peut jeter à terre sur critique. Guisarme : très lente (2,8), 4 coups, +5 %, ×1,85, dégâts très variables, longue allonge, jette souvent à terre. Bâton : 2,0, 3 coups, +5 %, ×1,85, peut jeter à terre. Lame-clé : 2,4, 3 coups, +5 %, ×1,5, peut jeter à terre. Anneaux de peinture : 2,0, 2 coups, +5 %, ×1,85, portée 15 m. Arc : 2,4, 2 coups, +5 %, ×1,85, portée 25 m, repousse sur critique. Orbe : 2,2, 1 coup, ×1,5, portée 15 m, dégâts variables. Grimoire : 2,2, 1 coup, ×1,5, portée 25 m, dégâts réguliers. Pistolet : rapide (1,8), 1 coup, ×2,1, portée 15 m. Répercuteur (canon) : très lent (2,8), 1 coup, ×1,5, portée 25 m. Harpe : 2,4, 1 coup, ×1,5, portée 25 m. Chaque coup en plus du premier ajoute 10 % de l’attaque. Avec deux armes, la main gauche frappe aussi, aussi fort que la droite. Dans le monde ouvert, une attaque dure la vitesse de l’arme divisée par 6 (une dague : 0,2 seconde). Plafonds : critique 50 %, vitesse d’attaque +50 %, esquive 30 %, blocage 50 %. La fiche de chaque arme, dans l’Arsenal, rappelle ses chiffres. Dans les combats du Système (au tour par tour), l’arme compte aussi : critique de base, force des critiques, régularité, coups en plus sur l’attaque de base."
-]
+],
+"h": "c6df2671"
 },
 {
 "id": "perso",
@@ -424,7 +450,8 @@ const GUIDE = [
 "Positions d’attente et déplacement : dans l’atelier du personnage, onglet « Allure » (ou dans le Menu du monde), choisis ta position d’attente parmi seize (neutre, ninja, souverain, digne avec aura, humble, timide, main sur la hanche, détendu, guerrier, pensif, martial, recueilli, nonchalant, vigilant, élégant, impatient) et ta façon de te déplacer (course, ninja penché en avant, lévitation : le personnage vole un peu au-dessus du sol et de l’eau, sans bouger les jambes, avec une petite flamme rouge sous chaque pied).",
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
-]
+],
+"h": "0afd19d8"
 },
 {
 "id": "histoire",
@@ -440,7 +467,8 @@ const GUIDE = [
 "Tu ne seras pas seul : tu rencontres des personnages qui peuvent rejoindre ta Maison de l’Ombre, chacun avec son passé et ses blessures.",
 "Chaque chapitre s’ouvre par un verset de la Bible. Le récit parle de force, de faiblesse, de pardon et de grâce : le héros, qui a toujours porté les autres, découvre peu à peu qu’il est lui-même porté. Daminu peut t’expliquer chaque verset."
 ],
-"x": []
+"x": [],
+"h": "b129c488"
 },
 {
 "id": "tomes",
@@ -461,7 +489,8 @@ const GUIDE = [
 "Niveaux des tomes : II 10 à 18, III 14 à 22, IV 18 à 25, V 22 à 29, VI 26 à 33, VII 30 à 37, VIII 34 à 41, IX 42 à 49, X 50 à 57, XI 58 à 65. Chaque tome a 8 chapitres et 4 issues (A à D).",
 "Les neuf Monarques (niveau de leur Faille) : Ruben Kask, Monarque des Crocs (20) ; Ilse Varga, des Glaces (25) ; Malachie Oste, de la Peste (30) ; Célestin Vey, des Murmures (35) ; Hadrien Coll, de Fer (40) ; Morgane Lys, des Abysses (45) ; Isaïe Dravo, du Sang (50) ; Oran Thule, des Chaînes (55) ; Abel Roch, des Cendres (60).",
 "Rareté « De toute éternité » : au-dessus de l’Éternel, elle ne se vend nulle part ; elle se reçoit dans le récit, à la fin de chaque tome (quelle que soit la fin). Tomes I à III : casque, plastron, jambières. Tome IV : une arme de ta classe et la monture « Destrier d’avant le monde ». Tome V : la seconde arme ou le bouclier. Tome VI : un bijou ; tome VII : une ceinture. Tomes VI à XI : tenue, accessoire, aura, titre, skin d’arme et ailes ; le tome VIII donne aussi le « Dragon de l’origine », le tome XI la « Bête de toute éternité ». Chaque tome donne en plus une puce « De toute éternité » (+50 %). Chaque pièce, cosmétique ou monture de cette rareté portée donne +1 000 % à toutes les statistiques. La liste est dans Codex → Cosmétiques."
-]
+],
+"h": "1840dcd2"
 },
 {
 "id": "lire",
@@ -478,7 +507,8 @@ const GUIDE = [
 "x": [
 "Récit : une histoire dont tu es le héros, découpée en tomes. Chaque chapitre s’ouvre à un certain niveau : plus tu t’entraînes, plus tu avances. Tes choix changent la fin. Le bouton « Relire depuis le début » te fait relire tout ce que tu as lu, sans pouvoir changer tes choix. Le bouton « Aa » change la police, la taille du texte et le papier (clair ou sombre). Le petit nombre en % en haut à droite montre ton avancée dans le tome.",
 "Lecture immersive : dans le Récit, le bouton « Lecture immersive » ouvre le texte en plein écran. Il s’écrit sous tes yeux, paragraphe après paragraphe. Touche l’écran (ou Espace) pour finir le paragraphe puis passer au suivant ; ← revient en arrière. À la fin du passage, les choix apparaissent dans le même cadre. En haut : avance automatique, vitesse d’écriture, petit son de frappe et cinq ambiances (Système, Nuit, Sable, Parchemin, Céleste). Les combats se jouent dans la vue normale."
-]
+],
+"h": "68868fcc"
 },
 {
 "id": "maison",
@@ -495,7 +525,8 @@ const GUIDE = [
 ],
 "x": [
 "Maison : recrute les personnages rencontrés dans le récit. Chacun te donne un bonus et t’écrit des lettres quand votre lien grandit."
-]
+],
+"h": "60444bc6"
 },
 {
 "id": "codex",
@@ -510,7 +541,8 @@ const GUIDE = [
 ],
 "x": [
 "Codex : le bestiaire, les Monarques, les fins, les archives, les cosmétiques, les trophées, la Bible du lore (les secrets que tu as découverts et les liens entre eux) et le classement de puissance de tous les personnages, toi compris."
-]
+],
+"h": "b3115aa9"
 },
 {
 "id": "combats",
@@ -527,7 +559,8 @@ const GUIDE = [
 "x": [
 "Combats : au tour par tour. Tu choisis tes compétences. Les compétences ultimes se chargent pendant le combat : quand la jauge est pleine, elles font d’énormes dégâts. De nouvelles compétences se débloquent avec ton niveau, différentes pour chaque classe.",
 "Expéditions : dépense une clé de Faille pour combattre des monstres et gagner des objets, des matériaux et des kinahs. Tu gagnes des clés en accomplissant tes quêtes."
-]
+],
+"h": "9131b9c1"
 },
 {
 "id": "equipement",
@@ -555,7 +588,8 @@ const GUIDE = [
 "Runes (Boutique → Runes) : six runes, de Commun à De toute éternité, très chères (25 000 à 6 millions de kinahs ; la De toute éternité coûte 150 000 gloire de l’arène). Elles se sertissent dans une arme ou une armure Légendaire et plus (Arsenal → l’objet → Sertir une rune), pour toujours : une rune sertie ne se retire plus. Un objet +4 reçoit deux runes. Les effets de même type s’additionnent.",
 "Fracture : les dégâts en % des PV deviennent critiques avec ton critique, mais d’un bonus fixe (+5 % en Commun, +60 % en Éternel, +100 % en De toute éternité, 150 % au plus avec plusieurs runes), sans tenir compte de tes dégâts critiques. Écho : chaque critique réduit les recharges. Égide : un bouclier égal à une part des dégâts infligés. Ricochet : chaque attaque rebondit sur tous les ennemis autour de la cible (monde ouvert). Lacération : les classes de corps à corps lancent aussi leurs attaques à distance, comme une lame d’éther (monde ouvert). Céleste : on peut combattre en vol, intouchable par les ennemis de corps à corps, avec des dégâts en plus dans les airs (monde ouvert).",
 "Parures de rareté : plus un équipement est rare, plus il est somptueux. Épique : éclats violets. Légendaire : poussière et halo d’or. Mythique : flammes. Éternel : lumière céleste, auréole, étoiles, et des ailes de lumière pour le plastron. C’est visible sur le personnage et sur les images des objets."
-]
+],
+"h": "e4b3a2b0"
 },
 {
 "id": "stuff",
@@ -581,7 +615,8 @@ const GUIDE = [
 "Budget d’achat : choisis la monnaie (kinahs seulement, ou kinahs + gloire de l’arène) et la rareté visée, de Commun à Éternel. Le jeu calcule alors le meilleur équipement à cette rareté : pièces améliorées à +4 (matériaux compris), puces, runes, cosmétiques et monture. Avec la gloire, les runes et le skin d’arme sont De toute éternité. Débutant : vise Rare ou Épique, puis monte d’un cran quand le panier est fini.",
 "Tout acheter : le jeu affiche le total en kinahs et en gloire et demande ta confirmation, puis achète, améliore, sertit et équipe tout. S’il te manque de l’argent : « Enregistrer comme panier ». Le panier reste dans l’Arsenal ; achète ligne par ligne quand tu as les kinahs, chaque achat s’équipe aussitôt. Les runes attendent que les pièces qui les porteront soient achetées, pour ne jamais être serties sur une pièce que tu vas remplacer. « Recalculer » met le panier à jour si tu as trouvé des objets entre-temps.",
 "Techniques et ultimes à haut niveau : une ultime ajoute à chaque cible touchée la part de PV que retireraient 7 secondes d’attaques de base (lancée à son rythme normal ; davantage si on l’a gardée, moins si on l’enchaîne). Les techniques de dégâts valent ensemble le même poids pour toutes les classes : chacune vaut 0,62 × sa recharge ÷ le nombre de techniques de dégâts de la classe (2,8 s d’attaques de base pour une recharge de 9 s dans une classe à deux techniques de dégâts). Le temps d’incantation s’ajoute : un sort long ne fait jamais perdre de dégâts. La valeur s’accumule depuis le dernier lancer (jusqu’à 2 minutes) : une classe qui ne peut pas tout lancer dès que c’est prêt libère des coups plus lourds. Résultat, vérifié par simulation de 0 à 90 % de réduction de recharge : l’ordre des classes (Assassin, Gladiateur, Sorcier, Pistolero, Rôdeur, Spiritualiste, Barde et Peintre, puis les autres) tient pour l’attaque de base, l’ultime et le total, à tous les niveaux. Le combat automatique ne lance plus Sommeil ni Métamorphose sur une cible seule."
-]
+],
+"h": "5268c410"
 },
 {
 "id": "boutique",
@@ -603,7 +638,8 @@ const GUIDE = [
 "Skins par type d’arme (Boutique → Cosmétiques, puis Codex → Cosmétiques) : un skin pour chacun des 14 types d’arme et chacune des 8 raretés (rouille, corail, sylve, jade, givre, abîme, aurore, origine : chacun a sa couleur, différente de celle de la rareté). Porté, il donne à l’arme de ce type l’apparence de sa rareté et son thème, en plus grand et plus orné que l’arme de base : gaine d’énergie, cristaux le long de l’arme, sceau qui tourne autour, gemmes en orbite et, à partir d’Épique, ailes d’énergie ; il se porte type par type. Seul le meilleur des skins des armes en main compte pour les statistiques. Le « De toute éternité » coûte 100 000 gloire de l’arène.",
 "Le marchand louche : quelque part dans les galeries souterraines, derrière un rideau rouge. Quatre objets par jour, introuvables ailleurs : runes De toute éternité contre des kinahs, une armure De toute éternité par semaine, l’orgue de Barbarie, une aura, un titre, une boussole qui montre les trésors sur la carte, un passe-partout.",
 "Les montures et les cosmétiques augmentent aussi tes gains d’XP et de kinahs : +10 % pour un Commun jusqu’à +1000 % pour un Éternel. Tu peux porter une monture et un cosmétique de chaque sorte (aura, titre, tenue, accessoire)."
-]
+],
+"h": "23dc9b95"
 },
 {
 "id": "trophees",
@@ -616,7 +652,8 @@ const GUIDE = [
 "Tu les vois dans Codex → Trophées, avec la condition pour les obtenir.",
 "Le titre que tu portes s’affiche au-dessus de ton personnage."
 ],
-"x": []
+"x": [],
+"h": "81babcc5"
 },
 {
 "id": "entrer",
@@ -642,7 +679,8 @@ const GUIDE = [
 "Téléportation : Menu → les boutons marqués ✦ mènent directement à l’intérieur de chacune de vos demeures. Depuis la cave de chaque demeure, une grille descend dans les galeries souterraines, et une échelle des galeries remonte dans chacune de vos demeures.",
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
-]
+],
+"h": "9f36b3f1"
 },
 {
 "id": "combat-monde",
@@ -661,7 +699,8 @@ const GUIDE = [
 "Options de combat (boutons Auto, Verrou et Vol en haut de l’écran ; au clavier G, T et B) : « Verrou » fixe la caméra sur l’ennemi le plus proche (un anneau doré le marque) et tes attaques le visent en priorité ; appuie de nouveau dans la seconde et demie pour passer à l’ennemi suivant. « Auto » fait combattre ton personnage tout seul : il se place, enchaîne ses meilleures techniques et ses ultimes, et esquive chaque coup ; en combat automatique, tu ne prends aucun dégât. Les deux réglages sont gardés d’une visite à l’autre.",
 "Esquiver : quand un ennemi arme son coup, un « ! » apparaît au-dessus de sa tête, son corps rougeoie, un cercle rouge grandit au sol et ton bouton Esquive s’allume en rouge. Le « ! » est jaune au début, puis rouge juste avant l’impact : c’est le moment d’esquiver. L’esquive est illimitée et te rend intouchable un court instant.",
 "Régénération : dans l’arène, tes PV ne remontent pas tout seuls (sauf 30 % entre deux vagues). La puce « Régénération » (Arsenal → Puces, Boutique, butin) te rend des PV en continu, pour toutes les classes : +2 % toutes les 10 secondes pour une Commune, jusqu’à +25 % pour une Éternelle, et elles s’additionnent. Une puce Commune t’est offerte à ta première entrée dans le monde. En combat au tour par tour, elle rend un quart de sa valeur à chaque action."
-]
+],
+"h": "7977f4d2"
 },
 {
 "id": "explorer",
@@ -681,7 +720,8 @@ const GUIDE = [
 "Exploration : 130 archives à trouver (30 affiches sur les murs, 30 lettres, 30 livres, 20 photos, 20 vins rares), 40 clés et 60 coffres (10 de chaque : à 1, 5, 10, 20, 30 et 40 clés). Les clés ne s’usent pas : un coffre s’ouvre dès que tu en possèdes assez. Les coffres à 40 clés contiennent un objet De toute éternité, une rune Éternelle et 2 millions de kinahs. Un ✦ après le nom d’une maison signale qu’il y reste quelque chose. Tout ce que tu ramasses se relit dans Codex → Exploration.",
 "Plan des intérieurs : dans une maison, une demeure, la cathédrale, la bibliothèque ou les galeries, la mini-carte devient le plan de l’étage. La carte (K, ou toucher la mini-carte) montre le plan complet avec le nom des pièces, les sorties, les escaliers, les instruments, la salle du trésor, et un bouton par étage.",
 "À faire dans le monde : te promener (les Brèches, Sainte-Claire, la Miséricorde, la Faille de la gare, le quai des Pêcheurs, la colline des Vents, Haute-Brume, la route de Vaumoise, la Mer de verre) ; entrer dans les demeures que tu as achetées (tes instruments et les membres de ta Maison s’y trouvent) ; parler aux personnages rencontrés dans le récit avec qui tu as un lien (plus le lien est fort, plus ils se confient) ; chevaucher tes montures, de plus en plus rapides avec la rareté. À la Faille de la gare, tu peux partir en expédition."
-]
+],
+"h": "cee0f50e"
 },
 {
 "id": "arene",
@@ -704,7 +744,8 @@ const GUIDE = [
 "Gloire : gagnée à chaque vague (plus pour les vagues hautes, ×3 pour un champion, ×5 pour un drake, ×1,5 sans une égratignure, moitié si la vague est déjà jouée aujourd’hui), avec les trois défis de l’Arbitre du jour, le rival du jour et la fin de chaque saison. Elle se dépense dans les Autels : +2 % à toutes les statistiques, +3 % d’XP et de kinahs, ou +3 % d’Endurance par niveau, sans niveau maximal.",
 "Classement des Chasseurs : un million de Chasseurs du Système (simulés, ce ne sont pas d’autres joueurs). Au départ, le n° 1 est à la vague 2500, le 100e à 157, le 10 000e à 10, et tous progressent chaque jour. Saison chaque semaine, du lundi au dimanche : ta meilleure vague de la semaine est classée, et la place finale rapporte de la gloire (6 000 pour la 1re place). 32 trophées d’arène donnent des bonus et des titres.",
 "La séance complète et la nutrition complète rapportent chacune au moins autant d’XP que ta meilleure journée d’arène. Exemple : si ton record est de 4 000 XP en une journée d’arène, la séance rapporte 4 000 XP et la nutrition 4 000 XP, soit 8 000 XP pour les deux. Une séance ou une nutrition partielle rapporte la même proportion."
-]
+],
+"h": "cffd6b4e"
 },
 {
 "id": "eternels",
@@ -718,7 +759,8 @@ const GUIDE = [
 ],
 "x": [
 "Les Éternels : quinze gardiens dispersés dans les régions, de la puissance de la vague 200 (le Veilleur de Brune-Lande) à celle de la vague 10 000 (le Roi des Ruines), et l’Éternel du Sommet, tout en haut des Monts du Silence, puissance 100 000. Ils résistent aux dégâts en % des PV et à l’exécution, ne se laissent pas enchaîner par les contrôles, ne s’esquivent pas en combat automatique, lancent des ondes au sol (sors du cercle), appellent des ombres aux deux tiers et au tiers de leur vie, et entrent en fureur sous 35 %. En combat automatique, ton personnage esquive absolument tout (même l’Éternel du Sommet) et cible l’Éternel en priorité, mais la victoire ne compte pas « sans filet ». Vaincu sans jamais activer le combat automatique pendant l’affrontement, chaque Éternel donne en plus une archive inédite (Codex → Exploration → Éternels), un trophée, une rune et de la gloire supplémentaires, et une récompense unique : un titre (I à V), une aura (VI à X), des ailes (XI à XV), la monture Cerf aux mille bois (V), et pour l’Éternel du Sommet un titre, une aura, des ailes et la monture Le Silence du Sommet. Les seize sans filet : titre « Les Seize sans filet ». Si tu t’enfuis trop loin, ils se soignent. Première victoire : kinahs, gloire, objets Mythiques à De toute éternité et runes ; ensuite 10 % une fois par jour. Ils reviennent 5 minutes après leur chute."
-]
+],
+"h": "28e5a633"
 },
 {
 "id": "demeures",
@@ -735,7 +777,8 @@ const GUIDE = [
 "Le refuge : chaque demeure cache une pièce secrète, derrière la bibliothèque du rez-de-chaussée : contre son mur ouest, un livre rouge dépasse des autres, approchez-vous et « Tirez le livre rouge ». Dans la plus petite demeure, c’est l’armoire contre le mur ouest de la chambre du maître, à l’étage. Le registre posé dans le vestibule le rappelle. On en ressort par « Remonter par le passage secret », près de la cheminée. Un feu, des fauteuils, un ciel d’étoiles au plafond, une fontaine. « Se ressourcer » : votre personnage s’assoit près du feu, une harpe joue, et un guide de respiration en cohérence cardiaque (5 secondes pour inspirer, 5 pour expirer) s’affiche. Bougez pour revenir.",
 "Instruments : dans la salle de musique de vos demeures, approchez-vous d’un instrument que vous possédez et choisissez un morceau (quatre par instrument, œuvres du domaine public), joué en solo avec le son enregistré de l’instrument (échantillons Musyng Kite, licence CC BY-SA 3.0). La première fois, l’instrument met quelques secondes à se charger. La musique d’accueil des demeures se règle dans la Salle de musique (♪) : morceau intégré, aucune, ou l’un de vos fichiers.",
 "Jouer d’un instrument : choisissez un morceau, votre personnage va s’asseoir, prend l’instrument et joue (la caméra se place devant lui). Bougez ou sautez pour vous lever : la musique s’arrête."
-]
+],
+"h": "c1549994"
 },
 {
 "id": "habitants",
@@ -756,7 +799,8 @@ const GUIDE = [
 "« Lui prendre la main » : la personne vous suit, en ville comme dans la demeure. Dans la chambre du maître, la nuit ensemble se passe en fondu au noir. Elle rend le foyer plus heureux, et un enfant peut s’annoncer : il naît 9 jours plus tard et vit dans la demeure.",
 "L’humeur du foyer baisse les jours où vous ne passez pas voir votre époux ou épouse. Elle remonte avec les visites, les cadeaux, les réponses sincères et le temps passé ensemble.",
 "Habitants : une centaine de personnes vivent à Vespérane (rues, parc, hameaux) ; des enfants jouent au ballon ou au chat. Approche-toi et appuie sur E : chacun parle de son métier, de sa vie et de ce qu’il pense de l’existence."
-]
+],
+"h": "41b10863"
 },
 {
 "id": "musique",
@@ -775,7 +819,8 @@ const GUIDE = [
 "Le cadre « Mes musiques », en haut de la Salle de musique, a un bouton « Ajouter des fichiers » : il te permet d’ajouter tes propres fichiers audio (un titre que tu as acheté, par exemple). Ils restent sur ton appareil, ne sont envoyés nulle part, et peuvent aussi servir de musique d’accueil. Ils ne sont pas inclus dans la sauvegarde exportée.",
 "Par défaut, quitter l’appli la met en veille : la musique s’arrête, et quand tu reviens, l’écran de connexion s’affiche. Si tu préfères que la musique continue quand tu quittes l’appli et qu’elle reprenne là où tu étais, active « Rester active en arrière-plan » dans les Réglages (ou dans les options de la Salle de musique).",
 "Tu peux couper la musique, retirer la musique d’ouverture ou désactiver l’écran d’accueil dans les options de la Salle de musique."
-]
+],
+"h": "a367f0f7"
 },
 {
 "id": "lexique",
@@ -801,7 +846,8 @@ const GUIDE = [
 "Repas d’élite : une journée très riche en protéines (8 g pour 100 kcal ou plus). Rune : une pierre puissante sertie pour toujours.",
 "Système : la voix bleue qui donne les quêtes. XP : l’expérience, gagnée seulement par tes vrais efforts."
 ],
-"x": []
+"x": [],
+"h": "c78f1a78"
 },
 {
 "id": "faq",
@@ -819,4026 +865,938 @@ const GUIDE = [
 "Une question à laquelle ce guide ne répond pas ? Demande à Daminu dans le Conseil : il connaît tout le jeu et toute l’histoire.",
 "J’ai mal quelque part en faisant du sport. Arrête l’exercice. Si la douleur revient, parles-en à un médecin ou à un kiné."
 ],
-"x": []
+"x": [],
+"h": "0920ff12"
 }
 ];
 /* Quiz du Chasseur : questions tirées du guide (g = fiche du guide) */
 const QUIZ = [
-{
-"id": "r1",
-"cat": "regles",
-"g": "principe",
-"q": "Combien d’XP rapporte une séance complète ?",
-"a": "375 XP",
-"w": [
-"100 XP",
-"1 000 XP",
-"Aucune, seuls les combats donnent de l’XP"
-],
-"e": "Une séance complète rapporte 375 XP, autant qu’une nutrition complète (4 objectifs sur 4)."
-},
-{
-"id": "r2",
-"cat": "regles",
-"g": "principe",
-"q": "D’où vient l’XP dans Elyos ?",
-"a": "Seulement de tes vrais efforts : séances et nutrition",
-"w": [
-"Des combats et des expéditions",
-"Des achats en boutique",
-"Du temps passé dans le monde ouvert"
-],
-"e": "L’XP ne vient que de tes efforts réels. Les combats donnent des kinahs et des objets, jamais d’XP."
-},
-{
-"id": "r3",
-"cat": "regles",
-"g": "regles",
-"q": "Tu rates ta quête un jour sans pause. Que perds-tu ?",
-"a": "Seulement du prestige (40 points et 400 XP de prestige)",
-"w": [
-"150 XP et 100 kinahs",
-"Un niveau",
-"Tout ton équipement"
-],
-"e": "Les pénalités ne touchent plus ton XP ni tes kinahs : seulement le prestige."
-},
-{
-"id": "r4",
-"cat": "regles",
-"g": "regles",
-"q": "Un jour de repos (sans séance prévue), qu’est-ce qui compte pour la quête ?",
-"a": "Seulement la nourriture (4 objectifs)",
-"w": [
-"Rien du tout",
-"Une séance de remplacement",
-"Seulement l’eau et le sommeil"
-],
-"e": "Un jour sans séance prévue est un jour de repos : la quête, c’est la nourriture."
-},
-{
-"id": "r5",
-"cat": "regles",
-"g": "regles",
-"q": "Combien de clés de Faille gagnes-tu pour une quête quotidienne accomplie ?",
-"a": "3 clés",
-"w": [
-"1 clé",
-"10 clés",
-"Aucune"
-],
-"e": "+3 par quête accomplie, +1 par séance complète, +1 par journée de nourriture 4 sur 4."
-},
-{
-"id": "r6",
-"cat": "regles",
-"g": "regles",
-"q": "Combien de kinahs en plus si la quête du jour est accomplie ?",
-"a": "+100 kinahs",
-"w": [
-"+10 kinahs",
-"+1 000 kinahs",
-"Aucun"
-],
-"e": "La quête accomplie ajoute 100 kinahs, en plus des kinahs gagnés avec l’XP et des primes."
-},
-{
-"id": "r7",
-"cat": "regles",
-"g": "regles",
-"q": "Où gagne-t-on des points de prestige ?",
-"a": "Au Donjon et à la Nutrition",
-"w": [
-"À l’arène",
-"En expédition",
-"En achetant des cosmétiques"
-],
-"e": "Seuls le Donjon et la Nutrition donnent du prestige, jusqu’à 60 points par jour."
-},
-{
-"id": "r8",
-"cat": "regles",
-"g": "pause",
-"q": "Tu pars en vacances une semaine. Que faire pour ne rien perdre ?",
-"a": "Mettre le jeu en pause dans les Réglages",
-"w": [
-"Supprimer l’appli",
-"Rien, c’est automatique",
-"Acheter une monture"
-],
-"e": "Pendant une pause, pas de pénalité et ta série n’est pas cassée."
-},
-{
-"id": "r9",
-"cat": "regles",
-"g": "pause",
-"q": "Que fait le mode souple ?",
-"a": "Les jours sans séance obligatoire, tu ne perds rien si tu ne tiens pas tes macros",
-"w": [
-"Il double l’XP",
-"Il supprime les séances",
-"Il rend les combats plus faciles"
-],
-"e": "En mode souple, si tu tiens tes macros tu gagnes les récompenses ; sinon tu ne gagnes rien mais tu ne perds rien."
-},
-{
-"id": "r10",
-"cat": "regles",
-"g": "principe",
-"q": "Une nutrition complète, c’est…",
-"a": "Atteindre les 4 objectifs : calories, protéines, glucides, lipides",
-"w": [
-"Manger 3 repas",
-"Boire 3 litres d’eau",
-"Manger 5 fruits et légumes"
-],
-"e": "Les 4 barres de la Nutrition doivent finir dans le vert."
-},
-{
-"id": "m1",
-"cat": "muscu",
-"g": "muscu",
-"q": "Que veut dire « 3 × 10 » ?",
-"a": "3 séries de 10 répétitions",
-"w": [
-"10 séries de 3 répétitions",
-"3 minutes de repos, 10 fois",
-"30 kg"
-],
-"e": "Une série, c’est un paquet de répétitions à la suite. 3 × 10 = 3 séries de 10."
-},
-{
-"id": "m2",
-"cat": "muscu",
-"g": "muscu",
-"q": "Une répétition, c’est…",
-"a": "Faire le mouvement une fois",
-"w": [
-"Faire tout l’exercice",
-"Une pause entre deux séries",
-"Une séance complète"
-],
-"e": "Une « rép », c’est descendre puis remonter une fois."
-},
-{
-"id": "m3",
-"cat": "muscu",
-"g": "progression",
-"q": "Ta fourchette est 8 à 12 répétitions. Tu fais 12 sur toutes tes séries. Que faire ?",
-"a": "Ajouter un peu de poids et repartir vers 8",
-"w": [
-"Arrêter l’exercice",
-"Faire 20 répétitions",
-"Baisser le poids"
-],
-"e": "C’est la double progression : d’abord plus de répétitions, puis plus de poids."
-},
-{
-"id": "m4",
-"cat": "muscu",
-"g": "muscu",
-"q": "Quand le muscle grandit-il ?",
-"a": "Pendant le repos (sommeil et récupération)",
-"w": [
-"Seulement pendant la séance",
-"Quand on transpire",
-"Quand on a des courbatures"
-],
-"e": "Le muscle se reconstruit pendant le repos : dormir et manger assez de protéines, c’est aussi s’entraîner."
-},
-{
-"id": "m5",
-"cat": "muscu",
-"g": "muscu",
-"q": "Le bon poids pour une série, c’est un poids où…",
-"a": "Les dernières répétitions sont dures, mais restent propres",
-"w": [
-"Tu ne sens rien",
-"Tu dois tordre ton corps pour finir",
-"Tu ne peux faire qu’une répétition"
-],
-"e": "Si tu dois te tordre pour finir, c’est trop lourd."
-},
-{
-"id": "m6",
-"cat": "muscu",
-"g": "muscu",
-"q": "Tu sens une douleur dans une articulation pendant un exercice. Que faire ?",
-"a": "Arrêter l’exercice, et consulter si ça revient",
-"w": [
-"Continuer plus fort",
-"Ajouter du poids",
-"Ignorer, ça passe toujours"
-],
-"e": "Une douleur articulaire n’est pas une fatigue musculaire : arrête, et parles-en à un médecin ou un kiné si elle revient."
-},
-{
-"id": "m7",
-"cat": "muscu",
-"g": "suivi",
-"q": "Que signifie « 1RM » ?",
-"a": "Le poids max que tu pourrais soulever une seule fois",
-"w": [
-"Une répétition par minute",
-"Un repos de 1 minute",
-"Le premier record du mois"
-],
-"e": "L’appli l’estime à partir de tes séries : pas besoin de le tester."
-},
-{
-"id": "m8",
-"cat": "muscu",
-"g": "suivi",
-"q": "À quoi sert une semaine de décharge ?",
-"a": "À laisser le corps récupérer pour progresser longtemps",
-"w": [
-"À doubler le poids",
-"À arrêter le sport",
-"À gagner plus de kinahs"
-],
-"e": "Après environ 6 semaines d’affilée, une semaine plus légère aide à récupérer."
-},
-{
-"id": "m9",
-"cat": "muscu",
-"g": "donjon",
-"q": "Que se passe-t-il quand tu coches une série dans le Donjon ?",
-"a": "Le minuteur de repos se lance tout seul",
-"w": [
-"La séance est terminée",
-"Tu perds des kinahs",
-"L’exercice est supprimé"
-],
-"e": "Le minuteur démarre avec la pause prévue pour l’exercice."
-},
-{
-"id": "m10",
-"cat": "muscu",
-"g": "programme",
-"q": "Combien d’heures de repos le Programme sur mesure laisse-t-il à chaque muscle entre deux séances ?",
-"a": "48 heures",
-"w": [
-"2 heures",
-"1 semaine",
-"Aucune"
-],
-"e": "Le Système vérifie que chaque muscle a 48 h de repos entre deux séances."
-},
-{
-"id": "m11",
-"cat": "muscu",
-"g": "muscu",
-"q": "Avant une séance, il faut…",
-"a": "S’échauffer : 5 minutes de cardio léger puis des séries légères",
-"w": [
-"Manger un gros repas",
-"Faire directement sa série la plus lourde",
-"Dormir"
-],
-"e": "L’échauffement prépare les muscles et les articulations."
-},
-{
-"id": "n1",
-"cat": "nutri",
-"g": "nutri",
-"q": "Que sont les « macros » ?",
-"a": "Calories, protéines, glucides, lipides",
-"w": [
-"Les vitamines",
-"Les repas du jour",
-"Les minéraux"
-],
-"e": "Ce sont les 4 objectifs de la Nutrition."
-},
-{
-"id": "n2",
-"cat": "nutri",
-"g": "nutri",
-"q": "Quel nutriment construit et répare les muscles ?",
-"a": "Les protéines",
-"w": [
-"Les glucides",
-"Les lipides",
-"L’eau"
-],
-"e": "Viande, poisson, œufs, fromage blanc, skyr, lentilles, tofu…"
-},
-{
-"id": "n3",
-"cat": "nutri",
-"g": "nutri",
-"q": "Lequel de ces aliments est surtout une source de glucides ?",
-"a": "Le riz",
-"w": [
-"Le blanc de poulet",
-"L’huile d’olive",
-"Le thon"
-],
-"e": "Riz, pâtes, pain, pommes de terre, flocons d’avoine et fruits donnent l’énergie."
-},
-{
-"id": "n4",
-"cat": "nutri",
-"g": "nutri",
-"q": "Lequel est surtout une source de lipides (graisses) ?",
-"a": "L’huile d’olive",
-"w": [
-"Le skyr",
-"Le riz",
-"La pomme"
-],
-"e": "Huile, beurre de cacahuète, avocat, noix, poissons gras : utiles en quantité raisonnable."
-},
-{
-"id": "n5",
-"cat": "nutri",
-"g": "nutri",
-"q": "Pour prendre du muscle, en général on mange…",
-"a": "Un peu plus de calories que ce qu’on dépense",
-"w": [
-"Beaucoup moins que ce qu’on dépense",
-"Seulement des protéines",
-"Un seul repas par semaine"
-],
-"e": "Pour perdre du gras, c’est l’inverse : un peu moins."
-},
-{
-"id": "n6",
-"cat": "nutri",
-"g": "proteines",
-"q": "La densité protéique, c’est…",
-"a": "Les grammes de protéines pour 100 kcal",
-"w": [
-"Le poids de l’aliment",
-"Le prix au kilo",
-"Le nombre de repas par jour"
-],
-"e": "Plus elle est haute, plus l’aliment donne de protéines sans trop de calories."
-},
-{
-"id": "n7",
-"cat": "nutri",
-"g": "proteines",
-"q": "À partir de quelle densité protéique un aliment est-il excellent ?",
-"a": "8 g de protéines pour 100 kcal",
-"w": [
-"1 g pour 100 kcal",
-"50 g pour 100 kcal",
-"0,5 g pour 100 kcal"
-],
-"e": "À partir de 8 : blanc de poulet, thon, skyr, blanc d’œuf…"
-},
-{
-"id": "n8",
-"cat": "nutri",
-"g": "proteines",
-"q": "Que faut-il pour valider un Repas d’élite ?",
-"a": "Densité de la journée ≥ 8 g/100 kcal ET au moins 85 % de tes calories",
-"w": [
-"Manger un steak",
-"Manger avant midi",
-"Ne manger que des protéines"
-],
-"e": "Les 85 % évitent de valider une journée où l’on ne mange qu’une boîte de thon."
-},
-{
-"id": "n9",
-"cat": "nutri",
-"g": "proteines",
-"q": "Combien rapporte un Repas d’élite ?",
-"a": "+60 kinahs",
-"w": [
-"+6 kinahs",
-"+600 kinahs",
-"+375 XP"
-],
-"e": "Et des trophées pour 3, 7 et 30 jours d’élite."
-},
-{
-"id": "n10",
-"cat": "nutri",
-"g": "nutri",
-"q": "Faut-il obligatoirement manger matin, midi et soir ?",
-"a": "Non : 1, 2, 3 repas ou plus, l’important ce sont les macros",
-"w": [
-"Oui, sinon la quête échoue",
-"Oui, plus une collation",
-"Non, il faut 6 repas"
-],
-"e": "Tu choisis ton nombre de repas : seul compte le total de la journée."
-},
-{
-"id": "n11",
-"cat": "nutri",
-"g": "eau",
-"q": "Combien d’eau pour la prime de +75 kinahs ?",
-"a": "Entre 2,5 et 3 litres",
-"w": [
-"50 cl",
-"5 litres ou plus",
-"1 verre"
-],
-"e": "Entre 2,5 et 3 litres : +75 kinahs."
-},
-{
-"id": "n12",
-"cat": "nutri",
-"g": "eau",
-"q": "Combien d’heures de sommeil pour la prime de +75 kinahs ?",
-"a": "8 heures ou plus",
-"w": [
-"4 heures",
-"6 heures",
-"12 heures exactement"
-],
-"e": "8 heures de sommeil ou plus : +75 kinahs."
-},
-{
-"id": "n13",
-"cat": "nutri",
-"g": "journal",
-"q": "Ton aliment n’est pas dans la base. Que faire ?",
-"a": "Le créer avec les valeurs pour 100 g de l’étiquette",
-"w": [
-"Ne pas le noter",
-"Noter un autre aliment au hasard",
-"Attendre une mise à jour"
-],
-"e": "Il sera gardé pour la prochaine fois."
-},
-{
-"id": "n14",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Un objectif de type « Minimum » veut dire…",
-"a": "Au moins ce chiffre",
-"w": [
-"Pas plus que ce chiffre",
-"Exactement ce chiffre",
-"Que l’objectif est désactivé"
-],
-"e": "Cible = proche du chiffre, Minimum = au moins, Maximum = pas plus."
-},
-{
-"id": "n15",
-"cat": "nutri",
-"g": "prefs",
-"q": "Que fait le mode « Express » des préférences ?",
-"a": "Il ne propose que des aliments prêts en quelques minutes",
-"w": [
-"Il accélère le jeu",
-"Il supprime les repas",
-"Il double les kinahs"
-],
-"e": "Aliments prêts à manger ou 1 à 3 min au micro-ondes ou à la poêle (badge ⚡)."
-},
-{
-"id": "n16",
-"cat": "nutri",
-"g": "proteines",
-"q": "Que fait l’optimiseur de repas ?",
-"a": "Il remplace des aliments par d’autres plus protéinés, pour les mêmes calories",
-"w": [
-"Il cuisine à ta place",
-"Il supprime les glucides",
-"Il achète tes courses"
-],
-"e": "Même famille d’aliments, plus de protéines, et tu acceptes ou non chaque changement."
-},
-{
-"id": "n17",
-"cat": "nutri",
-"g": "courses",
-"q": "Dans « Préparer mes courses », que veut dire une quantité laissée sur « auto » ?",
-"a": "Le Système calcule les grammes pour tes objectifs",
-"w": [
-"L’aliment est retiré",
-"Tu en manges 100 g",
-"L’aliment est gratuit"
-],
-"e": "Une quantité écrite à la main reste fixe ; « auto » est calculée."
-},
-{
-"id": "n18",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Comment partager ta semaine type avec un ami ?",
-"a": "Avec le bouton Partager d’un profil de repas (lien ou code ER1)",
-"w": [
-"En lui envoyant ta sauvegarde",
-"C’est impossible",
-"En lui prêtant ton téléphone"
-],
-"e": "Chez ton ami, les grammes sont recalculés pour ses propres objectifs."
-},
-{
-"id": "n19",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Avec l’option « jours d’entraînement et de repos », les jours de séance on mange…",
-"a": "Plus de glucides",
-"w": [
-"Moins de protéines",
-"Aucune graisse",
-"Rien"
-],
-"e": "Plus de glucides pour l’énergie les jours de séance, un peu moins les jours de repos."
-},
-{
-"id": "a1",
-"cat": "aides",
-"g": "aides",
-"q": "Quand les quêtes de la semaine sont-elles renouvelées ?",
-"a": "Chaque lundi",
-"w": [
-"Chaque jour",
-"Chaque mois",
-"Jamais"
-],
-"e": "Trois objectifs réels, renouvelés chaque lundi, qui rapportent kinahs et matériaux."
-},
-{
-"id": "a2",
-"cat": "aides",
-"g": "conseil",
-"q": "Quel personnage du Conseil est le coach de sport et de nutrition ?",
-"a": "Pernos",
-"w": [
-"Daminu",
-"Mira",
-"Théo"
-],
-"e": "Pernos donne de vrais conseils en regardant tes données. Daminu, lui, connaît tout le jeu et l’histoire."
-},
-{
-"id": "a3",
-"cat": "aides",
-"g": "conseil",
-"q": "Qui connaît tout le lore et toutes les règles du jeu ?",
-"a": "Daminu, l’Arbre séculaire",
-"w": [
-"Le marchand louche",
-"Pernos",
-"Personne"
-],
-"e": "Pose-lui n’importe quelle question ; pour un secret pas encore découvert, il te prévient d’abord."
-},
-{
-"id": "a4",
-"cat": "aides",
-"g": "save",
-"q": "Tu changes de téléphone. Comment garder ta partie ?",
-"a": "Exporter la sauvegarde (.json) puis l’importer",
-"w": [
-"C’est automatique dans le cloud",
-"Recommencer à zéro",
-"Envoyer un mail au Système"
-],
-"e": "Tout est sur ton appareil : pense à exporter de temps en temps."
-},
-{
-"id": "a5",
-"cat": "aides",
-"g": "aides",
-"q": "Où se trouve le Conseil du Système (conseils concrets à appliquer) ?",
-"a": "À la fin du bilan du mois",
-"w": [
-"Dans la boutique",
-"Dans l’arène",
-"Dans le récit"
-],
-"e": "Un bouton applique chaque conseil, un autre l’annule."
-},
-{
-"id": "h1",
-"cat": "heros",
-"g": "stats",
-"q": "À quoi sert l’Intelligence ?",
-"a": "+0,25 % d’XP et de kinahs gagnés par point",
-"w": [
-"Plus de points de vie",
-"Plus de coups critiques",
-"Courir plus vite"
-],
-"e": "Force = dégâts, Agilité = critiques et esquive, Endurance = vie et défense."
-},
-{
-"id": "h2",
-"cat": "heros",
-"g": "stats",
-"q": "À quel niveau atteint-on le rang D ?",
-"a": "Niveau 10",
-"w": [
-"Niveau 2",
-"Niveau 50",
-"Niveau 100"
-],
-"e": "E au 1, D au 10, C au 20, B au 30, A au 40, S au 50, Nation au 60, Divin au 65."
-},
-{
-"id": "h3",
-"cat": "heros",
-"g": "stats",
-"q": "Tu t’es trompé en plaçant tes points. Que faire ?",
-"a": "Utiliser la flèche qui tourne : tes points te sont rendus gratuitement",
-"w": [
-"Recommencer la partie",
-"Payer 10 000 kinahs",
-"Rien, c’est définitif"
-],
-"e": "Autant de fois que tu veux."
-},
-{
-"id": "h4",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe soigne et protège ?",
-"a": "Le Clerc",
-"w": [
-"L’Assassin",
-"Le Gladiateur",
-"Le Pistolero"
-],
-"e": "Le Clerc a des soins instantanés et continus, et même une résurrection."
-},
-{
-"id": "h5",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe attaque uniquement à l’arc ?",
-"a": "Le Rôdeur",
-"w": [
-"Le Templier",
-"Le Barde",
-"L’Éthertech"
-],
-"e": "Arc et pièges posés au sol."
-},
-{
-"id": "h6",
-"cat": "heros",
-"g": "classes",
-"q": "Combien de classes compte le jeu ?",
-"a": "12",
-"w": [
-"4",
-"6",
-"30"
-],
-"e": "Gladiateur, Templier, Assassin, Rôdeur, Sorcier, Spiritualiste, Clerc, Aède, Pistolero, Éthertech, Barde, Peintre."
-},
-{
-"id": "h7",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe pilote une armure mécanique, le Mecha ?",
-"a": "L’Éthertech",
-"w": [
-"Le Peintre",
-"Le Sorcier",
-"L’Aède"
-],
-"e": "Le Mecha frappe fort et encaisse à sa place."
-},
-{
-"id": "l1",
-"cat": "lore",
-"g": "histoire",
-"q": "Comment s’appelle la ville où se passe l’histoire ?",
-"a": "Vespérane",
-"w": [
-"Clairval",
-"Babel",
-"Haute-Brume"
-],
-"e": "Clairval et Haute-Brume sont des lieux autour ; Vespérane est la ville."
-},
-{
-"id": "l2",
-"cat": "lore",
-"g": "histoire",
-"q": "Au début de l’histoire, quel est ton rang de Chasseur ?",
-"a": "Rang E, le plus faible",
-"w": [
-"Rang S",
-"Rang A",
-"Monarque"
-],
-"e": "Celui qu’on appelle pour porter les sacs."
-},
-{
-"id": "l3",
-"cat": "lore",
-"g": "histoire",
-"q": "Qu’est-ce qu’une Faille ?",
-"a": "Un passage vers un donjon rempli de monstres",
-"w": [
-"Une boutique",
-"Une classe de personnage",
-"Un type de monture"
-],
-"e": "Les Chasseurs y entrent pour les fermer."
-},
-{
-"id": "l4",
-"cat": "lore",
-"g": "histoire",
-"q": "Combien y a-t-il de Monarques ?",
-"a": "Neuf",
-"w": [
-"Trois",
-"Douze",
-"Un seul"
-],
-"e": "Chacun est un désir bon devenu absolu, et garde une clé."
-},
-{
-"id": "l5",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome I ?",
-"a": "« Le Livre de l’Ombre »",
-"w": [
-"« La Balance »",
-"« Mille visages »",
-"« Le Cœur de givre »"
-],
-"e": "Il raconte l’éveil du Joueur, la Porte et l’Architecte."
-},
-{
-"id": "l6",
-"cat": "lore",
-"g": "tomes",
-"q": "Combien de fins compte le Tome I ?",
-"a": "12",
-"w": [
-"1",
-"4",
-"100"
-],
-"e": "Les autres tomes ont 4 issues chacun."
-},
-{
-"id": "l7",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment débloque-t-on un nouveau chapitre ?",
-"a": "En atteignant son niveau, donc en s’entraînant",
-"w": [
-"En l’achetant",
-"En gagnant à l’arène",
-"En attendant une semaine"
-],
-"e": "Chaque chapitre s’ouvre à un certain niveau."
-},
-{
-"id": "l8",
-"cat": "lore",
-"g": "histoire",
-"q": "Par quoi s’ouvre chaque chapitre du récit ?",
-"a": "Un verset de la Bible",
-"w": [
-"Un combat",
-"Une recette",
-"Une chanson"
-],
-"e": "Daminu peut t’expliquer chaque verset."
-},
-{
-"id": "l9",
-"cat": "lore",
-"g": "maison",
-"q": "Quel compagnon de la Maison réduit le prix des équipements et montures ?",
-"a": "Théo Brasse, le forgeron",
-"w": [
-"Mira, l’espionne",
-"Nour, le chantre",
-"Kaël, l’éclaireur"
-],
-"e": "Théo : −15 % sur les équipements et les montures."
-},
-{
-"id": "l10",
-"cat": "lore",
-"g": "maison",
-"q": "Quelle compagne indique les conditions des fins ?",
-"a": "Hélène Varenne, l’archiviste",
-"w": [
-"Séraphine Roch",
-"Dame Odile Fauré",
-"Ysolde"
-],
-"e": "Hélène connaît les archives : elle t’indique les conditions des fins."
-},
-{
-"id": "l11",
-"cat": "lore",
-"g": "maison",
-"q": "Qui donne +10 % de kinahs sur tous les gains ?",
-"a": "Dame Odile Fauré, l’intendante",
-"w": [
-"Gaspard Lenoir",
-"Yanis Okoro",
-"Frère Anselme"
-],
-"e": "Gaspard, lui, donne +30 kinahs par quête accomplie."
-},
-{
-"id": "l12",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome XI ?",
-"a": "« Celui qui porte les sacs »",
-"w": [
-"« Le Pain de chaque jour »",
-"« Les Inutiles »",
-"« La Mer qui oublie »"
-],
-"e": "Le dernier tome : l’Être absolu et les neuf clés."
-},
-{
-"id": "c1",
-"cat": "royaume",
-"g": "combats",
-"q": "Combien coûte une expédition dans une zone ?",
-"a": "1 clé de Faille",
-"w": [
-"3 clés",
-"100 kinahs",
-"Rien"
-],
-"e": "Une Faille hors norme de Monarque coûte 3 clés, l’Être absolu 5."
-},
-{
-"id": "c2",
-"cat": "royaume",
-"g": "equipement",
-"q": "Quelle est la rareté la plus haute du jeu ?",
-"a": "De toute éternité",
-"w": [
-"Légendaire",
-"Mythique",
-"Épique"
-],
-"e": "Elle ne se vend pas : on la reçoit en finissant les tomes du récit."
-},
-{
-"id": "c3",
-"cat": "royaume",
-"g": "equipement",
-"q": "Où vaut-il mieux sertir ses runes ?",
-"a": "Sur les armures, jamais sur l’arme",
-"w": [
-"Sur l’arme uniquement",
-"Sur la monture",
-"Nulle part"
-],
-"e": "L’arme change quand tu changes de classe ; une rune sertie ne se retire plus."
-},
-{
-"id": "c4",
-"cat": "royaume",
-"g": "equipement",
-"q": "Jusqu’à quel niveau peut-on améliorer un objet ?",
-"a": "+4",
-"w": [
-"+1",
-"+10",
-"+99"
-],
-"e": "Avec de la ferraille, de l’éther, des cœurs de Faille et de la cendre de Monarque."
-},
-{
-"id": "c5",
-"cat": "royaume",
-"g": "boutique",
-"q": "Quand passe le marchand itinérant ?",
-"a": "Le samedi et le dimanche",
-"w": [
-"Tous les jours à midi",
-"Le lundi",
-"Une fois par an"
-],
-"e": "Ses offres changent chaque semaine."
-},
-{
-"id": "c6",
-"cat": "royaume",
-"g": "equipement",
-"q": "Tu ne sais pas comment t’équiper. Que faire ?",
-"a": "Lancer l’optimisation automatique",
-"w": [
-"Tout revendre",
-"Équiper au hasard",
-"Changer de classe"
-],
-"e": "Elle équipe le meilleur de ce que tu as et propose ce qui manque."
-},
-{
-"id": "w1",
-"cat": "monde",
-"g": "entrer",
-"q": "Comment entrer dans le monde ouvert ?",
-"a": "Bouton « Entrer dans le monde ouvert » dans Statut",
-"w": [
-"Dans la Nutrition",
-"En finissant le Tome XI",
-"Ce n’est pas possible"
-],
-"e": "Puis choisis le mode mobile ou le mode PC."
-},
-{
-"id": "w2",
-"cat": "monde",
-"g": "combat-monde",
-"q": "Un « ! » rouge apparaît au-dessus d’un ennemi. Que faire ?",
-"a": "Esquiver",
-"w": [
-"Attendre",
-"Ranger son arme",
-"Ouvrir la carte"
-],
-"e": "L’esquive est illimitée et te rend intouchable un court instant."
-},
-{
-"id": "w3",
-"cat": "monde",
-"g": "explorer",
-"q": "Que signifie un ✦ après le nom d’une maison ?",
-"a": "Il y reste quelque chose à trouver",
-"w": [
-"Elle est à vendre",
-"Elle est fermée",
-"C’est ta maison"
-],
-"e": "Archives, clés ou coffres."
-},
-{
-"id": "w4",
-"cat": "monde",
-"g": "demeures",
-"q": "Où se cache le refuge secret d’une demeure ?",
-"a": "Derrière la bibliothèque : tire le livre rouge",
-"w": [
-"Sous le lit",
-"Dans le jardin",
-"Sur le toit"
-],
-"e": "Dedans, « Se ressourcer » lance une respiration calme."
-},
-{
-"id": "w5",
-"cat": "monde",
-"g": "arene",
-"q": "Dans l’arène, qu’arrive-t-il toutes les 5 vagues ?",
-"a": "Un champion",
-"w": [
-"Une pause",
-"Un marchand",
-"Rien"
-],
-"e": "Et un drake toutes les 10 vagues."
-},
-{
-"id": "w6",
-"cat": "monde",
-"g": "entrer",
-"q": "Sur PC, quelle touche ouvre la carte ?",
-"a": "K",
-"w": [
-"M",
-"Espace",
-"Entrée"
-],
-"e": "Tu peux aussi toucher la mini-carte."
-},
-{
-"id": "w7",
-"cat": "monde",
-"g": "eternels",
-"q": "Que veut dire battre un Éternel « sans filet » ?",
-"a": "Sans jamais activer le combat automatique",
-"w": [
-"Sans arme",
-"Sans monture",
-"En moins d’une minute"
-],
-"e": "Cela donne en plus un titre, une aura, des ailes ou une monture uniques."
-},
-{
-"id": "w8",
-"cat": "monde",
-"g": "explorer",
-"q": "Quand apparaît le boss de passage en ville ?",
-"a": "Le week-end",
-"w": [
-"Chaque nuit",
-"Le lundi",
-"Jamais"
-],
-"e": "Un boss à ta mesure, différent selon la semaine."
-},
-{
-"id": "w9",
-"cat": "monde",
-"g": "entrer",
-"q": "Comment voler dans le monde ouvert ?",
-"a": "Avec le bouton « Vol » (ou la touche B)",
-"w": [
-"C’est impossible",
-"Il faut une monture de rareté Éternel",
-"En sautant trois fois"
-],
-"e": "Tu peux voler depuis n’importe où dehors, aussi haut que tu veux."
-},
-{
-"id": "w10",
-"cat": "monde",
-"g": "explorer",
-"q": "Combien de coffres sont cachés dans le monde ouvert ?",
-"a": "60",
-"w": [
-"6",
-"600",
-"1"
-],
-"e": "10 coffres à chaque palier : 1, 5, 10, 20, 30 et 40 clés."
-},
-{
-"id": "w11",
-"cat": "monde",
-"g": "arene",
-"q": "Où se trouve l’arène des Chasseurs ?",
-"a": "À l’ouest de la ville",
-"w": [
-"Sous la cathédrale",
-"Au sommet des Monts du Silence",
-"Dans le Désert d’Ocre"
-],
-"e": "Menu → « Aller à l’arène » pour y aller directement."
-},
-{
-"id": "n20",
-"cat": "nutri",
-"g": "nutri",
-"q": "Où trouve-t-on des protéines végétales ?",
-"a": "Dans les lentilles et le tofu",
-"w": [
-"Dans l’huile d’olive",
-"Dans le sucre",
-"Dans le beurre"
-],
-"e": "Lentilles, pois chiches, tofu, soja : de bonnes sources de protéines sans viande."
-},
-{
-"id": "n21",
-"cat": "nutri",
-"g": "nutri",
-"q": "Que mesurent les calories (kcal) ?",
-"a": "L’énergie apportée par ce que tu manges",
-"w": [
-"Le poids des aliments",
-"La quantité d’eau",
-"Le nombre de vitamines"
-],
-"e": "Pour prendre du muscle on en mange un peu plus que ce qu’on dépense, pour perdre du gras un peu moins."
-},
-{
-"id": "n22",
-"cat": "nutri",
-"g": "nutri",
-"q": "Pour perdre du gras, en général on mange…",
-"a": "Un peu moins de calories que ce qu’on dépense",
-"w": [
-"Beaucoup plus de sucre",
-"Aucune protéine",
-"Seulement le soir"
-],
-"e": "Un léger déficit, pas un régime extrême."
-},
-{
-"id": "n23",
-"cat": "nutri",
-"g": "nutri",
-"q": "Quel outil aide le plus à bien compter au début ?",
-"a": "Une petite balance de cuisine",
-"w": [
-"Un mètre ruban",
-"Un chronomètre",
-"Une calculatrice de poche"
-],
-"e": "Pèse tes aliments les premières semaines ; après, tu sauras à l’œil."
-},
-{
-"id": "n24",
-"cat": "nutri",
-"g": "nutri",
-"q": "Les lipides, c’est…",
-"a": "Les graisses",
-"w": [
-"Les sucres",
-"Les protéines",
-"Les fibres"
-],
-"e": "Utiles en quantité raisonnable : huile d’olive, noix, avocat, poissons gras."
-},
-{
-"id": "n25",
-"cat": "nutri",
-"g": "nutri",
-"q": "À quoi servent surtout les glucides pour le sportif ?",
-"a": "À donner de l’énergie pour l’entraînement",
-"w": [
-"À réparer les os",
-"À remplacer l’eau",
-"À rien du tout"
-],
-"e": "Riz, pâtes, pain, pommes de terre, flocons d’avoine, fruits."
-},
-{
-"id": "n26",
-"cat": "nutri",
-"g": "nutri",
-"q": "Lequel de ces aliments est une bonne source de protéines ?",
-"a": "Le fromage blanc",
-"w": [
-"La confiture",
-"Le jus d’orange",
-"Les chips"
-],
-"e": "Fromage blanc, skyr, yaourt grec : riches en protéines."
-},
-{
-"id": "n27",
-"cat": "nutri",
-"g": "journal",
-"q": "Comment ajouter un aliment au journal ?",
-"a": "« Ajouter », chercher l’aliment, puis indiquer le poids en grammes",
-"w": [
-"Le photographier",
-"Le dire à voix haute",
-"Attendre la fin de la journée"
-],
-"e": "L’appli calcule tout à partir des grammes."
-},
-{
-"id": "n28",
-"cat": "nutri",
-"g": "journal",
-"q": "Que montrent les barres de couleur de la Nutrition ?",
-"a": "Où tu en es pour chaque objectif",
-"w": [
-"Ton niveau",
-"Ta vitesse dans le monde ouvert",
-"Ton nombre de trophées"
-],
-"e": "Vert : l’objectif est atteint."
-},
-{
-"id": "n29",
-"cat": "nutri",
-"g": "journal",
-"q": "Qu’est-ce qu’un repas type ?",
-"a": "Un repas enregistré pour l’ajouter en un geste",
-"w": [
-"Un repas obligatoire",
-"Un repas offert par le jeu",
-"Un repas sans calories"
-],
-"e": "Pratique pour ton petit-déjeuner habituel, par exemple."
-},
-{
-"id": "n30",
-"cat": "nutri",
-"g": "journal",
-"q": "Peut-on créer un repas type à partir du journal du jour ?",
-"a": "Oui",
-"w": [
-"Non, jamais",
-"Seulement le dimanche",
-"Seulement au rang S"
-],
-"e": "Le journal du jour peut devenir un repas type."
-},
-{
-"id": "n31",
-"cat": "nutri",
-"g": "journal",
-"q": "Il te reste des protéines à manger le soir. Que propose le Système ?",
-"a": "Des aliments pour combler ce qui manque",
-"w": [
-"De sauter le repas",
-"D’abandonner la quête",
-"De boire du soda"
-],
-"e": "Les suggestions tiennent compte de ce qui reste et de tes préférences."
-},
-{
-"id": "n32",
-"cat": "nutri",
-"g": "journal",
-"q": "Que montre la « Semaine alimentaire » ?",
-"a": "Ce que tu as mangé chaque jour de la semaine",
-"w": [
-"Les menus des restaurants",
-"Ta liste de courses",
-"Tes records de musculation"
-],
-"e": "Tu peux y reprendre un aliment ou une journée entière en un geste."
-},
-{
-"id": "n33",
-"cat": "nutri",
-"g": "journal",
-"q": "Quand le bilan des macros de la semaine s’affiche-t-il ?",
-"a": "Quand les 7 jours sont renseignés",
-"w": [
-"Chaque matin",
-"Jamais",
-"Après 2 jours"
-],
-"e": "Sur une semaine incomplète, il ne voudrait rien dire."
-},
-{
-"id": "n34",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Où règle-t-on ses objectifs de nourriture ?",
-"a": "Réglages → Objectifs nutritionnels",
-"w": [
-"Dans l’Arsenal",
-"Dans le Codex",
-"Dans l’arène"
-],
-"e": "Calories, protéines, glucides, lipides."
-},
-{
-"id": "n35",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Un objectif de type « Cible » veut dire…",
-"a": "Être proche du chiffre, avec un écart en % choisi",
-"w": [
-"Ne jamais l’atteindre",
-"Le dépasser d’au moins 50 %",
-"Qu’il ne compte pas"
-],
-"e": "Cible = proche, Minimum = au moins, Maximum = pas plus."
-},
-{
-"id": "n36",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Un objectif de type « Maximum » veut dire…",
-"a": "Pas plus que ce chiffre",
-"w": [
-"Au moins ce chiffre",
-"Exactement ce chiffre",
-"Le double de ce chiffre"
-],
-"e": "Pratique pour les lipides, par exemple."
-},
-{
-"id": "n37",
-"cat": "nutri",
-"g": "objectifs",
-"q": "Avec l’option séance/repos et « garder la même semaine », que devient le total de la semaine ?",
-"a": "Il reste le même",
-"w": [
-"Il double",
-"Il est divisé par deux",
-"Il disparaît"
-],
-"e": "Les glucides en plus les jours de séance sont retirés des jours de repos."
-},
-{
-"id": "n38",
-"cat": "nutri",
-"g": "proteines",
-"q": "Que montre le badge « 9,3 g P/100 kcal » d’un aliment ?",
-"a": "Sa densité protéique",
-"w": [
-"Son prix",
-"Son poids",
-"Sa date de péremption"
-],
-"e": "9,3 g de protéines pour 100 kcal : excellent."
-},
-{
-"id": "n39",
-"cat": "nutri",
-"g": "proteines",
-"q": "Une densité protéique sous 4 g pour 100 kcal signifie que l’aliment…",
-"a": "Apporte surtout de l’énergie",
-"w": [
-"Est interdit",
-"Est très protéiné",
-"Ne contient rien"
-],
-"e": "Pâtes, riz, huile : utiles, mais pas pour les protéines."
-},
-{
-"id": "n40",
-"cat": "nutri",
-"g": "proteines",
-"q": "Lequel est un aliment à très haute densité protéique ?",
-"a": "Le blanc d’œuf",
-"w": [
-"Les pâtes",
-"Le beurre de cacahuète",
-"La banane"
-],
-"e": "Blanc de poulet, thon, skyr, blanc d’œuf : 8 et plus."
-},
-{
-"id": "n41",
-"cat": "nutri",
-"g": "proteines",
-"q": "Quels sont les deux tris spéciaux de la recherche d’aliments ?",
-"a": "« Plus protéiné » et « Protéine la moins chère »",
-"w": [
-"« Plus sucré » et « Plus gras »",
-"« Plus rare » et « Plus beau »",
-"« Plus lourd » et « Plus léger »"
-],
-"e": "Pour bien manger sans se ruiner."
-},
-{
-"id": "n42",
-"cat": "nutri",
-"g": "proteines",
-"q": "Combien de jours de Repas d’élite pour le trophée le plus difficile ?",
-"a": "30 jours",
-"w": [
-"3 jours",
-"7 jours",
-"365 jours"
-],
-"e": "Des trophées pour 3 jours d’affilée, 7 et 30 jours."
-},
-{
-"id": "n43",
-"cat": "nutri",
-"g": "proteines",
-"q": "Que fait l’optimiseur quand il propose un changement ?",
-"a": "Tu acceptes ou non chaque changement",
-"w": [
-"Il l’applique sans demander",
-"Il supprime le repas",
-"Il change ta classe"
-],
-"e": "Tu gardes toujours la main."
-},
-{
-"id": "n44",
-"cat": "nutri",
-"g": "proteines",
-"q": "Peut-on recevoir un rappel le soir pour le Repas d’élite ?",
-"a": "Oui, à l’heure de ton choix",
-"w": [
-"Non",
-"Seulement le lundi",
-"Seulement par courrier"
-],
-"e": "Une notification si ta journée n’est pas encore d’élite."
-},
-{
-"id": "n45",
-"cat": "nutri",
-"g": "prefs",
-"q": "Où indiquer que tu ne manges pas de porc ?",
-"a": "Dans « Mes préférences alimentaires »",
-"w": [
-"Dans l’Arsenal",
-"Dans la Salle de musique",
-"Dans l’arène"
-],
-"e": "Régimes, aliments exclus et aliments aimés."
-},
-{
-"id": "n46",
-"cat": "nutri",
-"g": "prefs",
-"q": "Que fait le bouton « Exclure » sur la fiche d’un aliment ?",
-"a": "Le Système ne te le propose plus",
-"w": [
-"Il le supprime du monde",
-"Il le rend gratuit",
-"Il double ses protéines"
-],
-"e": "Il est aussi signalé s’il apparaît dans ton plan de courses."
-},
-{
-"id": "n47",
-"cat": "nutri",
-"g": "prefs",
-"q": "Que fait « Ne me proposer que mes favoris » ?",
-"a": "Le Système ne propose plus que les aliments que tu aimes",
-"w": [
-"Il cache tous les aliments",
-"Il commande à manger",
-"Il change tes objectifs"
-],
-"e": "Idéal si tu n’aimes que peu d’aliments."
-},
-{
-"id": "n48",
-"cat": "nutri",
-"g": "prefs",
-"q": "Combien de temps au plus prennent les repas express tout faits ?",
-"a": "5 minutes",
-"w": [
-"30 minutes",
-"1 heure",
-"2 heures"
-],
-"e": "15 repas, riches en protéines, filtrés selon ton régime."
-},
-{
-"id": "n49",
-"cat": "nutri",
-"g": "prefs",
-"q": "Quel badge marque un aliment express ?",
-"a": "⚡",
-"w": [
-"★",
-"♪",
-"✦"
-],
-"e": "Prêt à manger ou 1 à 3 minutes au micro-ondes ou à la poêle."
-},
-{
-"id": "n50",
-"cat": "nutri",
-"g": "prefs",
-"q": "Tu cherches « thon » dans la base. Que s’affiche en plus des aliments ?",
-"a": "Les repas qui contiennent du thon",
-"w": [
-"Des pêcheurs",
-"Des recettes de dessert",
-"Rien de plus"
-],
-"e": "Repas types et repas express qui en contiennent."
-},
-{
-"id": "n51",
-"cat": "nutri",
-"g": "courses",
-"q": "Dans « Préparer mes courses », que sont les menus A, B, C ?",
-"a": "Différents menus pour un même moment de la journée",
-"w": [
-"Des niveaux de difficulté",
-"Des magasins",
-"Des classes"
-],
-"e": "Ils alternent d’un jour à l’autre."
-},
-{
-"id": "n52",
-"cat": "nutri",
-"g": "courses",
-"q": "Une quantité écrite à la main dans un menu (ex. 5 g de créatine)…",
-"a": "Reste fixe",
-"w": [
-"Est doublée",
-"Est ignorée",
-"Est recalculée chaque jour"
-],
-"e": "Seules les quantités « auto » sont calculées."
-},
-{
-"id": "n53",
-"cat": "nutri",
-"g": "courses",
-"q": "Que fait « Qu’as-tu déjà à la maison ? »",
-"a": "Retire ou déduit de la liste ce que tu as déjà",
-"w": [
-"Te vend des aliments",
-"Compte tes meubles",
-"Ajoute des aliments"
-],
-"e": "Sans quantité : retiré ; avec une quantité : déduite."
-},
-{
-"id": "n54",
-"cat": "nutri",
-"g": "courses",
-"q": "Pour quelle durée peut-on faire la liste de courses ?",
-"a": "1, 2 ou 3 semaines, ou 1 mois",
-"w": [
-"Seulement 1 jour",
-"1 an",
-"10 ans"
-],
-"e": "La liste se partage ou se télécharge."
-},
-{
-"id": "n55",
-"cat": "nutri",
-"g": "courses",
-"q": "Un aliment exclu se trouve dans ton plan de courses. Que fait l’appli ?",
-"a": "Elle le signale et propose des remplaçants",
-"w": [
-"Elle bloque l’appli",
-"Elle l’achète quand même",
-"Rien"
-],
-"e": "Tu choisis le remplaçant."
-},
-{
-"id": "n56",
-"cat": "nutri",
-"g": "courses",
-"q": "Les prix de la liste de courses…",
-"a": "Sont estimés et modifiables",
-"w": [
-"Sont fixés par la loi",
-"Sont toujours à zéro",
-"Ne s’affichent jamais"
-],
-"e": "Le budget de la semaine s’ajuste à tes prix."
-},
-{
-"id": "n57",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Que fait « Semaine express automatique » ?",
-"a": "Remplit tes menus avec des repas express adaptés à tes objectifs",
-"w": [
-"Supprime tes menus",
-"Te fait gagner un niveau",
-"Commande tes courses"
-],
-"e": "Ensuite, la liste de courses se génère."
-},
-{
-"id": "n58",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Dans « Semaine express à la carte », combien de repas par jour peux-tu choisir ?",
-"a": "De 1 à 6 et plus",
-"w": [
-"Toujours 3",
-"Toujours 5",
-"Seulement 2"
-],
-"e": "Le Système calcule les grammes pour atteindre tes macros."
-},
-{
-"id": "n59",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Moins de repas par jour, c’est…",
-"a": "Des portions plus grosses à chaque repas",
-"w": [
-"Moins de protéines au total",
-"Une pénalité",
-"Impossible"
-],
-"e": "C’est ton choix : l’important, ce sont les macros."
-},
-{
-"id": "n60",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Combien de profils de repas peut-on sauvegarder ?",
-"a": "8",
-"w": [
-"1",
-"3",
-"100"
-],
-"e": "Un toucher les recharge."
-},
-{
-"id": "n61",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Que permet « Selon mon programme » ?",
-"a": "Un profil de repas pour les jours de séance et un autre pour les jours de repos",
-"w": [
-"De changer de classe",
-"De sauter des séances",
-"De doubler l’XP"
-],
-"e": "Si ton planning change, le plan suit tout seul."
-},
-{
-"id": "n62",
-"cat": "nutri",
-"g": "express-semaine",
-"q": "Ton ami importe ton profil de repas. Les grammes sont calculés pour…",
-"a": "Ses propres objectifs",
-"w": [
-"Tes objectifs",
-"Un adulte moyen",
-"Personne"
-],
-"e": "Le profil ne contient que les repas choisis."
-},
-{
-"id": "n63",
-"cat": "nutri",
-"g": "eau",
-"q": "L’eau et le sommeil sont-ils obligatoires pour réussir la quête ?",
-"a": "Non, ce sont des bonus de kinahs",
-"w": [
-"Oui, sinon pénalité",
-"Oui, seulement le lundi",
-"Non, ils ne servent à rien"
-],
-"e": "Mais ils comptent beaucoup pour récupérer."
-},
-{
-"id": "n64",
-"cat": "nutri",
-"g": "eau",
-"q": "Tu bois 4 litres d’eau. Gagnes-tu la prime d’eau ?",
-"a": "Non, il faut être entre 2,5 et 3 litres",
-"w": [
-"Oui, plus on boit mieux c’est",
-"Oui, le double",
-"Non, il faut 10 litres"
-],
-"e": "La prime demande entre 2,5 et 3 litres."
-},
-{
-"id": "n65",
-"cat": "nutri",
-"g": "eau",
-"q": "Il existe aussi des quêtes de la semaine sur…",
-"a": "L’eau et le sommeil",
-"w": [
-"Les jeux vidéo",
-"Le shopping",
-"La météo"
-],
-"e": "Par exemple : boire assez 5 jours, ou dormir 8 h 4 nuits."
-},
-{
-"id": "m12",
-"cat": "muscu",
-"g": "muscu",
-"q": "Combien de temps de repos entre deux séries, en général ?",
-"a": "1 à 3 minutes",
-"w": [
-"5 secondes",
-"20 minutes",
-"1 heure"
-],
-"e": "Plus l’exercice est lourd, plus tu te reposes longtemps."
-},
-{
-"id": "m13",
-"cat": "muscu",
-"g": "muscu",
-"q": "Qu’est-ce qu’un « exercice » ?",
-"a": "Un mouvement, par exemple le squat",
-"w": [
-"Une séance entière",
-"Un repas",
-"Un muscle"
-],
-"e": "Le développé couché, le squat, le rowing… sont des exercices."
-},
-{
-"id": "m14",
-"cat": "muscu",
-"g": "muscu",
-"q": "Le squat, c’est…",
-"a": "S’accroupir et se relever, souvent avec un poids",
-"w": [
-"Pousser une barre allongé",
-"Courir sur place",
-"Tirer une corde"
-],
-"e": "Un grand classique pour les cuisses et les fessiers."
-},
-{
-"id": "m15",
-"cat": "muscu",
-"g": "muscu",
-"q": "Le développé couché, c’est…",
-"a": "Pousser une barre allongé sur un banc",
-"w": [
-"S’accroupir",
-"Sauter",
-"Nager"
-],
-"e": "Un exercice pour les pectoraux."
-},
-{
-"id": "m16",
-"cat": "muscu",
-"g": "muscu",
-"q": "Tu ne connais pas un mouvement. Que faire ?",
-"a": "Regarder une vidéo et commencer très léger",
-"w": [
-"Prendre le plus lourd possible",
-"L’ignorer pour toujours",
-"Le faire les yeux fermés"
-],
-"e": "La technique d’abord, le poids ensuite."
-},
-{
-"id": "m17",
-"cat": "muscu",
-"g": "muscu",
-"q": "Faut-il aller jusqu’à l’échec complet à chaque série ?",
-"a": "Non, les dernières répétitions doivent être dures mais propres",
-"w": [
-"Oui, toujours",
-"Oui, sinon la séance ne compte pas",
-"Il faut s’arrêter à la première répétition"
-],
-"e": "L’échec complet n’est pas obligatoire."
-},
-{
-"id": "m18",
-"cat": "muscu",
-"g": "progression",
-"q": "Dans la double progression, que fait-on d’abord ?",
-"a": "Ajouter des répétitions",
-"w": [
-"Ajouter du poids",
-"Retirer des séries",
-"Changer d’exercice"
-],
-"e": "Le poids augmente seulement quand le haut de la fourchette est atteint."
-},
-{
-"id": "m19",
-"cat": "muscu",
-"g": "progression",
-"q": "Combien de poids ajouter quand on monte de charge ?",
-"a": "Un peu : 1 à 2 kg",
-"w": [
-"Le double",
-"20 kg d’un coup",
-"Rien"
-],
-"e": "Puis on repart vers le bas de la fourchette."
-},
-{
-"id": "m20",
-"cat": "muscu",
-"g": "progression",
-"q": "Où trouver le tableau de la double progression dans l’appli ?",
-"a": "Dans le Donjon, « Règles du Système »",
-"w": [
-"Dans la Boutique",
-"Dans la Salle de musique",
-"Dans le Codex"
-],
-"e": "Avec un exemple sur 4 semaines."
-},
-{
-"id": "m21",
-"cat": "muscu",
-"g": "donjon",
-"q": "Que sont les « vraies séries » ?",
-"a": "Les séries que tu coches une par une dès qu’elles sont faites",
-"w": [
-"Des séries imaginaires",
-"Des séries offertes",
-"Des séries sans poids"
-],
-"e": "Le minuteur de repos se lance à chaque série cochée."
-},
-{
-"id": "m22",
-"cat": "muscu",
-"g": "donjon",
-"q": "Quand une séance est-elle validée ?",
-"a": "Quand tous les exercices sont validés",
-"w": [
-"Après 5 minutes",
-"Dès le premier exercice",
-"Quand on ouvre l’appli"
-],
-"e": "Un résumé de fin de séance s’affiche alors."
-},
-{
-"id": "m23",
-"cat": "muscu",
-"g": "donjon",
-"q": "Que signifie l’étoile ★ dans le suivi ?",
-"a": "Un record",
-"w": [
-"Un exercice raté",
-"Un jour de pause",
-"Une rune"
-],
-"e": "Les records battus apparaissent aussi dans le résumé de fin de séance."
-},
-{
-"id": "m24",
-"cat": "muscu",
-"g": "donjon",
-"q": "Pourquoi écrire le poids utilisé ?",
-"a": "Pour que l’appli te le rappelle la prochaine fois",
-"w": [
-"Pour perdre de l’XP",
-"Pour changer de classe",
-"Ça ne sert à rien"
-],
-"e": "Et pour suivre ta progression."
-},
-{
-"id": "m25",
-"cat": "muscu",
-"g": "programme",
-"q": "Quels objectifs propose le Programme sur mesure ?",
-"a": "Galbe, Masse (Push/Pull/Legs), Force, Remise en forme",
-"w": [
-"Vitesse, Natation, Danse, Yoga",
-"Seulement Force",
-"Aucun"
-],
-"e": "Puis le nombre de jours, le niveau et les pectoraux."
-},
-{
-"id": "m26",
-"cat": "muscu",
-"g": "programme",
-"q": "Combien de jours de salle par semaine peut-on choisir dans le Programme sur mesure ?",
-"a": "De 2 à 6",
-"w": [
-"Toujours 7",
-"Seulement 1",
-"De 10 à 12"
-],
-"e": "Le Système répartit les séances sur la semaine."
-},
-{
-"id": "m27",
-"cat": "muscu",
-"g": "programme",
-"q": "Combien d’exercices par muscle dans la Bibliothèque ?",
-"a": "7",
-"w": [
-"1",
-"50",
-"3"
-],
-"e": "Choisis parce qu’ils sont simples et efficaces."
-},
-{
-"id": "m28",
-"cat": "muscu",
-"g": "programme",
-"q": "Que veut dire « Push / Pull / Legs » ?",
-"a": "Poussée, tirage et jambes dans des séances séparées",
-"w": [
-"Courir, sauter, nager",
-"Matin, midi, soir",
-"Lundi, mardi, mercredi"
-],
-"e": "Le grand classique pour prendre du muscle partout."
-},
-{
-"id": "m29",
-"cat": "muscu",
-"g": "programme",
-"q": "Où voir les changements faits à ton programme ?",
-"a": "Dans « Historique du programme »",
-"w": [
-"Dans l’arène",
-"Dans la Boutique",
-"Nulle part"
-],
-"e": "Tu vois ce qui a changé et quand."
-},
-{
-"id": "m30",
-"cat": "muscu",
-"g": "programme",
-"q": "L’objectif « Remise en forme » est fait pour…",
-"a": "Débuter ou reprendre",
-"w": [
-"Les champions olympiques",
-"Les jours de pause",
-"Les combats"
-],
-"e": "Tout le corps, mouvements simples et sûrs."
-},
-{
-"id": "m31",
-"cat": "muscu",
-"g": "suivi",
-"q": "Que proposent les « charges de travail » ?",
-"a": "Le poids à utiliser selon le nombre de répétitions",
-"w": [
-"Des horaires de travail",
-"Des tenues",
-"Des montures"
-],
-"e": "Calculées à partir de ton 1RM estimé."
-},
-{
-"id": "m32",
-"cat": "muscu",
-"g": "suivi",
-"q": "Faut-il tester son 1RM pour de vrai ?",
-"a": "Non, l’appli l’estime à partir de tes séries",
-"w": [
-"Oui, chaque jour",
-"Oui, sinon pas d’XP",
-"Oui, à chaque séance"
-],
-"e": "Avec la formule d’Epley."
-},
-{
-"id": "m33",
-"cat": "muscu",
-"g": "suivi",
-"q": "Que fait un défi personnel ?",
-"a": "Il suit ta progression vers un objectif de charge et estime le temps restant",
-"w": [
-"Il change ta classe",
-"Il t’oblige à t’entraîner 7 jours sur 7",
-"Il retire des kinahs"
-],
-"e": "Par exemple 60 kg au développé couché."
-},
-{
-"id": "m34",
-"cat": "muscu",
-"g": "suivi",
-"q": "Que montre « Ton année d’entraînement » ?",
-"a": "Une case par jour, colorée selon les séries faites",
-"w": [
-"Les anniversaires",
-"La météo",
-"Les fêtes"
-],
-"e": "Dans l’onglet Statut."
-},
-{
-"id": "m35",
-"cat": "muscu",
-"g": "suivi",
-"q": "Après combien de semaines d’affilée le Système propose-t-il une décharge ?",
-"a": "Environ 6",
-"w": [
-"1",
-"52",
-"Jamais"
-],
-"e": "Une semaine plus légère pour récupérer."
-},
-{
-"id": "m36",
-"cat": "muscu",
-"g": "suivi",
-"q": "Pourquoi noter ton poids du jour ?",
-"a": "Pour voir la courbe de ton poids dans Progression",
-"w": [
-"Pour gagner un niveau",
-"Pour débloquer une classe",
-"Ça ne sert à rien"
-],
-"e": "Il y a aussi une quête de la semaine : te peser 3 fois."
-},
-{
-"id": "m37",
-"cat": "muscu",
-"g": "muscu",
-"q": "Le sommeil, pour la musculation, c’est…",
-"a": "Une partie de l’entraînement",
-"w": [
-"Une perte de temps",
-"Interdit avant une séance",
-"Sans effet"
-],
-"e": "Le muscle grandit pendant le repos."
-},
-{
-"id": "m38",
-"cat": "muscu",
-"g": "suivi",
-"q": "Où sont gardées tes 10 dernières séances pour chaque exercice ?",
-"a": "Dans « Suivi des charges »",
-"w": [
-"Dans l’arène",
-"Dans la Maison",
-"Dans les Réglages"
-],
-"e": "Avec ta dernière charge, ton record et ta progression."
-},
-{
-"id": "m39",
-"cat": "muscu",
-"g": "programme",
-"q": "Avec l’option « Pectoraux : ne pas travailler », le haut du corps travaille…",
-"a": "Dos, épaules, biceps, triceps et abdos",
-"w": [
-"Rien du tout",
-"Seulement les pectoraux",
-"Seulement les jambes"
-],
-"e": "Le programme reste équilibré."
-},
-{
-"id": "r11",
-"cat": "regles",
-"g": "regles",
-"q": "Combien de kinahs gagnes-tu en plus de l’XP de base ?",
-"a": "Autant de kinahs que d’XP de base",
-"w": [
-"Aucun",
-"Toujours 1 kinah",
-"Dix fois moins"
-],
-"e": "Puis +100 si la quête est accomplie, et les primes."
-},
-{
-"id": "r12",
-"cat": "regles",
-"g": "regles",
-"q": "Une séance faite à moitié rapporte…",
-"a": "Une partie de l’XP",
-"w": [
-"Rien",
-"Une pénalité",
-"Le double"
-],
-"e": "3 exercices sur 5, c’est déjà une partie de l’XP."
-},
-{
-"id": "r13",
-"cat": "regles",
-"g": "regles",
-"q": "Combien de points de prestige au maximum par jour ?",
-"a": "60",
-"w": [
-"6",
-"600",
-"Aucun"
-],
-"e": "Seuls le Donjon et la Nutrition en donnent."
-},
-{
-"id": "r14",
-"cat": "regles",
-"g": "regles",
-"q": "Que fait un sceau d’Ysolde ?",
-"a": "Il absorbe une pénalité",
-"w": [
-"Il ouvre un coffre",
-"Il double l’XP",
-"Il change de classe"
-],
-"e": "Il s’achète dans la Boutique du prestige."
-},
-{
-"id": "r15",
-"cat": "regles",
-"g": "regles",
-"q": "Quand le Système enregistre-t-il une quête ratée ?",
-"a": "Le lendemain",
-"w": [
-"Une semaine après",
-"Jamais",
-"À la fin du mois"
-],
-"e": "Il ne regarde que les 7 derniers jours quand tu ouvres l’appli."
-},
-{
-"id": "r16",
-"cat": "regles",
-"g": "regles",
-"q": "Combien de clés de Faille pour une journée de nourriture 4 sur 4 ?",
-"a": "+1",
-"w": [
-"+3",
-"+10",
-"Aucune"
-],
-"e": "+3 par quête accomplie, +1 par séance complète, +1 par nourriture 4/4."
-},
-{
-"id": "r17",
-"cat": "regles",
-"g": "regles",
-"q": "Aucun repas noté un jour sans pause : que se passe-t-il ?",
-"a": "La quête est ratée",
-"w": [
-"Rien, c’est un jour de repos",
-"Tu gagnes un bonus",
-"Le jeu se met en pause"
-],
-"e": "Il faut noter ses repas pour la nourriture."
-},
-{
-"id": "r18",
-"cat": "regles",
-"g": "regles",
-"q": "Ta meilleure journée d’arène influence…",
-"a": "L’XP de tes séances et de ta nutrition",
-"w": [
-"Tes objectifs de calories",
-"Ta classe",
-"La météo du monde"
-],
-"e": "Elles rapportent au moins autant que ta meilleure journée d’arène."
-},
-{
-"id": "r19",
-"cat": "regles",
-"g": "regles",
-"q": "Ysolde dans ta Maison…",
-"a": "Réduit les pénalités d’un tiers",
-"w": [
-"Supprime les séances",
-"Double les kinahs",
-"Ouvre l’arène"
-],
-"e": "Et donne +15 de puissance en approche Endurance."
-},
-{
-"id": "r20",
-"cat": "regles",
-"g": "pause",
-"q": "Peut-on gagner de l’XP pendant une pause ?",
-"a": "Oui, si on fait quand même sa séance ou ses repas",
-"w": [
-"Non, jamais",
-"Seulement le dimanche",
-"Seulement en arène"
-],
-"e": "Pendant une pause, pas de pénalité, mais les efforts comptent."
-},
-{
-"id": "r21",
-"cat": "regles",
-"g": "pause",
-"q": "Quelles durées de pause sont proposées ?",
-"a": "Aujourd’hui, le week-end, 7 ou 14 jours, ou des dates au choix",
-"w": [
-"Seulement 1 heure",
-"Seulement 1 an",
-"Aucune"
-],
-"e": "Dans Réglages → Pause."
-},
-{
-"id": "r22",
-"cat": "regles",
-"g": "pause",
-"q": "En mode souple, sur quels jours peut-il s’appliquer ?",
-"a": "Seulement le week-end, ou tous les jours de repos, au choix",
-"w": [
-"Tous les jours d’entraînement",
-"Le lundi seulement",
-"Jamais"
-],
-"e": "Les jours sans séance obligatoire."
-},
-{
-"id": "r23",
-"cat": "regles",
-"g": "pause",
-"q": "Pendant une pause, ta série de jours…",
-"a": "N’est pas cassée",
-"w": [
-"Est remise à zéro",
-"Est doublée",
-"Est supprimée"
-],
-"e": "Le repos fait partie de l’entraînement."
-},
-{
-"id": "r24",
-"cat": "regles",
-"g": "principe",
-"q": "Combien d’XP rapporte une nutrition complète (4 sur 4) ?",
-"a": "375 XP",
-"w": [
-"50 XP",
-"10 000 XP",
-"Aucune"
-],
-"e": "Autant qu’une séance complète."
-},
-{
-"id": "r25",
-"cat": "regles",
-"g": "principe",
-"q": "À quoi servent les kinahs ?",
-"a": "À acheter équipement, tenues, montures, maisons…",
-"w": [
-"À monter de niveau",
-"À sauter des séances",
-"À rien"
-],
-"e": "Ce sont la monnaie du jeu."
-},
-{
-"id": "a6",
-"cat": "aides",
-"g": "aides",
-"q": "Que contient le bilan du mois ?",
-"a": "Poids, 1RM, régularité, trophées et Nutrition du mois",
-"w": [
-"Les résultats sportifs mondiaux",
-"Des publicités",
-"Les horaires de la salle"
-],
-"e": "Avec le Conseil du Système à la fin."
-},
-{
-"id": "a7",
-"cat": "aides",
-"g": "aides",
-"q": "Que fait le rappel du soir ?",
-"a": "Une notification si la quête du jour n’est pas accomplie",
-"w": [
-"Il réveille le matin",
-"Il éteint le téléphone",
-"Il commande à manger"
-],
-"e": "À l’heure que tu choisis, dans les Réglages."
-},
-{
-"id": "a8",
-"cat": "aides",
-"g": "aides",
-"q": "Que montre le Profil du Chasseur ?",
-"a": "Une image de ton héros à partager",
-"w": [
-"Ta carte d’identité",
-"Tes mots de passe",
-"Ton adresse"
-],
-"e": "Rang, classe, records et trophées."
-},
-{
-"id": "a9",
-"cat": "aides",
-"g": "aides",
-"q": "Dans quel format est l’export tableur ?",
-"a": ".csv, qui s’ouvre dans Excel",
-"w": [
-".mp3",
-".jpg",
-".exe"
-],
-"e": "Réglages → Sauvegarde."
-},
-{
-"id": "a10",
-"cat": "aides",
-"g": "aides",
-"q": "Un conseil du Système appliqué peut-il être annulé ?",
-"a": "Oui",
-"w": [
-"Non, jamais",
-"Seulement après un an",
-"Seulement en payant"
-],
-"e": "Un bouton l’applique, un autre l’annule."
-},
-{
-"id": "a11",
-"cat": "aides",
-"g": "aides",
-"q": "Quand s’affiche le rapport de la semaine ?",
-"a": "Chaque lundi",
-"w": [
-"Chaque jour",
-"Chaque année",
-"Jamais"
-],
-"e": "Tu peux le rouvrir dans les Réglages."
-},
-{
-"id": "a12",
-"cat": "aides",
-"g": "conseil",
-"q": "Que faut-il pour parler aux personnages du Conseil ?",
-"a": "Une clé API personnelle (Réglages → Discussion IA)",
-"w": [
-"Un niveau 99",
-"Une monture",
-"Rien du tout"
-],
-"e": "Les messages utilisent les crédits de ton compte."
-},
-{
-"id": "a13",
-"cat": "aides",
-"g": "conseil",
-"q": "Daminu, c’est…",
-"a": "Un Arbre séculaire qui connaît tout",
-"w": [
-"Un marchand",
-"Un monstre",
-"Une monture"
-],
-"e": "Le gardien du lore."
-},
-{
-"id": "a14",
-"cat": "aides",
-"g": "conseil",
-"q": "Daminu va te révéler un secret que tu n’as pas découvert. Que fait-il d’abord ?",
-"a": "Il te prévient et te demande si tu veux vraiment savoir",
-"w": [
-"Il le dit sans prévenir",
-"Il refuse toujours",
-"Il te fait payer"
-],
-"e": "Il ne gâche rien sans ton accord."
-},
-{
-"id": "a15",
-"cat": "aides",
-"g": "conseil",
-"q": "Peut-on parler à un compagnon de la Maison ?",
-"a": "Oui, une fois recruté",
-"w": [
-"Non, jamais",
-"Seulement au rang S",
-"Seulement dans l’arène"
-],
-"e": "Chacun a sa personnalité et son histoire."
-},
-{
-"id": "a16",
-"cat": "aides",
-"g": "conseil",
-"q": "Pour une douleur ou une blessure, les personnages du Conseil…",
-"a": "Conseillent de voir un professionnel de santé",
-"w": [
-"Font un diagnostic",
-"Prescrivent des médicaments",
-"Disent d’ignorer"
-],
-"e": "Ils donnent seulement des conseils généraux."
-},
-{
-"id": "a17",
-"cat": "aides",
-"g": "save",
-"q": "Où sont enregistrées tes données ?",
-"a": "Sur ton appareil, dans le navigateur",
-"w": [
-"Sur un serveur public",
-"Dans le Codex",
-"Nulle part"
-],
-"e": "Pense à exporter une sauvegarde de temps en temps."
-},
-{
-"id": "a18",
-"cat": "aides",
-"g": "save",
-"q": "Comment installer l’appli sur iPhone ?",
-"a": "Safari → Partager → « Sur l’écran d’accueil »",
-"w": [
-"Par l’App Store uniquement",
-"Impossible",
-"Avec un câble"
-],
-"e": "Sur Android ou ordinateur : bouton « Installer »."
-},
-{
-"id": "a19",
-"cat": "aides",
-"g": "aides",
-"q": "Combien d’objectifs propose chaque semaine la liste des quêtes de la semaine ?",
-"a": "3",
-"w": [
-"1",
-"10",
-"20"
-],
-"e": "Renouvelés chaque lundi."
-},
-{
-"id": "a20",
-"cat": "aides",
-"g": "aides",
-"q": "Que rapporte une quête de la semaine ?",
-"a": "Des kinahs et des matériaux",
-"w": [
-"Un niveau",
-"Une classe",
-"Rien"
-],
-"e": "Par exemple de la ferraille ou de l’éther."
-},
-{
-"id": "h8",
-"cat": "heros",
-"g": "stats",
-"q": "À quoi sert la Force ?",
-"a": "À la puissance de tes coups",
-"w": [
-"À gagner des kinahs",
-"À dormir",
-"À courir plus vite"
-],
-"e": "Plus de Force, plus de dégâts."
-},
-{
-"id": "h9",
-"cat": "heros",
-"g": "stats",
-"q": "À quoi sert l’Endurance ?",
-"a": "À tes points de vie et ta défense",
-"w": [
-"À tes critiques",
-"À tes kinahs",
-"À ta vitesse de lecture"
-],
-"e": "10 points de vie et 1 de défense par point."
-},
-{
-"id": "h10",
-"cat": "heros",
-"g": "stats",
-"q": "À quoi sert l’Agilité ?",
-"a": "Aux coups critiques et à l’esquive",
-"w": [
-"Aux points de vie",
-"À l’XP",
-"Aux kinahs"
-],
-"e": "Le critique plafonne à 50 %, l’esquive à 30 %."
-},
-{
-"id": "h11",
-"cat": "heros",
-"g": "stats",
-"q": "Quel est le rang au-dessus de S ?",
-"a": "Nation",
-"w": [
-"Z",
-"SS",
-"Titan"
-],
-"e": "Puis Divin à partir du niveau 65."
-},
-{
-"id": "h12",
-"cat": "heros",
-"g": "stats",
-"q": "À partir de quel niveau devient-on Divin ?",
-"a": "65",
-"w": [
-"10",
-"30",
-"999"
-],
-"e": "Badge Ω, « Monarque · Rang Divin »."
-},
-{
-"id": "h13",
-"cat": "heros",
-"g": "stats",
-"q": "Quel est le niveau maximum ?",
-"a": "999",
-"w": [
-"50",
-"100",
-"65"
-],
-"e": "Le titre « Au-delà de l’Échelle » remplace alors le numéro."
-},
-{
-"id": "h14",
-"cat": "heros",
-"g": "stats",
-"q": "Ta nutrition fait monter quelle statistique ?",
-"a": "L’Intelligence",
-"w": [
-"La Force",
-"L’Agilité",
-"Aucune"
-],
-"e": "Ta séance fait monter Force, Agilité ou Endurance selon la séance."
-},
-{
-"id": "h15",
-"cat": "heros",
-"g": "stats",
-"q": "Que fait le bouton « Répartir pour le plus de dégâts » ?",
-"a": "Il place tes points au mieux pour tes dégâts",
-"w": [
-"Il supprime tes points",
-"Il change ta classe",
-"Il achète une arme"
-],
-"e": "Il tient compte de ton arme, tes puces, cosmétiques et monture."
-},
-{
-"id": "h16",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe est le « tank », avec bouclier et armure ?",
-"a": "Le Templier",
-"w": [
-"Le Sorcier",
-"Le Barde",
-"Le Rôdeur"
-],
-"e": "Il bloque, attire l’ennemi et brise son armure."
-},
-{
-"id": "h17",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe invoque des esprits ?",
-"a": "Le Spiritualiste",
-"w": [
-"Le Gladiateur",
-"Le Pistolero",
-"Le Clerc"
-],
-"e": "Quatre esprits géants : Feu, Terre, Vent, Eau."
-},
-{
-"id": "h18",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe utilise la musique comme arme ?",
-"a": "Le Barde",
-"w": [
-"L’Assassin",
-"Le Templier",
-"L’Éthertech"
-],
-"e": "Ses notes s’accumulent sur la cible."
-},
-{
-"id": "h19",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe peint le champ de bataille ?",
-"a": "Le Peintre",
-"w": [
-"Le Clerc",
-"Le Sorcier",
-"Le Gladiateur"
-],
-"e": "Marque de couleur, Lien gravitationnel…"
-},
-{
-"id": "h20",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe chante en frappant ?",
-"a": "L’Aède",
-"w": [
-"Le Rôdeur",
-"Le Pistolero",
-"Le Spiritualiste"
-],
-"e": "Mantra permanent et bâton au corps à corps."
-},
-{
-"id": "h21",
-"cat": "heros",
-"g": "classes",
-"q": "Quelles sont les trois classes les plus fortes en dégâts ?",
-"a": "Assassin, Gladiateur, Sorcier",
-"w": [
-"Clerc, Barde, Peintre",
-"Templier, Aède, Clerc",
-"Toutes pareilles"
-],
-"e": "Mais toutes les classes peuvent tout faire."
-},
-{
-"id": "h22",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe tire avec deux pistolets ou un canon à éther ?",
-"a": "Le Pistolero",
-"w": [
-"Le Rôdeur",
-"Le Templier",
-"Le Barde"
-],
-"e": "Tir en courant et balles à ricochets."
-},
-{
-"id": "h23",
-"cat": "heros",
-"g": "classes",
-"q": "Le Sorcier lance des sorts…",
-"a": "Lents mais très puissants",
-"w": [
-"Instantanés et faibles",
-"Seulement de soin",
-"Seulement en vol"
-],
-"e": "Pendant l’incantation, il avance au ralenti."
-},
-{
-"id": "h24",
-"cat": "heros",
-"g": "classes",
-"q": "Quelle classe frappe plus fort dans le dos de la cible ?",
-"a": "L’Assassin",
-"w": [
-"Le Clerc",
-"L’Aède",
-"Le Templier"
-],
-"e": "+25 % de chance de critique et des critiques plus lourds de dos."
-},
-{
-"id": "h25",
-"cat": "heros",
-"g": "perso",
-"q": "Le personnage 3D est-il modifiable gratuitement ?",
-"a": "Oui, à tout moment",
-"w": [
-"Non, une seule fois",
-"Oui, pour 1 million de kinahs",
-"Non, jamais"
-],
-"e": "« Au hasard » propose même un personnage tout fait."
-},
-{
-"id": "h26",
-"cat": "heros",
-"g": "perso",
-"q": "Un élément caché avec « Affichage » perd-il ses bonus ?",
-"a": "Non, il garde ses bonus",
-"w": [
-"Oui, tous",
-"Oui, la moitié",
-"Il disparaît de l’inventaire"
-],
-"e": "Tu choisis juste ce qui se voit."
-},
-{
-"id": "h27",
-"cat": "heros",
-"g": "perso",
-"q": "Combien de positions d’attente au choix ?",
-"a": "16",
-"w": [
-"2",
-"4",
-"100"
-],
-"e": "Ninja, souverain, timide, pensif…"
-},
-{
-"id": "h28",
-"cat": "heros",
-"g": "perso",
-"q": "Quel format de modèle 3D peut-on importer ?",
-"a": ".vrm",
-"w": [
-".pdf",
-".mp3",
-".docx"
-],
-"e": "Il reste sur ton appareil."
-},
-{
-"id": "h29",
-"cat": "heros",
-"g": "perso",
-"q": "Quelle façon de se déplacer fait flotter le personnage au-dessus du sol ?",
-"a": "La lévitation",
-"w": [
-"La course",
-"Le ninja",
-"La marche"
-],
-"e": "Avec une petite flamme sous chaque pied."
-},
-{
-"id": "c7",
-"cat": "royaume",
-"g": "combats",
-"q": "Comment se jouent les combats du récit et des expéditions ?",
-"a": "Au tour par tour",
-"w": [
-"En temps réel uniquement",
-"Aux cartes",
-"Aux dés"
-],
-"e": "Tu choisis tes compétences."
-},
-{
-"id": "c8",
-"cat": "royaume",
-"g": "combats",
-"q": "Une expédition tourne mal. « Battre en retraite »…",
-"a": "Ne coûte pas de clé",
-"w": [
-"Coûte 10 clés",
-"Fait perdre un niveau",
-"Supprime ton arme"
-],
-"e": "Tu peux revenir plus fort."
-},
-{
-"id": "c9",
-"cat": "royaume",
-"g": "combats",
-"q": "Combien de clés pour affronter un Monarque ?",
-"a": "3",
-"w": [
-"1",
-"5",
-"100"
-],
-"e": "Dans l’ordre des neuf Monarques."
-},
-{
-"id": "c10",
-"cat": "royaume",
-"g": "combats",
-"q": "Que faut-il pour affronter l’Être absolu ?",
-"a": "Niveau 70 et les neuf Monarques vaincus",
-"w": [
-"Niveau 5",
-"Une monture rare",
-"Rien"
-],
-"e": "Il coûte 5 clés."
-},
-{
-"id": "c11",
-"cat": "royaume",
-"g": "combats",
-"q": "Quel est le palier spécial au-dessus du rang S ?",
-"a": "Les Calamités (S+)",
-"w": [
-"Les Lutins",
-"Les Gardiens Z",
-"Il n’y en a pas"
-],
-"e": "Puis les Failles hors norme des Monarques."
-},
-{
-"id": "c12",
-"cat": "royaume",
-"g": "combats",
-"q": "Quelle zone d’expédition est de rang E (niveau 1) ?",
-"a": "La Faille de la gare et les égouts des Brèches",
-"w": [
-"La Mer de verre",
-"Le col de Haute-Brume",
-"Le fond de la Miséricorde"
-],
-"e": "La Mer de verre et la Miséricorde sont de rang S."
-},
-{
-"id": "c13",
-"cat": "royaume",
-"g": "combats",
-"q": "Les combats rapportent-ils de l’XP ?",
-"a": "Non, seulement du butin",
-"w": [
-"Oui, beaucoup",
-"Oui, le double",
-"Seulement le dimanche"
-],
-"e": "L’XP reste le reflet de tes efforts réels."
-},
-{
-"id": "c14",
-"cat": "royaume",
-"g": "equipement",
-"q": "Dans l’ordre, quelle rareté vient juste après Rare ?",
-"a": "Épique",
-"w": [
-"Commun",
-"Mythique",
-"Éternel"
-],
-"e": "Commun, Raffiné, Rare, Épique, Légendaire, Mythique, Éternel, De toute éternité."
-},
-{
-"id": "c15",
-"cat": "royaume",
-"g": "equipement",
-"q": "Dans l’ordre, quelle rareté vient juste après Légendaire ?",
-"a": "Mythique",
-"w": [
-"Épique",
-"Raffiné",
-"Rare"
-],
-"e": "Puis Éternel, et De toute éternité."
-},
-{
-"id": "c16",
-"cat": "royaume",
-"g": "equipement",
-"q": "Quels matériaux servent à améliorer un objet ?",
-"a": "Ferraille, éther, cœur de Faille, cendre de Monarque",
-"w": [
-"Bois, pierre, sable",
-"Or, argent, bronze",
-"Eau, feu, air"
-],
-"e": "Jusqu’à +4."
-},
-{
-"id": "c17",
-"cat": "royaume",
-"g": "equipement",
-"q": "Que fait la fusion de puces ?",
-"a": "Elle en fait de meilleures",
-"w": [
-"Elle les détruit",
-"Elle les vend",
-"Elle les cache"
-],
-"e": "Les puces donnent de petits bonus en %."
-},
-{
-"id": "c18",
-"cat": "royaume",
-"g": "equipement",
-"q": "Une rune sertie peut-elle être retirée ?",
-"a": "Non, jamais",
-"w": [
-"Oui, gratuitement",
-"Oui, contre 10 kinahs",
-"Seulement le lundi"
-],
-"e": "D’où le conseil : les sertir sur l’armure."
-},
-{
-"id": "c19",
-"cat": "royaume",
-"g": "equipement",
-"q": "Sur quels objets peut-on sertir une rune ?",
-"a": "Les objets Légendaires ou mieux",
-"w": [
-"Tous les objets Communs",
-"Les montures",
-"Les tenues"
-],
-"e": "Un objet +4 reçoit deux runes."
-},
-{
-"id": "c20",
-"cat": "royaume",
-"g": "equipement",
-"q": "Que réduit le bijou ?",
-"a": "Le temps de recharge des techniques",
-"w": [
-"Ta vitesse",
-"Tes points de vie",
-"Tes kinahs"
-],
-"e": "Et il accélère la jauge des ultimes."
-},
-{
-"id": "c21",
-"cat": "royaume",
-"g": "equipement",
-"q": "Qu’augmente la ceinture ?",
-"a": "La vitesse d’attaque (ou d’incantation)",
-"w": [
-"Le prix des objets",
-"La faim",
-"Le temps de repos"
-],
-"e": "Vitesse d’incantation pour le Sorcier, le Spiritualiste, le Clerc et le Barde."
-},
-{
-"id": "c22",
-"cat": "royaume",
-"g": "equipement",
-"q": "Une arme Légendaire ou mieux peut…",
-"a": "Exécuter l’ennemi sous un seuil de PV",
-"w": [
-"Voler",
-"Parler",
-"Soigner tout le monde"
-],
-"e": "Légendaire 3 %, Mythique 5 %, Éternel 10 %, De toute éternité 20 %."
-},
-{
-"id": "c23",
-"cat": "royaume",
-"g": "stuff",
-"q": "Quelle rune fait toucher tous les ennemis autour de la cible ?",
-"a": "Ricochet",
-"w": [
-"Égide",
-"Céleste",
-"Écho"
-],
-"e": "C’est la plus importante."
-},
-{
-"id": "c24",
-"cat": "royaume",
-"g": "stuff",
-"q": "Quelle rune permet de combattre en vol ?",
-"a": "Céleste",
-"w": [
-"Fracture",
-"Ricochet",
-"Lacération"
-],
-"e": "Une seule suffit."
-},
-{
-"id": "c25",
-"cat": "royaume",
-"g": "stuff",
-"q": "Quelle rune donne un bouclier tiré de tes dégâts ?",
-"a": "Égide",
-"w": [
-"Céleste",
-"Ricochet",
-"Fracture"
-],
-"e": "C’est ta survie contre les Éternels."
-},
-{
-"id": "c26",
-"cat": "royaume",
-"g": "stuff",
-"q": "La rune Lacération est utile pour…",
-"a": "Les classes de corps à corps",
-"w": [
-"Le Rôdeur",
-"Le Sorcier",
-"Les montures"
-],
-"e": "Leurs coups partent aussi jusqu’à 20 m."
-},
-{
-"id": "c27",
-"cat": "royaume",
-"g": "boutique",
-"q": "Que vend la Boutique du prestige ?",
-"a": "Sceaux d’Ysolde, titres, aura, ailes, lettres inédites…",
-"w": [
-"Des aliments",
-"Des vraies chaussures",
-"Des clés de voiture"
-],
-"e": "Avec les points de prestige."
-},
-{
-"id": "c28",
-"cat": "royaume",
-"g": "boutique",
-"q": "Où se cache le marchand louche ?",
-"a": "Dans les galeries souterraines, derrière un rideau rouge",
-"w": [
-"Dans la Boutique",
-"Dans l’arène",
-"Au sommet d’une montagne"
-],
-"e": "Quatre objets par jour, introuvables ailleurs."
-},
-{
-"id": "c29",
-"cat": "royaume",
-"g": "boutique",
-"q": "Les montures et cosmétiques augmentent…",
-"a": "Tes gains d’XP et de kinahs, et tes statistiques",
-"w": [
-"Seulement ta taille",
-"Rien du tout",
-"Tes calories"
-],
-"e": "Plus ils sont rares, plus le bonus est fort."
-},
-{
-"id": "c30",
-"cat": "royaume",
-"g": "trophees",
-"q": "Où voir la condition d’un trophée ?",
-"a": "Dans Codex → Trophées",
-"w": [
-"Dans la Nutrition",
-"Dans la Salle de musique",
-"Nulle part"
-],
-"e": "Chaque trophée donne un bonus permanent."
-},
-{
-"id": "c31",
-"cat": "royaume",
-"g": "trophees",
-"q": "Où s’affiche le titre que tu portes ?",
-"a": "Au-dessus de ton personnage",
-"w": [
-"Sur ta liste de courses",
-"Dans tes repas",
-"Nulle part"
-],
-"e": "Il peut se masquer avec « Affichage »."
-},
-{
-"id": "c32",
-"cat": "royaume",
-"g": "boutique",
-"q": "Le marchand itinérant est moins cher si…",
-"a": "Tu as fini ta quête de la semaine « séances »",
-"w": [
-"Tu ne t’es pas entraîné",
-"Il pleut",
-"Tu changes de classe"
-],
-"e": "Il passe le samedi et le dimanche."
-},
-{
-"id": "l13",
-"cat": "lore",
-"g": "histoire",
-"q": "Comment s’appelle la voix bleue qui donne les quêtes ?",
-"a": "Le Système",
-"w": [
-"L’Arbitre",
-"Le Marchand",
-"Le Monarque"
-],
-"e": "Il fait du héros un « Joueur »."
-},
-{
-"id": "l14",
-"cat": "lore",
-"g": "histoire",
-"q": "Où le héros est-il en train de mourir au début ?",
-"a": "Dans la Faille sous l’ancienne gare",
-"w": [
-"Dans l’arène",
-"À la cathédrale",
-"Dans un château"
-],
-"e": "Son équipe l’a abandonné."
-},
-{
-"id": "l15",
-"cat": "lore",
-"g": "histoire",
-"q": "Quel pouvoir étrange le Système donne-t-il au héros ?",
-"a": "Relever les ombres des morts",
-"w": [
-"Voler dans le temps",
-"Lire les pensées",
-"Devenir invisible"
-],
-"e": "Et dès le premier chapitre, un choix : les commander ou les laisser reposer."
-},
-{
-"id": "l16",
-"cat": "lore",
-"g": "histoire",
-"q": "Comment s’appelle l’association qui regroupe les Chasseurs ?",
-"a": "L’Association des Chasseurs",
-"w": [
-"La Ligue des Ombres",
-"Le Conseil des Rois",
-"La Guilde du Sable"
-],
-"e": "Les Chasseurs y sont classés du rang E au rang S."
-},
-{
-"id": "l17",
-"cat": "lore",
-"g": "histoire",
-"q": "Que garde chaque Monarque ?",
-"a": "Une clé",
-"w": [
-"Un dragon",
-"Une épée",
-"Une couronne"
-],
-"e": "Au bout : la Porte, l’Architecte et l’Être absolu."
-},
-{
-"id": "l18",
-"cat": "lore",
-"g": "histoire",
-"q": "Comment le récit décrit-il les Monarques ?",
-"a": "Des désirs bons devenus absolus",
-"w": [
-"Des robots",
-"Des extraterrestres",
-"Des animaux"
-],
-"e": "Tellement poussés à l’extrême qu’ils font du mal."
-},
-{
-"id": "l19",
-"cat": "lore",
-"g": "histoire",
-"q": "Que découvre peu à peu le héros, qui a toujours porté les autres ?",
-"a": "Qu’il est lui-même porté",
-"w": [
-"Qu’il est un robot",
-"Qu’il est roi",
-"Qu’il rêve"
-],
-"e": "Le récit parle de force, de faiblesse, de pardon et de grâce."
-},
-{
-"id": "l20",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome II ?",
-"a": "« Le Pain de chaque jour »",
-"w": [
-"« La Balance »",
-"« Le Septième Jour »",
-"« Mille visages »"
-],
-"e": "Le Monarque des Crocs, clé I."
-},
-{
-"id": "l21",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel Monarque est au cœur du Tome III « Le Cœur de givre » ?",
-"a": "Le Monarque des Glaces",
-"w": [
-"Le Monarque de Fer",
-"Le Monarque du Sang",
-"Le Monarque des Cendres"
-],
-"e": "Clé II."
-},
-{
-"id": "l22",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome IV ?",
-"a": "« Les Inutiles »",
-"w": [
-"« La Mer qui oublie »",
-"« Le Pain de chaque jour »",
-"« Le Cœur de givre »"
-],
-"e": "Le Monarque de la Peste."
-},
-{
-"id": "l23",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel Monarque est au cœur du Tome V « Mille visages » ?",
-"a": "Le Monarque des Murmures",
-"w": [
-"Le Monarque des Chaînes",
-"Le Monarque des Crocs",
-"Le Monarque des Abysses"
-],
-"e": "Clé IV."
-},
-{
-"id": "l24",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel Monarque est au cœur du Tome VI « Le Septième Jour » ?",
-"a": "Le Monarque de Fer",
-"w": [
-"Le Monarque des Glaces",
-"Le Monarque de la Peste",
-"Le Monarque du Sang"
-],
-"e": "Clé V."
-},
-{
-"id": "l25",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome VII ?",
-"a": "« La Mer qui oublie »",
-"w": [
-"« Les Inutiles »",
-"« La Balance »",
-"« Le Livre de l’Ombre »"
-],
-"e": "Le Monarque des Abysses."
-},
-{
-"id": "l26",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome VIII ?",
-"a": "« Le Comte qui avait peur »",
-"w": [
-"« Le Septième Jour »",
-"« Mille visages »",
-"« Le Cœur de givre »"
-],
-"e": "Le Monarque du Sang."
-},
-{
-"id": "l27",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel Monarque est au cœur du Tome IX « La Balance » ?",
-"a": "Le Monarque des Chaînes",
-"w": [
-"Le Monarque de Fer",
-"Le Monarque des Murmures",
-"Le Monarque des Crocs"
-],
-"e": "Clé VIII."
-},
-{
-"id": "l28",
-"cat": "lore",
-"g": "tomes",
-"q": "Comment s’appelle le Tome X ?",
-"a": "« Les Cendres d’avant »",
-"w": [
-"« Le Pain de chaque jour »",
-"« La Mer qui oublie »",
-"« Les Inutiles »"
-],
-"e": "Le Monarque des Cendres, clé IX."
-},
-{
-"id": "l29",
-"cat": "lore",
-"g": "tomes",
-"q": "Combien de tomes compte l’histoire ?",
-"a": "11",
-"w": [
-"3",
-"7",
-"20"
-],
-"e": "Du Livre de l’Ombre à Celui qui porte les sacs."
-},
-{
-"id": "l30",
-"cat": "lore",
-"g": "tomes",
-"q": "Les tomes II à X se passent…",
-"a": "Entre les chapitres IV et VII du Tome I",
-"w": [
-"Avant le Tome I",
-"Après le Tome XI",
-"Dans le futur lointain"
-],
-"e": "Le Tome XI est la version longue de la descente vers la Porte."
-},
-{
-"id": "l31",
-"cat": "lore",
-"g": "tomes",
-"q": "Combien d’issues ont les tomes II à XI ?",
-"a": "4 chacun",
-"w": [
-"12 chacun",
-"1 chacun",
-"100 chacun"
-],
-"e": "Le Tome I en a 12."
-},
-{
-"id": "l32",
-"cat": "lore",
-"g": "tomes",
-"q": "Que donne la fin d’un tome, quelle que soit la fin ?",
-"a": "Des récompenses « De toute éternité »",
-"w": [
-"Une pénalité",
-"Rien",
-"Une nouvelle classe"
-],
-"e": "La rareté la plus haute du jeu."
-},
-{
-"id": "l33",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel est le titre du prologue du Tome I ?",
-"a": "« L’Éveil »",
-"w": [
-"« La Porte »",
-"« Les Cendres »",
-"« Babel »"
-],
-"e": "Prologue — L’Éveil, au niveau 1."
-},
-{
-"id": "l34",
-"cat": "lore",
-"g": "tomes",
-"q": "Quel est le titre du dernier chapitre du Tome I ?",
-"a": "« La Porte »",
-"w": [
-"« L’Éveil »",
-"« Les Mains vides »",
-"« Les Comptes »"
-],
-"e": "Chapitre VII — La Porte, au niveau 18."
-},
-{
-"id": "l35",
-"cat": "lore",
-"g": "lire",
-"q": "Que fait « Relire depuis le début » ?",
-"a": "Tu relis ce que tu as lu, sans changer tes choix",
-"w": [
-"Tu effaces ta partie",
-"Tu changes tous tes choix",
-"Tu sautes au dernier tome"
-],
-"e": "Pour revivre l’histoire."
-},
-{
-"id": "l36",
-"cat": "lore",
-"g": "lire",
-"q": "Que change le bouton « Aa » du récit ?",
-"a": "La police, la taille du texte et le papier",
-"w": [
-"Ta classe",
-"Ta monture",
-"Tes objectifs"
-],
-"e": "Papier clair ou sombre."
-},
-{
-"id": "l37",
-"cat": "lore",
-"g": "lire",
-"q": "Que fait la lecture immersive ?",
-"a": "Le texte s’écrit sous tes yeux, en plein écran",
-"w": [
-"Elle lit l’histoire à voix haute d’une star",
-"Elle résume tout",
-"Elle saute les choix"
-],
-"e": "Avec cinq ambiances : Système, Nuit, Sable, Parchemin, Céleste."
-},
-{
-"id": "l38",
-"cat": "lore",
-"g": "maison",
-"q": "Où recrute-t-on les compagnons rencontrés dans le récit ?",
-"a": "Royaume → Maison",
-"w": [
-"Dans la Nutrition",
-"Dans l’arène",
-"Dans les Réglages"
-],
-"e": "Avec des kinahs."
-},
-{
-"id": "l39",
-"cat": "lore",
-"g": "maison",
-"q": "Combien de lettres écrit chaque compagnon ?",
-"a": "3",
-"w": [
-"1",
-"10",
-"Aucune"
-],
-"e": "Elles s’ouvrent quand votre lien grandit."
-},
-{
-"id": "l40",
-"cat": "lore",
-"g": "maison",
-"q": "Quelle compagne montre la faiblesse de chaque ennemi ?",
-"a": "Mira, l’espionne",
-"w": [
-"Hélène",
-"Ysolde",
-"Odile"
-],
-"e": "Et tes chances de victoire."
-},
-{
-"id": "l41",
-"cat": "lore",
-"g": "maison",
-"q": "Quel compagnon permet de retenter un combat juste après une défaite ?",
-"a": "Frère Anselme",
-"w": [
-"Kaël",
-"Zacharie",
-"Théo"
-],
-"e": "L’aumônier."
-},
-{
-"id": "l42",
-"cat": "lore",
-"g": "maison",
-"q": "Quel compagnon fait compter double chaque quête accomplie pour les liens ?",
-"a": "Nour, le chantre",
-"w": [
-"Gaspard",
-"Yanis",
-"Séraphine"
-],
-"e": "Les liens grandissent plus vite."
-},
-{
-"id": "l43",
-"cat": "lore",
-"g": "maison",
-"q": "Qui est le plus puissant de la Maison de l’Ombre ?",
-"a": "Zacharie",
-"w": [
-"Théo",
-"Anselme",
-"Yanis"
-],
-"e": "Puis Séraphine, Mira, Hélène…"
-},
-{
-"id": "l44",
-"cat": "lore",
-"g": "maison",
-"q": "Quel compagnon donne +10 % de puissance dans tous les combats ?",
-"a": "Yanis Okoro, le stratège",
-"w": [
-"Gaspard Lenoir",
-"Dame Odile",
-"Nour"
-],
-"e": "Un esprit tactique."
-},
-{
-"id": "l45",
-"cat": "lore",
-"g": "codex",
-"q": "Que contient la Bible du lore du Codex ?",
-"a": "Les secrets découverts et les liens entre eux",
-"w": [
-"Des recettes",
-"Des exercices",
-"Des prix"
-],
-"e": "Elle grandit avec ta lecture."
-},
-{
-"id": "l46",
-"cat": "lore",
-"g": "codex",
-"q": "Où voir tous les personnages rangés par puissance ?",
-"a": "Codex → Classement de puissance",
-"w": [
-"Dans l’Arsenal",
-"Dans la Nutrition",
-"Dans la Pause"
-],
-"e": "Toi compris."
-},
-{
-"id": "l47",
-"cat": "lore",
-"g": "histoire",
-"q": "Qui peut t’expliquer le sens d’un verset du récit ?",
-"a": "Daminu",
-"w": [
-"Le marchand louche",
-"Les mannequins",
-"Personne"
-],
-"e": "Il cite la Bible mot pour mot et la relie aux personnages."
-},
-{
-"id": "w12",
-"cat": "monde",
-"g": "entrer",
-"q": "Quelle touche, sur PC, permet d’agir (ouvrir une porte, parler) ?",
-"a": "E",
-"w": [
-"Q",
-"K",
-"Échap"
-],
-"e": "ZQSD pour bouger, Espace pour sauter."
-},
-{
-"id": "w13",
-"cat": "monde",
-"g": "entrer",
-"q": "Comment le personnage monte-t-il sur un toit ?",
-"a": "En avançant contre le mur : il escalade",
-"w": [
-"Avec une échelle payante",
-"C’est impossible",
-"En changeant de classe"
-],
-"e": "Puis il se hisse sur le toit."
-},
-{
-"id": "w14",
-"cat": "monde",
-"g": "entrer",
-"q": "Combien de fois peut-on sauter d’affilée ?",
-"a": "Deux (le second est un salto arrière)",
-"w": [
-"Une seule",
-"Dix",
-"Aucune"
-],
-"e": "Même en pleine course."
-},
-{
-"id": "w15",
-"cat": "monde",
-"g": "entrer",
-"q": "Quelles sont les trois allures de déplacement ?",
-"a": "Marche, Course et Sprint",
-"w": [
-"Lent, Moyen, Rapide",
-"Ramper, Nager, Voler",
-"Aucune"
-],
-"e": "Elles comptent aussi à cheval et en vol."
-},
-{
-"id": "w16",
-"cat": "monde",
-"g": "entrer",
-"q": "Plus une monture est rare…",
-"a": "Plus elle va vite",
-"w": [
-"Plus elle est lente",
-"Moins elle sert",
-"Plus elle mange"
-],
-"e": "Commun ×1,8 la course, jusqu’à ×20 en De toute éternité."
-},
-{
-"id": "w17",
-"cat": "monde",
-"g": "entrer",
-"q": "Ton appareil rame dans le monde ouvert. Que faire ?",
-"a": "Choisir le mode mobile, même sur ordinateur",
-"w": [
-"Acheter une monture",
-"Changer de classe",
-"Rien à faire"
-],
-"e": "Le monde ouvert demande un appareil assez récent."
-},
-{
-"id": "w18",
-"cat": "monde",
-"g": "combat-monde",
-"q": "À quels niveaux s’ouvrent les 5 techniques du monde ouvert ?",
-"a": "1, 3, 6, 10 et 20",
-"w": [
-"1, 2, 3, 4 et 5",
-"50, 60, 70, 80 et 90",
-"Toutes au niveau 1"
-],
-"e": "Les deux dernières sont des ultimes."
-},
-{
-"id": "w19",
-"cat": "monde",
-"g": "combat-monde",
-"q": "Faut-il viser ses coups dans le monde ouvert ?",
-"a": "Non, ils se verrouillent sur l’ennemi le plus proche",
-"w": [
-"Oui, toujours très précisément",
-"Oui, avec la souris seulement",
-"Il n’y a pas de combat"
-],
-"e": "Mais il faut appuyer pour attaquer."
-},
-{
-"id": "w20",
-"cat": "monde",
-"g": "combat-monde",
-"q": "Que fait le mode « Auto » ?",
-"a": "Ton personnage combat seul et esquive tout",
-"w": [
-"Il éteint le jeu",
-"Il vend ton équipement",
-"Il te téléporte"
-],
-"e": "Mais une victoire en Auto ne compte pas « sans filet »."
-},
-{
-"id": "w21",
-"cat": "monde",
-"g": "combat-monde",
-"q": "Que fait le « Verrou » ?",
-"a": "Il fixe la caméra sur l’ennemi le plus proche",
-"w": [
-"Il ferme les portes",
-"Il bloque la boutique",
-"Il met le jeu en pause"
-],
-"e": "Appuie de nouveau pour passer à l’ennemi suivant."
-},
-{
-"id": "w22",
-"cat": "monde",
-"g": "combat-monde",
-"q": "Où t’entraîner sur des mannequins ?",
-"a": "Rue du Four et devant l’arène",
-"w": [
-"Dans la cathédrale",
-"Au sommet des Monts",
-"Dans ta cave"
-],
-"e": "Ils ne se battent pas."
-},
-{
-"id": "w23",
-"cat": "monde",
-"g": "combat-monde",
-"q": "L’esquive est-elle limitée ?",
-"a": "Non, elle est illimitée",
-"w": [
-"Oui, 3 par jour",
-"Oui, 1 par combat",
-"Elle coûte des kinahs"
-],
-"e": "Elle rend intouchable un court instant."
-},
-{
-"id": "w24",
-"cat": "monde",
-"g": "explorer",
-"q": "Quelle région se trouve au nord de Vespérane ?",
-"a": "Les Monts du Silence",
-"w": [
-"Le Désert d’Ocre",
-"La Forêt de Brune-Lande",
-"L’Ancienne Cité"
-],
-"e": "Neige, lac gelé, monastère."
-},
-{
-"id": "w25",
-"cat": "monde",
-"g": "explorer",
-"q": "Quelle région se trouve à l’est de la ville ?",
-"a": "Le Désert d’Ocre",
-"w": [
-"Les Monts du Silence",
-"L’Ancienne Cité",
-"La Forêt de Brune-Lande"
-],
-"e": "Dunes, arches, temple, oasis."
-},
-{
-"id": "w26",
-"cat": "monde",
-"g": "explorer",
-"q": "Qu’est-ce que l’Ancienne Cité, à l’ouest ?",
-"a": "Une ville abandonnée reprise par la nature",
-"w": [
-"Un centre commercial",
-"Une arène",
-"Une plage"
-],
-"e": "À explorer avec prudence."
-},
-{
-"id": "w27",
-"cat": "monde",
-"g": "explorer",
-"q": "Que trouve-t-on au Parc des Lanternes ?",
-"a": "Une grande roue, un carrousel et des chaises volantes",
-"w": [
-"Une piscine",
-"Un aéroport",
-"Une salle de sport"
-],
-"e": "On peut monter dedans."
-},
-{
-"id": "w28",
-"cat": "monde",
-"g": "explorer",
-"q": "Combien d’archives à trouver dans le monde ?",
-"a": "130",
-"w": [
-"13",
-"1 300",
-"3"
-],
-"e": "Affiches, lettres, livres, photos et vins rares."
-},
-{
-"id": "w29",
-"cat": "monde",
-"g": "explorer",
-"q": "Les clés ramassées dans le monde s’usent-elles quand on ouvre un coffre ?",
-"a": "Non, un coffre s’ouvre dès que tu en as assez",
-"w": [
-"Oui, toutes",
-"Oui, la moitié",
-"Les coffres ne s’ouvrent pas"
-],
-"e": "40 clés à trouver."
-},
-{
-"id": "w30",
-"cat": "monde",
-"g": "explorer",
-"q": "Que contiennent les coffres à 40 clés ?",
-"a": "Un objet De toute éternité, une rune Éternelle et 2 millions de kinahs",
-"w": [
-"Une pomme",
-"Rien",
-"Une pénalité"
-],
-"e": "Les plus grands trésors du monde."
-},
-{
-"id": "w31",
-"cat": "monde",
-"g": "explorer",
-"q": "Où relire tout ce que tu as ramassé dans le monde ?",
-"a": "Codex → Exploration",
-"w": [
-"Dans la Nutrition",
-"Dans le Donjon",
-"Nulle part"
-],
-"e": "Affiches, lettres, livres, photos, vins."
-},
-{
-"id": "w32",
-"cat": "monde",
-"g": "explorer",
-"q": "Comment rejoindre les galeries souterraines ?",
-"a": "Par certaines caves, ou les bouches d’égout",
-"w": [
-"Par la Boutique",
-"Par l’arène",
-"Impossible"
-],
-"e": "Une échelle fait remonter ailleurs."
-},
-{
-"id": "w33",
-"cat": "monde",
-"g": "arene",
-"q": "Que gagne-t-on en refaisant une vague le même jour ?",
-"a": "10 % de la récompense",
-"w": [
-"Le double",
-"Rien du tout",
-"Une pénalité"
-],
-"e": "Chaque vague paie plein tarif une fois par jour."
-},
-{
-"id": "w34",
-"cat": "monde",
-"g": "arene",
-"q": "Que se passe-t-il toutes les 10 vagues ?",
-"a": "Un drake apparaît",
-"w": [
-"L’arène ferme",
-"Tu gagnes un niveau",
-"Il pleut"
-],
-"e": "Et un champion toutes les 5 vagues."
-},
-{
-"id": "w35",
-"cat": "monde",
-"g": "arene",
-"q": "Quelle est la première ligue de l’arène ?",
-"a": "Fer",
-"w": [
-"Or",
-"Diamant",
-"Légende"
-],
-"e": "Puis Bronze, Argent, Or, Platine, Diamant…"
-},
-{
-"id": "w36",
-"cat": "monde",
-"g": "arene",
-"q": "À quoi sert la gloire ?",
-"a": "Aux Autels (bonus permanents) et à certains achats",
-"w": [
-"À rien",
-"À payer ses courses",
-"À changer de tome"
-],
-"e": "+2 % à toutes les statistiques, +3 % d’XP et de kinahs…"
-},
-{
-"id": "w37",
-"cat": "monde",
-"g": "arene",
-"q": "Combien de Chasseurs dans le classement de l’arène ?",
-"a": "Un million (simulés)",
-"w": [
-"Dix",
-"Cent",
-"Un seul"
-],
-"e": "Ce ne sont pas d’autres joueurs."
-},
-{
-"id": "w38",
-"cat": "monde",
-"g": "arene",
-"q": "Combien de défis de l’Arbitre par jour ?",
-"a": "3",
-"w": [
-"1",
-"10",
-"Aucun"
-],
-"e": "Ils rapportent de la gloire."
-},
-{
-"id": "w39",
-"cat": "monde",
-"g": "arene",
-"q": "Comment quitter l’arène une fois le défi lancé ?",
-"a": "Menu → « Abandonner le défi de l’arène », ou une téléportation",
-"w": [
-"En sautant",
-"En esquivant",
-"En combat automatique"
-],
-"e": "L’arène est verrouillée pendant le défi."
-},
-{
-"id": "w40",
-"cat": "monde",
-"g": "arene",
-"q": "Que porte chaque champion de l’arène ?",
-"a": "Le nom d’un Chasseur tombé dans la Faille",
-"w": [
-"Une couronne en or",
-"Un numéro de téléphone",
-"Rien"
-],
-"e": "Le vaincre lui rend son nom, dans le Panthéon."
-},
-{
-"id": "w41",
-"cat": "monde",
-"g": "eternels",
-"q": "Combien de gardiens Éternels en tout ?",
-"a": "16 (15 Éternels et l’Éternel du Sommet)",
-"w": [
-"3",
-"100",
-"1"
-],
-"e": "Ils sont marqués sur la carte."
-},
-{
-"id": "w42",
-"cat": "monde",
-"g": "eternels",
-"q": "Où se trouve l’Éternel du Sommet ?",
-"a": "Tout en haut des Monts du Silence",
-"w": [
-"Dans l’arène",
-"Dans une cave",
-"Dans le Désert d’Ocre"
-],
-"e": "Le plus puissant de tous."
-},
-{
-"id": "w43",
-"cat": "monde",
-"g": "eternels",
-"q": "Un Éternel lance une onde au sol. Que faire ?",
-"a": "Sortir du cercle",
-"w": [
-"Rester au centre",
-"Ranger son arme",
-"Ouvrir la carte"
-],
-"e": "Ils appellent aussi des ombres et deviennent furieux sous 35 %."
-},
-{
-"id": "w44",
-"cat": "monde",
-"g": "demeures",
-"q": "Que fait « Se ressourcer » dans le refuge ?",
-"a": "Un exercice de respiration calme près du feu",
-"w": [
-"Te soigner en combat",
-"Te donner un niveau",
-"Ouvrir un coffre"
-],
-"e": "Cohérence cardiaque : 5 secondes pour inspirer, 5 pour expirer."
-},
-{
-"id": "w45",
-"cat": "monde",
-"g": "demeures",
-"q": "Qui vit dans tes demeures ?",
-"a": "Les membres de ta Maison",
-"w": [
-"Des monstres",
-"Personne",
-"Les marchands"
-],
-"e": "Tes instruments s’y trouvent aussi."
-},
-{
-"id": "w46",
-"cat": "monde",
-"g": "demeures",
-"q": "Quelle est la demeure la plus rare ?",
-"a": "Le palais au-dessus des nuages (Éternel)",
-"w": [
-"La maison de maître",
-"L’abbaye en ruine",
-"La cabane"
-],
-"e": "De la maison de maître au palais."
-},
-{
-"id": "w47",
-"cat": "monde",
-"g": "habitants",
-"q": "Comment parler à un habitant ?",
-"a": "S’approcher et appuyer sur E",
-"w": [
-"Lui écrire une lettre",
-"L’attaquer",
-"Impossible"
-],
-"e": "Chacun a un métier et une histoire."
-},
-{
-"id": "w48",
-"cat": "monde",
-"g": "habitants",
-"q": "Qu’est-ce que le « profil intérieur » ?",
-"a": "Un miroir dessiné par tes réponses aux habitants",
-"w": [
-"Un test médical",
-"Ta fiche de paie",
-"Un niveau de difficulté"
-],
-"e": "16 profils, dans Statut. Pas un diagnostic."
-},
-{
-"id": "w49",
-"cat": "monde",
-"g": "habitants",
-"q": "Comment faire monter un lien avec un habitant ?",
-"a": "Parler chaque jour, offrir des cadeaux, partager les mêmes valeurs",
-"w": [
-"L’ignorer",
-"Lui voler des objets",
-"Le battre en duel"
-],
-"e": "Les secrets ne se confient qu’aux amis."
-},
-{
-"id": "w50",
-"cat": "monde",
-"g": "musique",
-"q": "Les musiques de l’appli sont…",
-"a": "Composées par des humains, libres de droits",
-"w": [
-"Générées par une IA",
-"Payantes",
-"Enregistrées au hasard"
-],
-"e": "Il faut une connexion internet pour les lire."
-},
-{
-"id": "w51",
-"cat": "monde",
-"g": "musique",
-"q": "Peut-on ajouter ses propres fichiers de musique ?",
-"a": "Oui, dans « Mes musiques »",
-"w": [
-"Non",
-"Seulement des vidéos",
-"Seulement en payant"
-],
-"e": "Ils restent sur ton appareil."
-},
-{
-"id": "w52",
-"cat": "monde",
-"g": "explorer",
-"q": "Que signifie le ✦ dans le Menu de téléportation ?",
-"a": "Un accès direct à l’intérieur de tes demeures",
-"w": [
-"Un trésor",
-"Un danger",
-"Une boutique"
-],
-"e": "Pratique pour rentrer chez soi."
-}
+{"id": "r1", "cat": "regles", "g": "principe", "q": "Combien d’XP rapporte une séance complète ?", "a": "375 XP", "w": ["100 XP", "1 000 XP", "Aucune, seuls les combats donnent de l’XP"], "e": "Une séance complète rapporte 375 XP, autant qu’une nutrition complète (4 objectifs sur 4)."},
+{"id": "r2", "cat": "regles", "g": "principe", "q": "D’où vient l’XP dans Elyos ?", "a": "Seulement de tes vrais efforts : séances et nutrition", "w": ["Des combats et des expéditions", "Des achats en boutique", "Du temps passé dans le monde ouvert"], "e": "L’XP ne vient que de tes efforts réels. Les combats donnent des kinahs et des objets, jamais d’XP."},
+{"id": "r3", "cat": "regles", "g": "regles", "q": "Tu rates ta quête un jour sans pause. Que perds-tu ?", "a": "Seulement du prestige (40 points et 400 XP de prestige)", "w": ["150 XP et 100 kinahs", "Un niveau", "Tout ton équipement"], "e": "Les pénalités ne touchent plus ton XP ni tes kinahs : seulement le prestige."},
+{"id": "r4", "cat": "regles", "g": "regles", "q": "Un jour de repos (sans séance prévue), qu’est-ce qui compte pour la quête ?", "a": "Seulement la nourriture (4 objectifs)", "w": ["Rien du tout", "Une séance de remplacement", "Seulement l’eau et le sommeil"], "e": "Un jour sans séance prévue est un jour de repos : la quête, c’est la nourriture."},
+{"id": "r5", "cat": "regles", "g": "regles", "q": "Combien de clés de Faille gagnes-tu pour une quête quotidienne accomplie ?", "a": "3 clés", "w": ["1 clé", "10 clés", "Aucune"], "e": "+3 par quête accomplie, +1 par séance complète, +1 par journée de nourriture 4 sur 4."},
+{"id": "r6", "cat": "regles", "g": "regles", "q": "Combien de kinahs en plus si la quête du jour est accomplie ?", "a": "+100 kinahs", "w": ["+10 kinahs", "+1 000 kinahs", "Aucun"], "e": "La quête accomplie ajoute 100 kinahs, en plus des kinahs gagnés avec l’XP et des primes."},
+{"id": "r7", "cat": "regles", "g": "regles", "q": "Où gagne-t-on des points de prestige ?", "a": "Au Donjon et à la Nutrition", "w": ["À l’arène", "En expédition", "En achetant des cosmétiques"], "e": "Seuls le Donjon et la Nutrition donnent du prestige, jusqu’à 60 points par jour."},
+{"id": "r8", "cat": "regles", "g": "pause", "q": "Tu pars en vacances une semaine. Que faire pour ne rien perdre ?", "a": "Mettre le jeu en pause dans les Réglages", "w": ["Supprimer l’appli", "Rien, c’est automatique", "Acheter une monture"], "e": "Pendant une pause, pas de pénalité et ta série n’est pas cassée."},
+{"id": "r9", "cat": "regles", "g": "pause", "q": "Que fait le mode souple ?", "a": "Les jours sans séance obligatoire, tu ne perds rien si tu ne tiens pas tes macros", "w": ["Il double l’XP", "Il supprime les séances", "Il rend les combats plus faciles"], "e": "En mode souple, si tu tiens tes macros tu gagnes les récompenses ; sinon tu ne gagnes rien mais tu ne perds rien."},
+{"id": "r10", "cat": "regles", "g": "principe", "q": "Une nutrition complète, c’est…", "a": "Atteindre les 4 objectifs : calories, protéines, glucides, lipides", "w": ["Manger 3 repas", "Boire 3 litres d’eau", "Manger 5 fruits et légumes"], "e": "Les 4 barres de la Nutrition doivent finir dans le vert."},
+{"id": "m1", "cat": "muscu", "g": "muscu", "q": "Que veut dire « 3 × 10 » ?", "a": "3 séries de 10 répétitions", "w": ["10 séries de 3 répétitions", "3 minutes de repos, 10 fois", "30 kg"], "e": "Une série, c’est un paquet de répétitions à la suite. 3 × 10 = 3 séries de 10."},
+{"id": "m2", "cat": "muscu", "g": "muscu", "q": "Une répétition, c’est…", "a": "Faire le mouvement une fois", "w": ["Faire tout l’exercice", "Une pause entre deux séries", "Une séance complète"], "e": "Une « rép », c’est descendre puis remonter une fois."},
+{"id": "m3", "cat": "muscu", "g": "progression", "q": "Ta fourchette est 8 à 12 répétitions. Tu fais 12 sur toutes tes séries. Que faire ?", "a": "Ajouter un peu de poids et repartir vers 8", "w": ["Arrêter l’exercice", "Faire 20 répétitions", "Baisser le poids"], "e": "C’est la double progression : d’abord plus de répétitions, puis plus de poids."},
+{"id": "m4", "cat": "muscu", "g": "muscu", "q": "Quand le muscle grandit-il ?", "a": "Pendant le repos (sommeil et récupération)", "w": ["Seulement pendant la séance", "Quand on transpire", "Quand on a des courbatures"], "e": "Le muscle se reconstruit pendant le repos : dormir et manger assez de protéines, c’est aussi s’entraîner."},
+{"id": "m5", "cat": "muscu", "g": "muscu", "q": "Le bon poids pour une série, c’est un poids où…", "a": "Les dernières répétitions sont dures, mais restent propres", "w": ["Tu ne sens rien", "Tu dois tordre ton corps pour finir", "Tu ne peux faire qu’une répétition"], "e": "Si tu dois te tordre pour finir, c’est trop lourd."},
+{"id": "m6", "cat": "muscu", "g": "muscu", "q": "Tu sens une douleur dans une articulation pendant un exercice. Que faire ?", "a": "Arrêter l’exercice, et consulter si ça revient", "w": ["Continuer plus fort", "Ajouter du poids", "Ignorer, ça passe toujours"], "e": "Une douleur articulaire n’est pas une fatigue musculaire : arrête, et parles-en à un médecin ou un kiné si elle revient."},
+{"id": "m7", "cat": "muscu", "g": "suivi", "q": "Que signifie « 1RM » ?", "a": "Le poids max que tu pourrais soulever une seule fois", "w": ["Une répétition par minute", "Un repos de 1 minute", "Le premier record du mois"], "e": "L’appli l’estime à partir de tes séries : pas besoin de le tester."},
+{"id": "m8", "cat": "muscu", "g": "suivi", "q": "À quoi sert une semaine de décharge ?", "a": "À laisser le corps récupérer pour progresser longtemps", "w": ["À doubler le poids", "À arrêter le sport", "À gagner plus de kinahs"], "e": "Après environ 6 semaines d’affilée, une semaine plus légère aide à récupérer."},
+{"id": "m9", "cat": "muscu", "g": "donjon", "q": "Que se passe-t-il quand tu coches une série dans le Donjon ?", "a": "Le minuteur de repos se lance tout seul", "w": ["La séance est terminée", "Tu perds des kinahs", "L’exercice est supprimé"], "e": "Le minuteur démarre avec la pause prévue pour l’exercice."},
+{"id": "m10", "cat": "muscu", "g": "programme", "q": "Combien d’heures de repos le Programme sur mesure laisse-t-il à chaque muscle entre deux séances ?", "a": "48 heures", "w": ["2 heures", "1 semaine", "Aucune"], "e": "Le Système vérifie que chaque muscle a 48 h de repos entre deux séances."},
+{"id": "m11", "cat": "muscu", "g": "muscu", "q": "Avant une séance, il faut…", "a": "S’échauffer : 5 minutes de cardio léger puis des séries légères", "w": ["Manger un gros repas", "Faire directement sa série la plus lourde", "Dormir"], "e": "L’échauffement prépare les muscles et les articulations."},
+{"id": "n1", "cat": "nutri", "g": "nutri", "q": "Que sont les « macros » ?", "a": "Calories, protéines, glucides, lipides", "w": ["Les vitamines", "Les repas du jour", "Les minéraux"], "e": "Ce sont les 4 objectifs de la Nutrition."},
+{"id": "n2", "cat": "nutri", "g": "nutri", "q": "Quel nutriment construit et répare les muscles ?", "a": "Les protéines", "w": ["Les glucides", "Les lipides", "L’eau"], "e": "Viande, poisson, œufs, fromage blanc, skyr, lentilles, tofu…"},
+{"id": "n3", "cat": "nutri", "g": "nutri", "q": "Lequel de ces aliments est surtout une source de glucides ?", "a": "Le riz", "w": ["Le blanc de poulet", "L’huile d’olive", "Le thon"], "e": "Riz, pâtes, pain, pommes de terre, flocons d’avoine et fruits donnent l’énergie."},
+{"id": "n4", "cat": "nutri", "g": "nutri", "q": "Lequel est surtout une source de lipides (graisses) ?", "a": "L’huile d’olive", "w": ["Le skyr", "Le riz", "La pomme"], "e": "Huile, beurre de cacahuète, avocat, noix, poissons gras : utiles en quantité raisonnable."},
+{"id": "n5", "cat": "nutri", "g": "nutri", "q": "Pour prendre du muscle, en général on mange…", "a": "Un peu plus de calories que ce qu’on dépense", "w": ["Beaucoup moins que ce qu’on dépense", "Seulement des protéines", "Un seul repas par semaine"], "e": "Pour perdre du gras, c’est l’inverse : un peu moins."},
+{"id": "n6", "cat": "nutri", "g": "proteines", "q": "La densité protéique, c’est…", "a": "Les grammes de protéines pour 100 kcal", "w": ["Le poids de l’aliment", "Le prix au kilo", "Le nombre de repas par jour"], "e": "Plus elle est haute, plus l’aliment donne de protéines sans trop de calories."},
+{"id": "n7", "cat": "nutri", "g": "proteines", "q": "À partir de quelle densité protéique un aliment est-il excellent ?", "a": "8 g de protéines pour 100 kcal", "w": ["1 g pour 100 kcal", "50 g pour 100 kcal", "0,5 g pour 100 kcal"], "e": "À partir de 8 : blanc de poulet, thon, skyr, blanc d’œuf…"},
+{"id": "n8", "cat": "nutri", "g": "proteines", "q": "Que faut-il pour valider un Repas d’élite ?", "a": "Densité de la journée ≥ 8 g/100 kcal ET au moins 85 % de tes calories", "w": ["Manger un steak", "Manger avant midi", "Ne manger que des protéines"], "e": "Les 85 % évitent de valider une journée où l’on ne mange qu’une boîte de thon."},
+{"id": "n9", "cat": "nutri", "g": "proteines", "q": "Combien rapporte un Repas d’élite ?", "a": "+60 kinahs", "w": ["+6 kinahs", "+600 kinahs", "+375 XP"], "e": "Et des trophées pour 3, 7 et 30 jours d’élite."},
+{"id": "n10", "cat": "nutri", "g": "nutri", "q": "Faut-il obligatoirement manger matin, midi et soir ?", "a": "Non : 1, 2, 3 repas ou plus, l’important ce sont les macros", "w": ["Oui, sinon la quête échoue", "Oui, plus une collation", "Non, il faut 6 repas"], "e": "Tu choisis ton nombre de repas : seul compte le total de la journée."},
+{"id": "n11", "cat": "nutri", "g": "eau", "q": "Combien d’eau pour la prime de +75 kinahs ?", "a": "Entre 2,5 et 3 litres", "w": ["50 cl", "5 litres ou plus", "1 verre"], "e": "Entre 2,5 et 3 litres : +75 kinahs."},
+{"id": "n12", "cat": "nutri", "g": "eau", "q": "Combien d’heures de sommeil pour la prime de +75 kinahs ?", "a": "8 heures ou plus", "w": ["4 heures", "6 heures", "12 heures exactement"], "e": "8 heures de sommeil ou plus : +75 kinahs."},
+{"id": "n13", "cat": "nutri", "g": "journal", "q": "Ton aliment n’est pas dans la base. Que faire ?", "a": "Le créer avec les valeurs pour 100 g de l’étiquette", "w": ["Ne pas le noter", "Noter un autre aliment au hasard", "Attendre une mise à jour"], "e": "Il sera gardé pour la prochaine fois."},
+{"id": "n14", "cat": "nutri", "g": "objectifs", "q": "Un objectif de type « Minimum » veut dire…", "a": "Au moins ce chiffre", "w": ["Pas plus que ce chiffre", "Exactement ce chiffre", "Que l’objectif est désactivé"], "e": "Cible = proche du chiffre, Minimum = au moins, Maximum = pas plus."},
+{"id": "n15", "cat": "nutri", "g": "prefs", "q": "Que fait le mode « Express » des préférences ?", "a": "Il ne propose que des aliments prêts en quelques minutes", "w": ["Il accélère le jeu", "Il supprime les repas", "Il double les kinahs"], "e": "Aliments prêts à manger ou 1 à 3 min au micro-ondes ou à la poêle (badge ⚡)."},
+{"id": "n16", "cat": "nutri", "g": "proteines", "q": "Que fait l’optimiseur de repas ?", "a": "Il remplace des aliments par d’autres plus protéinés, pour les mêmes calories", "w": ["Il cuisine à ta place", "Il supprime les glucides", "Il achète tes courses"], "e": "Même famille d’aliments, plus de protéines, et tu acceptes ou non chaque changement."},
+{"id": "n17", "cat": "nutri", "g": "courses", "q": "Dans « Préparer mes courses », que veut dire une quantité laissée sur « auto » ?", "a": "Le Système calcule les grammes pour tes objectifs", "w": ["L’aliment est retiré", "Tu en manges 100 g", "L’aliment est gratuit"], "e": "Une quantité écrite à la main reste fixe ; « auto » est calculée."},
+{"id": "n18", "cat": "nutri", "g": "express-semaine", "q": "Comment partager ta semaine type avec un ami ?", "a": "Avec le bouton Partager d’un profil de repas (lien ou code ER1)", "w": ["En lui envoyant ta sauvegarde", "C’est impossible", "En lui prêtant ton téléphone"], "e": "Chez ton ami, les grammes sont recalculés pour ses propres objectifs."},
+{"id": "n19", "cat": "nutri", "g": "objectifs", "q": "Avec l’option « jours d’entraînement et de repos », les jours de séance on mange…", "a": "Plus de glucides", "w": ["Moins de protéines", "Aucune graisse", "Rien"], "e": "Plus de glucides pour l’énergie les jours de séance, un peu moins les jours de repos."},
+{"id": "a1", "cat": "aides", "g": "aides", "q": "Quand les quêtes de la semaine sont-elles renouvelées ?", "a": "Chaque lundi", "w": ["Chaque jour", "Chaque mois", "Jamais"], "e": "Trois objectifs réels, renouvelés chaque lundi, qui rapportent kinahs et matériaux."},
+{"id": "a2", "cat": "aides", "g": "conseil", "q": "Quel personnage du Conseil est le coach de sport et de nutrition ?", "a": "Pernos", "w": ["Daminu", "Mira", "Théo"], "e": "Pernos donne de vrais conseils en regardant tes données. Daminu, lui, connaît tout le jeu et l’histoire."},
+{"id": "a3", "cat": "aides", "g": "conseil", "q": "Qui connaît tout le lore et toutes les règles du jeu ?", "a": "Daminu, l’Arbre séculaire", "w": ["Le marchand louche", "Pernos", "Personne"], "e": "Pose-lui n’importe quelle question ; pour un secret pas encore découvert, il te prévient d’abord."},
+{"id": "a4", "cat": "aides", "g": "save", "q": "Tu changes de téléphone. Comment garder ta partie ?", "a": "Exporter la sauvegarde (.json) puis l’importer", "w": ["C’est automatique dans le cloud", "Recommencer à zéro", "Envoyer un mail au Système"], "e": "Tout est sur ton appareil : pense à exporter de temps en temps."},
+{"id": "a5", "cat": "aides", "g": "aides", "q": "Où se trouve le Conseil du Système (conseils concrets à appliquer) ?", "a": "À la fin du bilan du mois", "w": ["Dans la boutique", "Dans l’arène", "Dans le récit"], "e": "Un bouton applique chaque conseil, un autre l’annule."},
+{"id": "h1", "cat": "heros", "g": "stats", "q": "À quoi sert l’Intelligence ?", "a": "+0,25 % d’XP et de kinahs gagnés par point", "w": ["Plus de points de vie", "Plus de coups critiques", "Courir plus vite"], "e": "Force = dégâts, Agilité = critiques et esquive, Endurance = vie et défense."},
+{"id": "h2", "cat": "heros", "g": "stats", "q": "À quel niveau atteint-on le rang D ?", "a": "Niveau 10", "w": ["Niveau 2", "Niveau 50", "Niveau 100"], "e": "E au 1, D au 10, C au 20, B au 30, A au 40, S au 50, Nation au 60, Divin au 65."},
+{"id": "h3", "cat": "heros", "g": "stats", "q": "Tu t’es trompé en plaçant tes points. Que faire ?", "a": "Utiliser la flèche qui tourne : tes points te sont rendus gratuitement", "w": ["Recommencer la partie", "Payer 10 000 kinahs", "Rien, c’est définitif"], "e": "Autant de fois que tu veux."},
+{"id": "h4", "cat": "heros", "g": "classes", "q": "Quelle classe soigne et protège ?", "a": "Le Clerc", "w": ["L’Assassin", "Le Gladiateur", "Le Pistolero"], "e": "Le Clerc a des soins instantanés et continus, et même une résurrection."},
+{"id": "h5", "cat": "heros", "g": "classes", "q": "Quelle classe attaque uniquement à l’arc ?", "a": "Le Rôdeur", "w": ["Le Templier", "Le Barde", "L’Éthertech"], "e": "Arc et pièges posés au sol."},
+{"id": "h6", "cat": "heros", "g": "classes", "q": "Combien de classes compte le jeu ?", "a": "12", "w": ["4", "6", "30"], "e": "Gladiateur, Templier, Assassin, Rôdeur, Sorcier, Spiritualiste, Clerc, Aède, Pistolero, Éthertech, Barde, Peintre."},
+{"id": "h7", "cat": "heros", "g": "classes", "q": "Quelle classe pilote une armure mécanique, le Mecha ?", "a": "L’Éthertech", "w": ["Le Peintre", "Le Sorcier", "L’Aède"], "e": "Le Mecha frappe fort et encaisse à sa place."},
+{"id": "l1", "cat": "lore", "g": "histoire", "q": "Comment s’appelle la ville où se passe l’histoire ?", "a": "Vespérane", "w": ["Clairval", "Babel", "Haute-Brume"], "e": "Clairval et Haute-Brume sont des lieux autour ; Vespérane est la ville."},
+{"id": "l2", "cat": "lore", "g": "histoire", "q": "Au début de l’histoire, quel est ton rang de Chasseur ?", "a": "Rang E, le plus faible", "w": ["Rang S", "Rang A", "Monarque"], "e": "Celui qu’on appelle pour porter les sacs."},
+{"id": "l3", "cat": "lore", "g": "histoire", "q": "Qu’est-ce qu’une Faille ?", "a": "Un passage vers un donjon rempli de monstres", "w": ["Une boutique", "Une classe de personnage", "Un type de monture"], "e": "Les Chasseurs y entrent pour les fermer."},
+{"id": "l4", "cat": "lore", "g": "histoire", "q": "Combien y a-t-il de Monarques ?", "a": "Neuf", "w": ["Trois", "Douze", "Un seul"], "e": "Chacun est un désir bon devenu absolu, et garde une clé."},
+{"id": "l5", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome I ?", "a": "« Le Livre de l’Ombre »", "w": ["« La Balance »", "« Mille visages »", "« Le Cœur de givre »"], "e": "Il raconte l’éveil du Joueur, la Porte et l’Architecte."},
+{"id": "l6", "cat": "lore", "g": "tomes", "q": "Combien de fins compte le Tome I ?", "a": "12", "w": ["1", "4", "100"], "e": "Les autres tomes ont 4 issues chacun."},
+{"id": "l7", "cat": "lore", "g": "tomes", "q": "Comment débloque-t-on un nouveau chapitre ?", "a": "En atteignant son niveau, donc en s’entraînant", "w": ["En l’achetant", "En gagnant à l’arène", "En attendant une semaine"], "e": "Chaque chapitre s’ouvre à un certain niveau."},
+{"id": "l8", "cat": "lore", "g": "histoire", "q": "Par quoi s’ouvre chaque chapitre du récit ?", "a": "Un verset de la Bible", "w": ["Un combat", "Une recette", "Une chanson"], "e": "Daminu peut t’expliquer chaque verset."},
+{"id": "l9", "cat": "lore", "g": "maison", "q": "Quel compagnon de la Maison réduit le prix des équipements et montures ?", "a": "Théo Brasse, le forgeron", "w": ["Mira, l’espionne", "Nour, le chantre", "Kaël, l’éclaireur"], "e": "Théo : −15 % sur les équipements et les montures."},
+{"id": "l10", "cat": "lore", "g": "maison", "q": "Quelle compagne indique les conditions des fins ?", "a": "Hélène Varenne, l’archiviste", "w": ["Séraphine Roch", "Dame Odile Fauré", "Ysolde"], "e": "Hélène connaît les archives : elle t’indique les conditions des fins."},
+{"id": "l11", "cat": "lore", "g": "maison", "q": "Qui donne +10 % de kinahs sur tous les gains ?", "a": "Dame Odile Fauré, l’intendante", "w": ["Gaspard Lenoir", "Yanis Okoro", "Frère Anselme"], "e": "Gaspard, lui, donne +30 kinahs par quête accomplie."},
+{"id": "l12", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome XI ?", "a": "« Celui qui porte les sacs »", "w": ["« Le Pain de chaque jour »", "« Les Inutiles »", "« La Mer qui oublie »"], "e": "Le dernier tome : l’Être absolu et les neuf clés."},
+{"id": "c1", "cat": "royaume", "g": "combats", "q": "Combien coûte une expédition dans une zone ?", "a": "1 clé de Faille", "w": ["3 clés", "100 kinahs", "Rien"], "e": "Une Faille hors norme de Monarque coûte 3 clés, l’Être absolu 5."},
+{"id": "c2", "cat": "royaume", "g": "equipement", "q": "Quelle est la rareté la plus haute du jeu ?", "a": "De toute éternité", "w": ["Légendaire", "Mythique", "Épique"], "e": "Elle ne se vend pas : on la reçoit en finissant les tomes du récit."},
+{"id": "c3", "cat": "royaume", "g": "equipement", "q": "Où vaut-il mieux sertir ses runes ?", "a": "Sur les armures, jamais sur l’arme", "w": ["Sur l’arme uniquement", "Sur la monture", "Nulle part"], "e": "L’arme change quand tu changes de classe ; une rune sertie ne se retire plus."},
+{"id": "c4", "cat": "royaume", "g": "equipement", "q": "Jusqu’à quel niveau peut-on améliorer un objet ?", "a": "+4", "w": ["+1", "+10", "+99"], "e": "Avec de la ferraille, de l’éther, des cœurs de Faille et de la cendre de Monarque."},
+{"id": "c5", "cat": "royaume", "g": "boutique", "q": "Quand passe le marchand itinérant ?", "a": "Le samedi et le dimanche", "w": ["Tous les jours à midi", "Le lundi", "Une fois par an"], "e": "Ses offres changent chaque semaine."},
+{"id": "c6", "cat": "royaume", "g": "equipement", "q": "Tu ne sais pas comment t’équiper. Que faire ?", "a": "Lancer l’optimisation automatique", "w": ["Tout revendre", "Équiper au hasard", "Changer de classe"], "e": "Elle équipe le meilleur de ce que tu as et propose ce qui manque."},
+{"id": "w1", "cat": "monde", "g": "entrer", "q": "Comment entrer dans le monde ouvert ?", "a": "Bouton « Entrer dans le monde ouvert » dans Statut", "w": ["Dans la Nutrition", "En finissant le Tome XI", "Ce n’est pas possible"], "e": "Puis choisis le mode mobile ou le mode PC."},
+{"id": "w2", "cat": "monde", "g": "combat-monde", "q": "Un « ! » rouge apparaît au-dessus d’un ennemi. Que faire ?", "a": "Esquiver", "w": ["Attendre", "Ranger son arme", "Ouvrir la carte"], "e": "L’esquive est illimitée et te rend intouchable un court instant."},
+{"id": "w3", "cat": "monde", "g": "explorer", "q": "Que signifie un ✦ après le nom d’une maison ?", "a": "Il y reste quelque chose à trouver", "w": ["Elle est à vendre", "Elle est fermée", "C’est ta maison"], "e": "Archives, clés ou coffres."},
+{"id": "w4", "cat": "monde", "g": "demeures", "q": "Où se cache le refuge secret d’une demeure ?", "a": "Derrière la bibliothèque : tire le livre rouge", "w": ["Sous le lit", "Dans le jardin", "Sur le toit"], "e": "Dedans, « Se ressourcer » lance une respiration calme."},
+{"id": "w5", "cat": "monde", "g": "arene", "q": "Dans l’arène, qu’arrive-t-il toutes les 5 vagues ?", "a": "Un champion", "w": ["Une pause", "Un marchand", "Rien"], "e": "Et un drake toutes les 10 vagues."},
+{"id": "w6", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche ouvre la carte ?", "a": "K", "w": ["M", "Espace", "Entrée"], "e": "Tu peux aussi toucher la mini-carte."},
+{"id": "w7", "cat": "monde", "g": "eternels", "q": "Que veut dire battre un Éternel « sans filet » ?", "a": "Sans jamais activer le combat automatique", "w": ["Sans arme", "Sans monture", "En moins d’une minute"], "e": "Cela donne en plus un titre, une aura, des ailes ou une monture uniques."},
+{"id": "w8", "cat": "monde", "g": "explorer", "q": "Quand apparaît le boss de passage en ville ?", "a": "Le week-end", "w": ["Chaque nuit", "Le lundi", "Jamais"], "e": "Un boss à ta mesure, différent selon la semaine."},
+{"id": "w9", "cat": "monde", "g": "entrer", "q": "Comment voler dans le monde ouvert ?", "a": "Avec le bouton « Vol » (ou la touche B)", "w": ["C’est impossible", "Il faut une monture de rareté Éternel", "En sautant trois fois"], "e": "Tu peux voler depuis n’importe où dehors, aussi haut que tu veux."},
+{"id": "w10", "cat": "monde", "g": "explorer", "q": "Combien de coffres sont cachés dans le monde ouvert ?", "a": "60", "w": ["6", "600", "1"], "e": "10 coffres à chaque palier : 1, 5, 10, 20, 30 et 40 clés."},
+{"id": "w11", "cat": "monde", "g": "arene", "q": "Où se trouve l’arène des Chasseurs ?", "a": "À l’ouest de la ville", "w": ["Sous la cathédrale", "Au sommet des Monts du Silence", "Dans le Désert d’Ocre"], "e": "Menu → « Aller à l’arène » pour y aller directement."},
+{"id": "n20", "cat": "nutri", "g": "nutri", "q": "Où trouve-t-on des protéines végétales ?", "a": "Dans les lentilles et le tofu", "w": ["Dans l’huile d’olive", "Dans le sucre", "Dans le beurre"], "e": "Lentilles, pois chiches, tofu, soja : de bonnes sources de protéines sans viande."},
+{"id": "n21", "cat": "nutri", "g": "nutri", "q": "Que mesurent les calories (kcal) ?", "a": "L’énergie apportée par ce que tu manges", "w": ["Le poids des aliments", "La quantité d’eau", "Le nombre de vitamines"], "e": "Pour prendre du muscle on en mange un peu plus que ce qu’on dépense, pour perdre du gras un peu moins."},
+{"id": "n22", "cat": "nutri", "g": "nutri", "q": "Pour perdre du gras, en général on mange…", "a": "Un peu moins de calories que ce qu’on dépense", "w": ["Beaucoup plus de sucre", "Aucune protéine", "Seulement le soir"], "e": "Un léger déficit, pas un régime extrême."},
+{"id": "n23", "cat": "nutri", "g": "nutri", "q": "Quel outil aide le plus à bien compter au début ?", "a": "Une petite balance de cuisine", "w": ["Un mètre ruban", "Un chronomètre", "Une calculatrice de poche"], "e": "Pèse tes aliments les premières semaines ; après, tu sauras à l’œil."},
+{"id": "n24", "cat": "nutri", "g": "nutri", "q": "Les lipides, c’est…", "a": "Les graisses", "w": ["Les sucres", "Les protéines", "Les fibres"], "e": "Utiles en quantité raisonnable : huile d’olive, noix, avocat, poissons gras."},
+{"id": "n25", "cat": "nutri", "g": "nutri", "q": "À quoi servent surtout les glucides pour le sportif ?", "a": "À donner de l’énergie pour l’entraînement", "w": ["À réparer les os", "À remplacer l’eau", "À rien du tout"], "e": "Riz, pâtes, pain, pommes de terre, flocons d’avoine, fruits."},
+{"id": "n26", "cat": "nutri", "g": "nutri", "q": "Lequel de ces aliments est une bonne source de protéines ?", "a": "Le fromage blanc", "w": ["La confiture", "Le jus d’orange", "Les chips"], "e": "Fromage blanc, skyr, yaourt grec : riches en protéines."},
+{"id": "n27", "cat": "nutri", "g": "journal", "q": "Comment ajouter un aliment au journal ?", "a": "« Ajouter », chercher l’aliment, puis indiquer le poids en grammes", "w": ["Le photographier", "Le dire à voix haute", "Attendre la fin de la journée"], "e": "L’appli calcule tout à partir des grammes."},
+{"id": "n28", "cat": "nutri", "g": "journal", "q": "Que montrent les barres de couleur de la Nutrition ?", "a": "Où tu en es pour chaque objectif", "w": ["Ton niveau", "Ta vitesse dans le monde ouvert", "Ton nombre de trophées"], "e": "Vert : l’objectif est atteint."},
+{"id": "n29", "cat": "nutri", "g": "journal", "q": "Qu’est-ce qu’un repas type ?", "a": "Un repas enregistré pour l’ajouter en un geste", "w": ["Un repas obligatoire", "Un repas offert par le jeu", "Un repas sans calories"], "e": "Pratique pour ton petit-déjeuner habituel, par exemple."},
+{"id": "n30", "cat": "nutri", "g": "journal", "q": "Peut-on créer un repas type à partir du journal du jour ?", "a": "Oui", "w": ["Non, jamais", "Seulement le dimanche", "Seulement au rang S"], "e": "Le journal du jour peut devenir un repas type."},
+{"id": "n31", "cat": "nutri", "g": "journal", "q": "Il te reste des protéines à manger le soir. Que propose le Système ?", "a": "Des aliments pour combler ce qui manque", "w": ["De sauter le repas", "D’abandonner la quête", "De boire du soda"], "e": "Les suggestions tiennent compte de ce qui reste et de tes préférences."},
+{"id": "n32", "cat": "nutri", "g": "journal", "q": "Que montre la « Semaine alimentaire » ?", "a": "Ce que tu as mangé chaque jour de la semaine", "w": ["Les menus des restaurants", "Ta liste de courses", "Tes records de musculation"], "e": "Tu peux y reprendre un aliment ou une journée entière en un geste."},
+{"id": "n33", "cat": "nutri", "g": "journal", "q": "Quand le bilan des macros de la semaine s’affiche-t-il ?", "a": "Quand les 7 jours sont renseignés", "w": ["Chaque matin", "Jamais", "Après 2 jours"], "e": "Sur une semaine incomplète, il ne voudrait rien dire."},
+{"id": "n34", "cat": "nutri", "g": "objectifs", "q": "Où règle-t-on ses objectifs de nourriture ?", "a": "Réglages → Objectifs nutritionnels", "w": ["Dans l’Arsenal", "Dans le Codex", "Dans l’arène"], "e": "Calories, protéines, glucides, lipides."},
+{"id": "n35", "cat": "nutri", "g": "objectifs", "q": "Un objectif de type « Cible » veut dire…", "a": "Être proche du chiffre, avec un écart en % choisi", "w": ["Ne jamais l’atteindre", "Le dépasser d’au moins 50 %", "Qu’il ne compte pas"], "e": "Cible = proche, Minimum = au moins, Maximum = pas plus."},
+{"id": "n36", "cat": "nutri", "g": "objectifs", "q": "Un objectif de type « Maximum » veut dire…", "a": "Pas plus que ce chiffre", "w": ["Au moins ce chiffre", "Exactement ce chiffre", "Le double de ce chiffre"], "e": "Pratique pour les lipides, par exemple."},
+{"id": "n37", "cat": "nutri", "g": "objectifs", "q": "Avec l’option séance/repos et « garder la même semaine », que devient le total de la semaine ?", "a": "Il reste le même", "w": ["Il double", "Il est divisé par deux", "Il disparaît"], "e": "Les glucides en plus les jours de séance sont retirés des jours de repos."},
+{"id": "n38", "cat": "nutri", "g": "proteines", "q": "Que montre le badge « 9,3 g P/100 kcal » d’un aliment ?", "a": "Sa densité protéique", "w": ["Son prix", "Son poids", "Sa date de péremption"], "e": "9,3 g de protéines pour 100 kcal : excellent."},
+{"id": "n39", "cat": "nutri", "g": "proteines", "q": "Une densité protéique sous 4 g pour 100 kcal signifie que l’aliment…", "a": "Apporte surtout de l’énergie", "w": ["Est interdit", "Est très protéiné", "Ne contient rien"], "e": "Pâtes, riz, huile : utiles, mais pas pour les protéines."},
+{"id": "n40", "cat": "nutri", "g": "proteines", "q": "Lequel est un aliment à très haute densité protéique ?", "a": "Le blanc d’œuf", "w": ["Les pâtes", "Le beurre de cacahuète", "La banane"], "e": "Blanc de poulet, thon, skyr, blanc d’œuf : 8 et plus."},
+{"id": "n41", "cat": "nutri", "g": "proteines", "q": "Quels sont les deux tris spéciaux de la recherche d’aliments ?", "a": "« Plus protéiné » et « Protéine la moins chère »", "w": ["« Plus sucré » et « Plus gras »", "« Plus rare » et « Plus beau »", "« Plus lourd » et « Plus léger »"], "e": "Pour bien manger sans se ruiner."},
+{"id": "n42", "cat": "nutri", "g": "proteines", "q": "Combien de jours de Repas d’élite pour le trophée le plus difficile ?", "a": "30 jours", "w": ["3 jours", "7 jours", "365 jours"], "e": "Des trophées pour 3 jours d’affilée, 7 et 30 jours."},
+{"id": "n43", "cat": "nutri", "g": "proteines", "q": "Que fait l’optimiseur quand il propose un changement ?", "a": "Tu acceptes ou non chaque changement", "w": ["Il l’applique sans demander", "Il supprime le repas", "Il change ta classe"], "e": "Tu gardes toujours la main."},
+{"id": "n44", "cat": "nutri", "g": "proteines", "q": "Peut-on recevoir un rappel le soir pour le Repas d’élite ?", "a": "Oui, à l’heure de ton choix", "w": ["Non", "Seulement le lundi", "Seulement par courrier"], "e": "Une notification si ta journée n’est pas encore d’élite."},
+{"id": "n45", "cat": "nutri", "g": "prefs", "q": "Où indiquer que tu ne manges pas de porc ?", "a": "Dans « Mes préférences alimentaires »", "w": ["Dans l’Arsenal", "Dans la Salle de musique", "Dans l’arène"], "e": "Régimes, aliments exclus et aliments aimés."},
+{"id": "n46", "cat": "nutri", "g": "prefs", "q": "Que fait le bouton « Exclure » sur la fiche d’un aliment ?", "a": "Le Système ne te le propose plus", "w": ["Il le supprime du monde", "Il le rend gratuit", "Il double ses protéines"], "e": "Il est aussi signalé s’il apparaît dans ton plan de courses."},
+{"id": "n47", "cat": "nutri", "g": "prefs", "q": "Que fait « Ne me proposer que mes favoris » ?", "a": "Le Système ne propose plus que les aliments que tu aimes", "w": ["Il cache tous les aliments", "Il commande à manger", "Il change tes objectifs"], "e": "Idéal si tu n’aimes que peu d’aliments."},
+{"id": "n48", "cat": "nutri", "g": "prefs", "q": "Combien de temps au plus prennent les repas express tout faits ?", "a": "5 minutes", "w": ["30 minutes", "1 heure", "2 heures"], "e": "15 repas, riches en protéines, filtrés selon ton régime."},
+{"id": "n49", "cat": "nutri", "g": "prefs", "q": "Quel badge marque un aliment express ?", "a": "⚡", "w": ["★", "♪", "✦"], "e": "Prêt à manger ou 1 à 3 minutes au micro-ondes ou à la poêle."},
+{"id": "n50", "cat": "nutri", "g": "prefs", "q": "Tu cherches « thon » dans la base. Que s’affiche en plus des aliments ?", "a": "Les repas qui contiennent du thon", "w": ["Des pêcheurs", "Des recettes de dessert", "Rien de plus"], "e": "Repas types et repas express qui en contiennent."},
+{"id": "n51", "cat": "nutri", "g": "courses", "q": "Dans « Préparer mes courses », que sont les menus A, B, C ?", "a": "Différents menus pour un même moment de la journée", "w": ["Des niveaux de difficulté", "Des magasins", "Des classes"], "e": "Ils alternent d’un jour à l’autre."},
+{"id": "n52", "cat": "nutri", "g": "courses", "q": "Une quantité écrite à la main dans un menu (ex. 5 g de créatine)…", "a": "Reste fixe", "w": ["Est doublée", "Est ignorée", "Est recalculée chaque jour"], "e": "Seules les quantités « auto » sont calculées."},
+{"id": "n53", "cat": "nutri", "g": "courses", "q": "Que fait « Qu’as-tu déjà à la maison ? »", "a": "Retire ou déduit de la liste ce que tu as déjà", "w": ["Te vend des aliments", "Compte tes meubles", "Ajoute des aliments"], "e": "Sans quantité : retiré ; avec une quantité : déduite."},
+{"id": "n54", "cat": "nutri", "g": "courses", "q": "Pour quelle durée peut-on faire la liste de courses ?", "a": "1, 2 ou 3 semaines, ou 1 mois", "w": ["Seulement 1 jour", "1 an", "10 ans"], "e": "La liste se partage ou se télécharge."},
+{"id": "n55", "cat": "nutri", "g": "courses", "q": "Un aliment exclu se trouve dans ton plan de courses. Que fait l’appli ?", "a": "Elle le signale et propose des remplaçants", "w": ["Elle bloque l’appli", "Elle l’achète quand même", "Rien"], "e": "Tu choisis le remplaçant."},
+{"id": "n56", "cat": "nutri", "g": "courses", "q": "Les prix de la liste de courses…", "a": "Sont estimés et modifiables", "w": ["Sont fixés par la loi", "Sont toujours à zéro", "Ne s’affichent jamais"], "e": "Le budget de la semaine s’ajuste à tes prix."},
+{"id": "n57", "cat": "nutri", "g": "express-semaine", "q": "Que fait « Semaine express automatique » ?", "a": "Remplit tes menus avec des repas express adaptés à tes objectifs", "w": ["Supprime tes menus", "Te fait gagner un niveau", "Commande tes courses"], "e": "Ensuite, la liste de courses se génère."},
+{"id": "n58", "cat": "nutri", "g": "express-semaine", "q": "Dans « Semaine express à la carte », combien de repas par jour peux-tu choisir ?", "a": "De 1 à 6 et plus", "w": ["Toujours 3", "Toujours 5", "Seulement 2"], "e": "Le Système calcule les grammes pour atteindre tes macros."},
+{"id": "n59", "cat": "nutri", "g": "express-semaine", "q": "Moins de repas par jour, c’est…", "a": "Des portions plus grosses à chaque repas", "w": ["Moins de protéines au total", "Une pénalité", "Impossible"], "e": "C’est ton choix : l’important, ce sont les macros."},
+{"id": "n60", "cat": "nutri", "g": "express-semaine", "q": "Combien de profils de repas peut-on sauvegarder ?", "a": "8", "w": ["1", "3", "100"], "e": "Un toucher les recharge."},
+{"id": "n61", "cat": "nutri", "g": "express-semaine", "q": "Que permet « Selon mon programme » ?", "a": "Un profil de repas pour les jours de séance et un autre pour les jours de repos", "w": ["De changer de classe", "De sauter des séances", "De doubler l’XP"], "e": "Si ton planning change, le plan suit tout seul."},
+{"id": "n62", "cat": "nutri", "g": "express-semaine", "q": "Ton ami importe ton profil de repas. Les grammes sont calculés pour…", "a": "Ses propres objectifs", "w": ["Tes objectifs", "Un adulte moyen", "Personne"], "e": "Le profil ne contient que les repas choisis."},
+{"id": "n63", "cat": "nutri", "g": "eau", "q": "L’eau et le sommeil sont-ils obligatoires pour réussir la quête ?", "a": "Non, ce sont des bonus de kinahs", "w": ["Oui, sinon pénalité", "Oui, seulement le lundi", "Non, ils ne servent à rien"], "e": "Mais ils comptent beaucoup pour récupérer."},
+{"id": "n64", "cat": "nutri", "g": "eau", "q": "Tu bois 4 litres d’eau. Gagnes-tu la prime d’eau ?", "a": "Non, il faut être entre 2,5 et 3 litres", "w": ["Oui, plus on boit mieux c’est", "Oui, le double", "Non, il faut 10 litres"], "e": "La prime demande entre 2,5 et 3 litres."},
+{"id": "n65", "cat": "nutri", "g": "eau", "q": "Il existe aussi des quêtes de la semaine sur…", "a": "L’eau et le sommeil", "w": ["Les jeux vidéo", "Le shopping", "La météo"], "e": "Par exemple : boire assez 5 jours, ou dormir 8 h 4 nuits."},
+{"id": "m12", "cat": "muscu", "g": "muscu", "q": "Combien de temps de repos entre deux séries, en général ?", "a": "1 à 3 minutes", "w": ["5 secondes", "20 minutes", "1 heure"], "e": "Plus l’exercice est lourd, plus tu te reposes longtemps."},
+{"id": "m13", "cat": "muscu", "g": "muscu", "q": "Qu’est-ce qu’un « exercice » ?", "a": "Un mouvement, par exemple le squat", "w": ["Une séance entière", "Un repas", "Un muscle"], "e": "Le développé couché, le squat, le rowing… sont des exercices."},
+{"id": "m14", "cat": "muscu", "g": "muscu", "q": "Le squat, c’est…", "a": "S’accroupir et se relever, souvent avec un poids", "w": ["Pousser une barre allongé", "Courir sur place", "Tirer une corde"], "e": "Un grand classique pour les cuisses et les fessiers."},
+{"id": "m15", "cat": "muscu", "g": "muscu", "q": "Le développé couché, c’est…", "a": "Pousser une barre allongé sur un banc", "w": ["S’accroupir", "Sauter", "Nager"], "e": "Un exercice pour les pectoraux."},
+{"id": "m16", "cat": "muscu", "g": "muscu", "q": "Tu ne connais pas un mouvement. Que faire ?", "a": "Regarder une vidéo et commencer très léger", "w": ["Prendre le plus lourd possible", "L’ignorer pour toujours", "Le faire les yeux fermés"], "e": "La technique d’abord, le poids ensuite."},
+{"id": "m17", "cat": "muscu", "g": "muscu", "q": "Faut-il aller jusqu’à l’échec complet à chaque série ?", "a": "Non, les dernières répétitions doivent être dures mais propres", "w": ["Oui, toujours", "Oui, sinon la séance ne compte pas", "Il faut s’arrêter à la première répétition"], "e": "L’échec complet n’est pas obligatoire."},
+{"id": "m18", "cat": "muscu", "g": "progression", "q": "Dans la double progression, que fait-on d’abord ?", "a": "Ajouter des répétitions", "w": ["Ajouter du poids", "Retirer des séries", "Changer d’exercice"], "e": "Le poids augmente seulement quand le haut de la fourchette est atteint."},
+{"id": "m19", "cat": "muscu", "g": "progression", "q": "Combien de poids ajouter quand on monte de charge ?", "a": "Un peu : 1 à 2 kg", "w": ["Le double", "20 kg d’un coup", "Rien"], "e": "Puis on repart vers le bas de la fourchette."},
+{"id": "m20", "cat": "muscu", "g": "progression", "q": "Où trouver le tableau de la double progression dans l’appli ?", "a": "Dans le Donjon, « Règles du Système »", "w": ["Dans la Boutique", "Dans la Salle de musique", "Dans le Codex"], "e": "Avec un exemple sur 4 semaines."},
+{"id": "m21", "cat": "muscu", "g": "donjon", "q": "Que sont les « vraies séries » ?", "a": "Les séries que tu coches une par une dès qu’elles sont faites", "w": ["Des séries imaginaires", "Des séries offertes", "Des séries sans poids"], "e": "Le minuteur de repos se lance à chaque série cochée."},
+{"id": "m22", "cat": "muscu", "g": "donjon", "q": "Quand une séance est-elle validée ?", "a": "Quand tous les exercices sont validés", "w": ["Après 5 minutes", "Dès le premier exercice", "Quand on ouvre l’appli"], "e": "Un résumé de fin de séance s’affiche alors."},
+{"id": "m23", "cat": "muscu", "g": "donjon", "q": "Que signifie l’étoile ★ dans le suivi ?", "a": "Un record", "w": ["Un exercice raté", "Un jour de pause", "Une rune"], "e": "Les records battus apparaissent aussi dans le résumé de fin de séance."},
+{"id": "m24", "cat": "muscu", "g": "donjon", "q": "Pourquoi écrire le poids utilisé ?", "a": "Pour que l’appli te le rappelle la prochaine fois", "w": ["Pour perdre de l’XP", "Pour changer de classe", "Ça ne sert à rien"], "e": "Et pour suivre ta progression."},
+{"id": "m25", "cat": "muscu", "g": "programme", "q": "Quels objectifs propose le Programme sur mesure ?", "a": "Galbe, Masse (Push/Pull/Legs), Force, Remise en forme", "w": ["Vitesse, Natation, Danse, Yoga", "Seulement Force", "Aucun"], "e": "Puis le nombre de jours, le niveau et les pectoraux."},
+{"id": "m26", "cat": "muscu", "g": "programme", "q": "Combien de jours de salle par semaine peut-on choisir dans le Programme sur mesure ?", "a": "De 2 à 6", "w": ["Toujours 7", "Seulement 1", "De 10 à 12"], "e": "Le Système répartit les séances sur la semaine."},
+{"id": "m27", "cat": "muscu", "g": "programme", "q": "Combien d’exercices par muscle dans la Bibliothèque ?", "a": "7", "w": ["1", "50", "3"], "e": "Choisis parce qu’ils sont simples et efficaces."},
+{"id": "m28", "cat": "muscu", "g": "programme", "q": "Que veut dire « Push / Pull / Legs » ?", "a": "Poussée, tirage et jambes dans des séances séparées", "w": ["Courir, sauter, nager", "Matin, midi, soir", "Lundi, mardi, mercredi"], "e": "Le grand classique pour prendre du muscle partout."},
+{"id": "m29", "cat": "muscu", "g": "programme", "q": "Où voir les changements faits à ton programme ?", "a": "Dans « Historique du programme »", "w": ["Dans l’arène", "Dans la Boutique", "Nulle part"], "e": "Tu vois ce qui a changé et quand."},
+{"id": "m30", "cat": "muscu", "g": "programme", "q": "L’objectif « Remise en forme » est fait pour…", "a": "Débuter ou reprendre", "w": ["Les champions olympiques", "Les jours de pause", "Les combats"], "e": "Tout le corps, mouvements simples et sûrs."},
+{"id": "m31", "cat": "muscu", "g": "suivi", "q": "Que proposent les « charges de travail » ?", "a": "Le poids à utiliser selon le nombre de répétitions", "w": ["Des horaires de travail", "Des tenues", "Des montures"], "e": "Calculées à partir de ton 1RM estimé."},
+{"id": "m32", "cat": "muscu", "g": "suivi", "q": "Faut-il tester son 1RM pour de vrai ?", "a": "Non, l’appli l’estime à partir de tes séries", "w": ["Oui, chaque jour", "Oui, sinon pas d’XP", "Oui, à chaque séance"], "e": "Avec la formule d’Epley."},
+{"id": "m33", "cat": "muscu", "g": "suivi", "q": "Que fait un défi personnel ?", "a": "Il suit ta progression vers un objectif de charge et estime le temps restant", "w": ["Il change ta classe", "Il t’oblige à t’entraîner 7 jours sur 7", "Il retire des kinahs"], "e": "Par exemple 60 kg au développé couché."},
+{"id": "m34", "cat": "muscu", "g": "suivi", "q": "Que montre « Ton année d’entraînement » ?", "a": "Une case par jour, colorée selon les séries faites", "w": ["Les anniversaires", "La météo", "Les fêtes"], "e": "Dans l’onglet Statut."},
+{"id": "m35", "cat": "muscu", "g": "suivi", "q": "Après combien de semaines d’affilée le Système propose-t-il une décharge ?", "a": "Environ 6", "w": ["1", "52", "Jamais"], "e": "Une semaine plus légère pour récupérer."},
+{"id": "m36", "cat": "muscu", "g": "suivi", "q": "Pourquoi noter ton poids du jour ?", "a": "Pour voir la courbe de ton poids dans Progression", "w": ["Pour gagner un niveau", "Pour débloquer une classe", "Ça ne sert à rien"], "e": "Il y a aussi une quête de la semaine : te peser 3 fois."},
+{"id": "m37", "cat": "muscu", "g": "muscu", "q": "Le sommeil, pour la musculation, c’est…", "a": "Une partie de l’entraînement", "w": ["Une perte de temps", "Interdit avant une séance", "Sans effet"], "e": "Le muscle grandit pendant le repos."},
+{"id": "m38", "cat": "muscu", "g": "suivi", "q": "Où sont gardées tes 10 dernières séances pour chaque exercice ?", "a": "Dans « Suivi des charges »", "w": ["Dans l’arène", "Dans la Maison", "Dans les Réglages"], "e": "Avec ta dernière charge, ton record et ta progression."},
+{"id": "m39", "cat": "muscu", "g": "programme", "q": "Avec l’option « Pectoraux : ne pas travailler », le haut du corps travaille…", "a": "Dos, épaules, biceps, triceps et abdos", "w": ["Rien du tout", "Seulement les pectoraux", "Seulement les jambes"], "e": "Le programme reste équilibré."},
+{"id": "r11", "cat": "regles", "g": "regles", "q": "Combien de kinahs gagnes-tu en plus de l’XP de base ?", "a": "Autant de kinahs que d’XP de base", "w": ["Aucun", "Toujours 1 kinah", "Dix fois moins"], "e": "Puis +100 si la quête est accomplie, et les primes."},
+{"id": "r12", "cat": "regles", "g": "regles", "q": "Une séance faite à moitié rapporte…", "a": "Une partie de l’XP", "w": ["Rien", "Une pénalité", "Le double"], "e": "3 exercices sur 5, c’est déjà une partie de l’XP."},
+{"id": "r13", "cat": "regles", "g": "regles", "q": "Combien de points de prestige au maximum par jour ?", "a": "60", "w": ["6", "600", "Aucun"], "e": "Seuls le Donjon et la Nutrition en donnent."},
+{"id": "r14", "cat": "regles", "g": "regles", "q": "Que fait un sceau d’Ysolde ?", "a": "Il absorbe une pénalité", "w": ["Il ouvre un coffre", "Il double l’XP", "Il change de classe"], "e": "Il s’achète dans la Boutique du prestige."},
+{"id": "r15", "cat": "regles", "g": "regles", "q": "Quand le Système enregistre-t-il une quête ratée ?", "a": "Le lendemain", "w": ["Une semaine après", "Jamais", "À la fin du mois"], "e": "Il ne regarde que les 7 derniers jours quand tu ouvres l’appli."},
+{"id": "r16", "cat": "regles", "g": "regles", "q": "Combien de clés de Faille pour une journée de nourriture 4 sur 4 ?", "a": "+1", "w": ["+3", "+10", "Aucune"], "e": "+3 par quête accomplie, +1 par séance complète, +1 par nourriture 4/4."},
+{"id": "r17", "cat": "regles", "g": "regles", "q": "Aucun repas noté un jour sans pause : que se passe-t-il ?", "a": "La quête est ratée", "w": ["Rien, c’est un jour de repos", "Tu gagnes un bonus", "Le jeu se met en pause"], "e": "Il faut noter ses repas pour la nourriture."},
+{"id": "r18", "cat": "regles", "g": "regles", "q": "Ta meilleure journée d’arène influence…", "a": "L’XP de tes séances et de ta nutrition", "w": ["Tes objectifs de calories", "Ta classe", "La météo du monde"], "e": "Elles rapportent au moins autant que ta meilleure journée d’arène."},
+{"id": "r19", "cat": "regles", "g": "regles", "q": "Ysolde dans ta Maison…", "a": "Réduit les pénalités d’un tiers", "w": ["Supprime les séances", "Double les kinahs", "Ouvre l’arène"], "e": "Et donne +15 de puissance en approche Endurance."},
+{"id": "r20", "cat": "regles", "g": "pause", "q": "Peut-on gagner de l’XP pendant une pause ?", "a": "Oui, si on fait quand même sa séance ou ses repas", "w": ["Non, jamais", "Seulement le dimanche", "Seulement en arène"], "e": "Pendant une pause, pas de pénalité, mais les efforts comptent."},
+{"id": "r21", "cat": "regles", "g": "pause", "q": "Quelles durées de pause sont proposées ?", "a": "Aujourd’hui, le week-end, 7 ou 14 jours, ou des dates au choix", "w": ["Seulement 1 heure", "Seulement 1 an", "Aucune"], "e": "Dans Réglages → Pause."},
+{"id": "r22", "cat": "regles", "g": "pause", "q": "En mode souple, sur quels jours peut-il s’appliquer ?", "a": "Seulement le week-end, ou tous les jours de repos, au choix", "w": ["Tous les jours d’entraînement", "Le lundi seulement", "Jamais"], "e": "Les jours sans séance obligatoire."},
+{"id": "r23", "cat": "regles", "g": "pause", "q": "Pendant une pause, ta série de jours…", "a": "N’est pas cassée", "w": ["Est remise à zéro", "Est doublée", "Est supprimée"], "e": "Le repos fait partie de l’entraînement."},
+{"id": "r24", "cat": "regles", "g": "principe", "q": "Combien d’XP rapporte une nutrition complète (4 sur 4) ?", "a": "375 XP", "w": ["50 XP", "10 000 XP", "Aucune"], "e": "Autant qu’une séance complète."},
+{"id": "r25", "cat": "regles", "g": "principe", "q": "À quoi servent les kinahs ?", "a": "À acheter équipement, tenues, montures, maisons…", "w": ["À monter de niveau", "À sauter des séances", "À rien"], "e": "Ce sont la monnaie du jeu."},
+{"id": "a6", "cat": "aides", "g": "aides", "q": "Que contient le bilan du mois ?", "a": "Poids, 1RM, régularité, trophées et Nutrition du mois", "w": ["Les résultats sportifs mondiaux", "Des publicités", "Les horaires de la salle"], "e": "Avec le Conseil du Système à la fin."},
+{"id": "a7", "cat": "aides", "g": "aides", "q": "Que fait le rappel du soir ?", "a": "Une notification si la quête du jour n’est pas accomplie", "w": ["Il réveille le matin", "Il éteint le téléphone", "Il commande à manger"], "e": "À l’heure que tu choisis, dans les Réglages."},
+{"id": "a8", "cat": "aides", "g": "aides", "q": "Que montre le Profil du Chasseur ?", "a": "Une image de ton héros à partager", "w": ["Ta carte d’identité", "Tes mots de passe", "Ton adresse"], "e": "Rang, classe, records et trophées."},
+{"id": "a9", "cat": "aides", "g": "aides", "q": "Dans quel format est l’export tableur ?", "a": ".csv, qui s’ouvre dans Excel", "w": [".mp3", ".jpg", ".exe"], "e": "Réglages → Sauvegarde."},
+{"id": "a10", "cat": "aides", "g": "aides", "q": "Un conseil du Système appliqué peut-il être annulé ?", "a": "Oui", "w": ["Non, jamais", "Seulement après un an", "Seulement en payant"], "e": "Un bouton l’applique, un autre l’annule."},
+{"id": "a11", "cat": "aides", "g": "aides", "q": "Quand s’affiche le rapport de la semaine ?", "a": "Chaque lundi", "w": ["Chaque jour", "Chaque année", "Jamais"], "e": "Tu peux le rouvrir dans les Réglages."},
+{"id": "a12", "cat": "aides", "g": "conseil", "q": "Que faut-il pour parler aux personnages du Conseil ?", "a": "Une clé API personnelle (Réglages → Discussion IA)", "w": ["Un niveau 99", "Une monture", "Rien du tout"], "e": "Les messages utilisent les crédits de ton compte."},
+{"id": "a13", "cat": "aides", "g": "conseil", "q": "Daminu, c’est…", "a": "Un Arbre séculaire qui connaît tout", "w": ["Un marchand", "Un monstre", "Une monture"], "e": "Le gardien du lore."},
+{"id": "a14", "cat": "aides", "g": "conseil", "q": "Daminu va te révéler un secret que tu n’as pas découvert. Que fait-il d’abord ?", "a": "Il te prévient et te demande si tu veux vraiment savoir", "w": ["Il le dit sans prévenir", "Il refuse toujours", "Il te fait payer"], "e": "Il ne gâche rien sans ton accord."},
+{"id": "a15", "cat": "aides", "g": "conseil", "q": "Peut-on parler à un compagnon de la Maison ?", "a": "Oui, une fois recruté", "w": ["Non, jamais", "Seulement au rang S", "Seulement dans l’arène"], "e": "Chacun a sa personnalité et son histoire."},
+{"id": "a16", "cat": "aides", "g": "conseil", "q": "Pour une douleur ou une blessure, les personnages du Conseil…", "a": "Conseillent de voir un professionnel de santé", "w": ["Font un diagnostic", "Prescrivent des médicaments", "Disent d’ignorer"], "e": "Ils donnent seulement des conseils généraux."},
+{"id": "a17", "cat": "aides", "g": "save", "q": "Où sont enregistrées tes données ?", "a": "Sur ton appareil, dans le navigateur", "w": ["Sur un serveur public", "Dans le Codex", "Nulle part"], "e": "Pense à exporter une sauvegarde de temps en temps."},
+{"id": "a18", "cat": "aides", "g": "save", "q": "Comment installer l’appli sur iPhone ?", "a": "Safari → Partager → « Sur l’écran d’accueil »", "w": ["Par l’App Store uniquement", "Impossible", "Avec un câble"], "e": "Sur Android ou ordinateur : bouton « Installer »."},
+{"id": "a19", "cat": "aides", "g": "aides", "q": "Combien d’objectifs propose chaque semaine la liste des quêtes de la semaine ?", "a": "3", "w": ["1", "10", "20"], "e": "Renouvelés chaque lundi."},
+{"id": "a20", "cat": "aides", "g": "aides", "q": "Que rapporte une quête de la semaine ?", "a": "Des kinahs et des matériaux", "w": ["Un niveau", "Une classe", "Rien"], "e": "Par exemple de la ferraille ou de l’éther."},
+{"id": "h8", "cat": "heros", "g": "stats", "q": "À quoi sert la Force ?", "a": "À la puissance de tes coups", "w": ["À gagner des kinahs", "À dormir", "À courir plus vite"], "e": "Plus de Force, plus de dégâts."},
+{"id": "h9", "cat": "heros", "g": "stats", "q": "À quoi sert l’Endurance ?", "a": "À tes points de vie et ta défense", "w": ["À tes critiques", "À tes kinahs", "À ta vitesse de lecture"], "e": "10 points de vie et 1 de défense par point."},
+{"id": "h10", "cat": "heros", "g": "stats", "q": "À quoi sert l’Agilité ?", "a": "Aux coups critiques et à l’esquive", "w": ["Aux points de vie", "À l’XP", "Aux kinahs"], "e": "Le critique plafonne à 50 %, l’esquive à 30 %."},
+{"id": "h11", "cat": "heros", "g": "stats", "q": "Quel est le rang au-dessus de S ?", "a": "Nation", "w": ["Z", "SS", "Titan"], "e": "Puis Divin à partir du niveau 65."},
+{"id": "h12", "cat": "heros", "g": "stats", "q": "À partir de quel niveau devient-on Divin ?", "a": "65", "w": ["10", "30", "999"], "e": "Badge Ω, « Monarque · Rang Divin »."},
+{"id": "h13", "cat": "heros", "g": "stats", "q": "Quel est le niveau maximum ?", "a": "999", "w": ["50", "100", "65"], "e": "Le titre « Au-delà de l’Échelle » remplace alors le numéro."},
+{"id": "h14", "cat": "heros", "g": "stats", "q": "Ta nutrition fait monter quelle statistique ?", "a": "L’Intelligence", "w": ["La Force", "L’Agilité", "Aucune"], "e": "Ta séance fait monter Force, Agilité ou Endurance selon la séance."},
+{"id": "h15", "cat": "heros", "g": "stats", "q": "Que fait le bouton « Répartir pour le plus de dégâts » ?", "a": "Il place tes points au mieux pour tes dégâts", "w": ["Il supprime tes points", "Il change ta classe", "Il achète une arme"], "e": "Il tient compte de ton arme, tes puces, cosmétiques et monture."},
+{"id": "h16", "cat": "heros", "g": "classes", "q": "Quelle classe est le « tank », avec bouclier et armure ?", "a": "Le Templier", "w": ["Le Sorcier", "Le Barde", "Le Rôdeur"], "e": "Il bloque, attire l’ennemi et brise son armure."},
+{"id": "h17", "cat": "heros", "g": "classes", "q": "Quelle classe invoque des esprits ?", "a": "Le Spiritualiste", "w": ["Le Gladiateur", "Le Pistolero", "Le Clerc"], "e": "Quatre esprits géants : Feu, Terre, Vent, Eau."},
+{"id": "h18", "cat": "heros", "g": "classes", "q": "Quelle classe utilise la musique comme arme ?", "a": "Le Barde", "w": ["L’Assassin", "Le Templier", "L’Éthertech"], "e": "Ses notes s’accumulent sur la cible."},
+{"id": "h19", "cat": "heros", "g": "classes", "q": "Quelle classe peint le champ de bataille ?", "a": "Le Peintre", "w": ["Le Clerc", "Le Sorcier", "Le Gladiateur"], "e": "Marque de couleur, Lien gravitationnel…"},
+{"id": "h20", "cat": "heros", "g": "classes", "q": "Quelle classe chante en frappant ?", "a": "L’Aède", "w": ["Le Rôdeur", "Le Pistolero", "Le Spiritualiste"], "e": "Mantra permanent et bâton au corps à corps."},
+{"id": "h21", "cat": "heros", "g": "classes", "q": "Quelles sont les trois classes les plus fortes en dégâts ?", "a": "Assassin, Gladiateur, Sorcier", "w": ["Clerc, Barde, Peintre", "Templier, Aède, Clerc", "Toutes pareilles"], "e": "Mais toutes les classes peuvent tout faire."},
+{"id": "h22", "cat": "heros", "g": "classes", "q": "Quelle classe tire avec deux pistolets ou un canon à éther ?", "a": "Le Pistolero", "w": ["Le Rôdeur", "Le Templier", "Le Barde"], "e": "Tir en courant et balles à ricochets."},
+{"id": "h23", "cat": "heros", "g": "classes", "q": "Le Sorcier lance des sorts…", "a": "Lents mais très puissants", "w": ["Instantanés et faibles", "Seulement de soin", "Seulement en vol"], "e": "Pendant l’incantation, il avance au ralenti."},
+{"id": "h24", "cat": "heros", "g": "classes", "q": "Quelle classe frappe plus fort dans le dos de la cible ?", "a": "L’Assassin", "w": ["Le Clerc", "L’Aède", "Le Templier"], "e": "+25 % de chance de critique et des critiques plus lourds de dos."},
+{"id": "h25", "cat": "heros", "g": "perso", "q": "Le personnage 3D est-il modifiable gratuitement ?", "a": "Oui, à tout moment", "w": ["Non, une seule fois", "Oui, pour 1 million de kinahs", "Non, jamais"], "e": "« Au hasard » propose même un personnage tout fait."},
+{"id": "h26", "cat": "heros", "g": "perso", "q": "Un élément caché avec « Affichage » perd-il ses bonus ?", "a": "Non, il garde ses bonus", "w": ["Oui, tous", "Oui, la moitié", "Il disparaît de l’inventaire"], "e": "Tu choisis juste ce qui se voit."},
+{"id": "h27", "cat": "heros", "g": "perso", "q": "Combien de positions d’attente au choix ?", "a": "16", "w": ["2", "4", "100"], "e": "Ninja, souverain, timide, pensif…"},
+{"id": "h28", "cat": "heros", "g": "perso", "q": "Quel format de modèle 3D peut-on importer ?", "a": ".vrm", "w": [".pdf", ".mp3", ".docx"], "e": "Il reste sur ton appareil."},
+{"id": "h29", "cat": "heros", "g": "perso", "q": "Quelle façon de se déplacer fait flotter le personnage au-dessus du sol ?", "a": "La lévitation", "w": ["La course", "Le ninja", "La marche"], "e": "Avec une petite flamme sous chaque pied."},
+{"id": "c7", "cat": "royaume", "g": "combats", "q": "Comment se jouent les combats du récit et des expéditions ?", "a": "Au tour par tour", "w": ["En temps réel uniquement", "Aux cartes", "Aux dés"], "e": "Tu choisis tes compétences."},
+{"id": "c8", "cat": "royaume", "g": "combats", "q": "Une expédition tourne mal. « Battre en retraite »…", "a": "Ne coûte pas de clé", "w": ["Coûte 10 clés", "Fait perdre un niveau", "Supprime ton arme"], "e": "Tu peux revenir plus fort."},
+{"id": "c9", "cat": "royaume", "g": "combats", "q": "Combien de clés pour affronter un Monarque ?", "a": "3", "w": ["1", "5", "100"], "e": "Dans l’ordre des neuf Monarques."},
+{"id": "c10", "cat": "royaume", "g": "combats", "q": "Que faut-il pour affronter l’Être absolu ?", "a": "Niveau 70 et les neuf Monarques vaincus", "w": ["Niveau 5", "Une monture rare", "Rien"], "e": "Il coûte 5 clés."},
+{"id": "c11", "cat": "royaume", "g": "combats", "q": "Quel est le palier spécial au-dessus du rang S ?", "a": "Les Calamités (S+)", "w": ["Les Lutins", "Les Gardiens Z", "Il n’y en a pas"], "e": "Puis les Failles hors norme des Monarques."},
+{"id": "c12", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de rang E (niveau 1) ?", "a": "La Faille de la gare et les égouts des Brèches", "w": ["La Mer de verre", "Le col de Haute-Brume", "Le fond de la Miséricorde"], "e": "La Mer de verre et la Miséricorde sont de rang S."},
+{"id": "c13", "cat": "royaume", "g": "combats", "q": "Les combats rapportent-ils de l’XP ?", "a": "Non, seulement du butin", "w": ["Oui, beaucoup", "Oui, le double", "Seulement le dimanche"], "e": "L’XP reste le reflet de tes efforts réels."},
+{"id": "c14", "cat": "royaume", "g": "equipement", "q": "Dans l’ordre, quelle rareté vient juste après Rare ?", "a": "Épique", "w": ["Commun", "Mythique", "Éternel"], "e": "Commun, Raffiné, Rare, Épique, Légendaire, Mythique, Éternel, De toute éternité."},
+{"id": "c15", "cat": "royaume", "g": "equipement", "q": "Dans l’ordre, quelle rareté vient juste après Légendaire ?", "a": "Mythique", "w": ["Épique", "Raffiné", "Rare"], "e": "Puis Éternel, et De toute éternité."},
+{"id": "c16", "cat": "royaume", "g": "equipement", "q": "Quels matériaux servent à améliorer un objet ?", "a": "Ferraille, éther, cœur de Faille, cendre de Monarque", "w": ["Bois, pierre, sable", "Or, argent, bronze", "Eau, feu, air"], "e": "Jusqu’à +4."},
+{"id": "c17", "cat": "royaume", "g": "equipement", "q": "Que fait la fusion de puces ?", "a": "Elle en fait de meilleures", "w": ["Elle les détruit", "Elle les vend", "Elle les cache"], "e": "Les puces donnent de petits bonus en %."},
+{"id": "c18", "cat": "royaume", "g": "equipement", "q": "Une rune sertie peut-elle être retirée ?", "a": "Non, jamais", "w": ["Oui, gratuitement", "Oui, contre 10 kinahs", "Seulement le lundi"], "e": "D’où le conseil : les sertir sur l’armure."},
+{"id": "c19", "cat": "royaume", "g": "equipement", "q": "Sur quels objets peut-on sertir une rune ?", "a": "Les objets Légendaires ou mieux", "w": ["Tous les objets Communs", "Les montures", "Les tenues"], "e": "Un objet +4 reçoit deux runes."},
+{"id": "c20", "cat": "royaume", "g": "equipement", "q": "Que réduit le bijou ?", "a": "Le temps de recharge des techniques", "w": ["Ta vitesse", "Tes points de vie", "Tes kinahs"], "e": "Et il accélère la jauge des ultimes."},
+{"id": "c21", "cat": "royaume", "g": "equipement", "q": "Qu’augmente la ceinture ?", "a": "La vitesse d’attaque (ou d’incantation)", "w": ["Le prix des objets", "La faim", "Le temps de repos"], "e": "Vitesse d’incantation pour le Sorcier, le Spiritualiste, le Clerc et le Barde."},
+{"id": "c22", "cat": "royaume", "g": "equipement", "q": "Une arme Légendaire ou mieux peut…", "a": "Exécuter l’ennemi sous un seuil de PV", "w": ["Voler", "Parler", "Soigner tout le monde"], "e": "Légendaire 3 %, Mythique 5 %, Éternel 10 %, De toute éternité 20 %."},
+{"id": "c23", "cat": "royaume", "g": "stuff", "q": "Quelle rune fait toucher tous les ennemis autour de la cible ?", "a": "Ricochet", "w": ["Égide", "Céleste", "Écho"], "e": "C’est la plus importante."},
+{"id": "c24", "cat": "royaume", "g": "stuff", "q": "Quelle rune permet de combattre en vol ?", "a": "Céleste", "w": ["Fracture", "Ricochet", "Lacération"], "e": "Une seule suffit."},
+{"id": "c25", "cat": "royaume", "g": "stuff", "q": "Quelle rune donne un bouclier tiré de tes dégâts ?", "a": "Égide", "w": ["Céleste", "Ricochet", "Fracture"], "e": "C’est ta survie contre les Éternels."},
+{"id": "c26", "cat": "royaume", "g": "stuff", "q": "La rune Lacération est utile pour…", "a": "Les classes de corps à corps", "w": ["Le Rôdeur", "Le Sorcier", "Les montures"], "e": "Leurs coups partent aussi jusqu’à 20 m."},
+{"id": "c27", "cat": "royaume", "g": "boutique", "q": "Que vend la Boutique du prestige ?", "a": "Sceaux d’Ysolde, titres, aura, ailes, lettres inédites…", "w": ["Des aliments", "Des vraies chaussures", "Des clés de voiture"], "e": "Avec les points de prestige."},
+{"id": "c28", "cat": "royaume", "g": "boutique", "q": "Où se cache le marchand louche ?", "a": "Dans les galeries souterraines, derrière un rideau rouge", "w": ["Dans la Boutique", "Dans l’arène", "Au sommet d’une montagne"], "e": "Quatre objets par jour, introuvables ailleurs."},
+{"id": "c29", "cat": "royaume", "g": "boutique", "q": "Les montures et cosmétiques augmentent…", "a": "Tes gains d’XP et de kinahs, et tes statistiques", "w": ["Seulement ta taille", "Rien du tout", "Tes calories"], "e": "Plus ils sont rares, plus le bonus est fort."},
+{"id": "c30", "cat": "royaume", "g": "trophees", "q": "Où voir la condition d’un trophée ?", "a": "Dans Codex → Trophées", "w": ["Dans la Nutrition", "Dans la Salle de musique", "Nulle part"], "e": "Chaque trophée donne un bonus permanent."},
+{"id": "c31", "cat": "royaume", "g": "trophees", "q": "Où s’affiche le titre que tu portes ?", "a": "Au-dessus de ton personnage", "w": ["Sur ta liste de courses", "Dans tes repas", "Nulle part"], "e": "Il peut se masquer avec « Affichage »."},
+{"id": "c32", "cat": "royaume", "g": "boutique", "q": "Le marchand itinérant est moins cher si…", "a": "Tu as fini ta quête de la semaine « séances »", "w": ["Tu ne t’es pas entraîné", "Il pleut", "Tu changes de classe"], "e": "Il passe le samedi et le dimanche."},
+{"id": "l13", "cat": "lore", "g": "histoire", "q": "Comment s’appelle la voix bleue qui donne les quêtes ?", "a": "Le Système", "w": ["L’Arbitre", "Le Marchand", "Le Monarque"], "e": "Il fait du héros un « Joueur »."},
+{"id": "l14", "cat": "lore", "g": "histoire", "q": "Où le héros est-il en train de mourir au début ?", "a": "Dans la Faille sous l’ancienne gare", "w": ["Dans l’arène", "À la cathédrale", "Dans un château"], "e": "Son équipe l’a abandonné."},
+{"id": "l15", "cat": "lore", "g": "histoire", "q": "Quel pouvoir étrange le Système donne-t-il au héros ?", "a": "Relever les ombres des morts", "w": ["Voler dans le temps", "Lire les pensées", "Devenir invisible"], "e": "Et dès le premier chapitre, un choix : les commander ou les laisser reposer."},
+{"id": "l16", "cat": "lore", "g": "histoire", "q": "Comment s’appelle l’association qui regroupe les Chasseurs ?", "a": "L’Association des Chasseurs", "w": ["La Ligue des Ombres", "Le Conseil des Rois", "La Guilde du Sable"], "e": "Les Chasseurs y sont classés du rang E au rang S."},
+{"id": "l17", "cat": "lore", "g": "histoire", "q": "Que garde chaque Monarque ?", "a": "Une clé", "w": ["Un dragon", "Une épée", "Une couronne"], "e": "Au bout : la Porte, l’Architecte et l’Être absolu."},
+{"id": "l18", "cat": "lore", "g": "histoire", "q": "Comment le récit décrit-il les Monarques ?", "a": "Des désirs bons devenus absolus", "w": ["Des robots", "Des extraterrestres", "Des animaux"], "e": "Tellement poussés à l’extrême qu’ils font du mal."},
+{"id": "l19", "cat": "lore", "g": "histoire", "q": "Que découvre peu à peu le héros, qui a toujours porté les autres ?", "a": "Qu’il est lui-même porté", "w": ["Qu’il est un robot", "Qu’il est roi", "Qu’il rêve"], "e": "Le récit parle de force, de faiblesse, de pardon et de grâce."},
+{"id": "l20", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome II ?", "a": "« Le Pain de chaque jour »", "w": ["« La Balance »", "« Le Septième Jour »", "« Mille visages »"], "e": "Le Monarque des Crocs, clé I."},
+{"id": "l21", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome III « Le Cœur de givre » ?", "a": "Le Monarque des Glaces", "w": ["Le Monarque de Fer", "Le Monarque du Sang", "Le Monarque des Cendres"], "e": "Clé II."},
+{"id": "l22", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome IV ?", "a": "« Les Inutiles »", "w": ["« La Mer qui oublie »", "« Le Pain de chaque jour »", "« Le Cœur de givre »"], "e": "Le Monarque de la Peste."},
+{"id": "l23", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome V « Mille visages » ?", "a": "Le Monarque des Murmures", "w": ["Le Monarque des Chaînes", "Le Monarque des Crocs", "Le Monarque des Abysses"], "e": "Clé IV."},
+{"id": "l24", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome VI « Le Septième Jour » ?", "a": "Le Monarque de Fer", "w": ["Le Monarque des Glaces", "Le Monarque de la Peste", "Le Monarque du Sang"], "e": "Clé V."},
+{"id": "l25", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome VII ?", "a": "« La Mer qui oublie »", "w": ["« Les Inutiles »", "« La Balance »", "« Le Livre de l’Ombre »"], "e": "Le Monarque des Abysses."},
+{"id": "l26", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome VIII ?", "a": "« Le Comte qui avait peur »", "w": ["« Le Septième Jour »", "« Mille visages »", "« Le Cœur de givre »"], "e": "Le Monarque du Sang."},
+{"id": "l27", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome IX « La Balance » ?", "a": "Le Monarque des Chaînes", "w": ["Le Monarque de Fer", "Le Monarque des Murmures", "Le Monarque des Crocs"], "e": "Clé VIII."},
+{"id": "l28", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Tome X ?", "a": "« Les Cendres d’avant »", "w": ["« Le Pain de chaque jour »", "« La Mer qui oublie »", "« Les Inutiles »"], "e": "Le Monarque des Cendres, clé IX."},
+{"id": "l29", "cat": "lore", "g": "tomes", "q": "Combien de tomes compte l’histoire ?", "a": "11", "w": ["3", "7", "20"], "e": "Du Livre de l’Ombre à Celui qui porte les sacs."},
+{"id": "l30", "cat": "lore", "g": "tomes", "q": "Les tomes II à X se passent…", "a": "Entre les chapitres IV et VII du Tome I", "w": ["Avant le Tome I", "Après le Tome XI", "Dans le futur lointain"], "e": "Le Tome XI est la version longue de la descente vers la Porte."},
+{"id": "l31", "cat": "lore", "g": "tomes", "q": "Combien d’issues ont les tomes II à XI ?", "a": "4 chacun", "w": ["12 chacun", "1 chacun", "100 chacun"], "e": "Le Tome I en a 12."},
+{"id": "l32", "cat": "lore", "g": "tomes", "q": "Que donne la fin d’un tome, quelle que soit la fin ?", "a": "Des récompenses « De toute éternité »", "w": ["Une pénalité", "Rien", "Une nouvelle classe"], "e": "La rareté la plus haute du jeu."},
+{"id": "l33", "cat": "lore", "g": "tomes", "q": "Quel est le titre du prologue du Tome I ?", "a": "« L’Éveil »", "w": ["« La Porte »", "« Les Cendres »", "« Babel »"], "e": "Prologue — L’Éveil, au niveau 1."},
+{"id": "l34", "cat": "lore", "g": "tomes", "q": "Quel est le titre du dernier chapitre du Tome I ?", "a": "« La Porte »", "w": ["« L’Éveil »", "« Les Mains vides »", "« Les Comptes »"], "e": "Chapitre VII — La Porte, au niveau 18."},
+{"id": "l35", "cat": "lore", "g": "lire", "q": "Que fait « Relire depuis le début » ?", "a": "Tu relis ce que tu as lu, sans changer tes choix", "w": ["Tu effaces ta partie", "Tu changes tous tes choix", "Tu sautes au dernier tome"], "e": "Pour revivre l’histoire."},
+{"id": "l36", "cat": "lore", "g": "lire", "q": "Que change le bouton « Aa » du récit ?", "a": "La police, la taille du texte et le papier", "w": ["Ta classe", "Ta monture", "Tes objectifs"], "e": "Papier clair ou sombre."},
+{"id": "l37", "cat": "lore", "g": "lire", "q": "Que fait la lecture immersive ?", "a": "Le texte s’écrit sous tes yeux, en plein écran", "w": ["Elle lit l’histoire à voix haute d’une star", "Elle résume tout", "Elle saute les choix"], "e": "Avec cinq ambiances : Système, Nuit, Sable, Parchemin, Céleste."},
+{"id": "l38", "cat": "lore", "g": "maison", "q": "Où recrute-t-on les compagnons rencontrés dans le récit ?", "a": "Royaume → Maison", "w": ["Dans la Nutrition", "Dans l’arène", "Dans les Réglages"], "e": "Avec des kinahs."},
+{"id": "l39", "cat": "lore", "g": "maison", "q": "Combien de lettres écrit chaque compagnon ?", "a": "3", "w": ["1", "10", "Aucune"], "e": "Elles s’ouvrent quand votre lien grandit."},
+{"id": "l40", "cat": "lore", "g": "maison", "q": "Quelle compagne montre la faiblesse de chaque ennemi ?", "a": "Mira, l’espionne", "w": ["Hélène", "Ysolde", "Odile"], "e": "Et tes chances de victoire."},
+{"id": "l41", "cat": "lore", "g": "maison", "q": "Quel compagnon permet de retenter un combat juste après une défaite ?", "a": "Frère Anselme", "w": ["Kaël", "Zacharie", "Théo"], "e": "L’aumônier."},
+{"id": "l42", "cat": "lore", "g": "maison", "q": "Quel compagnon fait compter double chaque quête accomplie pour les liens ?", "a": "Nour, le chantre", "w": ["Gaspard", "Yanis", "Séraphine"], "e": "Les liens grandissent plus vite."},
+{"id": "l43", "cat": "lore", "g": "maison", "q": "Qui est le plus puissant de la Maison de l’Ombre ?", "a": "Zacharie", "w": ["Théo", "Anselme", "Yanis"], "e": "Puis Séraphine, Mira, Hélène…"},
+{"id": "l44", "cat": "lore", "g": "maison", "q": "Quel compagnon donne +10 % de puissance dans tous les combats ?", "a": "Yanis Okoro, le stratège", "w": ["Gaspard Lenoir", "Dame Odile", "Nour"], "e": "Un esprit tactique."},
+{"id": "l45", "cat": "lore", "g": "codex", "q": "Que contient la Bible du lore du Codex ?", "a": "Les secrets découverts et les liens entre eux", "w": ["Des recettes", "Des exercices", "Des prix"], "e": "Elle grandit avec ta lecture."},
+{"id": "l46", "cat": "lore", "g": "codex", "q": "Où voir tous les personnages rangés par puissance ?", "a": "Codex → Classement de puissance", "w": ["Dans l’Arsenal", "Dans la Nutrition", "Dans la Pause"], "e": "Toi compris."},
+{"id": "l47", "cat": "lore", "g": "histoire", "q": "Qui peut t’expliquer le sens d’un verset du récit ?", "a": "Daminu", "w": ["Le marchand louche", "Les mannequins", "Personne"], "e": "Il cite la Bible mot pour mot et la relie aux personnages."},
+{"id": "w12", "cat": "monde", "g": "entrer", "q": "Quelle touche, sur PC, permet d’agir (ouvrir une porte, parler) ?", "a": "E", "w": ["Q", "K", "Échap"], "e": "ZQSD pour bouger, Espace pour sauter."},
+{"id": "w13", "cat": "monde", "g": "entrer", "q": "Comment le personnage monte-t-il sur un toit ?", "a": "En avançant contre le mur : il escalade", "w": ["Avec une échelle payante", "C’est impossible", "En changeant de classe"], "e": "Puis il se hisse sur le toit."},
+{"id": "w14", "cat": "monde", "g": "entrer", "q": "Combien de fois peut-on sauter d’affilée ?", "a": "Deux (le second est un salto arrière)", "w": ["Une seule", "Dix", "Aucune"], "e": "Même en pleine course."},
+{"id": "w15", "cat": "monde", "g": "entrer", "q": "Quelles sont les trois allures de déplacement ?", "a": "Marche, Course et Sprint", "w": ["Lent, Moyen, Rapide", "Ramper, Nager, Voler", "Aucune"], "e": "Elles comptent aussi à cheval et en vol."},
+{"id": "w16", "cat": "monde", "g": "entrer", "q": "Plus une monture est rare…", "a": "Plus elle va vite", "w": ["Plus elle est lente", "Moins elle sert", "Plus elle mange"], "e": "Commun ×1,8 la course, jusqu’à ×20 en De toute éternité."},
+{"id": "w17", "cat": "monde", "g": "entrer", "q": "Ton appareil rame dans le monde ouvert. Que faire ?", "a": "Choisir le mode mobile, même sur ordinateur", "w": ["Acheter une monture", "Changer de classe", "Rien à faire"], "e": "Le monde ouvert demande un appareil assez récent."},
+{"id": "w18", "cat": "monde", "g": "combat-monde", "q": "À quels niveaux s’ouvrent les 5 techniques du monde ouvert ?", "a": "1, 3, 6, 10 et 20", "w": ["1, 2, 3, 4 et 5", "50, 60, 70, 80 et 90", "Toutes au niveau 1"], "e": "Les deux dernières sont des ultimes."},
+{"id": "w19", "cat": "monde", "g": "combat-monde", "q": "Faut-il viser ses coups dans le monde ouvert ?", "a": "Non, ils se verrouillent sur l’ennemi le plus proche", "w": ["Oui, toujours très précisément", "Oui, avec la souris seulement", "Il n’y a pas de combat"], "e": "Mais il faut appuyer pour attaquer."},
+{"id": "w20", "cat": "monde", "g": "combat-monde", "q": "Que fait le mode « Auto » ?", "a": "Ton personnage combat seul et esquive tout", "w": ["Il éteint le jeu", "Il vend ton équipement", "Il te téléporte"], "e": "Mais une victoire en Auto ne compte pas « sans filet »."},
+{"id": "w21", "cat": "monde", "g": "combat-monde", "q": "Que fait le « Verrou » ?", "a": "Il fixe la caméra sur l’ennemi le plus proche", "w": ["Il ferme les portes", "Il bloque la boutique", "Il met le jeu en pause"], "e": "Appuie de nouveau pour passer à l’ennemi suivant."},
+{"id": "w22", "cat": "monde", "g": "combat-monde", "q": "Où t’entraîner sur des mannequins ?", "a": "Rue du Four et devant l’arène", "w": ["Dans la cathédrale", "Au sommet des Monts", "Dans ta cave"], "e": "Ils ne se battent pas."},
+{"id": "w23", "cat": "monde", "g": "combat-monde", "q": "L’esquive est-elle limitée ?", "a": "Non, elle est illimitée", "w": ["Oui, 3 par jour", "Oui, 1 par combat", "Elle coûte des kinahs"], "e": "Elle rend intouchable un court instant."},
+{"id": "w24", "cat": "monde", "g": "explorer", "q": "Quelle région se trouve au nord de Vespérane ?", "a": "Les Monts du Silence", "w": ["Le Désert d’Ocre", "La Forêt de Brune-Lande", "L’Ancienne Cité"], "e": "Neige, lac gelé, monastère."},
+{"id": "w25", "cat": "monde", "g": "explorer", "q": "Quelle région se trouve à l’est de la ville ?", "a": "Le Désert d’Ocre", "w": ["Les Monts du Silence", "L’Ancienne Cité", "La Forêt de Brune-Lande"], "e": "Dunes, arches, temple, oasis."},
+{"id": "w26", "cat": "monde", "g": "explorer", "q": "Qu’est-ce que l’Ancienne Cité, à l’ouest ?", "a": "Une ville abandonnée reprise par la nature", "w": ["Un centre commercial", "Une arène", "Une plage"], "e": "À explorer avec prudence."},
+{"id": "w27", "cat": "monde", "g": "explorer", "q": "Que trouve-t-on au Parc des Lanternes ?", "a": "Une grande roue, un carrousel et des chaises volantes", "w": ["Une piscine", "Un aéroport", "Une salle de sport"], "e": "On peut monter dedans."},
+{"id": "w28", "cat": "monde", "g": "explorer", "q": "Combien d’archives à trouver dans le monde ?", "a": "130", "w": ["13", "1 300", "3"], "e": "Affiches, lettres, livres, photos et vins rares."},
+{"id": "w29", "cat": "monde", "g": "explorer", "q": "Les clés ramassées dans le monde s’usent-elles quand on ouvre un coffre ?", "a": "Non, un coffre s’ouvre dès que tu en as assez", "w": ["Oui, toutes", "Oui, la moitié", "Les coffres ne s’ouvrent pas"], "e": "40 clés à trouver."},
+{"id": "w30", "cat": "monde", "g": "explorer", "q": "Que contiennent les coffres à 40 clés ?", "a": "Un objet De toute éternité, une rune Éternelle et 2 millions de kinahs", "w": ["Une pomme", "Rien", "Une pénalité"], "e": "Les plus grands trésors du monde."},
+{"id": "w31", "cat": "monde", "g": "explorer", "q": "Où relire tout ce que tu as ramassé dans le monde ?", "a": "Codex → Exploration", "w": ["Dans la Nutrition", "Dans le Donjon", "Nulle part"], "e": "Affiches, lettres, livres, photos, vins."},
+{"id": "w32", "cat": "monde", "g": "explorer", "q": "Comment rejoindre les galeries souterraines ?", "a": "Par certaines caves, ou les bouches d’égout", "w": ["Par la Boutique", "Par l’arène", "Impossible"], "e": "Une échelle fait remonter ailleurs."},
+{"id": "w33", "cat": "monde", "g": "arene", "q": "Que gagne-t-on en refaisant une vague le même jour ?", "a": "10 % de la récompense", "w": ["Le double", "Rien du tout", "Une pénalité"], "e": "Chaque vague paie plein tarif une fois par jour."},
+{"id": "w34", "cat": "monde", "g": "arene", "q": "Que se passe-t-il toutes les 10 vagues ?", "a": "Un drake apparaît", "w": ["L’arène ferme", "Tu gagnes un niveau", "Il pleut"], "e": "Et un champion toutes les 5 vagues."},
+{"id": "w35", "cat": "monde", "g": "arene", "q": "Quelle est la première ligue de l’arène ?", "a": "Fer", "w": ["Or", "Diamant", "Légende"], "e": "Puis Bronze, Argent, Or, Platine, Diamant…"},
+{"id": "w36", "cat": "monde", "g": "arene", "q": "À quoi sert la gloire ?", "a": "Aux Autels (bonus permanents) et à certains achats", "w": ["À rien", "À payer ses courses", "À changer de tome"], "e": "+2 % à toutes les statistiques, +3 % d’XP et de kinahs…"},
+{"id": "w37", "cat": "monde", "g": "arene", "q": "Combien de Chasseurs dans le classement de l’arène ?", "a": "Un million (simulés)", "w": ["Dix", "Cent", "Un seul"], "e": "Ce ne sont pas d’autres joueurs."},
+{"id": "w38", "cat": "monde", "g": "arene", "q": "Combien de défis de l’Arbitre par jour ?", "a": "3", "w": ["1", "10", "Aucun"], "e": "Ils rapportent de la gloire."},
+{"id": "w39", "cat": "monde", "g": "arene", "q": "Comment quitter l’arène une fois le défi lancé ?", "a": "Menu → « Abandonner le défi de l’arène », ou une téléportation", "w": ["En sautant", "En esquivant", "En combat automatique"], "e": "L’arène est verrouillée pendant le défi."},
+{"id": "w40", "cat": "monde", "g": "arene", "q": "Que porte chaque champion de l’arène ?", "a": "Le nom d’un Chasseur tombé dans la Faille", "w": ["Une couronne en or", "Un numéro de téléphone", "Rien"], "e": "Le vaincre lui rend son nom, dans le Panthéon."},
+{"id": "w41", "cat": "monde", "g": "eternels", "q": "Combien de gardiens Éternels en tout ?", "a": "16 (15 Éternels et l’Éternel du Sommet)", "w": ["3", "100", "1"], "e": "Ils sont marqués sur la carte."},
+{"id": "w42", "cat": "monde", "g": "eternels", "q": "Où se trouve l’Éternel du Sommet ?", "a": "Tout en haut des Monts du Silence", "w": ["Dans l’arène", "Dans une cave", "Dans le Désert d’Ocre"], "e": "Le plus puissant de tous."},
+{"id": "w43", "cat": "monde", "g": "eternels", "q": "Un Éternel lance une onde au sol. Que faire ?", "a": "Sortir du cercle", "w": ["Rester au centre", "Ranger son arme", "Ouvrir la carte"], "e": "Ils appellent aussi des ombres et deviennent furieux sous 35 %."},
+{"id": "w44", "cat": "monde", "g": "demeures", "q": "Que fait « Se ressourcer » dans le refuge ?", "a": "Un exercice de respiration calme près du feu", "w": ["Te soigner en combat", "Te donner un niveau", "Ouvrir un coffre"], "e": "Cohérence cardiaque : 5 secondes pour inspirer, 5 pour expirer."},
+{"id": "w45", "cat": "monde", "g": "demeures", "q": "Qui vit dans tes demeures ?", "a": "Les membres de ta Maison", "w": ["Des monstres", "Personne", "Les marchands"], "e": "Tes instruments s’y trouvent aussi."},
+{"id": "w46", "cat": "monde", "g": "demeures", "q": "Quelle est la demeure la plus rare ?", "a": "Le palais au-dessus des nuages (Éternel)", "w": ["La maison de maître", "L’abbaye en ruine", "La cabane"], "e": "De la maison de maître au palais."},
+{"id": "w47", "cat": "monde", "g": "habitants", "q": "Comment parler à un habitant ?", "a": "S’approcher et appuyer sur E", "w": ["Lui écrire une lettre", "L’attaquer", "Impossible"], "e": "Chacun a un métier et une histoire."},
+{"id": "w48", "cat": "monde", "g": "habitants", "q": "Qu’est-ce que le « profil intérieur » ?", "a": "Un miroir dessiné par tes réponses aux habitants", "w": ["Un test médical", "Ta fiche de paie", "Un niveau de difficulté"], "e": "16 profils, dans Statut. Pas un diagnostic."},
+{"id": "w49", "cat": "monde", "g": "habitants", "q": "Comment faire monter un lien avec un habitant ?", "a": "Parler chaque jour, offrir des cadeaux, partager les mêmes valeurs", "w": ["L’ignorer", "Lui voler des objets", "Le battre en duel"], "e": "Les secrets ne se confient qu’aux amis."},
+{"id": "w50", "cat": "monde", "g": "musique", "q": "Les musiques de l’appli sont…", "a": "Composées par des humains, libres de droits", "w": ["Générées par une IA", "Payantes", "Enregistrées au hasard"], "e": "Il faut une connexion internet pour les lire."},
+{"id": "w51", "cat": "monde", "g": "musique", "q": "Peut-on ajouter ses propres fichiers de musique ?", "a": "Oui, dans « Mes musiques »", "w": ["Non", "Seulement des vidéos", "Seulement en payant"], "e": "Ils restent sur ton appareil."},
+{"id": "w52", "cat": "monde", "g": "explorer", "q": "Que signifie le ✦ dans le Menu de téléportation ?", "a": "Un accès direct à l’intérieur de tes demeures", "w": ["Un trésor", "Un danger", "Une boutique"], "e": "Pratique pour rentrer chez soi."},
+{"id": "r101", "cat": "regles", "g": "principe", "q": "Dans le jeu, qui es-tu ?", "a": "Un Chasseur", "w": ["Un marchand", "Un roi", "Un dragon"], "e": "Ta vraie vie devient un jeu : tu es un Chasseur."},
+{"id": "r102", "cat": "regles", "g": "principe", "q": "Les points gagnés à chaque niveau servent à…", "a": "Rendre ton héros plus fort", "w": ["Acheter de la nourriture", "Débloquer des pauses", "Changer de téléphone"], "e": "Tu les places dans tes statistiques."},
+{"id": "r103", "cat": "regles", "g": "principe", "q": "Pourquoi la séance et la nutrition rapportent-elles autant d’XP ?", "a": "Parce que le sport et l’assiette comptent autant", "w": ["Par erreur", "Parce que la nutrition est facultative", "Pour punir les sportifs"], "e": "C’est voulu : 375 XP chacune."},
+{"id": "r104", "cat": "regles", "g": "principe", "q": "Que donnent les combats du jeu ?", "a": "Des kinahs et des objets, jamais d’XP", "w": ["Beaucoup d’XP", "Des niveaux gratuits", "Des jours de pause"], "e": "Pour devenir fort dans le jeu, il faut devenir fort pour de vrai."},
+{"id": "r105", "cat": "regles", "g": "principe", "q": "Combien d’objectifs de nourriture compte la quête du jour ?", "a": "4", "w": ["1", "2", "10"], "e": "Calories, protéines, glucides, lipides."},
+{"id": "h101", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang E ?", "a": "3", "w": ["1", "6", "10"], "e": "3 au rang E, puis 3 de plus à chaque nouveau rang.", "d": 1},
+{"id": "h102", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang D ?", "a": "6", "w": ["3", "9", "12"], "e": "E 3, D 6, C 9, B 12, A 15, S 18.", "d": 1},
+{"id": "h103", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang C ?", "a": "9", "w": ["6", "12", "3"], "e": "E 3, D 6, C 9, B 12, A 15, S 18.", "d": 1},
+{"id": "h104", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang B ?", "a": "12", "w": ["9", "15", "6"], "e": "E 3, D 6, C 9, B 12, A 15, S 18.", "d": 1},
+{"id": "h105", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang A ?", "a": "15", "w": ["12", "18", "20"], "e": "E 3, D 6, C 9, B 12, A 15, S 18.", "d": 1},
+{"id": "h106", "cat": "heros", "g": "stats", "q": "Combien de points de statistiques par niveau au rang S ?", "a": "18", "w": ["15", "12", "24"], "e": "E 3, D 6, C 9, B 12, A 15, S 18.", "d": 1},
+{"id": "r106", "cat": "regles", "g": "jour1", "q": "Dans quel onglet vois-tu ta quête du jour ?", "a": "Statut", "w": ["Réglages", "Royaume", "Codex"], "e": "La séance prévue et tes objectifs de nourriture."},
+{"id": "r107", "cat": "regles", "g": "jour1", "q": "Où fais-tu ta séance dans l’appli ?", "a": "Dans le Donjon", "w": ["Dans la Nutrition", "Dans le Codex", "Dans la Boutique"], "e": "Coche chaque série et écris le poids utilisé."},
+{"id": "r108", "cat": "regles", "g": "jour1", "q": "Quel est le but en Nutrition à la fin de la journée ?", "a": "Avoir les 4 barres dans le vert", "w": ["Avoir toutes les barres dans le rouge", "Remplir une seule barre", "N’avoir aucune barre"], "e": "Les 4 objectifs atteints."},
+{"id": "r109", "cat": "regles", "g": "jour1", "q": "Où notes-tu l’eau et le sommeil ?", "a": "En bas de la Nutrition", "w": ["Dans le Donjon", "Dans l’Arsenal", "Dans le Codex"], "e": "Ce sont des bonus de kinahs."},
+{"id": "r110", "cat": "regles", "g": "jour1", "q": "Le soir, où vérifier que la quête est accomplie ?", "a": "Dans Statut", "w": ["Dans la Boutique", "Dans l’arène", "Dans le Codex"], "e": "Si tout est vert, la quête est accomplie."},
+{"id": "r111", "cat": "regles", "g": "jour1", "q": "Tes bonus de kinahs en % s’ajoutent-ils aux primes d’eau et de sommeil ?", "a": "Oui", "w": ["Non", "Seulement à l’eau", "Seulement le week-end"], "e": "Maison, équipement et puces s’ajoutent aussi à ces primes.", "d": 1},
+{"id": "r112", "cat": "regles", "g": "onglets", "q": "Combien d’onglets y a-t-il en bas de l’écran ?", "a": "5", "w": ["3", "7", "10"], "e": "Statut, Donjon, Nutrition, Royaume, Réglages."},
+{"id": "r113", "cat": "regles", "g": "onglets", "q": "Dans quel onglet se trouvent le Récit et l’Arsenal ?", "a": "Royaume", "w": ["Statut", "Nutrition", "Donjon"], "e": "Royaume, c’est la partie jeu."},
+{"id": "r114", "cat": "regles", "g": "onglets", "q": "Dans quel onglet règles-tu la pause et les rappels ?", "a": "Réglages", "w": ["Royaume", "Donjon", "Statut"], "e": "Avec le programme, les objectifs et la sauvegarde."},
+{"id": "r115", "cat": "regles", "g": "onglets", "q": "Que fait le bouton « ? » en haut de l’écran ?", "a": "Il ouvre le guide", "w": ["Il efface la partie", "Il lance un combat", "Il ouvre l’arène"], "e": "Le guide complet d’Elyos."},
+{"id": "r116", "cat": "regles", "g": "onglets", "q": "Que représente l’icône ♪ en haut de l’écran ?", "a": "La Salle de musique", "w": ["Le Codex", "La pause", "Les trophées"], "e": "Pour choisir ta musique."},
+{"id": "r117", "cat": "regles", "g": "onglets", "q": "Où se trouvent les Expéditions ?", "a": "Dans Royaume", "w": ["Dans Nutrition", "Dans Réglages", "Dans Statut"], "e": "Royaume → Expéditions."},
+{"id": "r118", "cat": "regles", "g": "onglets", "q": "Qu’affiche le haut de l’écran à côté de tes kinahs ?", "a": "Ton prestige", "w": ["Ton poids", "La météo", "L’heure du repas"], "e": "Kinahs, prestige, ♪ et « ? »."},
+{"id": "r119", "cat": "regles", "g": "onglets", "q": "Où se trouvent la base d’aliments et les repas types ?", "a": "Dans Nutrition", "w": ["Dans Royaume", "Dans Donjon", "Dans Statut"], "e": "Avec l’eau, le sommeil et les courses."},
+{"id": "r120", "cat": "regles", "g": "onglets", "q": "Où se trouve le minuteur de repos ?", "a": "Dans le Donjon", "w": ["Dans la Nutrition", "Dans le Codex", "Dans la Boutique"], "e": "Il se lance quand tu coches une série."},
+{"id": "r121", "cat": "regles", "g": "regles", "q": "Un jour de repos, qu’est-ce qui compte pour la quête ?", "a": "Seulement la nourriture", "w": ["Seulement la séance", "Rien du tout", "La séance et l’arène"], "e": "Un jour sans séance prévue, seule la nourriture compte."},
+{"id": "r122", "cat": "regles", "g": "regles", "q": "Combien de kinahs en plus si la quête est accomplie ?", "a": "+100", "w": ["+10", "+1 000", "+5"], "e": "Puis +75 eau, +75 sommeil, +60 Repas d’élite."},
+{"id": "r123", "cat": "regles", "g": "regles", "q": "Combien de clés de Faille pour une quête accomplie ?", "a": "+3", "w": ["+1", "+10", "Aucune"], "e": "+3 par quête, +1 par séance complète, +1 par nourriture 4/4."},
+{"id": "r124", "cat": "regles", "g": "regles", "q": "Combien de clés de Faille pour une séance complète ?", "a": "+1", "w": ["+3", "+5", "Aucune"], "e": "+3 par quête, +1 par séance complète, +1 par nourriture 4/4."},
+{"id": "r125", "cat": "regles", "g": "regles", "q": "Quand tu rates ta quête, ton XP normale…", "a": "Ne baisse jamais", "w": ["Baisse de 400", "Retombe à zéro", "Est divisée par deux"], "e": "Seul le prestige est touché."},
+{"id": "r126", "cat": "regles", "g": "regles", "q": "Combien de points de prestige perds-tu pour une quête ratée ?", "a": "40", "w": ["400", "4", "100"], "e": "Et 400 XP de prestige."},
+{"id": "r127", "cat": "regles", "g": "regles", "q": "Combien d’XP de prestige perds-tu pour une quête ratée ?", "a": "400", "w": ["40", "4 000", "150"], "e": "Et 40 points de prestige."},
+{"id": "r128", "cat": "regles", "g": "regles", "q": "Tes kinahs baissent-ils quand tu rates une quête ?", "a": "Non, jamais", "w": ["Oui, de 100", "Oui, tous", "Oui, de moitié"], "e": "Seul le prestige baisse."},
+{"id": "r129", "cat": "regles", "g": "regles", "q": "Jusqu’où les bonus de « garde » peuvent-ils réduire une pénalité ?", "a": "Jusqu’à −60 %", "w": ["Jusqu’à −5 %", "Jusqu’à −100 %", "Jusqu’à −10 %"], "e": "Ysolde la réduit d’un tiers, la garde jusqu’à −60 %.", "d": 1},
+{"id": "r130", "cat": "regles", "g": "regles", "q": "Où sont listées les pénalités reçues ?", "a": "Dans le Registre des pénalités", "w": ["Dans la liste de courses", "Dans la Salle de musique", "Nulle part"], "e": "Le Registre des pénalités.", "d": 1},
+{"id": "r131", "cat": "regles", "g": "regles", "q": "Combien de jours en arrière le Système regarde-t-il quand tu ouvres l’appli ?", "a": "7", "w": ["1", "30", "365"], "e": "Seulement les 7 derniers jours.", "d": 1},
+{"id": "r132", "cat": "regles", "g": "regles", "q": "Ton record d’arène est de 4 000 XP. Séance complète et nutrition complète rapportent au moins…", "a": "8 000 XP en tout", "w": ["4 000 XP en tout", "375 XP en tout", "750 XP en tout"], "e": "4 000 pour la séance et 4 000 pour la nutrition.", "d": 1},
+{"id": "r133", "cat": "regles", "g": "regles", "q": "Ce record d’arène redescend-il les jours où tu ne vas pas à l’arène ?", "a": "Non", "w": ["Oui, chaque jour", "Oui, chaque semaine", "Oui, de moitié"], "e": "Il ne redescend pas.", "d": 1},
+{"id": "r134", "cat": "regles", "g": "regles", "q": "Le record d’arène change-t-il les kinahs de la séance ?", "a": "Non, les kinahs gardent leur barème", "w": ["Oui, il les double", "Oui, il les annule", "Oui, il les multiplie par 10"], "e": "Seule l’XP en profite.", "d": 1},
+{"id": "r135", "cat": "regles", "g": "regles", "q": "Combien d’XP de prestige gagnes-tu au Donjon et à la Nutrition ?", "a": "Autant que d’XP de base", "w": ["Aucune", "Le double de tes kinahs", "1 par jour"], "e": "Jusqu’à 60 points par jour, et autant d’XP de prestige que d’XP de base.", "d": 1},
+{"id": "r136", "cat": "regles", "g": "regles", "q": "Comment ouvrir vite la Boutique du prestige ?", "a": "En touchant le compteur de prestige en haut", "w": ["En secouant le téléphone", "En allant à l’arène", "En ouvrant la Nutrition"], "e": "Ou Royaume → Boutique → Prestige.", "d": 1},
+{"id": "r137", "cat": "regles", "g": "regles", "q": "Où voir le niveau de ton prestige ?", "a": "Dans le Statut", "w": ["Dans la Nutrition", "Dans le Codex", "Dans l’arène"], "e": "Le compteur est en haut, le niveau dans le Statut.", "d": 1},
+{"id": "r138", "cat": "regles", "g": "regles", "q": "Une quête est ratée si…", "a": "La séance prévue n’est pas finie ou la nourriture n’est pas à 4 sur 4", "w": ["Tu ne vas pas à l’arène", "Tu n’ouvres pas le Codex", "Tu ne lis pas le récit"], "e": "Ou si aucun repas n’est noté."},
+{"id": "r139", "cat": "regles", "g": "pause", "q": "Malade ou en période d’examens, que conseille le guide ?", "a": "Mettre le jeu en pause sans hésiter", "w": ["Forcer quand même", "Supprimer l’appli", "Ignorer ses quêtes"], "e": "Le jeu est fait pour t’aider, pas pour te stresser."},
+{"id": "r140", "cat": "regles", "g": "pause", "q": "En mode souple, tu n’atteins pas tes macros. Que se passe-t-il ?", "a": "Tu ne gagnes rien, mais tu ne perds rien", "w": ["Tu perds 400 XP", "Ta série est cassée", "Le jeu s’arrête"], "e": "Et ta série continue."},
+{"id": "r141", "cat": "regles", "g": "pause", "q": "En mode souple, tu atteins tes macros. Que gagnes-tu ?", "a": "Les récompenses habituelles", "w": ["Rien", "Une pénalité", "Seulement de la gloire"], "e": "Si tu notes tes repas et atteins tes macros."},
+{"id": "r142", "cat": "regles", "g": "pause", "q": "Le mode souple est-il obligatoire ?", "a": "Non, il est facultatif", "w": ["Oui", "Oui, le week-end", "Oui, au rang S"], "e": "Réglages → Mode souple."},
+{"id": "r143", "cat": "regles", "g": "pause", "q": "Où se règle le mode souple ?", "a": "Réglages → Mode souple", "w": ["Royaume → Maison", "Codex → Trophées", "Donjon → Bibliothèque"], "e": "Il est facultatif."},
+{"id": "r144", "cat": "regles", "g": "pause", "q": "Le repos, pour le guide, c’est…", "a": "Une partie de l’entraînement", "w": ["Une faiblesse", "Une pénalité", "Interdit"], "e": "Le repos fait partie de l’entraînement."},
+{"id": "m101", "cat": "muscu", "g": "muscu", "q": "Combien de minutes de marche ou de vélo pour s’échauffer ?", "a": "5", "w": ["30", "0", "60"], "e": "Puis une ou deux séries très légères."},
+{"id": "m102", "cat": "muscu", "g": "muscu", "q": "Après 5 minutes de cardio, comment finir l’échauffement ?", "a": "Une ou deux séries très légères du premier exercice", "w": ["Le poids maximum directement", "Une heure d’étirements", "Rentrer chez soi"], "e": "Échauffe-toi toujours."},
+{"id": "m103", "cat": "muscu", "g": "muscu", "q": "Tu dois tordre ton corps pour finir une série. Cela veut dire…", "a": "Que c’est trop lourd", "w": ["Que c’est parfait", "Que c’est trop léger", "Qu’il faut ajouter du poids"], "e": "Les dernières répétitions doivent rester propres."},
+{"id": "m104", "cat": "muscu", "g": "muscu", "q": "La douleur articulaire revient. Vers qui te tourner ?", "a": "Un médecin ou un kiné", "w": ["Le marchand louche", "Personne", "Un inconnu sur internet"], "e": "Arrête l’exercice et consulte."},
+{"id": "m105", "cat": "muscu", "g": "muscu", "q": "Laquelle impose d’arrêter l’exercice ?", "a": "Une douleur dans une articulation", "w": ["Une simple fatigue musculaire", "Un peu de transpiration", "Le souffle court"], "e": "La fatigue musculaire est normale, pas la douleur articulaire."},
+{"id": "m106", "cat": "muscu", "g": "muscu", "q": "Qui peut te montrer un mouvement à la salle ?", "a": "Un coach de la salle", "w": ["Le marchand itinérant", "Un Monarque", "Personne"], "e": "Demande au besoin."},
+{"id": "m107", "cat": "muscu", "g": "muscu", "q": "Avec quoi peut-on commencer un mouvement inconnu ?", "a": "Une barre vide", "w": ["Le poids maximum", "Des haltères de 50 kg", "Les yeux fermés"], "e": "Commence très léger."},
+{"id": "m108", "cat": "muscu", "g": "muscu", "q": "Une série, c’est…", "a": "Plusieurs répétitions à la suite, sans t’arrêter", "w": ["Un seul mouvement", "Une journée de sport", "Un repas"], "e": "Exemple : 3 séries de 10."},
+{"id": "m109", "cat": "muscu", "g": "muscu", "q": "Combien de répétitions en tout dans « 3 × 10 » ?", "a": "30", "w": ["13", "10", "3"], "e": "3 séries de 10 répétitions."},
+{"id": "m110", "cat": "muscu", "g": "muscu", "q": "Combien de répétitions en tout dans « 4 × 8 » ?", "a": "32", "w": ["12", "48", "8"], "e": "4 séries de 8 répétitions."},
+{"id": "m111", "cat": "muscu", "g": "muscu", "q": "Que veut dire « 5 × 5 » ?", "a": "5 séries de 5 répétitions", "w": ["5 exercices de 5 minutes", "55 répétitions", "5 kg pendant 5 jours"], "e": "Le premier chiffre : les séries. Le second : les répétitions."},
+{"id": "m112", "cat": "muscu", "g": "muscu", "q": "Quel muscle le squat fait-il surtout travailler ?", "a": "Les cuisses et les fessiers", "w": ["Les biceps", "Les pectoraux", "Les avant-bras"], "e": "Tu t’accroupis et tu te relèves."},
+{"id": "m113", "cat": "muscu", "g": "muscu", "q": "Quel muscle le développé couché fait-il surtout travailler ?", "a": "Les pectoraux", "w": ["Les mollets", "Les fessiers", "Le dos"], "e": "Tu pousses une barre allongé sur un banc."},
+{"id": "m114", "cat": "muscu", "g": "muscu", "q": "Le rowing (tirer une charge vers soi) travaille surtout…", "a": "Le dos", "w": ["Les cuisses", "Les pectoraux", "Les mollets"], "e": "Un mouvement de tirage."},
+{"id": "m115", "cat": "muscu", "g": "muscu", "q": "Le curl (plier le coude avec un haltère) travaille surtout…", "a": "Les biceps", "w": ["Les triceps", "Les cuisses", "Les abdos"], "e": "Le biceps plie le coude."},
+{"id": "m116", "cat": "muscu", "g": "muscu", "q": "Quel muscle tend le bras (l’inverse du biceps) ?", "a": "Le triceps", "w": ["Le mollet", "Le pectoral", "Le fessier"], "e": "Le triceps est à l’arrière du bras."},
+{"id": "m117", "cat": "muscu", "g": "muscu", "q": "Les pompes travaillent surtout…", "a": "Les pectoraux et les triceps", "w": ["Les cuisses", "Les mollets", "Le dos seulement"], "e": "Un mouvement de poussée."},
+{"id": "m118", "cat": "muscu", "g": "muscu", "q": "Le développé militaire (pousser une barre au-dessus de la tête) travaille surtout…", "a": "Les épaules", "w": ["Les mollets", "Les fessiers", "Les abdos seulement"], "e": "Une poussée verticale."},
+{"id": "m119", "cat": "muscu", "g": "muscu", "q": "Le hip thrust (pousser les hanches vers le haut, dos sur un banc) travaille surtout…", "a": "Les fessiers", "w": ["Les biceps", "Les épaules", "Les pectoraux"], "e": "Un grand classique pour les fessiers."},
+{"id": "m120", "cat": "muscu", "g": "muscu", "q": "Les tractions (se hisser à une barre) travaillent surtout…", "a": "Le dos et les biceps", "w": ["Les cuisses", "Les mollets", "Les pectoraux seulement"], "e": "Un mouvement de tirage."},
+{"id": "m121", "cat": "muscu", "g": "muscu", "q": "Le soulevé de terre (soulever une barre posée au sol) travaille surtout…", "a": "Le dos, les fessiers et l’arrière des cuisses", "w": ["Les biceps seulement", "Les pectoraux seulement", "Les épaules seulement"], "e": "Un mouvement très complet."},
+{"id": "m122", "cat": "muscu", "g": "muscu", "q": "Que veut dire « Push » dans Push / Pull / Legs ?", "a": "Pousser", "w": ["Tirer", "Jambes", "Courir"], "e": "Push = poussée, Pull = tirage, Legs = jambes."},
+{"id": "m123", "cat": "muscu", "g": "muscu", "q": "Que veut dire « Pull » dans Push / Pull / Legs ?", "a": "Tirer", "w": ["Pousser", "Jambes", "Sauter"], "e": "Push = poussée, Pull = tirage, Legs = jambes."},
+{"id": "m124", "cat": "muscu", "g": "muscu", "q": "Que veut dire « Legs » dans Push / Pull / Legs ?", "a": "Jambes", "w": ["Bras", "Dos", "Repos"], "e": "Push = poussée, Pull = tirage, Legs = jambes."},
+{"id": "m125", "cat": "muscu", "g": "muscu", "q": "Une séance « Push » contient plutôt…", "a": "Développé couché, pompes, développé militaire", "w": ["Tractions et rowing", "Squats et fentes", "Uniquement du repos"], "e": "Les mouvements de poussée."},
+{"id": "m126", "cat": "muscu", "g": "muscu", "q": "Une séance « Pull » contient plutôt…", "a": "Tractions, rowing, curls", "w": ["Développé couché", "Squats", "Pompes"], "e": "Les mouvements de tirage."},
+{"id": "m127", "cat": "muscu", "g": "muscu", "q": "Une séance « Legs » contient plutôt…", "a": "Squats, fentes, soulevé de terre", "w": ["Curls et pompes", "Développé couché", "Uniquement des abdos"], "e": "Le bas du corps."},
+{"id": "m128", "cat": "muscu", "g": "muscu", "q": "Le sommeil et les repas comptent-ils autant que la séance quand on débute ?", "a": "Oui", "w": ["Non, seule la séance compte", "Non, seul le sommeil compte", "Seulement après un an"], "e": "Le muscle grandit pendant le repos."},
+{"id": "m129", "cat": "muscu", "g": "muscu", "q": "Quand on débute, que faut-il soigner avant tout ?", "a": "La technique", "w": ["Le poids sur la barre", "La tenue", "La vitesse"], "e": "La technique d’abord, le poids ensuite."},
+{"id": "m130", "cat": "muscu", "g": "muscu", "q": "Combien de dernières répétitions doivent être dures (le bon effort) ?", "a": "Les 3 ou 4 dernières", "w": ["Toutes depuis la première", "Aucune", "Seulement la 20e"], "e": "Dures, mais propres."},
+{"id": "m131", "cat": "muscu", "g": "progression", "q": "Fourchette de 8 à 12 : avec quel poids commences-tu ?", "a": "Un poids avec lequel tu fais 8 répétitions propres", "w": ["Le plus lourd possible", "Un poids pour 30 répétitions", "Aucun poids"], "e": "Étape 1 de la double progression."},
+{"id": "m132", "cat": "muscu", "g": "progression", "q": "À chaque séance, quel est l’objectif de la double progression ?", "a": "Une répétition de plus", "w": ["10 kg de plus", "Une série de moins", "Changer d’exercice"], "e": "Puis du poids quand le haut de la fourchette est atteint."},
+{"id": "m133", "cat": "muscu", "g": "progression", "q": "Après avoir ajouté du poids, à combien de répétitions repars-tu ?", "a": "En bas de la fourchette (8)", "w": ["À 12", "À 20", "À 1"], "e": "Puis tu remontes vers 12."},
+{"id": "m134", "cat": "muscu", "g": "progression", "q": "Dans l’exemple du guide, quel poids en semaine 4 ?", "a": "52 kg", "w": ["50 kg", "60 kg", "45 kg"], "e": "50 kg les trois premières semaines, puis 52 kg.", "d": 1},
+{"id": "m135", "cat": "muscu", "g": "progression", "q": "Faut-il atteindre le haut de la fourchette sur toutes les séries avant d’ajouter du poids ?", "a": "Oui", "w": ["Non, une seule suffit", "Non, on n’ajoute jamais de poids", "Seulement le dimanche"], "e": "Sur toutes tes séries."},
+{"id": "m136", "cat": "muscu", "g": "progression", "q": "Dans l’exemple, après la semaine 3 (15/14/12), que fait-on ?", "a": "On ajoute du poids", "w": ["On retire du poids", "On arrête l’exercice", "On garde tout pareil pour toujours"], "e": "Le haut de la fourchette est atteint.", "d": 1},
+{"id": "m137", "cat": "muscu", "g": "progression", "q": "Que donne l’appli pour chaque exercice ?", "a": "Une fourchette de répétitions, par exemple 8 à 12", "w": ["Un poids imposé à vie", "Un nombre de jours de repos", "Une musique"], "e": "Tu progresses dans cette fourchette."},
+{"id": "m138", "cat": "muscu", "g": "donjon", "q": "Que se lance tout seul quand tu coches une série ?", "a": "Le minuteur de repos", "w": ["La musique", "Le monde ouvert", "Le quiz"], "e": "Avec la pause prévue pour l’exercice."},
+{"id": "m139", "cat": "muscu", "g": "donjon", "q": "Encore essoufflé à la fin du minuteur ?", "a": "Prends plus de temps", "w": ["Recommence tout de suite", "Arrête la séance", "Saute l’exercice"], "e": "Le minuteur est un repère."},
+{"id": "m140", "cat": "muscu", "g": "donjon", "q": "Lequel N’EST PAS un rayon de la Bibliothèque d’exercices ?", "a": "Mollets", "w": ["Dos", "Épaules", "Fessiers"], "e": "Dos, pectoraux, triceps, biceps, épaules, cuisses, fessiers.", "d": 1},
+{"id": "m141", "cat": "muscu", "g": "donjon", "q": "Où trouver la Bibliothèque d’exercices ?", "a": "En ouvrant une séance", "w": ["Dans le Codex", "Dans la Boutique", "Dans la Nutrition"], "e": "Bouton « Bibliothèque »."},
+{"id": "m142", "cat": "muscu", "g": "donjon", "q": "Combien de rayons de muscles compte la Bibliothèque ?", "a": "7", "w": ["3", "12", "20"], "e": "7 rayons, 7 exercices par rayon.", "d": 1},
+{"id": "m143", "cat": "muscu", "g": "donjon", "q": "Peut-on noter le nombre de répétitions faites ?", "a": "Oui", "w": ["Non", "Seulement au rang S", "Seulement le lundi"], "e": "Le poids et, si tu veux, les répétitions."},
+{"id": "m144", "cat": "muscu", "g": "donjon", "q": "Que montre le Donjon pour chaque exercice ?", "a": "Ses séries, ses répétitions et son temps de repos", "w": ["Son prix", "Sa musique", "Sa rareté"], "e": "La séance du jour."},
+{"id": "m145", "cat": "muscu", "g": "programme", "q": "Le Programme sur mesure vérifie que chaque muscle a…", "a": "48 h de repos", "w": ["2 h de repos", "une semaine de repos", "aucun repos"], "e": "Le Système choisit aussi les exercices."},
+{"id": "m146", "cat": "muscu", "g": "programme", "q": "Quels niveaux propose le Programme sur mesure ?", "a": "Débutant ou confirmé", "w": ["Bronze ou or", "Facile ou impossible", "E ou S"], "e": "Avec l’objectif et le nombre de jours."},
+{"id": "m147", "cat": "muscu", "g": "programme", "q": "Quel est le programme d’origine de l’appli ?", "a": "PPL 5 jours", "w": ["Full body 1 jour", "Cardio 7 jours", "Yoga 2 jours"], "e": "Push / Pull / Legs sur 5 jours.", "d": 1},
+{"id": "m148", "cat": "muscu", "g": "programme", "q": "Combien de séances par semaine dans le programme d’exemple Jambes ?", "a": "3", "w": ["5", "1", "7"], "e": "Jambes : 3 séances, Fessiers : 5.", "d": 1},
+{"id": "m149", "cat": "muscu", "g": "programme", "q": "Combien de séances par semaine dans le programme d’exemple Fessiers ?", "a": "5", "w": ["3", "2", "7"], "e": "Jambes : 3 séances, Fessiers : 5.", "d": 1},
+{"id": "m150", "cat": "muscu", "g": "programme", "q": "Peut-on créer ses propres séances ?", "a": "Oui", "w": ["Non", "Seulement avec Daminu", "Seulement en payant"], "e": "Créer des séances, choisir les jours, régler séries et répétitions."},
+{"id": "m151", "cat": "muscu", "g": "programme", "q": "Qu’est-ce que ton programme ?", "a": "La liste de tes séances et le jour de chacune", "w": ["Ta liste de courses", "Ton classement d’arène", "Ta collection de montures"], "e": "Il se règle dans Réglages → Programme."},
+{"id": "m152", "cat": "muscu", "g": "programme", "q": "L’objectif « Galbe » vise surtout…", "a": "Les fessiers et les cuisses", "w": ["Les bras", "La nuque", "Les mains"], "e": "Galbe des fessiers et cuisses."},
+{"id": "m153", "cat": "muscu", "g": "programme", "q": "L’objectif « Force » sert à…", "a": "Soulever plus lourd", "w": ["Courir un marathon", "Perdre 10 kg en une semaine", "Se reposer"], "e": "Un des quatre objectifs du Programme sur mesure."},
+{"id": "m154", "cat": "muscu", "g": "programme", "q": "Où trouver un bouton « Programme sur mesure » en plus des Réglages ?", "a": "Dans le Donjon", "w": ["Dans la Boutique", "Dans l’arène", "Dans le Codex"], "e": "Le Donjon a aussi le bouton."},
+{"id": "m155", "cat": "muscu", "g": "suivi", "q": "Quelle formule l’appli utilise-t-elle pour estimer ton 1RM ?", "a": "La formule d’Epley", "w": ["Le théorème de Pythagore", "La loi de Newton", "La formule d’Euler"], "e": "À partir de tes séries.", "d": 1},
+{"id": "m156", "cat": "muscu", "g": "suivi", "q": "Où sont les défis personnels ?", "a": "Dans le Donjon", "w": ["Dans la Nutrition", "Dans l’arène", "Dans la Boutique"], "e": "Choisis un exercice et un objectif."},
+{"id": "m157", "cat": "muscu", "g": "suivi", "q": "Dans « Ton année d’entraînement », une case plus colorée veut dire…", "a": "Plus de séries faites ce jour-là", "w": ["Plus de repas", "Plus de sommeil", "Plus de kinahs dépensés"], "e": "Une case par jour."},
+{"id": "m158", "cat": "muscu", "g": "suivi", "q": "Où voir la courbe de ton poids ?", "a": "Statut → Progression", "w": ["Arsenal", "Codex", "Boutique"], "e": "Note ton poids du jour."},
+{"id": "m159", "cat": "muscu", "g": "suivi", "q": "La semaine de décharge, c’est de la paresse ?", "a": "Non, c’est comme ça qu’on progresse longtemps", "w": ["Oui", "C’est une pénalité", "C’est interdit"], "e": "Le corps récupère."},
+{"id": "m160", "cat": "muscu", "g": "suivi", "q": "Que montre « Progression » dans le Statut ?", "a": "Ton XP, ta régularité et ton poids sur plusieurs semaines", "w": ["Les horaires de la salle", "Tes kinahs dépensés", "Tes musiques"], "e": "Plusieurs semaines d’un coup d’œil."},
+{"id": "m161", "cat": "muscu", "g": "suivi", "q": "Faut-il soulever ton maximum pour connaître ton 1RM ?", "a": "Non, l’appli l’estime", "w": ["Oui, chaque semaine", "Oui, à chaque séance", "Oui, sinon pas d’XP"], "e": "Tu n’as jamais besoin de le tester."},
+{"id": "m162", "cat": "muscu", "g": "suivi", "q": "Où est le « Suivi des charges » ?", "a": "En bas du Donjon", "w": ["En haut de la Nutrition", "Dans le Codex", "Dans la Boutique"], "e": "Exercice par exercice."},
+{"id": "n101", "cat": "nutri", "g": "nutri", "q": "Pour prendre du muscle, on mange en général…", "a": "Un peu plus que ce qu’on dépense", "w": ["Beaucoup moins que ce qu’on dépense", "Rien le matin", "Seulement des protéines"], "e": "Un léger surplus de calories."},
+{"id": "n102", "cat": "nutri", "g": "nutri", "q": "Lequel est une source de glucides ?", "a": "Les flocons d’avoine", "w": ["Le thon", "L’huile d’olive", "Le blanc d’œuf"], "e": "Riz, pâtes, pain, pommes de terre, avoine, fruits."},
+{"id": "n103", "cat": "nutri", "g": "nutri", "q": "Lequel est une source de lipides ?", "a": "L’avocat", "w": ["Le riz", "Le blanc de poulet", "La pomme de terre"], "e": "Huile d’olive, beurre de cacahuète, avocat, noix, poissons gras."},
+{"id": "n104", "cat": "nutri", "g": "nutri", "q": "Lequel est un poisson gras ?", "a": "Le saumon", "w": ["Le cabillaud", "Le colin", "La sole"], "e": "Les poissons gras apportent de bons lipides."},
+{"id": "n105", "cat": "nutri", "g": "nutri", "q": "Que veut dire la lettre G dans l’appli ?", "a": "Glucides", "w": ["Graisses", "Grammes", "Gloire"], "e": "P protéines, G glucides, L lipides."},
+{"id": "n106", "cat": "nutri", "g": "nutri", "q": "Que veut dire la lettre L dans l’appli ?", "a": "Lipides", "w": ["Litres", "Légumes", "Lait"], "e": "P protéines, G glucides, L lipides."},
+{"id": "n107", "cat": "nutri", "g": "nutri", "q": "Que veut dire la lettre P dans l’appli ?", "a": "Protéines", "w": ["Poids", "Pâtes", "Prestige"], "e": "P protéines, G glucides, L lipides."},
+{"id": "n108", "cat": "nutri", "g": "nutri", "q": "Rapport difficile avec la nourriture : que conseille le guide ?", "a": "Demander conseil à un médecin ou un diététicien", "w": ["Suivre les chiffres à tout prix", "Sauter des repas", "Demander au marchand louche"], "e": "Avant de suivre des chiffres."},
+{"id": "n109", "cat": "nutri", "g": "nutri", "q": "Le beurre de cacahuète apporte surtout…", "a": "Des lipides", "w": ["De l’eau", "Des fibres seulement", "Rien"], "e": "C’est une source de graisses."},
+{"id": "n110", "cat": "nutri", "g": "nutri", "q": "Les fruits apportent surtout…", "a": "Des glucides", "w": ["Des lipides", "Des protéines", "Du sel"], "e": "De l’énergie."},
+{"id": "n111", "cat": "nutri", "g": "nutri", "q": "Les œufs sont surtout une source de…", "a": "Protéines", "w": ["Glucides", "Sucre", "Caféine"], "e": "Le blanc d’œuf est presque que des protéines."},
+{"id": "n112", "cat": "nutri", "g": "nutri", "q": "Les noix apportent surtout…", "a": "Des lipides", "w": ["Des glucides", "De l’eau", "Des protéines seulement"], "e": "De bonnes graisses."},
+{"id": "n113", "cat": "nutri", "g": "nutri", "q": "Les pommes de terre apportent surtout…", "a": "Des glucides", "w": ["Des lipides", "Des protéines", "Rien"], "e": "Une source d’énergie."},
+{"id": "n114", "cat": "nutri", "g": "nutri", "q": "Le pain apporte surtout…", "a": "Des glucides", "w": ["Des lipides", "Des protéines", "De l’alcool"], "e": "Une source d’énergie."},
+{"id": "n115", "cat": "nutri", "g": "nutri", "q": "Les lentilles apportent…", "a": "Des protéines et des glucides", "w": ["Seulement des lipides", "Seulement de l’eau", "Rien"], "e": "Une très bonne source végétale."},
+{"id": "n116", "cat": "nutri", "g": "nutri", "q": "Combien de kcal dans 1 g de protéines ?", "a": "4", "w": ["9", "1", "20"], "e": "Protéines 4, glucides 4, lipides 9."},
+{"id": "n117", "cat": "nutri", "g": "nutri", "q": "Combien de kcal dans 1 g de glucides ?", "a": "4", "w": ["9", "0", "12"], "e": "Protéines 4, glucides 4, lipides 9."},
+{"id": "n118", "cat": "nutri", "g": "nutri", "q": "Combien de kcal dans 1 g de lipides ?", "a": "9", "w": ["4", "1", "30"], "e": "Les lipides sont plus de deux fois plus énergétiques."},
+{"id": "n119", "cat": "nutri", "g": "nutri", "q": "Quel macro apporte le plus de calories par gramme ?", "a": "Les lipides", "w": ["Les protéines", "Les glucides", "L’eau"], "e": "9 kcal par gramme."},
+{"id": "n120", "cat": "nutri", "g": "nutri", "q": "100 g de protéines, ça fait combien de kcal ?", "a": "400", "w": ["900", "100", "1 000"], "e": "4 kcal par gramme."},
+{"id": "n121", "cat": "nutri", "g": "nutri", "q": "Une portion contient 20 g de lipides. Combien de kcal viennent des lipides ?", "a": "180", "w": ["80", "20", "400"], "e": "20 × 9 = 180."},
+{"id": "n122", "cat": "nutri", "g": "nutri", "q": "L’eau apporte-t-elle des calories ?", "a": "Non", "w": ["Oui, beaucoup", "Oui, 9 par gramme", "Oui, 4 par gramme"], "e": "0 kcal."},
+{"id": "n123", "cat": "nutri", "g": "nutri", "q": "Que veut dire « kcal » ?", "a": "Kilocalories, l’unité des calories", "w": ["Kilogrammes de calcium", "Kilomètres courus", "Kinahs calculés"], "e": "L’énergie de ce que tu manges."},
+{"id": "n124", "cat": "nutri", "g": "nutri", "q": "Lequel N’EST PAS un des 4 objectifs de l’appli ?", "a": "Les vitamines", "w": ["Les protéines", "Les glucides", "Les lipides"], "e": "Calories, protéines, glucides, lipides."},
+{"id": "n125", "cat": "nutri", "g": "nutri", "q": "Les flocons d’avoine sont un bon petit-déjeuner car ils donnent…", "a": "De l’énergie (glucides)", "w": ["Uniquement des lipides", "Uniquement de l’eau", "Aucune énergie"], "e": "Une source de glucides."},
+{"id": "n126", "cat": "nutri", "g": "nutri", "q": "Après la séance, quel macro aide surtout à réparer les muscles ?", "a": "Les protéines", "w": ["Les lipides", "Le sucre seul", "L’eau gazeuse"], "e": "Les protéines construisent et réparent."},
+{"id": "n127", "cat": "nutri", "g": "nutri", "q": "Le yaourt grec est riche en…", "a": "Protéines", "w": ["Sucre seulement", "Alcool", "Caféine"], "e": "Avec le fromage blanc et le skyr."},
+{"id": "n128", "cat": "nutri", "g": "nutri", "q": "Le tofu est…", "a": "Une source de protéines végétales", "w": ["Une viande", "Un poisson", "Un sucre"], "e": "Fait à partir de soja."},
+{"id": "n129", "cat": "nutri", "g": "nutri", "q": "Pour perdre du gras, faut-il manger très peu ?", "a": "Non, un léger déficit suffit", "w": ["Oui, presque rien", "Oui, un seul repas par semaine", "Oui, que de l’eau"], "e": "Un peu moins que ce qu’on dépense."},
+{"id": "n130", "cat": "nutri", "g": "journal", "q": "Comment noter un œuf ?", "a": "À l’unité : l’appli connaît son poids", "w": ["En litres", "Impossible", "En mètres"], "e": "Œuf, banane, tranche de pain : à l’unité."},
+{"id": "n131", "cat": "nutri", "g": "journal", "q": "Pour créer un aliment, quelles valeurs entrer ?", "a": "Celles pour 100 g, sur l’étiquette", "w": ["Celles du sachet entier", "Seulement le prix", "Seulement la couleur"], "e": "Les valeurs pour 100 g."},
+{"id": "n132", "cat": "nutri", "g": "journal", "q": "Un aliment que tu as créé est-il gardé ?", "a": "Oui, pour la prochaine fois", "w": ["Non, il disparaît le soir", "Seulement 1 jour", "Seulement pendant une pause"], "e": "Il reste dans ta base."},
+{"id": "n133", "cat": "nutri", "g": "journal", "q": "Que peux-tu indiquer en plus quand tu crées un aliment ?", "a": "Son temps de préparation", "w": ["Son âge", "Sa musique", "Sa classe"], "e": "Utile pour le mode Express."},
+{"id": "n134", "cat": "nutri", "g": "journal", "q": "De quelle couleur est une barre quand l’objectif est atteint ?", "a": "Vert", "w": ["Rouge", "Noir", "Violet"], "e": "Vert : c’est bon."},
+{"id": "n135", "cat": "nutri", "g": "journal", "q": "Le bilan des macros de la semaine compare tes totaux à…", "a": "7 fois ton objectif du jour", "w": ["Ton objectif d’un seul jour", "10 fois ton objectif", "Rien"], "e": "Il s’affiche quand les 7 jours sont renseignés.", "d": 1},
+{"id": "n136", "cat": "nutri", "g": "journal", "q": "Lequel se compte à l’unité dans l’appli ?", "a": "Une banane", "w": ["Du riz cru", "De l’huile", "De la farine"], "e": "Un œuf, une banane, une tranche de pain."},
+{"id": "n137", "cat": "nutri", "g": "journal", "q": "Où est la « Semaine alimentaire » ?", "a": "En bas de la Nutrition", "w": ["Dans le Donjon", "Dans l’arène", "Dans le Codex"], "e": "Ce que tu as mangé chaque jour."},
+{"id": "n138", "cat": "nutri", "g": "objectifs", "q": "Jusqu’à quel écart peut-on régler une « Cible » ?", "a": "±250 %", "w": ["±5 %", "±1 000 %", "0 %"], "e": "L’écart en % que tu choisis.", "d": 1},
+{"id": "n139", "cat": "nutri", "g": "objectifs", "q": "Pour quel objectif existe la « Cible personnalisée » ?", "a": "Les protéines", "w": ["Les lipides", "Les glucides", "Les calories"], "e": "Pour les protéines seulement.", "d": 1},
+{"id": "n140", "cat": "nutri", "g": "objectifs", "q": "Que permet la « Cible personnalisée » ?", "a": "Choisir séparément l’écart en dessous et au-dessus", "w": ["Doubler l’XP", "Supprimer l’objectif", "Changer de classe"], "e": "Par exemple −5 % et +80 %.", "d": 1},
+{"id": "n141", "cat": "nutri", "g": "objectifs", "q": "Tu ne sais pas quoi mettre en objectifs. Qui interroger dans le Conseil ?", "a": "Pernos", "w": ["Le marchand louche", "Le Roi des Ruines", "Le Monarque des Crocs"], "e": "Ou un professionnel de santé."},
+{"id": "n142", "cat": "nutri", "g": "objectifs", "q": "L’option jours d’entraînement / jours de repos est…", "a": "Facultative", "w": ["Obligatoire", "Payante", "Réservée au rang S"], "e": "Tu choisis l’écart en %."},
+{"id": "n143", "cat": "nutri", "g": "objectifs", "q": "Les jours de repos, avec l’option séance/repos, les glucides…", "a": "Baissent un peu", "w": ["Doublent", "Disparaissent", "Ne changent jamais"], "e": "Un peu moins les jours de repos."},
+{"id": "n144", "cat": "nutri", "g": "proteines", "q": "Entre 4 et 8 g de protéines pour 100 kcal, c’est…", "a": "Bien", "w": ["Excellent", "Interdit", "Nul"], "e": "8 et plus : excellent ; sous 4 : surtout de l’énergie."},
+{"id": "n145", "cat": "nutri", "g": "proteines", "q": "Le skyr a une densité protéique…", "a": "Excellente (8 et plus)", "w": ["Sous 4", "Nulle", "Négative"], "e": "Comme le poulet, le thon, le blanc d’œuf."},
+{"id": "n146", "cat": "nutri", "g": "proteines", "q": "Les pâtes ont une densité protéique…", "a": "Sous 4 : surtout de l’énergie", "w": ["Excellente", "Au-dessus de 20", "Comme le thon"], "e": "Utiles, mais pas pour les protéines."},
+{"id": "n147", "cat": "nutri", "g": "proteines", "q": "Repas d’élite : quelle part de tes calories faut-il manger au moins ?", "a": "85 %", "w": ["10 %", "200 %", "50 %"], "e": "Et au moins 8 g de protéines pour 100 kcal.", "d": 1},
+{"id": "n148", "cat": "nutri", "g": "proteines", "q": "Combien de kinahs rapporte un Repas d’élite ?", "a": "+60", "w": ["+6", "+600", "+100"], "e": "Une journée très riche en protéines."},
+{"id": "n149", "cat": "nutri", "g": "proteines", "q": "Quel coût l’appli calcule-t-elle pour chaque aliment ?", "a": "Le coût de 100 g de protéines", "w": ["Le coût d’un kilo de sucre", "Le coût de la livraison", "Aucun"], "e": "Pour bien manger sans se ruiner."},
+{"id": "n150", "cat": "nutri", "g": "proteines", "q": "L’optimiseur remplace des aliments par…", "a": "D’autres de la même famille, plus protéinés, pour les mêmes calories", "w": ["Des bonbons", "Des aliments au hasard", "Rien"], "e": "Tu acceptes ou non chaque changement."},
+{"id": "n151", "cat": "nutri", "g": "proteines", "q": "Comment l’appli montre-t-elle ta densité protéique dans le temps ?", "a": "Un graphique semaine par semaine", "w": ["Un graphique heure par heure", "Une chanson", "Elle ne la montre pas"], "e": "Pour voir tes progrès."},
+{"id": "n152", "cat": "nutri", "g": "proteines", "q": "Le soir, ta journée n’est pas encore d’élite. Que fait le Système ?", "a": "Il propose des idées pour y arriver", "w": ["Il retire des kinahs", "Il ferme l’appli", "Rien"], "e": "Tu peux aussi activer un rappel."},
+{"id": "n153", "cat": "nutri", "g": "proteines", "q": "Quels paliers ont les trophées de Repas d’élite ?", "a": "3, 7 et 30 jours", "w": ["1, 2 et 3 jours", "100, 200 et 300 jours", "Il n’y en a pas"], "e": "3 jours, 7 jours, 30 jours."},
+{"id": "n154", "cat": "nutri", "g": "proteines", "q": "Lequel a la meilleure densité protéique ?", "a": "Le blanc de poulet", "w": ["L’huile", "Le riz", "Le pain"], "e": "8 et plus : excellent."},
+{"id": "n155", "cat": "nutri", "g": "proteines", "q": "Lequel a la plus faible densité protéique ?", "a": "L’huile d’olive", "w": ["Le thon", "Le skyr", "Le blanc d’œuf"], "e": "L’huile ne contient presque pas de protéines."},
+{"id": "n156", "cat": "nutri", "g": "proteines", "q": "Une densité de 9,3 g P/100 kcal, c’est…", "a": "Excellent", "w": ["Moyen", "Mauvais", "Impossible"], "e": "À partir de 8, c’est excellent."},
+{"id": "n157", "cat": "nutri", "g": "proteines", "q": "Une densité de 3 g P/100 kcal, c’est…", "a": "Un aliment surtout énergétique", "w": ["Un aliment excellent en protéines", "Un aliment interdit", "Un aliment sans calories"], "e": "Sous 4 : surtout de l’énergie."},
+{"id": "n158", "cat": "nutri", "g": "proteines", "q": "Sur quoi l’optimiseur peut-il travailler ?", "a": "Un repas type ou ton journal", "w": ["Ta liste de musiques", "Ton programme d’arène", "Ta monture"], "e": "Il propose des remplacements plus protéinés."},
+{"id": "n159", "cat": "nutri", "g": "prefs", "q": "Lequel de ces régimes est proposé dans les préférences ?", "a": "Sans gluten", "w": ["Sans eau", "Que du sucre", "Sans aucune protéine"], "e": "Sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…"},
+{"id": "n160", "cat": "nutri", "g": "prefs", "q": "Quels boutons trouve-t-on sur la fiche d’un aliment ?", "a": "« J’aime » et « Exclure »", "w": ["« Acheter » et « Vendre »", "« Lancer » et « Esquiver »", "Aucun"], "e": "Pour régler tes préférences en un geste."},
+{"id": "n161", "cat": "nutri", "g": "prefs", "q": "Que propose le mode « Express » ?", "a": "Des aliments prêts vite (1 à 3 minutes) ou à manger tels quels", "w": ["Des plats de 2 heures", "Uniquement du cru", "Rien"], "e": "Parfait si tu n’aimes pas cuisiner."},
+{"id": "n162", "cat": "nutri", "g": "prefs", "q": "Combien de repas express tout faits existe-t-il ?", "a": "15", "w": ["5", "100", "1"], "e": "15 repas de 5 minutes au plus.", "d": 1},
+{"id": "n163", "cat": "nutri", "g": "prefs", "q": "Où trouver les repas express tout faits ?", "a": "Dans Repas types", "w": ["Dans le Codex", "Dans l’arène", "Dans le Donjon"], "e": "Ajoute-les au journal ou garde-les."},
+{"id": "n164", "cat": "nutri", "g": "prefs", "q": "Où le Système tient-il compte de tes préférences ?", "a": "Partout : suggestions, optimiseur, idées du soir, courses", "w": ["Nulle part", "Seulement à l’arène", "Seulement le dimanche"], "e": "Partout."},
+{"id": "n165", "cat": "nutri", "g": "prefs", "q": "Taper « wrap » dans la recherche montre aussi…", "a": "Les repas qui en contiennent", "w": ["Des musiques", "Des montures", "Rien de plus"], "e": "Comme pour « thon »."},
+{"id": "n166", "cat": "nutri", "g": "prefs", "q": "Lequel est un régime proposé ?", "a": "Végétalien", "w": ["Sans légumes obligatoire", "Carnivore strict", "Sans eau"], "e": "Végétarien et végétalien sont proposés."},
+{"id": "n167", "cat": "nutri", "g": "prefs", "q": "Les repas express tout faits sont filtrés selon…", "a": "Ton régime", "w": ["Ta classe", "Ton rang", "La météo"], "e": "Ils respectent tes préférences."},
+{"id": "n168", "cat": "nutri", "g": "courses", "q": "Où trouver « Préparer mes courses » ?", "a": "Dans la Nutrition", "w": ["Dans le Royaume", "Dans le Donjon", "Dans le Statut"], "e": "Pour organiser ta semaine."},
+{"id": "n169", "cat": "nutri", "g": "courses", "q": "Une quantité laissée sur « auto »…", "a": "Est calculée par le Système", "w": ["Vaut zéro", "Est doublée", "Disparaît"], "e": "Pour atteindre tes objectifs."},
+{"id": "n170", "cat": "nutri", "g": "courses", "q": "À quoi sert l’étape « Ma semaine » ?", "a": "Choisir quel menu tu manges chaque jour", "w": ["Choisir ta classe", "Réserver la salle", "Voter"], "e": "Étape 2 des courses."},
+{"id": "n171", "cat": "nutri", "g": "courses", "q": "Un ✓ dans « Grammages calculés » veut dire…", "a": "Que le jour atteint tes objectifs", "w": ["Que le jour est raté", "Que le jour est en pause", "Que le jour est payé"], "e": "Jour par jour."},
+{"id": "n172", "cat": "nutri", "g": "courses", "q": "Que propose aussi l’étape « Budget » ?", "a": "Des économies", "w": ["Des crédits", "Des tickets de loterie", "Des montures"], "e": "L’appli estime le prix de ta semaine."},
+{"id": "n173", "cat": "nutri", "g": "courses", "q": "Quels moments de la journée dans « Mes repas » ?", "a": "Matin, midi, soir, collations", "w": ["Seulement midi", "Seulement la nuit", "Aucun"], "e": "Un ou plusieurs menus par moment."},
+{"id": "n174", "cat": "nutri", "g": "courses", "q": "Tu coches un aliment dans « Qu’as-tu déjà à la maison ? » sans quantité. Que se passe-t-il ?", "a": "Il est retiré de la liste", "w": ["Il est acheté deux fois", "Il est exclu à vie", "Rien"], "e": "Ce que tu as déjà ne se rachète pas."},
+{"id": "n175", "cat": "nutri", "g": "express-semaine", "q": "Par quoi commence le code d’un profil de repas partagé ?", "a": "« ER1. »", "w": ["« XP. »", "« KIN. »", "« A1. »"], "e": "Un lien et un code « ER1.… ».", "d": 1},
+{"id": "n176", "cat": "nutri", "g": "express-semaine", "q": "Où coller un code de profil reçu ?", "a": "Dans « Importer »", "w": ["Dans le Codex", "Dans le quiz", "Dans l’arène"], "e": "Ou ouvre simplement le lien."},
+{"id": "n177", "cat": "nutri", "g": "express-semaine", "q": "Que montre l’aperçu de la semaine à la carte ?", "a": "Les jours qui atteignent tes objectifs, les kcal par repas et le prix", "w": ["La météo", "Tes records", "Rien"], "e": "Avant de valider."},
+{"id": "n178", "cat": "nutri", "g": "express-semaine", "q": "À la carte, les repas d’un même moment…", "a": "Alternent d’un jour à l’autre (A, B, C…)", "w": ["Sont tous identiques obligatoirement", "Changent chaque heure", "Disparaissent"], "e": "Pour varier."},
+{"id": "n179", "cat": "nutri", "g": "express-semaine", "q": "Où recharger un profil de repas ?", "a": "Dans la fenêtre, ou directement dans « Préparer mes courses »", "w": ["Dans l’arène", "Dans le Codex", "Impossible"], "e": "Un toucher suffit."},
+{"id": "n180", "cat": "nutri", "g": "express-semaine", "q": "La semaine express automatique tient compte de…", "a": "Tes objectifs et tes goûts", "w": ["La météo", "Ta classe", "Ton rang d’arène"], "e": "D’un geste."},
+{"id": "n181", "cat": "nutri", "g": "express-semaine", "q": "Exemple de nom de profil de repas ?", "a": "« Semaine 2 repas »", "w": ["« Monarque des Crocs »", "« Vague 1000 »", "« Rune Céleste »"], "e": "Tu le nommes comme tu veux."},
+{"id": "n182", "cat": "nutri", "g": "express-semaine", "q": "Avec « Selon mon programme », combien de profils choisis-tu ?", "a": "Deux : un pour les jours de séance, un pour les jours de repos", "w": ["Un seul pour toute l’année", "Sept, un par jour", "Aucun"], "e": "Par exemple 4 repas à l’entraînement, 2 au repos."},
+{"id": "n183", "cat": "nutri", "g": "express-semaine", "q": "Ton ami ouvre ton lien de profil de repas. Qu’ajoute-t-il ?", "a": "Ta semaine type, recalculée pour ses objectifs", "w": ["Tes kinahs", "Ton personnage", "Ta sauvegarde entière"], "e": "Les grammes s’adaptent à ses objectifs."},
+{"id": "n184", "cat": "nutri", "g": "eau", "q": "En quelle unité note-t-on l’eau bue ?", "a": "En litres", "w": ["En kilos", "En mètres", "En kcal"], "e": "Entre 2,5 et 3 litres : +75 kinahs."},
+{"id": "n185", "cat": "nutri", "g": "eau", "q": "Combien de kinahs pour 8 heures de sommeil ou plus ?", "a": "+75", "w": ["+8", "+800", "+30"], "e": "Comme pour l’eau."},
+{"id": "n186", "cat": "nutri", "g": "eau", "q": "Tu as dormi 6 heures. Gagnes-tu la prime de sommeil ?", "a": "Non, il faut 8 heures ou plus", "w": ["Oui", "Oui, le double", "Oui, la moitié"], "e": "8 heures ou plus."},
+{"id": "n187", "cat": "nutri", "g": "eau", "q": "Tu as bu 2,7 litres d’eau. Gagnes-tu la prime ?", "a": "Oui, +75 kinahs", "w": ["Non", "Oui, +7 kinahs", "Non, pénalité"], "e": "Entre 2,5 et 3 litres."},
+{"id": "n188", "cat": "nutri", "g": "eau", "q": "Tu as bu 1,5 litre d’eau. Gagnes-tu la prime ?", "a": "Non, il faut entre 2,5 et 3 litres", "w": ["Oui", "Oui, le double", "Oui, +15 kinahs"], "e": "Bois un peu plus."},
+{"id": "n189", "cat": "nutri", "g": "eau", "q": "Pendant quoi le muscle se reconstruit-il ?", "a": "Pendant le sommeil", "w": ["Pendant la douche", "Pendant les courses", "Jamais"], "e": "Bien dormir, c’est aussi de l’entraînement."},
+{"id": "a101", "cat": "aides", "g": "aides", "q": "Où sont les quêtes de la semaine ?", "a": "Dans le Statut", "w": ["Dans le Codex", "Dans la Boutique", "Dans l’arène"], "e": "Trois objectifs renouvelés chaque lundi."},
+{"id": "a102", "cat": "aides", "g": "aides", "q": "Lequel est un exemple de quête de la semaine ?", "a": "Battre 1 record", "w": ["Acheter une monture", "Gagner 100 vagues d’arène", "Lire un tome entier"], "e": "Des objectifs réels : séances, eau, records…"},
+{"id": "a103", "cat": "aides", "g": "aides", "q": "Où peut-on rouvrir le rapport de la semaine ?", "a": "Dans les Réglages", "w": ["Dans l’arène", "Dans le Codex", "Dans la Nutrition"], "e": "Il s’affiche chaque lundi."},
+{"id": "a104", "cat": "aides", "g": "aides", "q": "Que contient « Nutrition du mois » ?", "a": "Densité protéique, Repas d’élite, jours 4 sur 4 et coût", "w": ["Tes musiques", "Le prix des montures", "Ta classe"], "e": "Dans le bilan du mois."},
+{"id": "a105", "cat": "aides", "g": "aides", "q": "Où trouver le Profil du Chasseur ?", "a": "Dans le Donjon, sous les défis", "w": ["Dans la Nutrition", "Dans l’arène", "Dans le Codex"], "e": "Une image de ton héros à partager.", "d": 1},
+{"id": "a106", "cat": "aides", "g": "aides", "q": "Combien de questions compte le Quiz du jour ?", "a": "3", "w": ["10", "1", "50"], "e": "3 questions tirées du guide."},
+{"id": "a107", "cat": "aides", "g": "aides", "q": "Combien rapporte une bonne réponse au Quiz du jour ?", "a": "+50 kinahs", "w": ["+5 kinahs", "+500 kinahs", "Un niveau"], "e": "Et +100 si tout est juste."},
+{"id": "a108", "cat": "aides", "g": "aides", "q": "Combien rapporte un Quiz du jour sans faute, en plus ?", "a": "+100 kinahs", "w": ["+10 kinahs", "+1 000 kinahs", "Rien"], "e": "En plus des +50 par bonne réponse."},
+{"id": "a109", "cat": "aides", "g": "aides", "q": "Combien de questions dans « Réviser un thème » ?", "a": "10", "w": ["3", "100", "1"], "e": "10 questions sur un seul thème."},
+{"id": "a110", "cat": "aides", "g": "aides", "q": "Que rapporte un 10/10 en révision ?", "a": "200 kinahs, une fois par jour et par thème", "w": ["2 000 kinahs à chaque fois", "Rien", "Un niveau"], "e": "Autant de révisions que tu veux."},
+{"id": "a111", "cat": "aides", "g": "aides", "q": "Combien de jours de quiz pour le trophée « Apprenti érudit » ?", "a": "7", "w": ["1", "100", "365"], "e": "7 jours, puis 30 pour « Érudit du Système »."},
+{"id": "a112", "cat": "aides", "g": "aides", "q": "Combien de jours de quiz pour le trophée « Érudit du Système » ?", "a": "30", "w": ["7", "3", "1 000"], "e": "Après « Apprenti érudit » (7 jours)."},
+{"id": "a113", "cat": "aides", "g": "aides", "q": "Que faut-il pour le trophée « Mémoire de Daminu » ?", "a": "Réussir chaque question au moins une fois", "w": ["Parler une fois à Daminu", "Lire un tome", "Rien"], "e": "Quiz du jour ou révisions."},
+{"id": "a114", "cat": "aides", "g": "aides", "q": "Que gagne-t-on en lisant toutes les fiches du guide ?", "a": "500 kinahs, une seule fois", "w": ["50 kinahs par jour", "Un niveau", "Rien"], "e": "Chaque fiche ouverte reçoit une coche verte."},
+{"id": "a115", "cat": "aides", "g": "aides", "q": "Comment revoir la visite guidée ?", "a": "Réglages → « Revoir la visite guidée »", "w": ["Réinstaller l’appli", "Impossible", "Demander au marchand"], "e": "Ou le bouton en haut du guide."},
+{"id": "a116", "cat": "aides", "g": "aides", "q": "Où se trouve l’astuce du jour ?", "a": "En haut du Statut", "w": ["Dans l’arène", "Dans la Boutique", "Dans le Codex"], "e": "« une autre » en affiche une nouvelle."},
+{"id": "a117", "cat": "aides", "g": "aides", "q": "Que reçoit une fiche du guide que tu as ouverte ?", "a": "Une coche verte", "w": ["Une croix rouge", "Une étoile dorée", "Rien"], "e": "Le haut du guide compte tes fiches lues."},
+{"id": "a118", "cat": "aides", "g": "aides", "q": "Que fait le bouton « une autre » de l’astuce du jour ?", "a": "Il affiche une nouvelle astuce", "w": ["Il supprime l’astuce", "Il donne 100 kinahs", "Il ouvre l’arène"], "e": "Une phrase de ce guide."},
+{"id": "a119", "cat": "aides", "g": "aides", "q": "Lequel est un thème de révision ?", "a": "Monde ouvert", "w": ["Mathématiques", "Cuisine du monde", "Football"], "e": "Nutrition, Musculation, Règles et aides, Héros et combats, Histoire, Monde ouvert."},
+{"id": "a120", "cat": "aides", "g": "conseil", "q": "Qui est Pernos ?", "a": "Ton mentor, un vieux maître d’armes", "w": ["Un marchand", "Un Monarque", "Un enfant de Vespérane"], "e": "Il donne de vrais conseils de sport et de nutrition."},
+{"id": "a121", "cat": "aides", "g": "conseil", "q": "Sur quoi Pernos s’appuie-t-il pour te conseiller ?", "a": "Tes vraies données (séances, charges, repas, eau, sommeil)", "w": ["Ta position GPS", "Tes messages privés", "Rien"], "e": "Il regarde tes données."},
+{"id": "a122", "cat": "aides", "g": "conseil", "q": "Combien d’étapes pour régler la clé de discussion ?", "a": "4", "w": ["1", "10", "20"], "e": "Réglages → Discussion IA.", "d": 1},
+{"id": "a123", "cat": "aides", "g": "conseil", "q": "Quel type de clé faut-il pour parler aux personnages ?", "a": "Une clé API Anthropic", "w": ["Une clé USB", "Une clé de Faille", "Une clé de coffre"], "e": "Les messages utilisent les crédits de ton compte.", "d": 1},
+{"id": "a124", "cat": "aides", "g": "conseil", "q": "Que fait le bouton « Demander à Daminu » d’une fiche du guide ?", "a": "Il t’emmène directement vers Daminu", "w": ["Il ferme l’appli", "Il lance un combat", "Il ouvre la Boutique"], "e": "Avec la fiche en contexte."},
+{"id": "a125", "cat": "aides", "g": "conseil", "q": "Où discuter avec les personnages ?", "a": "Royaume → Conseil", "w": ["Nutrition → Journal", "Donjon → Bibliothèque", "Réglages → Pause"], "e": "Pernos, Daminu et ta Maison."},
+{"id": "a126", "cat": "aides", "g": "save", "q": "Quel bouton exporte ta sauvegarde ?", "a": "« Fichier .json »", "w": ["« Fichier .mp3 »", "« Imprimer »", "« Effacer »"], "e": "Réglages → Sauvegarde."},
+{"id": "a127", "cat": "aides", "g": "save", "q": "Quand faut-il surtout exporter une sauvegarde ?", "a": "Avant de changer de téléphone", "w": ["Jamais", "Après chaque repas", "Pendant une séance"], "e": "Et de temps en temps."},
+{"id": "a128", "cat": "aides", "g": "save", "q": "Qu’est-ce qui quitte ton appareil ?", "a": "Seulement les messages aux personnages du Conseil", "w": ["Tout ton journal", "Tes photos", "Ton poids chaque jour"], "e": "Tes données restent chez toi."},
+{"id": "a129", "cat": "aides", "g": "save", "q": "Comment installer l’appli sur Android ou un ordinateur ?", "a": "Avec le bouton « Installer »", "w": ["C’est impossible", "Avec un câble", "Par courrier"], "e": "Sur iPhone : Safari → Partager."},
+{"id": "w101", "cat": "monde", "g": "musique", "q": "Tes fichiers de musique sont-ils dans la sauvegarde exportée ?", "a": "Non", "w": ["Oui", "Seulement le premier", "Seulement le dimanche"], "e": "Ils restent sur ton appareil.", "d": 1},
+{"id": "a130", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une collation ?", "a": "Un petit repas entre les repas", "w": ["Une collection de trophées", "Un exercice", "Une rune"], "e": "Comme un goûter."},
+{"id": "a131", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une aura ?", "a": "Un effet lumineux autour de ton héros", "w": ["Une boisson", "Un muscle", "Un rang"], "e": "Un cosmétique."},
+{"id": "a132", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que la gloire ?", "a": "La monnaie de l’arène", "w": ["Un muscle", "Un aliment", "Un tome"], "e": "Elle se gagne à chaque vague."},
+{"id": "a133", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une puce ?", "a": "Un petit bonus en % à équiper", "w": ["Un insecte du monde", "Un repas", "Un chapitre"], "e": "XP, kinahs, attaque, critique…"},
+{"id": "a134", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que le Codex ?", "a": "L’encyclopédie du jeu", "w": ["Un code secret", "Un monstre", "Une boutique"], "e": "Royaume → Codex."},
+{"id": "a135", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que la décharge ?", "a": "Une semaine plus légère pour récupérer", "w": ["Une pénalité", "Un combat", "Une batterie vide"], "e": "Après environ 6 semaines d’affilée."},
+{"id": "a136", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une rune ?", "a": "Une pierre puissante sertie pour toujours", "w": ["Une recette", "Un muscle", "Une musique"], "e": "Dans un objet Légendaire ou mieux."},
+{"id": "a137", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que l’Arsenal ?", "a": "L’endroit où tu équipes tes objets", "w": ["Une salle de sport", "Un marchand", "Un tome"], "e": "Arme, armure, bijou, ceinture, puces."},
+{"id": "a138", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’un Chasseur ?", "a": "Un combattant qui entre dans les Failles", "w": ["Un cuisinier", "Un marchand", "Un monstre"], "e": "Classé du rang E au rang S."},
+{"id": "a139", "cat": "aides", "g": "lexique", "q": "La double progression, c’est…", "a": "D’abord plus de répétitions, puis plus de poids", "w": ["D’abord plus de poids, puis plus de repos", "Deux séances par jour", "Deux repas d’élite"], "e": "Le moteur de tes progrès."},
+{"id": "a140", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que le prestige ?", "a": "Des points gagnés au Donjon et à la Nutrition", "w": ["La monnaie de l’arène", "Un titre payant", "Un rang"], "e": "Il s’échange dans la Boutique du prestige."},
+{"id": "a141", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’un Monarque ?", "a": "Un des neuf grands ennemis de l’histoire", "w": ["Un aliment", "Un habitant", "Une monture"], "e": "Chacun garde une clé."},
+{"id": "a142", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que la rareté ?", "a": "Le niveau de valeur d’un objet, de Commun à De toute éternité", "w": ["Le prix de la salle", "Ton poids", "Ta vitesse"], "e": "Plus c’est rare, plus c’est fort."},
+{"id": "a143", "cat": "aides", "g": "faq", "q": "Comment avancer plus vite dans l’histoire ?", "a": "En montant de niveau grâce à tes séances et ta nutrition", "w": ["En payant", "En sautant des chapitres", "Seulement en combattant à l’arène"], "e": "Chaque chapitre s’ouvre à un niveau."},
+{"id": "a144", "cat": "aides", "g": "faq", "q": "Tu perds un combat. Que faire ?", "a": "Améliorer l’équipement, placer tes points ou revenir plus fort", "w": ["Effacer ta partie", "Abandonner le jeu", "Changer de téléphone"], "e": "Frère Anselme permet aussi de retenter."},
+{"id": "a145", "cat": "aides", "g": "faq", "q": "Comment garder ta partie en changeant de téléphone ?", "a": "Exporter le fichier .json, puis l’importer sur le nouveau", "w": ["Rien à faire, c’est automatique", "C’est impossible", "Envoyer un courrier"], "e": "Réglages → Sauvegarde."},
+{"id": "a146", "cat": "aides", "g": "faq", "q": "En pause ou en mode souple, une séance manquée te fait perdre…", "a": "Rien du tout", "w": ["40 points de prestige", "Tout", "Un niveau"], "e": "Aucune pénalité."},
+{"id": "a147", "cat": "aides", "g": "faq", "q": "Comment gagner plus de kinahs ?", "a": "Accomplir ta quête, bien boire, bien dormir, faire des Repas d’élite", "w": ["Rester sans rien faire", "Rater ta quête", "Effacer ta partie"], "e": "Et monter ton Intelligence, tes cosmétiques et ta Maison."},
+{"id": "a148", "cat": "aides", "g": "faq", "q": "Tu ne trouves pas un aliment. Que faire ?", "a": "Le créer avec les valeurs de l’étiquette", "w": ["Abandonner la journée", "Noter autre chose au hasard", "Attendre une mise à jour"], "e": "Valeurs pour 100 g."},
+{"id": "h107", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang D ?", "a": "10", "w": ["5", "20", "2"], "e": "E 1, D 10, C 20, B 30, A 40, S 50."},
+{"id": "h108", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang C ?", "a": "20", "w": ["10", "30", "15"], "e": "E 1, D 10, C 20, B 30, A 40, S 50."},
+{"id": "h109", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang B ?", "a": "30", "w": ["20", "40", "25"], "e": "E 1, D 10, C 20, B 30, A 40, S 50."},
+{"id": "h110", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang A ?", "a": "40", "w": ["30", "50", "45"], "e": "E 1, D 10, C 20, B 30, A 40, S 50."},
+{"id": "h111", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang S ?", "a": "50", "w": ["40", "60", "99"], "e": "Puis Nation à 60 et Divin à 65."},
+{"id": "h112", "cat": "heros", "g": "stats", "q": "À quel niveau devient-on rang Nation ?", "a": "60", "w": ["50", "65", "70"], "e": "Puis Divin à 65."},
+{"id": "h113", "cat": "heros", "g": "stats", "q": "Que donne chaque point d’Intelligence ?", "a": "+0,25 % d’XP et de kinahs", "w": ["+10 points de vie", "+1 d’attaque", "Rien"], "e": "Utile pour progresser plus vite."},
+{"id": "h114", "cat": "heros", "g": "stats", "q": "Combien de points de vie donne un point d’Endurance ?", "a": "10", "w": ["1", "100", "0,25"], "e": "Et 1 de défense.", "d": 1},
+{"id": "h115", "cat": "heros", "g": "stats", "q": "Combien d’XP au total faut-il pour le niveau 65 ?", "a": "2,75 milliards", "w": ["1 million", "65 000", "100"], "e": "La courbe suit Aion Classic.", "d": 1},
+{"id": "h116", "cat": "heros", "g": "stats", "q": "Quel est le badge du rang Nation ?", "a": "N", "w": ["Ω", "S+", "Z"], "e": "Puis Ω pour Divin.", "d": 1},
+{"id": "h117", "cat": "heros", "g": "stats", "q": "Quel est le badge du rang Divin ?", "a": "Ω", "w": ["N", "∞", "★"], "e": "« Monarque · Rang Divin ».", "d": 1},
+{"id": "h118", "cat": "heros", "g": "stats", "q": "Tu as mal placé tes points. Que faire ?", "a": "La flèche qui tourne te rend tous tes points, gratuitement", "w": ["Recommencer la partie", "Payer un million", "C’est impossible"], "e": "Autant de fois que tu veux."},
+{"id": "h119", "cat": "heros", "g": "stats", "q": "Pour les dégâts, quelles statistiques comptent ?", "a": "La Force et l’Agilité", "w": ["L’Endurance et l’Intelligence", "L’Intelligence seule", "L’Endurance seule"], "e": "Les autres ne donnent rien pour les dégâts.", "d": 1},
+{"id": "h120", "cat": "heros", "g": "stats", "q": "Combien d’Attaque donne un point de Force ?", "a": "1,1", "w": ["10", "0,25", "5"], "e": "La Force donne l’Attaque.", "d": 1},
+{"id": "h121", "cat": "heros", "g": "stats", "q": "Quel est le plafond de coups critiques ?", "a": "50 %", "w": ["100 %", "10 %", "25 %"], "e": "Critique 50 %, esquive 30 %.", "d": 1},
+{"id": "h122", "cat": "heros", "g": "stats", "q": "Quel est le plafond d’esquive ?", "a": "30 %", "w": ["50 %", "90 %", "5 %"], "e": "Critique 50 %, esquive 30 %.", "d": 1},
+{"id": "h123", "cat": "heros", "g": "stats", "q": "Au début, où placer tes points pour faire le plus de dégâts ?", "a": "Tout en Force", "w": ["Tout en Intelligence", "Tout en Endurance", "Nulle part"], "e": "Puis l’Agilité quand la Force dépasse environ 400.", "d": 1},
+{"id": "h124", "cat": "heros", "g": "stats", "q": "Avec quelle arme atteint-on le plafond de critique vers 195 d’Agilité ?", "a": "La dague", "w": ["L’espadon", "L’orbe", "La harpe"], "e": "Environ 220 avec les autres armes.", "d": 1},
+{"id": "h125", "cat": "heros", "g": "stats", "q": "Que mesure la puissance de combat ?", "a": "La vague d’arène la plus haute que l’on tient", "w": ["Ton poids", "Ton nombre de kinahs", "Ton âge"], "e": "Une seule échelle pour tout l’univers.", "d": 1},
+{"id": "h126", "cat": "heros", "g": "stats", "q": "Combien de défense donne un point d’Endurance ?", "a": "1", "w": ["10", "100", "0"], "e": "Et 10 points de vie.", "d": 1},
+{"id": "h127", "cat": "heros", "g": "stats", "q": "Comment attribuer plusieurs points d’un coup ?", "a": "Écrire le nombre, puis toucher + (ou Entrée)", "w": ["Toucher 100 fois", "C’est impossible", "Demander à Pernos"], "e": "Tout est attribué d’un coup."},
+{"id": "h128", "cat": "heros", "g": "stats", "q": "Combien de force des critiques donne un point d’Agilité ?", "a": "+0,4 %", "w": ["+4 %", "+40 %", "Rien"], "e": "Sans plafond.", "d": 1},
+{"id": "h129", "cat": "heros", "g": "stats", "q": "Quand la Force dépasse environ 400, que monter ensuite ?", "a": "L’Agilité, jusqu’au plafond de critique", "w": ["L’Intelligence", "L’Endurance seulement", "Rien"], "e": "C’est la règle pour le plus de dégâts.", "d": 1},
+{"id": "h130", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Gladiateur ?", "a": "La Force", "w": ["L’Intelligence", "L’Agilité", "L’Endurance"], "e": "Grosse arme à deux mains."},
+{"id": "h131", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Clerc ?", "a": "L’Endurance", "w": ["La Force", "L’Agilité", "L’Intelligence"], "e": "Il soigne et protège."},
+{"id": "h132", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Rôdeur ?", "a": "L’Agilité", "w": ["L’Endurance", "L’Intelligence", "La Force"], "e": "Arc et pièges."},
+{"id": "h133", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Barde ?", "a": "L’Intelligence", "w": ["La Force", "L’Endurance", "L’Agilité"], "e": "La musique comme arme."},
+{"id": "h134", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Peintre ?", "a": "L’Agilité", "w": ["L’Intelligence", "L’Endurance", "La Force"], "e": "Il peint le champ de bataille."},
+{"id": "h135", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage l’Éthertech ?", "a": "La Force", "w": ["L’Intelligence", "L’Agilité", "L’Endurance"], "e": "Il pilote le Mecha."},
+{"id": "h136", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Templier ?", "a": "L’Endurance", "w": ["L’Intelligence", "L’Agilité", "La Force"], "e": "Le tank."},
+{"id": "h137", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage le Sorcier ?", "a": "L’Intelligence", "w": ["L’Endurance", "L’Agilité", "La Force"], "e": "Magie de destruction."},
+{"id": "h138", "cat": "heros", "g": "classes", "q": "Quelle statistique avantage l’Aède ?", "a": "La Force", "w": ["L’Intelligence", "L’Agilité", "L’Endurance"], "e": "Il chante en frappant."},
+{"id": "h139", "cat": "heros", "g": "classes", "q": "Peut-on changer de classe ?", "a": "Oui", "w": ["Non, jamais", "Seulement au rang S", "Seulement une fois"], "e": "Tu la choisis au début et tu peux en changer."},
+{"id": "h140", "cat": "heros", "g": "classes", "q": "Toutes les combien de secondes le Clerc peut-il ressusciter ?", "a": "90", "w": ["10", "600", "3"], "e": "Une résurrection toutes les 90 secondes.", "d": 1},
+{"id": "h141", "cat": "heros", "g": "classes", "q": "Combien de runes au plus l’Assassin grave-t-il sur une cible ?", "a": "5", "w": ["1", "20", "12"], "e": "Puis Explosion de runes.", "d": 1},
+{"id": "h142", "cat": "heros", "g": "classes", "q": "Quelle arme utilise le Rôdeur ?", "a": "Uniquement l’arc", "w": ["Deux dagues", "Un bouclier", "Une harpe"], "e": "Plus de double lame.", "d": 1},
+{"id": "h143", "cat": "heros", "g": "classes", "q": "Pendant combien de temps le Mecha encaisse-t-il à la place de l’Éthertech ?", "a": "20 secondes", "w": ["2 minutes", "1 seconde", "1 heure"], "e": "Avec grappin et champ d’entrave.", "d": 1},
+{"id": "h144", "cat": "heros", "g": "classes", "q": "Quel esprit du Spiritualiste te soigne ?", "a": "L’Eau", "w": ["Le Feu", "Le Vent", "La Terre"], "e": "La Terre encaisse, l’Eau soigne.", "d": 1},
+{"id": "h145", "cat": "heros", "g": "classes", "q": "Quel esprit du Spiritualiste encaisse les coups ?", "a": "La Terre", "w": ["L’Eau", "Le Vent", "Le Feu"], "e": "La Terre encaisse, l’Eau soigne.", "d": 1},
+{"id": "h146", "cat": "heros", "g": "classes", "q": "Avec la Marque de couleur du Peintre, la cible subit…", "a": "+35 % de dégâts", "w": ["+5 %", "+100 %", "−35 %"], "e": "Un des outils du Peintre.", "d": 1},
+{"id": "h147", "cat": "heros", "g": "classes", "q": "Que donne le mantra permanent de l’Aède ?", "a": "+10 % d’attaque et des PV qui remontent", "w": ["+100 % de kinahs", "Une monture", "Rien"], "e": "Avec un bâton au corps à corps.", "d": 1},
+{"id": "h148", "cat": "heros", "g": "classes", "q": "Quelle est la puissance de l’Assassin ?", "a": "110 %", "w": ["90 %", "150 %", "100 %"], "e": "Assassin 110, Gladiateur 109, Sorcier 108.", "d": 1},
+{"id": "h149", "cat": "heros", "g": "classes", "q": "Quelle est la puissance du Gladiateur ?", "a": "109 %", "w": ["90 %", "120 %", "95 %"], "e": "Assassin 110, Gladiateur 109, Sorcier 108.", "d": 1},
+{"id": "h150", "cat": "heros", "g": "classes", "q": "Quelle est la puissance du Sorcier ?", "a": "108 %", "w": ["90 %", "110 %", "99 %"], "e": "Assassin 110, Gladiateur 109, Sorcier 108.", "d": 1},
+{"id": "h151", "cat": "heros", "g": "classes", "q": "Quelle est la puissance du Pistolero ?", "a": "99 %", "w": ["110 %", "90 %", "80 %"], "e": "Juste après les trois premières classes.", "d": 1},
+{"id": "h152", "cat": "heros", "g": "classes", "q": "Quelle est la meilleure combinaison d’armes pour l’Assassin ?", "a": "Dague en main droite, épée en main gauche", "w": ["Deux épées", "Un arc et une dague", "Un bouclier et une dague"], "e": "Deux épées : 93 % seulement.", "d": 1},
+{"id": "h153", "cat": "heros", "g": "classes", "q": "Combien de temps d’incantation pour le Feu de l’enfer du Sorcier ?", "a": "4 secondes", "w": ["0,5 seconde", "30 secondes", "10 secondes"], "e": "C’est son ultime.", "d": 1},
+{"id": "h154", "cat": "heros", "g": "classes", "q": "Que font les coups critiques du Rôdeur ?", "a": "Ils étourdissent l’ennemi", "w": ["Ils le soignent", "Rien de spécial", "Ils le téléportent"], "e": "Environ 1 s dans le monde ouvert.", "d": 1},
+{"id": "h155", "cat": "heros", "g": "classes", "q": "Quelle est l’arme la plus rapide ?", "a": "La dague (1,2)", "w": ["La guisarme", "Le répercuteur", "L’espadon"], "e": "Très rapide, critiques ×2,3.", "d": 1},
+{"id": "h156", "cat": "heros", "g": "classes", "q": "Quelle est la portée de l’arc ?", "a": "25 m", "w": ["5 m", "100 m", "1 m"], "e": "Et il repousse sur critique.", "d": 1},
+{"id": "h157", "cat": "heros", "g": "classes", "q": "Avec deux armes, la main gauche frappe…", "a": "Aussi fort que la droite", "w": ["Deux fois moins fort", "Pas du tout", "Dix fois plus fort"], "e": "Les deux mains frappent.", "d": 1},
+{"id": "h158", "cat": "heros", "g": "classes", "q": "Quel est le plafond de vitesse d’attaque ?", "a": "+50 %", "w": ["+500 %", "+5 %", "+100 %"], "e": "Critique 50 %, vitesse +50 %, esquive 30 %, blocage 50 %.", "d": 1},
+{"id": "h159", "cat": "heros", "g": "classes", "q": "Au corps à corps, que fait un coup de base qui touche ?", "a": "Il te rend des PV", "w": ["Il te coûte des kinahs", "Il te fait perdre de l’XP", "Rien"], "e": "Un petit vol de vie.", "d": 1},
+{"id": "h160", "cat": "heros", "g": "classes", "q": "Quel est le plafond de blocage ?", "a": "50 %", "w": ["30 %", "100 %", "10 %"], "e": "Critique 50 %, vitesse +50 %, esquive 30 %, blocage 50 %.", "d": 1},
+{"id": "h161", "cat": "heros", "g": "classes", "q": "Combien de coups par attaque donne la guisarme ?", "a": "4", "w": ["1", "2", "10"], "e": "Très lente (2,8), longue allonge.", "d": 1},
+{"id": "h162", "cat": "heros", "g": "classes", "q": "Quelle arme a une portée de 15 m et peint ?", "a": "Les anneaux de peinture", "w": ["La dague", "L’espadon", "La masse"], "e": "L’arme du Peintre.", "d": 1},
+{"id": "h163", "cat": "heros", "g": "classes", "q": "Dans le monde ouvert, combien dure une attaque de dague ?", "a": "0,2 seconde", "w": ["2 secondes", "1 minute", "0,01 seconde"], "e": "La vitesse de l’arme divisée par 6.", "d": 1},
+{"id": "h164", "cat": "heros", "g": "classes", "q": "Quelle classe frappe avec deux lames très rapides ?", "a": "L’Assassin", "w": ["Le Templier", "Le Clerc", "Le Barde"], "e": "Et frappe dans le dos."},
+{"id": "h165", "cat": "heros", "g": "classes", "q": "Quelle classe porte un bouclier ?", "a": "Le Templier", "w": ["Le Rôdeur", "Le Sorcier", "Le Barde"], "e": "Le tank."},
+{"id": "h166", "cat": "heros", "g": "perso", "q": "Comment faire tourner ton personnage 3D ?", "a": "Avec le doigt", "w": ["En secouant le téléphone", "Avec la voix", "C’est impossible"], "e": "Dans le cadre « Personnage » du Statut."},
+{"id": "h167", "cat": "heros", "g": "perso", "q": "Que fait le bouton « Dégainer » du personnage ?", "a": "Il lui met l’arme en main", "w": ["Il le déshabille", "Il le fait danser", "Il vend l’arme"], "e": "Dans le cadre « Personnage ».", "d": 1},
+{"id": "h168", "cat": "heros", "g": "perso", "q": "Quel est le style de dessin du personnage ?", "a": "Manga", "w": ["Pixel art", "Photo réaliste", "Aquarelle"], "e": "Aplats de couleur, trait de contour, grands yeux.", "d": 1},
+{"id": "h169", "cat": "heros", "g": "perso", "q": "Où choisir la tenue que porte ton personnage ?", "a": "Codex → Cosmétiques", "w": ["Nutrition", "Donjon", "Réglages → Pause"], "e": "L’armure de l’Arsenal se porte par-dessus.", "d": 1},
+{"id": "h170", "cat": "heros", "g": "perso", "q": "Où montrer ou cacher ton pseudo ?", "a": "Statut → Personnage → Affichage", "w": ["Réglages → Pause", "Donjon → Bibliothèque", "Codex → Fins"], "e": "Le pseudo et le titre.", "d": 1},
+{"id": "h171", "cat": "heros", "g": "perso", "q": "Les tenues ont-elles une coupe différente pour l’homme et la femme ?", "a": "Oui", "w": ["Non", "Seulement les ailes", "Seulement les casques"], "e": "Chaque tenue a deux coupes.", "d": 1},
+{"id": "h172", "cat": "heros", "g": "perso", "q": "Où règle-t-on la position d’attente ?", "a": "Dans l’onglet « Allure » de l’atelier", "w": ["Dans la Nutrition", "Dans l’arène", "Dans les courses"], "e": "Ou dans le Menu du monde."},
+{"id": "h173", "cat": "heros", "g": "perso", "q": "Lequel est une position d’attente proposée ?", "a": "Pensif", "w": ["Endormi", "Assis par terre", "Allongé"], "e": "Neutre, ninja, souverain, timide, pensif…"},
+{"id": "h174", "cat": "heros", "g": "perso", "q": "Que fait le bouton « Armure visible / Tenue seule » ?", "a": "Il cache ou montre l’armure", "w": ["Il supprime l’armure", "Il change de classe", "Il achète une tenue"], "e": "Sur le personnage 3D.", "d": 1},
+{"id": "h175", "cat": "heros", "g": "perso", "q": "Que propose le bouton « Au hasard » de l’atelier ?", "a": "Un personnage tout fait", "w": ["Une classe au hasard", "Un repas", "Une musique"], "e": "Modifiable ensuite."},
+{"id": "l101", "cat": "lore", "g": "histoire", "q": "Quel est le rang le plus faible des Chasseurs ?", "a": "E", "w": ["S", "A", "Z"], "e": "Du rang E au rang S."},
+{"id": "l102", "cat": "lore", "g": "histoire", "q": "Au début, pourquoi appelle-t-on le héros ?", "a": "Pour porter les sacs", "w": ["Pour diriger l’Association", "Pour tuer les Monarques", "Pour cuisiner"], "e": "Le plus faible des Chasseurs."},
+{"id": "l103", "cat": "lore", "g": "histoire", "q": "Qui abandonne le héros dans la Faille ?", "a": "Son équipe", "w": ["Sa famille", "Le Système", "Daminu"], "e": "Sous l’ancienne gare."},
+{"id": "l104", "cat": "lore", "g": "histoire", "q": "Lequel est un désir bon devenu Monarque ?", "a": "Le pain", "w": ["La haine", "La paresse", "La jalousie"], "e": "Le pain, protéger, être aimé, ne pas souffrir…"},
+{"id": "l105", "cat": "lore", "g": "histoire", "q": "Comment s’ouvre chaque chapitre ?", "a": "Par un verset de la Bible", "w": ["Par une chanson", "Par un combat", "Par une publicité"], "e": "Daminu peut t’expliquer chaque verset."},
+{"id": "l106", "cat": "lore", "g": "histoire", "q": "Qui peut rejoindre ta Maison de l’Ombre ?", "a": "Des personnages rencontrés dans l’histoire", "w": ["D’autres joueurs", "Des monstres", "Personne"], "e": "Chacun avec son passé."},
+{"id": "l107", "cat": "lore", "g": "histoire", "q": "De quelle couleur est la lumière du Système ?", "a": "Bleue", "w": ["Rouge", "Verte", "Noire"], "e": "Une lumière bleue apparaît."},
+{"id": "l108", "cat": "lore", "g": "histoire", "q": "Qu’est-ce que le Système fait du héros ?", "a": "Un « Joueur »", "w": ["Un Monarque", "Un marchand", "Un monstre"], "e": "Il a rempli des conditions secrètes."},
+{"id": "l109", "cat": "lore", "g": "histoire", "q": "Tes choix dans l’histoire changent…", "a": "Qui tu deviens et la fin que tu obtiens", "w": ["Ton poids", "Tes objectifs de nourriture", "Rien"], "e": "Dès le premier chapitre."},
+{"id": "l110", "cat": "lore", "g": "histoire", "q": "De quoi parle le récit ?", "a": "De force, de faiblesse, de pardon et de grâce", "w": ["De cuisine", "De voitures", "De football"], "e": "Le héros découvre qu’il est porté."},
+{"id": "l111", "cat": "lore", "g": "tomes", "q": "Quel est le titre du Tome III ?", "a": "« Le Cœur de givre »", "w": ["« Les Inutiles »", "« La Balance »", "« Le Pain de chaque jour »"], "e": "Le Monarque des Glaces."},
+{"id": "l112", "cat": "lore", "g": "tomes", "q": "Quel est le titre du Tome V ?", "a": "« Mille visages »", "w": ["« Le Cœur de givre »", "« La Mer qui oublie »", "« Les Cendres d’avant »"], "e": "Le Monarque des Murmures."},
+{"id": "l113", "cat": "lore", "g": "tomes", "q": "Quel est le titre du Tome VI ?", "a": "« Le Septième Jour »", "w": ["« Mille visages »", "« Les Inutiles »", "« La Balance »"], "e": "Le Monarque de Fer."},
+{"id": "l114", "cat": "lore", "g": "tomes", "q": "Quel est le titre du Tome IX ?", "a": "« La Balance »", "w": ["« Le Comte qui avait peur »", "« Le Septième Jour »", "« Le Cœur de givre »"], "e": "Le Monarque des Chaînes."},
+{"id": "l115", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome II ?", "a": "Le Monarque des Crocs", "w": ["Le Monarque des Glaces", "Le Monarque de Fer", "Le Monarque des Cendres"], "e": "« Le Pain de chaque jour »."},
+{"id": "l116", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome IV ?", "a": "Le Monarque de la Peste", "w": ["Le Monarque du Sang", "Le Monarque des Murmures", "Le Monarque des Chaînes"], "e": "« Les Inutiles »."},
+{"id": "l117", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome VII ?", "a": "Le Monarque des Abysses", "w": ["Le Monarque des Crocs", "Le Monarque de Fer", "Le Monarque des Glaces"], "e": "« La Mer qui oublie »."},
+{"id": "l118", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome VIII ?", "a": "Le Monarque du Sang", "w": ["Le Monarque des Abysses", "Le Monarque de la Peste", "Le Monarque des Cendres"], "e": "« Le Comte qui avait peur »."},
+{"id": "l119", "cat": "lore", "g": "tomes", "q": "Quel Monarque est au cœur du Tome X ?", "a": "Le Monarque des Cendres", "w": ["Le Monarque des Chaînes", "Le Monarque des Murmures", "Le Monarque des Crocs"], "e": "« Les Cendres d’avant »."},
+{"id": "l120", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome I ?", "a": "1 à 18", "w": ["58 à 65", "30 à 37", "1 à 99"], "e": "Prologue et 7 chapitres."},
+{"id": "l121", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome XI ?", "a": "58 à 65", "w": ["1 à 18", "10 à 18", "42 à 49"], "e": "Le dernier tome."},
+{"id": "l122", "cat": "lore", "g": "tomes", "q": "Combien de chapitres après le prologue dans le Tome I ?", "a": "7", "w": ["3", "12", "20"], "e": "Du chapitre I au chapitre VII."},
+{"id": "l123", "cat": "lore", "g": "tomes", "q": "Combien de chapitres dans chacun des tomes II à XI ?", "a": "8", "w": ["4", "12", "2"], "e": "Et 4 issues (A à D).", "d": 1},
+{"id": "l124", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre I du Tome I ?", "a": "« Les Mains vides »", "w": ["« La Porte »", "« Les Cendres »", "« L’Architecte »"], "e": "Au niveau 2.", "d": 1},
+{"id": "l125", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre II du Tome I ?", "a": "« Le Gardien de mon frère »", "w": ["« Les Comptes »", "« La Porte »", "« L’Éveil »"], "e": "Au niveau 4.", "d": 1},
+{"id": "l126", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre III du Tome I ?", "a": "« Le Chant sous la terre »", "w": ["« Les Mains vides »", "« Les Cendres »", "« Babel »"], "e": "Au niveau 6.", "d": 1},
+{"id": "l127", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre IV du Tome I ?", "a": "« Les Comptes »", "w": ["« L’Architecte »", "« La Porte »", "« Le Désert »"], "e": "Au niveau 9.", "d": 1},
+{"id": "l128", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre V du Tome I ?", "a": "« L’Architecte »", "w": ["« Les Comptes »", "« Les Cendres »", "« L’Oubli »"], "e": "Au niveau 12.", "d": 1},
+{"id": "l129", "cat": "lore", "g": "tomes", "q": "Quel est le titre du chapitre VI du Tome I ?", "a": "« Les Cendres »", "w": ["« La Porte »", "« Les Mains vides »", "« Poussière »"], "e": "Au niveau 15.", "d": 1},
+{"id": "l130", "cat": "lore", "g": "tomes", "q": "À quel niveau s’ouvre le chapitre V « L’Architecte » ?", "a": "12", "w": ["5", "18", "30"], "e": "Prologue 1, I 2, II 4, III 6, IV 9, V 12, VI 15, VII 18.", "d": 1},
+{"id": "l131", "cat": "lore", "g": "tomes", "q": "À quel niveau s’ouvre le chapitre IV « Les Comptes » ?", "a": "9", "w": ["4", "15", "20"], "e": "Prologue 1, I 2, II 4, III 6, IV 9, V 12, VI 15, VII 18.", "d": 1},
+{"id": "l132", "cat": "lore", "g": "tomes", "q": "À quel chapitre du Tome I s’ouvre le Tome II ?", "a": "Au chapitre IV", "w": ["Au prologue", "Au chapitre VII", "Après la fin du Tome I"], "e": "Le III au V, le IV au VI, le V au VII.", "d": 1},
+{"id": "l133", "cat": "lore", "g": "tomes", "q": "À quel chapitre du Tome I s’ouvre le Tome III ?", "a": "Au chapitre V", "w": ["Au chapitre I", "Au chapitre VII", "Au prologue"], "e": "Le II au IV, le III au V, le IV au VI, le V au VII.", "d": 1},
+{"id": "l134", "cat": "lore", "g": "tomes", "q": "Quel est le nom de la fin A du Tome I ?", "a": "« Le Monarque »", "w": ["« Babel »", "« Poussière »", "« Le Désert »"], "e": "12 fins, de A à L.", "d": 1},
+{"id": "l135", "cat": "lore", "g": "tomes", "q": "Quel est le nom de la fin L du Tome I ?", "a": "« Il y a plusieurs demeures »", "w": ["« Le Monarque »", "« L’Oubli »", "« Cendres »"], "e": "12 fins, de A à L.", "d": 1},
+{"id": "l136", "cat": "lore", "g": "tomes", "q": "Quel est le nom de la fin F du Tome I ?", "a": "« Le Grain de blé »", "w": ["« Sans visage »", "« Babel »", "« Celle qui attend »"], "e": "12 fins, de A à L.", "d": 1},
+{"id": "l137", "cat": "lore", "g": "tomes", "q": "Quel est le nom de la fin D du Tome I ?", "a": "« Babel »", "w": ["« Le Grain de blé »", "« Poussière »", "« Le Dernier Ordre »"], "e": "12 fins, de A à L.", "d": 1},
+{"id": "l138", "cat": "lore", "g": "tomes", "q": "Quel est le nom de la fin H du Tome I ?", "a": "« Celle qui attend »", "w": ["« Le Désert »", "« Cendres »", "« L’Oubli »"], "e": "12 fins, de A à L.", "d": 1},
+{"id": "l139", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Crocs ?", "a": "Ruben Kask", "w": ["Abel Roch", "Ilse Varga", "Oran Thule"], "e": "Sa Faille est de niveau 20.", "d": 1},
+{"id": "l140", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Glaces ?", "a": "Ilse Varga", "w": ["Morgane Lys", "Ruben Kask", "Isaïe Dravo"], "e": "Sa Faille est de niveau 25.", "d": 1},
+{"id": "l141", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque de la Peste ?", "a": "Malachie Oste", "w": ["Hadrien Coll", "Célestin Vey", "Abel Roch"], "e": "Sa Faille est de niveau 30.", "d": 1},
+{"id": "l142", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Murmures ?", "a": "Célestin Vey", "w": ["Oran Thule", "Malachie Oste", "Ruben Kask"], "e": "Sa Faille est de niveau 35.", "d": 1},
+{"id": "l143", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque de Fer ?", "a": "Hadrien Coll", "w": ["Isaïe Dravo", "Célestin Vey", "Ilse Varga"], "e": "Sa Faille est de niveau 40.", "d": 1},
+{"id": "l144", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Abysses ?", "a": "Morgane Lys", "w": ["Ilse Varga", "Abel Roch", "Malachie Oste"], "e": "Sa Faille est de niveau 45.", "d": 1},
+{"id": "l145", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque du Sang ?", "a": "Isaïe Dravo", "w": ["Hadrien Coll", "Oran Thule", "Ruben Kask"], "e": "Sa Faille est de niveau 50.", "d": 1},
+{"id": "l146", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Chaînes ?", "a": "Oran Thule", "w": ["Célestin Vey", "Morgane Lys", "Abel Roch"], "e": "Sa Faille est de niveau 55.", "d": 1},
+{"id": "l147", "cat": "lore", "g": "tomes", "q": "Comment s’appelle le Monarque des Cendres ?", "a": "Abel Roch", "w": ["Ruben Kask", "Isaïe Dravo", "Hadrien Coll"], "e": "Sa Faille est de niveau 60.", "d": 1},
+{"id": "l148", "cat": "lore", "g": "tomes", "q": "De quel niveau est la Faille du Monarque des Crocs ?", "a": "20", "w": ["60", "5", "45"], "e": "De 20 (Crocs) à 60 (Cendres), de 5 en 5.", "d": 1},
+{"id": "l149", "cat": "lore", "g": "tomes", "q": "De quel niveau est la Faille du Monarque de Fer ?", "a": "40", "w": ["20", "55", "30"], "e": "De 20 (Crocs) à 60 (Cendres), de 5 en 5.", "d": 1},
+{"id": "l150", "cat": "lore", "g": "tomes", "q": "De quel niveau est la Faille du Monarque des Cendres ?", "a": "60", "w": ["40", "20", "99"], "e": "Le neuvième et dernier.", "d": 1},
+{"id": "l151", "cat": "lore", "g": "tomes", "q": "Quel tome donne la monture « Destrier d’avant le monde » ?", "a": "Le Tome IV", "w": ["Le Tome I", "Le Tome XI", "Le Tome VII"], "e": "Avec une arme de ta classe.", "d": 1},
+{"id": "l152", "cat": "lore", "g": "tomes", "q": "Quel tome donne le « Dragon de l’origine » ?", "a": "Le Tome VIII", "w": ["Le Tome II", "Le Tome IV", "Le Tome XI"], "e": "Une monture De toute éternité.", "d": 1},
+{"id": "l153", "cat": "lore", "g": "tomes", "q": "Quel tome donne la « Bête de toute éternité » ?", "a": "Le Tome XI", "w": ["Le Tome VIII", "Le Tome I", "Le Tome V"], "e": "Le dernier tome.", "d": 1},
+{"id": "l154", "cat": "lore", "g": "tomes", "q": "Que donne le Tome VI, en plus des cosmétiques ?", "a": "Un bijou De toute éternité", "w": ["Une ceinture", "Un casque", "Rien"], "e": "Le Tome VII donne une ceinture.", "d": 1},
+{"id": "l155", "cat": "lore", "g": "tomes", "q": "Que donne le Tome VII, en plus des cosmétiques ?", "a": "Une ceinture De toute éternité", "w": ["Un bijou", "Une monture", "Rien"], "e": "Le Tome VI donne un bijou.", "d": 1},
+{"id": "l156", "cat": "lore", "g": "tomes", "q": "Quels objets donnent les tomes I à III ?", "a": "Casque, plastron, jambières", "w": ["Trois montures", "Trois bijoux", "Rien"], "e": "De rareté De toute éternité.", "d": 1},
+{"id": "l157", "cat": "lore", "g": "tomes", "q": "Quelle puce chaque tome donne-t-il en plus ?", "a": "Une puce De toute éternité (+50 %)", "w": ["Une puce Commune (+2 %)", "Aucune", "Une puce de vitesse"], "e": "Chaque tome terminé.", "d": 1},
+{"id": "l158", "cat": "lore", "g": "tomes", "q": "Combien donne chaque pièce De toute éternité portée à toutes les statistiques ?", "a": "+1 000 %", "w": ["+10 %", "+100 %", "+50 %"], "e": "Pièce, cosmétique ou monture.", "d": 1},
+{"id": "l159", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome II ?", "a": "10 à 18", "w": ["1 à 18", "20 à 28", "58 à 65"], "e": "II 10–18, III 14–22, IV 18–25…", "d": 1},
+{"id": "l160", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome IX ?", "a": "42 à 49", "w": ["34 à 41", "50 à 57", "10 à 18"], "e": "… VIII 34–41, IX 42–49, X 50–57.", "d": 1},
+{"id": "l161", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome X ?", "a": "50 à 57", "w": ["42 à 49", "58 à 65", "30 à 37"], "e": "… IX 42–49, X 50–57, XI 58–65.", "d": 1},
+{"id": "l162", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome VII ?", "a": "30 à 37", "w": ["26 à 33", "34 à 41", "14 à 22"], "e": "… VI 26–33, VII 30–37, VIII 34–41.", "d": 1},
+{"id": "l163", "cat": "lore", "g": "lire", "q": "Où lire le récit ?", "a": "Royaume → Récit", "w": ["Nutrition → Journal", "Donjon → Suivi", "Réglages → Pause"], "e": "Lis, puis choisis."},
+{"id": "l164", "cat": "lore", "g": "lire", "q": "Certains choix du récit mènent à…", "a": "Des combats", "w": ["Des repas", "Des pénalités", "La fin du jeu"], "e": "Au tour par tour."},
+{"id": "l165", "cat": "lore", "g": "lire", "q": "Qui t’indique les conditions des fins ?", "a": "Hélène, l’archiviste (et Daminu)", "w": ["Théo, le forgeron", "Kaël, l’éclaireur", "Pernos"], "e": "Si Hélène est dans ta Maison."},
+{"id": "l166", "cat": "lore", "g": "lire", "q": "Que montre le petit % en haut à droite du récit ?", "a": "Ton avancée dans le tome", "w": ["Ta batterie", "Ta vie", "Tes kinahs"], "e": "Ta progression.", "d": 1},
+{"id": "l167", "cat": "lore", "g": "lire", "q": "Laquelle est une ambiance de la lecture immersive ?", "a": "Parchemin", "w": ["Volcan", "Disco", "Plage"], "e": "Système, Nuit, Sable, Parchemin, Céleste.", "d": 1},
+{"id": "l168", "cat": "lore", "g": "lire", "q": "En lecture immersive, que fait la flèche ← ?", "a": "Elle revient en arrière", "w": ["Elle quitte le jeu", "Elle saute au tome suivant", "Elle efface tes choix"], "e": "Espace pour avancer.", "d": 1},
+{"id": "l169", "cat": "lore", "g": "lire", "q": "En lecture immersive, où se jouent les combats ?", "a": "Dans la vue normale", "w": ["En plein écran immersif", "Ils sont sautés", "Dans l’arène"], "e": "Le texte reste immersif.", "d": 1},
+{"id": "l170", "cat": "lore", "g": "lire", "q": "Comment voir toutes les fins ?", "a": "Rejouer avec d’autres choix", "w": ["Payer des kinahs", "Demander au marchand", "C’est impossible"], "e": "Tes choix changent la fin."},
+{"id": "l171", "cat": "lore", "g": "lire", "q": "Comment avancer dans la lecture immersive ?", "a": "Toucher l’écran", "w": ["Secouer le téléphone", "Attendre une semaine", "Crier"], "e": "Ou la touche Espace."},
+{"id": "l172", "cat": "lore", "g": "lire", "q": "Quels papiers propose le bouton « Aa » ?", "a": "Clair ou sombre", "w": ["Rouge ou vert", "Bois ou métal", "Aucun"], "e": "Et la police et la taille.", "d": 1},
+{"id": "l173", "cat": "lore", "g": "maison", "q": "Comment recruter un compagnon ?", "a": "Avec des kinahs, une fois rencontré", "w": ["Avec des clés de Faille", "Avec de la gloire seulement", "C’est impossible"], "e": "Royaume → Maison."},
+{"id": "l174", "cat": "lore", "g": "maison", "q": "Avec quoi monte le lien avec tes compagnons ?", "a": "Tes quêtes accomplies", "w": ["Tes combats perdus", "Tes achats", "Le temps qui passe seulement"], "e": "Et ils t’écrivent des lettres."},
+{"id": "l175", "cat": "lore", "g": "maison", "q": "Que donne Théo Brasse, le forgeron ?", "a": "−15 % sur les équipements et montures", "w": ["+15 de Force", "+10 % de kinahs", "Rien"], "e": "Le forgeron."},
+{"id": "l176", "cat": "lore", "g": "maison", "q": "Que donne Séraphine Roch ?", "a": "+15 de puissance (Force)", "w": ["+15 d’Agilité", "−15 % sur les achats", "+30 kinahs"], "e": "La lame."},
+{"id": "l177", "cat": "lore", "g": "maison", "q": "Que donne Kaël, l’éclaireur ?", "a": "+15 de puissance (Agilité)", "w": ["+15 de Force", "+10 % de kinahs", "Rien"], "e": "L’éclaireur."},
+{"id": "l178", "cat": "lore", "g": "maison", "q": "Que donne Ysolde ?", "a": "+15 de puissance (Endurance) et des pénalités réduites", "w": ["+10 % de kinahs", "Une monture", "Rien"], "e": "La gardienne."},
+{"id": "l179", "cat": "lore", "g": "maison", "q": "Que donne Zacharie, le passeur ?", "a": "+3 de lien avec tous les membres", "w": ["−15 % sur les montures", "+15 de Force", "Rien"], "e": "Et c’est le plus puissant."},
+{"id": "l180", "cat": "lore", "g": "maison", "q": "Qui est le moins puissant de la Maison ?", "a": "Théo", "w": ["Zacharie", "Mira", "Séraphine"], "e": "Zacharie en tête, Théo en dernier.", "d": 1},
+{"id": "l181", "cat": "lore", "g": "maison", "q": "Quel est le métier d’Ysolde ?", "a": "Gardienne", "w": ["Forgeronne", "Espionne", "Chantre"], "e": "Elle réduit les pénalités."},
+{"id": "l182", "cat": "lore", "g": "maison", "q": "Quel est le métier de Gaspard Lenoir ?", "a": "Alchimiste", "w": ["Forgeron", "Aumônier", "Éclaireur"], "e": "+30 kinahs par quête."},
+{"id": "l183", "cat": "lore", "g": "maison", "q": "Quel est le métier d’Hélène Varenne ?", "a": "Archiviste", "w": ["Intendante", "Espionne", "Lame"], "e": "Elle connaît les conditions des fins."},
+{"id": "l184", "cat": "lore", "g": "maison", "q": "Quel est le métier de Dame Odile Fauré ?", "a": "Intendante", "w": ["Archiviste", "Gardienne", "Alchimiste"], "e": "+10 % de kinahs."},
+{"id": "l185", "cat": "lore", "g": "maison", "q": "Quel est le métier de Frère Anselme ?", "a": "Aumônier", "w": ["Forgeron", "Passeur", "Stratège"], "e": "Il te laisse retenter un combat."},
+{"id": "l186", "cat": "lore", "g": "maison", "q": "Que racontent les lettres des compagnons ?", "a": "Leur passé", "w": ["La météo", "Les prix", "Les règles du jeu"], "e": "3 lettres chacun."},
+{"id": "l187", "cat": "lore", "g": "maison", "q": "Quel compagnon donne +30 kinahs par quête accomplie ?", "a": "Gaspard Lenoir", "w": ["Dame Odile", "Théo Brasse", "Kaël"], "e": "L’alchimiste."},
+{"id": "l188", "cat": "lore", "g": "maison", "q": "Quel compagnon donne +10 % de kinahs ?", "a": "Dame Odile Fauré", "w": ["Gaspard Lenoir", "Mira", "Zacharie"], "e": "L’intendante."},
+{"id": "l189", "cat": "lore", "g": "maison", "q": "Quel compagnon fait baisser le prix des montures ?", "a": "Théo Brasse", "w": ["Nour", "Hélène", "Yanis"], "e": "−15 % sur équipements et montures."},
+{"id": "l190", "cat": "lore", "g": "maison", "q": "Qui est le deuxième plus puissant de la Maison ?", "a": "Séraphine", "w": ["Théo", "Anselme", "Yanis"], "e": "Zacharie, Séraphine, Mira, Hélène…", "d": 1},
+{"id": "l191", "cat": "lore", "g": "codex", "q": "Où voir les monstres ?", "a": "Codex → Bestiaire", "w": ["Nutrition", "Arsenal", "Réglages"], "e": "Le bestiaire."},
+{"id": "l192", "cat": "lore", "g": "codex", "q": "Où voir les fins que tu as déjà vues ?", "a": "Codex → Fins", "w": ["Donjon", "Boutique", "Nutrition"], "e": "Le Codex rassemble tout."},
+{"id": "l193", "cat": "lore", "g": "codex", "q": "Où porter tes tenues, auras, titres et ailes ?", "a": "Codex → Cosmétiques", "w": ["Nutrition", "Donjon", "Arène"], "e": "Dans le Codex."},
+{"id": "l194", "cat": "lore", "g": "codex", "q": "Où relire les documents trouvés dans l’histoire ?", "a": "Codex → Archives", "w": ["Nutrition", "Donjon → Suivi", "Réglages"], "e": "Les archives."},
+{"id": "l195", "cat": "lore", "g": "codex", "q": "Où voir les fiches des gens rencontrés ?", "a": "Codex → Personnages", "w": ["Arsenal", "Courses", "Pause"], "e": "Les personnages."},
+{"id": "c101", "cat": "royaume", "g": "combats", "q": "Que coûte une expédition ?", "a": "Une clé de Faille", "w": ["100 kinahs", "Un niveau", "Rien du tout"], "e": "Tu gagnes des clés avec tes quêtes."},
+{"id": "c102", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de niveau 6 ?", "a": "Galeries des Murmures et cimetière Saint-Roch", "w": ["Mer de verre", "Col de Haute-Brume", "Pont-de-l’Est"], "e": "Rang D."},
+{"id": "c103", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de niveau 12 ?", "a": "Clairval en cendres et forêt de Vaumoise", "w": ["Faille de la gare", "Mer de verre", "Catacombes de Sainte-Claire"], "e": "Rang C.", "d": 1},
+{"id": "c104", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de niveau 20 ?", "a": "Pont-de-l’Est et observatoire des Vents", "w": ["Égouts des Brèches", "Fond de la Miséricorde", "Cimetière Saint-Roch"], "e": "Rang B.", "d": 1},
+{"id": "c105", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de niveau 30 ?", "a": "Col de Haute-Brume et catacombes de Sainte-Claire", "w": ["Galeries des Murmures", "Forêt de Vaumoise", "Mer de verre"], "e": "Rang A.", "d": 1},
+{"id": "c106", "cat": "royaume", "g": "combats", "q": "Quelle zone d’expédition est de niveau 42 ?", "a": "Fond de la Miséricorde et Mer de verre", "w": ["Faille de la gare", "Observatoire des Vents", "Clairval en cendres"], "e": "Rang S.", "d": 1},
+{"id": "c107", "cat": "royaume", "g": "combats", "q": "Combien de zones d’expédition, du rang E au rang S ?", "a": "6", "w": ["2", "12", "20"], "e": "Puis les Calamités et les Monarques."},
+{"id": "c108", "cat": "royaume", "g": "combats", "q": "Que font les compétences ultimes ?", "a": "Elles se chargent pendant le combat et font d’énormes dégâts", "w": ["Elles soignent la ville", "Elles donnent de l’XP", "Rien"], "e": "Quand la jauge est pleine."},
+{"id": "c109", "cat": "royaume", "g": "combats", "q": "Combien de clés pour affronter l’Être absolu ?", "a": "5", "w": ["1", "3", "50"], "e": "Niveau 70 et les neuf Monarques vaincus."},
+{"id": "c110", "cat": "royaume", "g": "combats", "q": "Comment gagne-t-on des clés de Faille ?", "a": "En accomplissant tes quêtes", "w": ["En perdant des combats", "En dormant dans le jeu", "En les achetant au marchand louche seulement"], "e": "+3 par quête accomplie."},
+{"id": "c111", "cat": "royaume", "g": "combats", "q": "Comment se débloquent les nouvelles compétences de combat ?", "a": "Avec ton niveau, différentes pour chaque classe", "w": ["Avec des kinahs", "Avec le prestige", "Elles sont toutes là dès le début"], "e": "De nouvelles compétences avec le niveau.", "d": 1},
+{"id": "c112", "cat": "royaume", "g": "combats", "q": "Que gagne-t-on en expédition ?", "a": "Des objets, des matériaux et des kinahs", "w": ["De l’XP", "Des niveaux", "Des jours de pause"], "e": "Jamais d’XP."},
+{"id": "c113", "cat": "royaume", "g": "combats", "q": "Dans quel ordre affronte-t-on les neuf Monarques ?", "a": "Dans l’ordre, un par un", "w": ["Au hasard", "Tous en même temps", "Dans n’importe quel ordre"], "e": "3 clés chacun, dans l’ordre."},
+{"id": "c114", "cat": "royaume", "g": "equipement", "q": "Quelles pièces d’armure équipe-t-on dans l’Arsenal ?", "a": "Casque, plastron, jambières, bottes", "w": ["Chapeau, écharpe, gants", "Lunettes et montre", "Aucune"], "e": "Avec l’arme, le bijou, la ceinture et les puces."},
+{"id": "c115", "cat": "royaume", "g": "equipement", "q": "Quelle rareté vient juste après Commun ?", "a": "Raffiné", "w": ["Rare", "Épique", "Mythique"], "e": "Commun, Raffiné, Rare, Épique…"},
+{"id": "c116", "cat": "royaume", "g": "equipement", "q": "Quelle rareté vient juste après Épique ?", "a": "Légendaire", "w": ["Rare", "Mythique", "Éternel"], "e": "… Épique, Légendaire, Mythique…"},
+{"id": "c117", "cat": "royaume", "g": "equipement", "q": "Quelle rareté vient juste après Mythique ?", "a": "Éternel", "w": ["Légendaire", "Épique", "Commun"], "e": "… Mythique, Éternel, De toute éternité."},
+{"id": "c118", "cat": "royaume", "g": "equipement", "q": "Quelle rareté vient juste après Raffiné ?", "a": "Rare", "w": ["Commun", "Épique", "Éternel"], "e": "Commun, Raffiné, Rare…"},
+{"id": "c119", "cat": "royaume", "g": "equipement", "q": "Laquelle est la plus rare ?", "a": "Éternel", "w": ["Mythique", "Légendaire", "Épique"], "e": "Juste avant De toute éternité."},
+{"id": "c120", "cat": "royaume", "g": "equipement", "q": "Lequel de ces bonus peut donner une puce ?", "a": "Régénération", "w": ["Faim", "Sommeil", "Météo"], "e": "XP, kinahs, attaque, critique, régénération…"},
+{"id": "c121", "cat": "royaume", "g": "equipement", "q": "Pourquoi sertir les runes sur l’armure plutôt que sur l’arme ?", "a": "L’arme change si tu changes de classe", "w": ["L’armure est moins chère", "L’arme casse", "C’est interdit sur l’arme"], "e": "Une rune sertie ne se retire plus."},
+{"id": "c122", "cat": "royaume", "g": "equipement", "q": "Que fait l’« Optimisation automatique » ?", "a": "Elle équipe ce que tu as de mieux et propose d’acheter ce qui manque", "w": ["Elle vend tout", "Elle change ta classe au hasard", "Rien"], "e": "Le plus simple."},
+{"id": "c123", "cat": "royaume", "g": "equipement", "q": "Combien donne une pièce Légendaire portée à toutes les statistiques ?", "a": "+25 %", "w": ["+2 %", "+100 %", "+1 000 %"], "e": "Légendaire 25, Mythique 50, Éternel 100, De toute éternité 1 000.", "d": 1},
+{"id": "c124", "cat": "royaume", "g": "equipement", "q": "Combien donne une pièce Mythique portée à toutes les statistiques ?", "a": "+50 %", "w": ["+25 %", "+5 %", "+1 000 %"], "e": "Légendaire 25, Mythique 50, Éternel 100, De toute éternité 1 000.", "d": 1},
+{"id": "c125", "cat": "royaume", "g": "equipement", "q": "Combien donne une pièce Éternelle portée à toutes les statistiques ?", "a": "+100 %", "w": ["+50 %", "+10 %", "+25 %"], "e": "Légendaire 25, Mythique 50, Éternel 100, De toute éternité 1 000.", "d": 1},
+{"id": "c126", "cat": "royaume", "g": "equipement", "q": "Un bijou Éternel réduit les recharges de…", "a": "−70 %", "w": ["−5 %", "−100 %", "−20 %"], "e": "Jauge des ultimes 3,3 fois plus rapide.", "d": 1},
+{"id": "c127", "cat": "royaume", "g": "equipement", "q": "Un bijou De toute éternité réduit les recharges de…", "a": "−100 %", "w": ["−70 %", "−50 %", "−5 %"], "e": "Plus aucune recharge.", "d": 1},
+{"id": "c128", "cat": "royaume", "g": "equipement", "q": "Une ceinture Éternelle augmente la vitesse d’attaque de…", "a": "+70 %", "w": ["+5 %", "+100 %", "+500 %"], "e": "+100 % en De toute éternité.", "d": 1},
+{"id": "c129", "cat": "royaume", "g": "equipement", "q": "Combien de dégâts en % des PV donne une arme Éternelle ?", "a": "6 %", "w": ["1,5 %", "15 %", "50 %"], "e": "Légendaire 1,5, Mythique 3, Éternel 6, De toute éternité 15.", "d": 1},
+{"id": "c130", "cat": "royaume", "g": "equipement", "q": "Une arme à deux mains, pour les dégâts en % des PV, compte…", "a": "Double", "w": ["La moitié", "Zéro", "Triple"], "e": "Elle ne laisse pas de place pour une seconde arme.", "d": 1},
+{"id": "c131", "cat": "royaume", "g": "equipement", "q": "Une armure, pour les dégâts en % des PV, donne…", "a": "La moitié de ce que donne une arme", "w": ["Le double", "Rien", "Autant"], "e": "Casque, plastron, jambières, bouclier.", "d": 1},
+{"id": "c132", "cat": "royaume", "g": "equipement", "q": "Jusqu’où s’additionnent les dégâts en % des PV ?", "a": "Jusqu’à 95 % des PV restants", "w": ["Jusqu’à 5 %", "Sans limite", "Jusqu’à 50 %"], "e": "Par attaque.", "d": 1},
+{"id": "c133", "cat": "royaume", "g": "equipement", "q": "Quel est le seuil d’exécution d’une arme Éternelle ?", "a": "10 %", "w": ["3 %", "20 %", "50 %"], "e": "Légendaire 3, Mythique 5, Éternel 10, De toute éternité 20.", "d": 1},
+{"id": "c134", "cat": "royaume", "g": "equipement", "q": "Quel est le seuil d’exécution d’une arme Mythique ?", "a": "5 %", "w": ["3 %", "10 %", "20 %"], "e": "Légendaire 3, Mythique 5, Éternel 10, De toute éternité 20.", "d": 1},
+{"id": "c135", "cat": "royaume", "g": "equipement", "q": "L’exécution fonctionne-t-elle sur les mannequins ?", "a": "Non", "w": ["Oui", "Seulement le week-end", "Seulement en vol"], "e": "Partout ailleurs, oui.", "d": 1},
+{"id": "c136", "cat": "royaume", "g": "equipement", "q": "Avec deux armes, quelle arme compte pour l’exécution ?", "a": "La meilleure des deux", "w": ["La pire des deux", "La gauche seulement", "Aucune"], "e": "La meilleure des deux.", "d": 1},
+{"id": "c137", "cat": "royaume", "g": "equipement", "q": "Combien coûtent les runes en kinahs ?", "a": "De 25 000 à 6 millions", "w": ["De 1 à 10", "De 100 à 500", "Elles sont gratuites"], "e": "Très chères.", "d": 1},
+{"id": "c138", "cat": "royaume", "g": "equipement", "q": "Combien coûte la rune De toute éternité ?", "a": "150 000 gloire de l’arène", "w": ["10 kinahs", "1 clé", "Elle ne s’achète pas"], "e": "Payée en gloire.", "d": 1},
+{"id": "c139", "cat": "royaume", "g": "equipement", "q": "Combien de sortes de runes existe-t-il ?", "a": "6", "w": ["2", "12", "40"], "e": "Fracture, Écho, Égide, Ricochet, Lacération, Céleste.", "d": 1},
+{"id": "c140", "cat": "royaume", "g": "equipement", "q": "Que fait la rune Écho ?", "a": "Chaque critique réduit les recharges", "w": ["Elle soigne", "Elle fait voler", "Elle double les kinahs"], "e": "À mettre en dernier.", "d": 1},
+{"id": "c141", "cat": "royaume", "g": "equipement", "q": "Jusqu’où monte la Fracture avec plusieurs runes ?", "a": "150 %", "w": ["50 %", "1 000 %", "10 %"], "e": "Au-delà, inutile.", "d": 1},
+{"id": "c142", "cat": "royaume", "g": "equipement", "q": "À quoi ressemble une arme Mythique ?", "a": "Flammes et braises", "w": ["Rien de spécial", "Fleurs roses", "Glace bleue"], "e": "Épique : éclats violets ; Légendaire : or.", "d": 1},
+{"id": "c143", "cat": "royaume", "g": "equipement", "q": "À quoi ressemble une arme Épique ?", "a": "Runes et éclats violets", "w": ["Flammes", "Double auréole", "Rien"], "e": "Puis l’or au Légendaire.", "d": 1},
+{"id": "c144", "cat": "royaume", "g": "equipement", "q": "Qu’a en plus un plastron Éternel ?", "a": "Des ailes de lumière", "w": ["Une cape rouge", "Des cornes", "Rien"], "e": "Lumière céleste, auréole et étoiles.", "d": 1},
+{"id": "c145", "cat": "royaume", "g": "equipement", "q": "Que veut dire une ténacité de 1 (casque, plastron, jambières Éternels) à la vague 1000 ?", "a": "Tu encaisses 12 coups normaux", "w": ["Tu meurs au premier coup", "Tu es invincible", "Rien"], "e": "6 coups à la vague 2500.", "d": 1},
+{"id": "c146", "cat": "royaume", "g": "equipement", "q": "Comment s’appellent les deux emplacements ajoutés à l’Arsenal en plus des armures ?", "a": "Le bijou et la ceinture", "w": ["Le chapeau et l’écharpe", "La cape et les gants", "La montre et les lunettes"], "e": "Recharges et vitesse.", "d": 1},
+{"id": "c147", "cat": "royaume", "g": "stuff", "q": "Combien d’emplacements de runes offrent les 6 pièces d’armure en +4 ?", "a": "12", "w": ["6", "24", "2"], "e": "Assez pour tout ce qui compte.", "d": 1},
+{"id": "c148", "cat": "royaume", "g": "stuff", "q": "Perdre la rune Ricochet divise la puissance par environ…", "a": "2,5", "w": ["10", "1,1", "100"], "e": "Il faut alors abattre les ennemis un par un.", "d": 1},
+{"id": "c149", "cat": "royaume", "g": "stuff", "q": "Ricochet touche tous les ennemis à…", "a": "7 m", "w": ["1 m", "50 m", "700 m"], "e": "Autour de la cible.", "d": 1},
+{"id": "c150", "cat": "royaume", "g": "stuff", "q": "Quel est le plafond de la rune Ricochet ?", "a": "100 %", "w": ["10 %", "1 000 %", "50 %"], "e": "1 De toute éternité, ou 2 Éternelles.", "d": 1},
+{"id": "c151", "cat": "royaume", "g": "stuff", "q": "Quel est le plafond de la rune Égide ?", "a": "60 %", "w": ["100 %", "10 %", "500 %"], "e": "2 De toute éternité, ou 3 Éternelles.", "d": 1},
+{"id": "c152", "cat": "royaume", "g": "stuff", "q": "Pour quelles classes la rune Lacération est-elle inutile ?", "a": "Le Rôdeur et le Sorcier", "w": ["L’Assassin et le Gladiateur", "Le Templier et l’Aède", "Toutes"], "e": "Ils frappent déjà à distance.", "d": 1},
+{"id": "c153", "cat": "royaume", "g": "stuff", "q": "Quelle rune mettre en dernier ?", "a": "Écho", "w": ["Ricochet", "Fracture", "Égide"], "e": "Relancer plus vite n’ajoute presque plus de dégâts.", "d": 1},
+{"id": "c154", "cat": "royaume", "g": "stuff", "q": "Le skin d’arme compte pour quelle arme ?", "a": "Seulement le type d’arme en main", "w": ["Toutes les armes", "Aucune", "Les armures"], "e": "Il se porte type par type.", "d": 1},
+{"id": "c155", "cat": "royaume", "g": "stuff", "q": "Où trouver les armes De toute éternité ?", "a": "Coffres à 40 clés et Éternels du monde ouvert", "w": ["Chez le marchand itinérant", "Dans l’Armurerie", "À la Nutrition"], "e": "Elles ne se vendent pas.", "d": 1},
+{"id": "c156", "cat": "royaume", "g": "stuff", "q": "Pas assez d’argent pour tout acheter ? Quel bouton utiliser ?", "a": "« Enregistrer comme panier »", "w": ["« Effacer »", "« Tout vendre »", "« Quitter »"], "e": "Achète ligne par ligne ensuite.", "d": 1},
+{"id": "c157", "cat": "royaume", "g": "stuff", "q": "Débutant, quelle rareté viser dans le budget d’achat ?", "a": "Rare ou Épique", "w": ["Éternel directement", "Commun pour toujours", "De toute éternité"], "e": "Puis monte d’un cran.", "d": 1},
+{"id": "c158", "cat": "royaume", "g": "stuff", "q": "La rune Égide change-t-elle le chiffre de puissance ?", "a": "Non, mais c’est ta survie", "w": ["Oui, elle le double", "Oui, elle l’annule", "Oui, ×10"], "e": "Contre les Éternels.", "d": 1},
+{"id": "c159", "cat": "royaume", "g": "stuff", "q": "Combien de runes Céleste suffisent pour combattre en vol ?", "a": "1", "w": ["5", "12", "Aucune"], "e": "De préférence De toute éternité.", "d": 1},
+{"id": "c160", "cat": "royaume", "g": "stuff", "q": "Avec une Céleste De toute éternité, combien de dégâts en plus dans les airs ?", "a": "+60 %", "w": ["+5 %", "+1 000 %", "Rien"], "e": "Et les ennemis de corps à corps ne te touchent plus en vol.", "d": 1},
+{"id": "c161", "cat": "royaume", "g": "stuff", "q": "Pourquoi la puissance peut-elle chuter en changeant de classe ?", "a": "La rune Ricochet reste sur l’ancienne arme", "w": ["La classe coûte des kinahs", "Les puces disparaissent", "Elle ne chute jamais"], "e": "Une rune sertie ne se retire plus.", "d": 1},
+{"id": "c162", "cat": "royaume", "g": "stuff", "q": "Que fait « Recalculer » dans le panier ?", "a": "Il met le panier à jour avec tes nouveaux objets", "w": ["Il vide l’Arsenal", "Il change ta classe", "Rien"], "e": "Si tu as trouvé des objets entre-temps.", "d": 1},
+{"id": "c163", "cat": "royaume", "g": "stuff", "q": "À qui s’adresse la fiche « Optimisation de l’équipement » ?", "a": "À ceux qui veulent la puissance maximale", "w": ["Aux débutants seulement", "Aux cuisiniers", "À personne"], "e": "Débutant : l’optimisation automatique suffit."},
+{"id": "c164", "cat": "royaume", "g": "boutique", "q": "Où acheter les armes et les armures ?", "a": "À l’Armurerie de la Boutique", "w": ["À la Nutrition", "Au Donjon", "Dans le Codex"], "e": "Du Commun à l’Éternel."},
+{"id": "c165", "cat": "royaume", "g": "boutique", "q": "Les puces en boutique vont de +2 % à…", "a": "+25 % (Éternel)", "w": ["+5 %", "+1 000 %", "+100 %"], "e": "Du Commun à l’Éternel.", "d": 1},
+{"id": "c166", "cat": "royaume", "g": "boutique", "q": "Quelle réduction pour un lot de 100 matériaux ?", "a": "−20 %", "w": ["−10 %", "−50 %", "Aucune"], "e": "−10 % par 10, −20 % par 100.", "d": 1},
+{"id": "c167", "cat": "royaume", "g": "boutique", "q": "Quelle réduction pour un lot de 10 matériaux ?", "a": "−10 %", "w": ["−20 %", "−1 %", "Aucune"], "e": "−10 % par 10, −20 % par 100.", "d": 1},
+{"id": "c168", "cat": "royaume", "g": "boutique", "q": "Combien de montures existe-t-il ?", "a": "40", "w": ["4", "12", "400"], "e": "De toutes les raretés.", "d": 1},
+{"id": "c169", "cat": "royaume", "g": "boutique", "q": "Quel bonus donne une monture Éternelle ?", "a": "+25 %", "w": ["+2 %", "+1 000 %", "Rien"], "e": "+100 % pour les montures De toute éternité du récit.", "d": 1},
+{"id": "c170", "cat": "royaume", "g": "boutique", "q": "Combien de catégories de cosmétiques ?", "a": "6", "w": ["2", "12", "40"], "e": "Tenues, accessoires, auras, titres, skins d’armes, ailes.", "d": 1},
+{"id": "c171", "cat": "royaume", "g": "boutique", "q": "À partir de quelle rareté les ailes ont-elles une deuxième paire ?", "a": "Légendaire", "w": ["Commun", "Rare", "Jamais"], "e": "Une troisième en Éternel.", "d": 1},
+{"id": "c172", "cat": "royaume", "g": "boutique", "q": "Pour combien de types d’armes existe-t-il des skins ?", "a": "14", "w": ["2", "6", "40"], "e": "14 types × 8 raretés.", "d": 1},
+{"id": "c173", "cat": "royaume", "g": "boutique", "q": "Combien coûte le skin d’arme De toute éternité ?", "a": "100 000 gloire de l’arène", "w": ["10 kinahs", "1 clé", "Il est gratuit"], "e": "Payé en gloire.", "d": 1},
+{"id": "c174", "cat": "royaume", "g": "boutique", "q": "Lequel de ces objets vend le marchand louche ?", "a": "Une boussole qui montre les trésors", "w": ["Une pomme", "Un ticket de bus", "Un programme de sport"], "e": "Avec runes, armure, orgue de Barbarie, aura, titre, passe-partout.", "d": 1},
+{"id": "c175", "cat": "royaume", "g": "boutique", "q": "Faut-il un niveau minimum pour acheter dans l’Armurerie ?", "a": "Non, sans condition de niveau", "w": ["Oui, niveau 50", "Oui, rang S", "Oui, niveau 99"], "e": "Celles de ta classe sont en tête.", "d": 1},
+{"id": "c176", "cat": "royaume", "g": "boutique", "q": "Laquelle est une monture du jeu ?", "a": "Une moto", "w": ["Un vélo", "Un skateboard", "Une trottinette"], "e": "Loups, chevaux, dragons, licornes, phénix, motos…", "d": 1},
+{"id": "c177", "cat": "royaume", "g": "boutique", "q": "Que vend la Boutique ?", "a": "Armes, armures, puces, runes, montures, cosmétiques, instruments, demeures", "w": ["Des vrais aliments", "Des places de cinéma", "Des abonnements"], "e": "Avec tes kinahs."},
+{"id": "c178", "cat": "royaume", "g": "boutique", "q": "Avec quoi achète-t-on dans la Boutique du prestige ?", "a": "Les points de prestige", "w": ["Les kinahs seulement", "La gloire seulement", "Les clés de Faille"], "e": "Gagnés au Donjon et à la Nutrition."},
+{"id": "c179", "cat": "royaume", "g": "boutique", "q": "Combien de montures « De toute éternité » donne le récit ?", "a": "3", "w": ["1", "10", "40"], "e": "Destrier, Dragon de l’origine, Bête de toute éternité.", "d": 1},
+{"id": "c180", "cat": "royaume", "g": "boutique", "q": "Combien mesure une aile en Éternel ?", "a": "Plus de trois mètres", "w": ["Moins d’un mètre", "10 cm", "50 mètres"], "e": "Moins d’un mètre en Commun.", "d": 1},
+{"id": "c181", "cat": "royaume", "g": "boutique", "q": "Que fait « Acheter ce qui manque » dans l’Arsenal ?", "a": "Il complète les matériaux pour l’amélioration suivante", "w": ["Il vide ton inventaire", "Il achète une maison", "Rien"], "e": "D’un coup.", "d": 1},
+{"id": "c182", "cat": "royaume", "g": "trophees", "q": "Combien de trophées (hors arène) ?", "a": "Plus de 70", "w": ["5", "1 000", "12"], "e": "L’arène a ses propres trophées."},
+{"id": "c183", "cat": "royaume", "g": "trophees", "q": "Que donne chaque trophée ?", "a": "Un bonus permanent", "w": ["Une pénalité", "Rien", "Un jour de pause"], "e": "Certains donnent aussi un titre."},
+{"id": "w102", "cat": "monde", "g": "arene", "q": "Combien de trophées a l’arène ?", "a": "32", "w": ["3", "100", "0"], "e": "Ils donnent des bonus et des titres.", "d": 1},
+{"id": "c184", "cat": "royaume", "g": "trophees", "q": "Lequel peut récompenser un trophée ?", "a": "Tes Repas d’élite", "w": ["Tes heures de télé", "Tes achats réels", "Ta météo"], "e": "Séances, régularité, records, nourriture, histoire…"},
+{"id": "w103", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche fait monter sur une monture ?", "a": "M", "w": ["K", "B", "E"], "e": "C pour changer de monture."},
+{"id": "w104", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche change de monture ?", "a": "C", "w": ["M", "K", "R"], "e": "M pour monter."},
+{"id": "w105", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche fait voler ?", "a": "B", "w": ["V", "K", "Q"], "e": "Ou le bouton « Vol »."},
+{"id": "w106", "cat": "monde", "g": "entrer", "q": "Jusqu’à quelle hauteur peut-on voler ?", "a": "1 500 m", "w": ["15 m", "150 km", "50 m"], "e": "Plus tu montes, plus la vue porte loin.", "d": 1},
+{"id": "w107", "cat": "monde", "g": "entrer", "q": "Peut-on combattre en volant (sans rune Céleste) ?", "a": "Non", "w": ["Oui", "Seulement la nuit", "Seulement à cheval"], "e": "Redescends pour te poser.", "d": 1},
+{"id": "w108", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche fait courir ?", "a": "Maj", "w": ["Tab", "Échap", "Alt"], "e": "Maintenue, elle fait sprinter.", "d": 1},
+{"id": "w109", "cat": "monde", "g": "entrer", "q": "Sur PC, quelles touches lancent les techniques ?", "a": "1 à 5", "w": ["F1 à F12", "A à E", "Aucune"], "e": "Clic pour attaquer.", "d": 1},
+{"id": "w110", "cat": "monde", "g": "entrer", "q": "Sur PC, quelle touche dégaine ou rengaine l’arme ?", "a": "R", "w": ["D", "G", "E"], "e": "Clic pour attaquer.", "d": 1},
+{"id": "w111", "cat": "monde", "g": "entrer", "q": "Quelle touche coupe ou rallume le son du monde ouvert ?", "a": "N", "w": ["S", "M", "O"], "e": "Le choix est gardé.", "d": 1},
+{"id": "w112", "cat": "monde", "g": "entrer", "q": "D’où viennent les sons du monde ouvert ?", "a": "Ils sont synthétisés, sans fichier à télécharger", "w": ["D’enregistrements téléchargés à chaque fois", "D’une radio", "Il n’y a pas de son"], "e": "Un moteur audio.", "d": 1},
+{"id": "w113", "cat": "monde", "g": "entrer", "q": "Combien va vite une monture Éternelle par rapport à la course ?", "a": "×12", "w": ["×1,8", "×100", "×2"], "e": "Commun ×1,8 … De toute éternité ×20.", "d": 1},
+{"id": "w114", "cat": "monde", "g": "entrer", "q": "Combien va vite une monture De toute éternité par rapport à la course ?", "a": "×20", "w": ["×12", "×2", "×200"], "e": "La plus rapide.", "d": 1},
+{"id": "w115", "cat": "monde", "g": "entrer", "q": "Combien de vitesse à pied donnent des bottes De toute éternité ?", "a": "+210 %", "w": ["+4 %", "+1 000 %", "+20 %"], "e": "De +4 % (Commun) à +210 %.", "d": 1},
+{"id": "w116", "cat": "monde", "g": "entrer", "q": "Combien de vues propose la carte ?", "a": "3", "w": ["1", "10", "0"], "e": "Le monde entier, la ville, ou les environs.", "d": 1},
+{"id": "w117", "cat": "monde", "g": "entrer", "q": "Où changer les touches du clavier ?", "a": "Menu → Touches du clavier", "w": ["Réglages → Pause", "Nutrition", "Impossible"], "e": "Chaque touche se change.", "d": 1},
+{"id": "w118", "cat": "monde", "g": "entrer", "q": "Comment jouer à l’horizontale sur téléphone ?", "a": "Tourner le téléphone, ou Menu → « Plein écran horizontal »", "w": ["C’est impossible", "Avec un câble", "En secouant"], "e": "Vertical ou horizontal.", "d": 1},
+{"id": "w119", "cat": "monde", "g": "entrer", "q": "En vol au-dessus d’un toit, que fait ton personnage ?", "a": "Il plane sans se poser", "w": ["Il tombe", "Il disparaît", "Il se téléporte"], "e": "Redescends jusqu’au sol pour te poser.", "d": 1},
+{"id": "w120", "cat": "monde", "g": "entrer", "q": "Peut-on marcher sur les toits ?", "a": "Oui, partout", "w": ["Non", "Seulement les églises", "Seulement en vol"], "e": "Et en sauter."},
+{"id": "w121", "cat": "monde", "g": "entrer", "q": "Sur mobile, comment déplacer un bouton ?", "a": "Menu → Disposition et taille des boutons, puis le glisser", "w": ["C’est impossible", "En redémarrant", "Avec la voix"], "e": "Tu règles aussi sa taille.", "d": 1},
+{"id": "w122", "cat": "monde", "g": "entrer", "q": "Où est le bouton pour entrer dans le monde ouvert ?", "a": "Dans le Statut", "w": ["Dans la Nutrition", "Dans les Réglages", "Dans le Codex"], "e": "« Entrer dans le monde ouvert »."},
+{"id": "w123", "cat": "monde", "g": "entrer", "q": "À cheval, combien donne le sprint en plus ?", "a": "+20 %", "w": ["+200 %", "+2 %", "Rien"], "e": "Marche lente, course, sprint +20 %.", "d": 1},
+{"id": "w124", "cat": "monde", "g": "entrer", "q": "Avec Sprint en vol, tu montes et tu files…", "a": "Deux fois plus vite", "w": ["Dix fois moins vite", "Pareil", "Tu tombes"], "e": "Maintiens Monter pour prendre de la hauteur.", "d": 1},
+{"id": "w125", "cat": "monde", "g": "combat-monde", "q": "Que demandent les deux ultimes du monde ouvert ?", "a": "Une jauge pleine", "w": ["100 kinahs", "Une clé de Faille", "Rien"], "e": "Elle monte pendant le combat."},
+{"id": "w126", "cat": "monde", "g": "combat-monde", "q": "Combien de temps environ pour remplir la jauge des ultimes ?", "a": "30 secondes", "w": ["3 secondes", "10 minutes", "1 heure"], "e": "Au même rythme pour toutes les classes.", "d": 1},
+{"id": "w127", "cat": "monde", "g": "combat-monde", "q": "Un « ! » apparaît au-dessus d’un ennemi. Quand esquiver ?", "a": "Quand il devient rouge", "w": ["Dès qu’il est jaune", "Jamais", "Quand il disparaît"], "e": "Jaune au début, rouge juste avant l’impact."},
+{"id": "w128", "cat": "monde", "g": "combat-monde", "q": "Sur PC, quelle touche fait esquiver ?", "a": "Clic droit ou V", "w": ["Espace", "E", "K"], "e": "Bouton « Esquive » sur mobile.", "d": 1},
+{"id": "w129", "cat": "monde", "g": "combat-monde", "q": "Sur PC, quelle touche active le combat automatique ?", "a": "G", "w": ["A", "T", "B"], "e": "G Auto, T Verrou, B Vol.", "d": 1},
+{"id": "w130", "cat": "monde", "g": "combat-monde", "q": "Sur PC, quelle touche active le Verrou ?", "a": "T", "w": ["G", "V", "L"], "e": "G Auto, T Verrou, B Vol.", "d": 1},
+{"id": "w131", "cat": "monde", "g": "combat-monde", "q": "Que rapportent les ombres errantes hors de la ville ?", "a": "Rien", "w": ["Beaucoup d’XP", "Des clés", "Des montures"], "e": "Seules les vagues de l’arène paient.", "d": 1},
+{"id": "w132", "cat": "monde", "g": "combat-monde", "q": "En combat automatique, prends-tu des dégâts ?", "a": "Non", "w": ["Oui, double", "Oui, normalement", "Seulement des Éternels"], "e": "Ton personnage esquive chaque coup.", "d": 1},
+{"id": "w133", "cat": "monde", "g": "combat-monde", "q": "Combien de PV récupères-tu entre deux vagues d’arène ?", "a": "30 %", "w": ["100 %", "0 %", "5 %"], "e": "Sinon les PV ne remontent pas tout seuls.", "d": 1},
+{"id": "w134", "cat": "monde", "g": "combat-monde", "q": "Combien rend une puce Régénération Commune ?", "a": "+2 % toutes les 10 secondes", "w": ["+50 % par seconde", "Rien", "+100 % d’un coup"], "e": "Jusqu’à +25 % pour une Éternelle.", "d": 1},
+{"id": "w135", "cat": "monde", "g": "combat-monde", "q": "Quelle puce reçois-tu à ta première entrée dans le monde ?", "a": "Une puce Régénération Commune", "w": ["Une puce Éternelle", "Aucune", "Une puce de kinahs"], "e": "Offerte.", "d": 1},
+{"id": "w136", "cat": "monde", "g": "combat-monde", "q": "Combien de techniques sont des ultimes ?", "a": "2", "w": ["5", "0", "1"], "e": "Les deux dernières."},
+{"id": "w137", "cat": "monde", "g": "combat-monde", "q": "Les attaques partent-elles toutes seules ?", "a": "Non, il faut appuyer", "w": ["Oui, toujours", "Seulement à cheval", "Seulement en vol"], "e": "Mais pas besoin de viser."},
+{"id": "w138", "cat": "monde", "g": "combat-monde", "q": "Quel signe marque l’ennemi verrouillé ?", "a": "Un anneau doré", "w": ["Une croix rouge", "Un drapeau", "Rien"], "e": "Le Verrou fixe la caméra.", "d": 1},
+{"id": "w139", "cat": "monde", "g": "explorer", "q": "Quelle taille fait la ville ?", "a": "3,5 km de côté", "w": ["350 m de côté", "35 km de côté", "1 km de côté"], "e": "Immense."},
+{"id": "w140", "cat": "monde", "g": "explorer", "q": "Quelle région se trouve au sud de la ville ?", "a": "La Forêt de Brune-Lande", "w": ["Les Monts du Silence", "Le Désert d’Ocre", "L’Ancienne Cité"], "e": "Cercle de pierres, cabanes."},
+{"id": "w141", "cat": "monde", "g": "explorer", "q": "Lequel est un lieu de la ville ?", "a": "La Grande Bibliothèque", "w": ["Le Grand Aéroport", "Le Stade Central", "Le Port de plaisance"], "e": "Avec le Parc des Lanternes et la cathédrale."},
+{"id": "w142", "cat": "monde", "g": "explorer", "q": "Que veut dire ✦ après le nom d’une maison ?", "a": "Qu’il y reste quelque chose", "w": ["Qu’elle est à vendre", "Qu’elle est dangereuse", "Qu’elle est fermée"], "e": "Un trésor à trouver."},
+{"id": "w143", "cat": "monde", "g": "explorer", "q": "Qui apparaît en ville le week-end ?", "a": "Un boss de passage", "w": ["Le Monarque des Crocs", "Tous les Éternels", "Personne"], "e": "À ta mesure."},
+{"id": "w144", "cat": "monde", "g": "explorer", "q": "Combien de clés à trouver dans le monde ?", "a": "40", "w": ["4", "130", "400"], "e": "Elles ne s’usent pas."},
+{"id": "w145", "cat": "monde", "g": "explorer", "q": "Combien d’affiches à trouver ?", "a": "30", "w": ["130", "3", "300"], "e": "30 affiches, 30 lettres, 30 livres, 20 photos, 20 vins.", "d": 1},
+{"id": "w146", "cat": "monde", "g": "explorer", "q": "Combien de photos à trouver ?", "a": "20", "w": ["30", "2", "200"], "e": "30 affiches, 30 lettres, 30 livres, 20 photos, 20 vins.", "d": 1},
+{"id": "w147", "cat": "monde", "g": "explorer", "q": "Combien de vins rares à trouver ?", "a": "20", "w": ["30", "100", "5"], "e": "30 affiches, 30 lettres, 30 livres, 20 photos, 20 vins.", "d": 1},
+{"id": "w148", "cat": "monde", "g": "explorer", "q": "Combien de livres à trouver ?", "a": "30", "w": ["20", "10", "300"], "e": "30 affiches, 30 lettres, 30 livres, 20 photos, 20 vins.", "d": 1},
+{"id": "w149", "cat": "monde", "g": "explorer", "q": "Qu’y a-t-il dans la cave d’une maison ?", "a": "Des vins et des tonneaux", "w": ["Une piscine", "Un cinéma", "Rien"], "e": "Par une trappe de la cuisine.", "d": 1},
+{"id": "w150", "cat": "monde", "g": "explorer", "q": "Que trouve-t-on dans le Désert d’Ocre ?", "a": "Une oasis et une caravane", "w": ["Un lac gelé", "Un cercle de pierres", "Une grande roue"], "e": "Dunes, arches, temple, oasis, caravane.", "d": 1},
+{"id": "w151", "cat": "monde", "g": "explorer", "q": "Que trouve-t-on dans les Monts du Silence ?", "a": "Un lac gelé et un monastère", "w": ["Une oasis", "Un carrousel", "Un port"], "e": "Neige, lac gelé, hameau du Col, monastère.", "d": 1},
+{"id": "w152", "cat": "monde", "g": "explorer", "q": "Que trouve-t-on dans la Forêt de Brune-Lande ?", "a": "Un cercle de pierres et des cabanes", "w": ["Une oasis", "Un monastère", "Une arène"], "e": "Au sud de la ville.", "d": 1},
+{"id": "w153", "cat": "monde", "g": "explorer", "q": "Où partir en expédition depuis le monde ouvert ?", "a": "À la Faille de la gare", "w": ["Au Parc des Lanternes", "À la Grande Bibliothèque", "Au marché"], "e": "Le lieu du début de l’histoire.", "d": 1},
+{"id": "w154", "cat": "monde", "g": "explorer", "q": "Peut-on visiter presque toutes les maisons ?", "a": "Oui, de la cave au grenier", "w": ["Non, aucune", "Seulement la sienne", "Seulement le dimanche"], "e": "E devant la porte."},
+{"id": "w155", "cat": "monde", "g": "explorer", "q": "La cathédrale de Vespérane s’appelle…", "a": "Sainte-Claire", "w": ["Notre-Dame", "Saint-Roch", "Sainte-Brune"], "e": "Elle se visite."},
+{"id": "w156", "cat": "monde", "g": "explorer", "q": "Comment la mini-carte change-t-elle à l’intérieur ?", "a": "Elle devient le plan de l’étage", "w": ["Elle disparaît", "Elle montre la météo", "Elle devient noire"], "e": "Avec un bouton par étage.", "d": 1},
+{"id": "w157", "cat": "monde", "g": "arene", "q": "Combien de vagues sur dix sont des duels contre une ombre de classe ?", "a": "6", "w": ["1", "10", "3"], "e": "Les autres opposent un groupe.", "d": 1},
+{"id": "w158", "cat": "monde", "g": "arene", "q": "Jusqu’à combien d’ombres peut compter un groupe ?", "a": "16", "w": ["4", "100", "8"], "e": "4 au début, une de plus toutes les 3 vagues.", "d": 1},
+{"id": "w159", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Bronze ?", "a": "10", "w": ["1", "50", "100"], "e": "Bronze 10, Argent 20, Or 35, Platine 50…", "d": 1},
+{"id": "w160", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Argent ?", "a": "20", "w": ["10", "35", "50"], "e": "Bronze 10, Argent 20, Or 35, Platine 50…", "d": 1},
+{"id": "w161", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Or ?", "a": "35", "w": ["20", "50", "100"], "e": "Bronze 10, Argent 20, Or 35, Platine 50…", "d": 1},
+{"id": "w162", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Platine ?", "a": "50", "w": ["35", "75", "100"], "e": "… Platine 50, Diamant 75, Maître 100.", "d": 1},
+{"id": "w163", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Diamant ?", "a": "75", "w": ["50", "100", "150"], "e": "… Platine 50, Diamant 75, Maître 100.", "d": 1},
+{"id": "w164", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Maître ?", "a": "100", "w": ["75", "150", "250"], "e": "… Maître 100, Grand Maître 150, Légende 250.", "d": 1},
+{"id": "w165", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on la ligue Légende ?", "a": "250", "w": ["150", "400", "600"], "e": "… Légende 250, Mythe 400, Éternité 600.", "d": 1},
+{"id": "w166", "cat": "monde", "g": "arene", "q": "À quelle vague atteint-on l’Abîme I ?", "a": "850", "w": ["600", "1 000", "250"], "e": "Puis un nouvel Abîme toutes les 250 vagues.", "d": 1},
+{"id": "w167", "cat": "monde", "g": "arene", "q": "Combien de gloire rapporte un champion par rapport à une vague normale ?", "a": "×3", "w": ["×5", "×1,5", "×100"], "e": "×5 pour un drake.", "d": 1},
+{"id": "w168", "cat": "monde", "g": "arene", "q": "Combien de gloire rapporte un drake par rapport à une vague normale ?", "a": "×5", "w": ["×3", "×1,5", "×10"], "e": "×3 pour un champion.", "d": 1},
+{"id": "w169", "cat": "monde", "g": "arene", "q": "Gloire d’une vague « sans une égratignure » ?", "a": "×1,5", "w": ["×3", "×10", "La moitié"], "e": "Une vague sans dégâts.", "d": 1},
+{"id": "w170", "cat": "monde", "g": "arene", "q": "Combien d’archives compte la Chronique de l’arène ?", "a": "65", "w": ["6", "650", "16"], "e": "En trois fils.", "d": 1},
+{"id": "w171", "cat": "monde", "g": "arene", "q": "Combien de gloire pour la 1re place d’une saison ?", "a": "6 000", "w": ["60", "600 000", "Rien"], "e": "La place finale rapporte de la gloire.", "d": 1},
+{"id": "w172", "cat": "monde", "g": "arene", "q": "Au départ, à quelle vague est le n°1 du classement ?", "a": "2 500", "w": ["10", "157", "100 000"], "e": "Le 100e à 157, le 10 000e à 10.", "d": 1},
+{"id": "w173", "cat": "monde", "g": "arene", "q": "Combien de temps dure une saison d’arène ?", "a": "Une semaine, du lundi au dimanche", "w": ["Un an", "Un jour", "Une heure"], "e": "Ta meilleure vague de la semaine est classée."},
+{"id": "w174", "cat": "monde", "g": "arene", "q": "Jusqu’à quelle vague peut-on choisir de commencer ?", "a": "Jusqu’à ton record + 1", "w": ["Toujours la vague 1", "N’importe laquelle, même 10 000", "La vague 100"], "e": "Et « Rejouer cette vague en boucle ».", "d": 1},
+{"id": "w175", "cat": "monde", "g": "arene", "q": "Que rapporte la vague 1 ?", "a": "5 XP et 12 kinahs", "w": ["500 XP", "1 000 kinahs", "Rien"], "e": "Plein tarif une fois par jour.", "d": 1},
+{"id": "w176", "cat": "monde", "g": "arene", "q": "Lequel est un bonus des Autels ?", "a": "+3 % d’XP et de kinahs", "w": ["Un niveau gratuit", "Une classe en plus", "Une semaine de pause"], "e": "Ou +2 % à toutes les statistiques."},
+{"id": "w177", "cat": "monde", "g": "arene", "q": "Le Sorcier d’ombre fait tomber des météores. Que faire ?", "a": "Sortir du cercle rouge", "w": ["Rester au centre", "Ranger son arme", "Ouvrir la carte"], "e": "Bouge ou esquive.", "d": 1},
+{"id": "w178", "cat": "monde", "g": "arene", "q": "Qui est l’Arbitre de l’arène ?", "a": "Celui qui donne trois défis par jour", "w": ["Un Monarque", "Un marchand", "Ton compagnon"], "e": "Ils rapportent de la gloire."},
+{"id": "w179", "cat": "monde", "g": "arene", "q": "Les tirs des ombres partent vers…", "a": "L’endroit où tu étais", "w": ["Le ciel", "Les spectateurs", "Nulle part"], "e": "Bouge ou esquive.", "d": 1},
+{"id": "w180", "cat": "monde", "g": "arene", "q": "Quand un champion est vaincu, que se passe-t-il ?", "a": "Il retrouve son nom et sa fiche dans le Panthéon", "w": ["Il devient ton compagnon", "Il te vole des kinahs", "Rien"], "e": "Le nom d’un Chasseur tombé.", "d": 1},
+{"id": "w181", "cat": "monde", "g": "arene", "q": "Une même vague est-elle toujours composée pareil ?", "a": "Oui", "w": ["Non, c’est le hasard", "Seulement le lundi", "Seulement en Auto"], "e": "Une vague donnée est toujours la même."},
+{"id": "w182", "cat": "monde", "g": "eternels", "q": "Quel est l’Éternel le plus faible ?", "a": "Le Veilleur de Brune-Lande", "w": ["Le Roi des Ruines", "L’Éternel du Sommet", "Le Monarque des Crocs"], "e": "Puissance de la vague 200.", "d": 1},
+{"id": "w183", "cat": "monde", "g": "eternels", "q": "Quelle puissance a le Roi des Ruines ?", "a": "Celle de la vague 10 000", "w": ["Celle de la vague 1", "Celle de la vague 200", "Celle de la vague 100 000"], "e": "Le plus fort des quinze.", "d": 1},
+{"id": "w184", "cat": "monde", "g": "eternels", "q": "Quelle puissance a l’Éternel du Sommet ?", "a": "100 000", "w": ["200", "10", "1 000"], "e": "Tout en haut des Monts du Silence.", "d": 1},
+{"id": "w185", "cat": "monde", "g": "eternels", "q": "Quel titre pour avoir vaincu les seize sans filet ?", "a": "« Les Seize sans filet »", "w": ["« Roi des Ruines »", "« Monarque »", "« Le Veilleur »"], "e": "Le défi ultime.", "d": 1},
+{"id": "w186", "cat": "monde", "g": "eternels", "q": "Quand un Éternel revient-il après sa chute ?", "a": "5 minutes après", "w": ["Jamais", "Le lendemain", "Un an après"], "e": "Ensuite 10 % des récompenses une fois par jour.", "d": 1},
+{"id": "w187", "cat": "monde", "g": "eternels", "q": "Tu t’enfuis trop loin d’un Éternel. Que fait-il ?", "a": "Il se soigne", "w": ["Il te suit partout", "Il meurt", "Il te donne la victoire"], "e": "Reste au combat.", "d": 1},
+{"id": "w188", "cat": "monde", "g": "eternels", "q": "Quelle monture donne l’Éternel du Sommet sans filet ?", "a": "Le Silence du Sommet", "w": ["Le Cerf aux mille bois", "Le Dragon de l’origine", "Le Destrier d’avant le monde"], "e": "Avec un titre, une aura et des ailes.", "d": 1},
+{"id": "w189", "cat": "monde", "g": "eternels", "q": "Quelle monture donne l’Éternel V sans filet ?", "a": "Le Cerf aux mille bois", "w": ["Le Silence du Sommet", "La Bête de toute éternité", "Une moto"], "e": "Une récompense unique.", "d": 1},
+{"id": "w190", "cat": "monde", "g": "eternels", "q": "Que donnent les Éternels I à V sans filet ?", "a": "Un titre", "w": ["Des ailes", "Une aura", "Rien"], "e": "VI à X : aura ; XI à XV : ailes.", "d": 1},
+{"id": "w191", "cat": "monde", "g": "eternels", "q": "Que donnent les Éternels XI à XV sans filet ?", "a": "Des ailes", "w": ["Un titre", "Une monture", "Rien"], "e": "I à V : titre ; VI à X : aura.", "d": 1},
+{"id": "w192", "cat": "monde", "g": "eternels", "q": "Quand les Éternels appellent-ils des ombres ?", "a": "Aux deux tiers et au tiers de leur vie", "w": ["Dès le début", "Jamais", "À la fin seulement"], "e": "Puis fureur sous 35 %.", "d": 1},
+{"id": "w193", "cat": "monde", "g": "demeures", "q": "Comment entrer dans le refuge secret ?", "a": "Tirer le livre rouge de la bibliothèque", "w": ["Taper un code", "Casser le mur", "Payer un garde"], "e": "Contre le mur ouest."},
+{"id": "w194", "cat": "monde", "g": "demeures", "q": "Quelle demeure est de rareté Rare ?", "a": "L’abbaye en ruine et le cloître des fleurs de lune", "w": ["Le château", "Le palais", "La forteresse"], "e": "Raffiné : maison de maître ; Rare : abbaye et cloître.", "d": 1},
+{"id": "w195", "cat": "monde", "g": "demeures", "q": "Quelle demeure est de rareté Légendaire ?", "a": "Le château", "w": ["La forteresse", "La maison de maître", "Le palais"], "e": "Trois niveaux.", "d": 1},
+{"id": "w196", "cat": "monde", "g": "demeures", "q": "Quelle demeure est de rareté Mythique ?", "a": "La forteresse", "w": ["Le château", "L’abbaye", "Le palais"], "e": "Avant le palais Éternel.", "d": 1},
+{"id": "w197", "cat": "monde", "g": "demeures", "q": "Quelle demeure est de rareté Raffiné ?", "a": "La maison de maître", "w": ["Le château", "Le palais", "La forteresse"], "e": "La plus simple.", "d": 1},
+{"id": "w198", "cat": "monde", "g": "demeures", "q": "Quelle demeure est de rareté Épique ?", "a": "L’hôtel particulier et son jardin à la française", "w": ["La maison de maître", "Le palais", "La cabane"], "e": "Façon Vaux-le-Vicomte.", "d": 1},
+{"id": "w199", "cat": "monde", "g": "demeures", "q": "Combien de morceaux par instrument ?", "a": "4", "w": ["1", "40", "10"], "e": "Œuvres du domaine public.", "d": 1},
+{"id": "w200", "cat": "monde", "g": "demeures", "q": "Comment arrêter de jouer d’un instrument ?", "a": "Bouger ou sauter", "w": ["Éteindre le téléphone", "Attendre une heure", "Impossible"], "e": "La musique s’arrête.", "d": 1},
+{"id": "w201", "cat": "monde", "g": "demeures", "q": "Dans la plus petite demeure, où est le passage du refuge ?", "a": "L’armoire contre le mur ouest de la chambre du maître", "w": ["Sous le lit", "Dans la cave", "Sur le toit"], "e": "À l’étage.", "d": 1},
+{"id": "w202", "cat": "monde", "g": "demeures", "q": "Comment monte-t-on les escaliers des demeures ?", "a": "En marchant, sans bouton", "w": ["Avec un bouton", "En volant seulement", "C’est impossible"], "e": "Ils se montent naturellement.", "d": 1},
+{"id": "w203", "cat": "monde", "g": "demeures", "q": "Que trouve-t-on dans le refuge ?", "a": "Un feu, des fauteuils et un ciel d’étoiles", "w": ["Un monstre", "Une boutique", "Une salle de sport"], "e": "Et une fontaine.", "d": 1},
+{"id": "w204", "cat": "monde", "g": "demeures", "q": "Où joue-t-on des instruments ?", "a": "Dans la salle de musique de tes demeures", "w": ["Dans l’arène", "Dans la Nutrition", "Au Donjon"], "e": "Ceux que tu possèdes."},
+{"id": "w205", "cat": "monde", "g": "habitants", "q": "Combien d’habitants environ dans le monde ouvert ?", "a": "400", "w": ["4", "40 000", "12"], "e": "En ville, à la campagne, dans le désert…", "d": 1},
+{"id": "w206", "cat": "monde", "g": "habitants", "q": "Combien de questions par jour et par personne posent les habitants ?", "a": "2", "w": ["20", "1 par an", "Aucune"], "e": "Sur la vie, le sens, tes projets.", "d": 1},
+{"id": "w207", "cat": "monde", "g": "habitants", "q": "Quel lien faut-il pour qu’un habitant confie ses secrets ?", "a": "40", "w": ["1", "100", "10"], "e": "Les secrets ne se confient qu’aux amis.", "d": 1},
+{"id": "w208", "cat": "monde", "g": "habitants", "q": "Combien d’axes a le profil intérieur ?", "a": "4", "w": ["2", "16", "10"], "e": "Ce qui donne 16 profils.", "d": 1},
+{"id": "w209", "cat": "monde", "g": "habitants", "q": "Combien de marchands de cadeaux en ville ?", "a": "6", "w": ["1", "60", "3"], "e": "Fleuriste, joaillier, confiseur, papetier, jouets, parfumeur.", "d": 1},
+{"id": "w210", "cat": "monde", "g": "habitants", "q": "Lequel vend des cadeaux pour les habitants ?", "a": "Le fleuriste", "w": ["Le forgeron", "Le marchand louche", "L’Arbitre"], "e": "Chaque habitant a ses goûts."},
+{"id": "w211", "cat": "monde", "g": "habitants", "q": "Quel lien faut-il pour un « oui » à une déclaration ?", "a": "75", "w": ["10", "40", "100"], "e": "On peut déclarer dès 70.", "d": 1},
+{"id": "w212", "cat": "monde", "g": "habitants", "q": "Que faut-il pour demander en mariage ?", "a": "Une bague de fiançailles et un lien de 90", "w": ["Un lien de 10", "Une monture rare", "Rien"], "e": "Ton époux ou épouse vient vivre dans ta demeure.", "d": 1},
+{"id": "w213", "cat": "monde", "g": "habitants", "q": "Quand l’humeur du foyer baisse-t-elle ?", "a": "Les jours où tu ne passes pas voir ton époux ou épouse", "w": ["Quand tu t’entraînes", "Quand tu manges bien", "Jamais"], "e": "Elle remonte avec les visites et les cadeaux.", "d": 1},
+{"id": "w214", "cat": "monde", "g": "habitants", "q": "Combien de jours après l’annonce naît un enfant dans le jeu ?", "a": "9", "w": ["1", "90", "365"], "e": "Il vit dans la demeure.", "d": 1},
+{"id": "w215", "cat": "monde", "g": "habitants", "q": "Le profil intérieur, c’est…", "a": "Un miroir pour réfléchir, pas un diagnostic", "w": ["Un test médical", "Une note scolaire", "Un classement"], "e": "16 profils."},
+{"id": "w216", "cat": "monde", "g": "musique", "q": "Comment passer vite la cinématique d’accueil ?", "a": "Toucher l’écran une seconde fois", "w": ["Éteindre le téléphone", "Attendre 10 minutes", "C’est impossible"], "e": "Tu arrives sur « Entrer dans le Système »."},
+{"id": "w217", "cat": "monde", "g": "musique", "q": "Quelle musique joue par défaut à l’accueil ?", "a": "« On the Passing of Time » (Kevin MacLeod)", "w": ["Une musique générée par IA", "Aucune", "Une publicité"], "e": "En boucle jusque dans l’appli.", "d": 1},
+{"id": "w218", "cat": "monde", "g": "musique", "q": "D’où sont lues les musiques ?", "a": "Wikimedia Commons", "w": ["Une radio", "Ton disque dur seulement", "Un CD"], "e": "Il faut une connexion internet.", "d": 1},
+{"id": "w219", "cat": "monde", "g": "musique", "q": "Quelle option laisse la musique continuer hors de l’appli ?", "a": "« Rester active en arrière-plan »", "w": ["« Mode avion »", "« Pause »", "« Mode souple »"], "e": "Dans les Réglages.", "d": 1},
+{"id": "w220", "cat": "monde", "g": "musique", "q": "Lequel est un style de la Salle de musique ?", "a": "Synthwave", "w": ["Reggaeton", "Accordéon musette", "Fanfare"], "e": "Épique, orchestre, synthwave, électro…"},
+{"id": "w221", "cat": "monde", "g": "musique", "q": "Quels modes de lecture propose la Salle de musique ?", "a": "Playlist en boucle, ce morceau en boucle, ou sans boucle", "w": ["Seulement aléatoire", "Aucun", "Seulement le silence"], "e": "Et « Aléatoire ».", "d": 1},
+{"id": "w222", "cat": "monde", "g": "musique", "q": "Que montre l’écran d’accueil ?", "a": "Le ciel profond et un homme tout petit sous les étoiles", "w": ["Un menu de restaurant", "Une salle de sport", "Une carte du monde réel"], "e": "Touche l’écran pour t’éveiller."}
 ];
