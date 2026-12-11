@@ -482,7 +482,7 @@ function syncToday() {
   const today = dk();
   const d = state.days[today];
   if (!d) return;
-  d.tg = snapTargets();
+  d.tg = dayTargets(today);
   d.plan = snapPlan(livePlan(today));
   try {
     const b = boosts(); d.xm = 1 + b.xp / 100; d.km = 1 + b.kin / 100;
@@ -524,6 +524,24 @@ function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-
 /* ==========================================================================
    Moteur de règles
    ========================================================================== */
+/* ---------- Jours d'entraînement et de repos : plus de glucides les jours de séance, moins les jours de repos ---------- */
+function cycSt() { const N = state.nutrition; return N.cyc || (N.cyc = { on: false, pct: 20, keep: true }); }
+function cycWeek() { const P = state.program, nT = P.week.filter(sid => sid && P.sessions[sid]).length; return { nT, nR: 7 - nT }; }
+/* écart de glucides (g) d'un jour de séance et d'un jour de repos */
+function cycDelta(base) {
+  const C = cycSt(), { nT, nR } = cycWeek(), up = Math.round(base.c.g * C.pct / 100 / 5) * 5;
+  let down = C.keep ? (nR ? Math.round(up * nT / nR / 5) * 5 : 0) : up;
+  down = Math.min(down, Math.round(base.c.g * 0.5 / 5) * 5);
+  return { up: nT ? up : 0, down: nR ? down : 0, nT, nR };
+}
+function cycTargets(base, train) {
+  const C = cycSt(); if (!C.on) return base;
+  const D = cycDelta(base), dc = train ? D.up : -D.down; if (!dc) return base;
+  const t = JSON.parse(JSON.stringify(base)); t.c.g = base.c.g + dc; t.kcal = Math.round(base.kcal + 4 * dc); t.cyc = train ? 'train' : 'rest'; t.dc = dc;
+  return t;
+}
+function dayTargets(k) { return cycTargets(snapTargets(), !!planOf(k).sid); }
+function dowTargets(dow) { const P = state.program, sid = P.week[dow]; return cycTargets(snapTargets(), !!(sid && P.sessions[sid])); }
 function snapTargets() { return JSON.parse(JSON.stringify({ kcal: state.nutrition.kcal, kcalTol: state.nutrition.kcalTol, p: state.nutrition.p, c: state.nutrition.c, f: state.nutrition.f })); }
 function livePlan(k) {
   const d = state.days[k];
@@ -555,7 +573,7 @@ function bounds(tg, key) {
 }
 function nutriResult(k) {
   const d = state.days[k] || {};
-  const tg = (k < dk() && d.tg) ? d.tg : snapTargets();
+  const tg = (k < dk() && d.tg) ? d.tg : dayTargets(k);
   const list = d.food || [];
   const eat = { kcal: 0, p: 0, c: 0, f: 0 };
   for (const e of list) { const m = entryMacros(e); for (const x in eat) eat[x] += m[x]; }
@@ -2031,7 +2049,7 @@ function viewNutrition() {
     <div class="sys umbra">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <div class="label">Phase : ${esc(ph)}</div>
+          <div class="label">Phase : ${esc(ph)}${nu.tg && nu.tg.cyc ? ` · <span class="cyc-tag ${nu.tg.cyc}">${nu.tg.cyc === 'train' ? 'jour de séance' : 'jour de repos'} ${nu.tg.dc > 0 ? '+' : '−'}${Math.abs(nu.tg.dc)} g glucides</span>` : ''}</div>
           <h2 class="f-display text-2xl font-bold glow-umbra">Ravitaillement</h2>
           <div class="text-sm muted">4 objectifs atteints = ${xpK(fullXP())} XP, autant qu’une séance complète.</div>
         </div>
@@ -2091,7 +2109,7 @@ function viewNutrition() {
 function weekMonday(off = 0) { const t = dk(), dow = fromKey(t).getDay(); return addDays(t, -((dow + 6) % 7) + 7 * off); }
 function foodWeek(off = 0) {
   const mon = weekMonday(off), days = [];
-  for (let i = 0; i < 7; i++) { const k = addDays(mon, i), d = state.days[k] || {}, list = d.food || [], nu = nutriResult(k), tg = (k < dk() && d.tg) ? d.tg : snapTargets();
+  for (let i = 0; i < 7; i++) { const k = addDays(mon, i), d = state.days[k] || {}, list = d.food || [], nu = nutriResult(k), tg = (k < dk() && d.tg) ? d.tg : dayTargets(k);
     const eat = { kcal: 0, p: 0, c: 0, f: 0 }; for (const e of list) { const m = entryMacros(e); for (const x in eat) eat[x] += m[x]; }
     days.push({ k, list, eat, nu, tg, logged: list.length > 0 }); }
   const full = days.every(d => d.logged), sum = { kcal: 0, p: 0, c: 0, f: 0 }, lo = { kcal: 0, p: 0, c: 0, f: 0 }, hi = { kcal: 0, p: 0, c: 0, f: 0 }, tgt = { kcal: 0, p: 0, c: 0, f: 0 };
@@ -2323,6 +2341,22 @@ function viewSettings() {
     ${viewBackup()}
   </section>`;
 }
+function viewCycSettings(N) {
+  const C = cycSt(), base = snapTargets(), D = cycDelta(base), T = cycTargets(base, true), R = cycTargets(base, false), f = x => Math.round(x).toLocaleString('fr-FR');
+  const wk = C.on ? Math.round((D.nT * T.kcal + D.nR * R.kcal) / 7) : base.kcal;
+  return `<div>
+    <div class="label mb-2">Jours d’entraînement et de repos</div>
+    <div class="flex gap-1.5 flex-wrap"><button type="button" class="chip u sm ${!C.on ? 'on' : ''}" data-a="cyc-on" data-v="0">Mêmes objectifs tous les jours</button><button type="button" class="chip u sm ${C.on ? 'on' : ''}" data-a="cyc-on" data-v="1">Adapter les glucides</button></div>
+    ${C.on ? `<div class="text-[10px] label mt-3 mb-1">Écart de glucides</div>
+      <div class="flex gap-1.5 flex-wrap">${[10, 15, 20, 25, 30].map(n => `<button type="button" class="chip u sm ${C.pct === n ? 'on' : ''}" data-a="cyc-pct" data-n="${n}">${n} %</button>`).join('')}</div>
+      <button type="button" class="swp-ban ${C.keep ? 'on' : ''}" style="margin-top:8px" data-a="cyc-keep">${icon(C.keep ? 'check' : 'x', 'w-3.5 h-3.5')}<span>Garder la même moyenne sur la semaine (la baisse des jours de repos compense la hausse des jours de séance)</span></button>
+      <div class="cyc-prev mt-2">
+        <div><span class="cyc-tag train">Jour de séance</span><b class="f-mono">${f(T.kcal)} kcal</b><i>Glucides ${f(T.c.g)} g (+${D.up})</i><i>${D.nT} jour${D.nT > 1 ? 's' : ''} par semaine</i></div>
+        <div><span class="cyc-tag rest">Jour de repos</span><b class="f-mono">${f(R.kcal)} kcal</b><i>Glucides ${f(R.c.g)} g (−${D.down})</i><i>${D.nR} jour${D.nR > 1 ? 's' : ''} par semaine</i></div>
+      </div>
+      <p class="text-[11px] muted mt-1.5">Protéines (${f(base.p.g)} g) et lipides (${f(base.f.g)} g) restent identiques. Moyenne de la semaine : ${f(wk)} kcal${wk === base.kcal ? '' : ` (base ${f(base.kcal)})`}. Les jours de séance suivent ton programme ; lancer une séance facultative un jour de repos en fait un jour de séance.</p>` : `<p class="text-[11px] muted mt-1.5">Plus de glucides les jours de séance pour la performance et la récupération, moins les jours de repos.</p>`}
+  </div>`;
+}
 function viewNutritionSettings(N, macroKcal, diff) {
   return `
   <details class="sys umbra" ${ui.openNutri !== false ? 'open' : ''} data-det="nutri">
@@ -2339,6 +2373,7 @@ function viewNutritionSettings(N, macroKcal, diff) {
         </div>
         <p class="text-[11px] muted mt-2">Choisir une phase applique ses calories et recalcule les glucides. Protéines et lipides ne bougent pas.</p>
       </div>
+      ${viewCycSettings(N)}
       <div class="grid grid-cols-2 gap-2">
         <div><label for="n-kcal" class="text-[10px] label block mb-1">Calories (kcal)</label><input id="n-kcal" data-n="kcal" type="number" inputmode="numeric" min="800" step="10" class="input sm f-mono" value="${N.kcal}"></div>
         <div><label for="n-kcalTol" class="text-[10px] label block mb-1">Tolérance (± %)</label><input id="n-kcalTol" data-n="kcalTol" type="number" inputmode="numeric" min="0" max="250" class="input sm f-mono" value="${N.kcalTol}"></div>
@@ -3019,6 +3054,9 @@ const handlers = {
   'del-entry': el => { act(() => { const d = dayEntry(dk()); d.food = d.food.filter(e => e.id !== el.dataset.e); }); },
 
   /* Réglages nutrition */
+  'cyc-on': el => { act(() => { cycSt().on = el.dataset.v === '1'; }); },
+  'cyc-pct': el => { act(() => { cycSt().pct = +el.dataset.n; }); },
+  'cyc-keep': () => { act(() => { const C = cycSt(); C.keep = !C.keep; }); },
   'phase': el => {
     const N = state.nutrition, id = el.dataset.p;
     act(() => {
@@ -5611,10 +5649,10 @@ function shopSolve(items, tg) {
 function shopPlan() {
   const tg = snapTargets(), days = [];
   for (let pos = 0; pos < 7; pos++) {
-    const items = shopDayItems(pos), g = items.length ? shopSolve(items, tg) : [], tot = { kcal: 0, p: 0, c: 0, f: 0 };
+    const tg = dowTargets(WEEK_ORDER[pos]), items = shopDayItems(pos), g = items.length ? shopSolve(items, tg) : [], tot = { kcal: 0, p: 0, c: 0, f: 0 };
     items.forEach((x, i) => { x.g = g[i]; const r = g[i] / 100; tot.kcal += x.f.k * r; tot.p += x.f.p * r; tot.c += x.f.c * r; tot.f += x.f.f * r; });
     const met = {}; for (const k of MACRO_KEYS) { const b = bounds(tg, k); met[k] = tot[k] >= (b.lo ?? -Infinity) - 1e-6 && tot[k] <= b.hi + 1e-6 ? 0 : tot[k] < (b.lo ?? 0) ? -1 : 1; }
-    days.push({ pos, items, tot, met, ok: items.length && MACRO_KEYS.every(k => !met[k]) });
+    days.push({ pos, tg, items, tot, met, ok: items.length && MACRO_KEYS.every(k => !met[k]) });
   }
   return { tg, days };
 }
@@ -5690,7 +5728,7 @@ function viewShop() {
     <p class="text-[11px] muted mt-1">Touche une case pour changer de menu ou sauter le repas (—).</p>`;
   const days = P.days.map((D, p) => { const col = !D.items.length ? '#5c606c' : D.ok ? '#4ade80' : '#f59e0b';
     return `<details class="card" style="padding:7px 10px" data-det="shopd${p}" ${ui['openShopD' + p] ? 'open' : ''}><summary class="flex items-center gap-2" style="list-style:none;cursor:pointer">
-      <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span><span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.items.length ? `${r0_(D.tot.kcal)} kcal · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
+      <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span>${D.tg.cyc ? `<span class="cyc-tag ${D.tg.cyc}">${D.tg.cyc === 'train' ? 'séance' : 'repos'}</span>` : ''}<span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.items.length ? `${r0_(D.tot.kcal)}${D.tg.cyc ? '' : ' kcal'} · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
       <span class="shrink-0" style="color:${col}">${D.items.length ? icon(D.ok ? 'check' : 'info', 'w-4 h-4') : ''}</span></summary>
       ${D.items.length ? `<div class="mt-1.5 flex flex-col gap-0.5">${SHOP_MEALS.map(([m, l]) => { const X = D.items.filter(x => x.m === m); return X.length ? `<div class="text-[10px] label mt-1">${l} · menu ${'ABCDEF'[X[0].menu]}</div>${X.map(x => `<div class="flex justify-between gap-2 text-xs"><span class="min-w-0 truncate">${esc(x.f.name)}</span><span class="f-mono shrink-0">${x.f.u >= 50 && x.f.un ? `${x.g / x.f.u} ${esc(x.f.un)} · ` : ''}${x.g} g${x.it.g > 0 ? ' 📌' : ''}</span></div>`).join('')}` : ''; }).join('')}
         ${D.ok ? '' : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Objectifs pas tous atteints${['kcal', 'p', 'c', 'f'].filter(k => D.met[k]).map(k => ` · ${({ kcal: 'kcal', p: 'protéines', c: 'glucides', f: 'lipides' })[k]} ${D.met[k] < 0 ? 'trop bas' : 'trop haut'}`).join('')}. Conseil : ${shopHint(D.met)}.</p>`}</div>` : ''}
@@ -5707,7 +5745,7 @@ function viewShop() {
   return `<details class="sys" data-det="shop" ${ui.openShop ? 'open' : ''}>
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('shopping-cart', 'w-4 h-4')}Préparer mes courses</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-3">
-      <p class="text-xs muted">Dis ce que tu veux manger le matin, le midi et le soir. Le Système calcule les grammes pour atteindre tes objectifs (${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g) puis rédige la liste de courses.</p>
+      <p class="text-xs muted">Dis ce que tu veux manger le matin, le midi et le soir. Le Système calcule les grammes pour atteindre tes objectifs (${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}) puis rédige la liste de courses.</p>
       ${empty ? `<button type="button" class="btn sm mt-2" data-a="shop-example">${icon('sparkles', 'w-3.5 h-3.5')}Partir d’un exemple</button>` : ''}
       <div class="label mt-3 mb-1.5">1 · Mes repas</div>${editor}${missBox}
       ${empty ? '' : `<div class="label mt-4 mb-1.5">2 · Ma semaine</div>${grid}
@@ -9776,7 +9814,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=165';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=166';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
