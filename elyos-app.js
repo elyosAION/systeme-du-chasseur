@@ -318,6 +318,69 @@ const FOOD_DB = [
   { id: 'chocolat_noir', name: 'Chocolat noir 70 %', k: 580, p: 8, c: 33, f: 42, grp: 'sucre', u: 10, un: 'carré' }
 ];
 
+/* ---------- Préférences alimentaires : régimes, aliments exclus ou aimés, préparation express ---------- */
+/* ce que contient chaque aliment de la base (pour les régimes) */
+const FOOD_TAGS = { jambon: ['porc'], steak5: ['boeuf'], steak15: ['boeuf'], poulet: ['volaille'], dinde: ['volaille'], nuggets: ['volaille', 'gluten'],
+  thon: ['poisson'], saumon: ['poisson'], oeuf: ['oeuf'], blanc_oeuf: ['oeuf'], fb0: ['lait'], fb3: ['lait'], skyr: ['lait'], yaourt: ['lait'], lait_demi: ['lait'],
+  lait_ecreme: ['lait'], emmental: ['lait'], whey: ['lait'], beurre: ['lait'], cacahuetes: ['arachide'], beurre_cacahuete: ['arachide'], amandes: ['fruitcoque'],
+  pain: ['gluten'], pain_complet: ['gluten'], pates_cuites: ['gluten'], pates_crues: ['gluten'], semoule: ['gluten'], cereales: ['gluten'], avoine: ['gluten'], miel: ['miel'], chocolat_noir: ['lait'] };
+const DIETS = [['porc', 'Sans porc', ['porc']], ['boeuf', 'Sans bœuf', ['boeuf']], ['poisson', 'Sans poisson', ['poisson']],
+  ['vege', 'Végétarien', ['porc', 'boeuf', 'volaille', 'poisson']], ['vegan', 'Végétalien', ['porc', 'boeuf', 'volaille', 'poisson', 'oeuf', 'lait', 'miel']],
+  ['lactose', 'Sans produits laitiers', ['lait']], ['gluten', 'Sans gluten', ['gluten']], ['arachide', 'Sans arachide', ['arachide']], ['noix', 'Sans fruits à coque', ['fruitcoque']]];
+/* préparation : pret = se mange tel quel · micro = 1 à 3 min au micro-ondes (sachet, conserve, surgelé vapeur) · poele = 3 min à la poêle ou à la casserole */
+const FOOD_PREP = { avoine: 'pret', cereales: 'pret', pain: 'pret', pain_complet: 'pret', fb0: 'pret', fb3: 'pret', skyr: 'pret', yaourt: 'pret', lait_demi: 'pret', lait_ecreme: 'pret',
+  emmental: 'pret', whey: 'pret', creatine: 'pret', poulet: 'pret', jambon: 'pret', thon: 'pret', tofu: 'pret', kiwi: 'pret', banane: 'pret', pomme: 'pret', orange: 'pret',
+  cacahuetes: 'pret', beurre_cacahuete: 'pret', amandes: 'pret', avocat: 'pret', huile_olive: 'pret', beurre: 'pret', miel: 'pret', chocolat_noir: 'pret',
+  riz_cuit: 'micro', quinoa: 'micro', lentilles: 'micro', legumes: 'micro', brocoli: 'micro', haricots_verts: 'micro', nuggets: 'micro', semoule: 'micro',
+  steak5: 'poele', steak15: 'poele', oeuf: 'poele', blanc_oeuf: 'poele' };
+const PREP_TXT = { pret: 'prêt à manger', micro: 'micro-ondes 1–3 min', poele: '3 min poêle' };
+const PREP_HINT = { riz_cuit: 'sachet micro-ondes, 2 min', quinoa: 'sachet micro-ondes, 2 min', lentilles: 'conserve ou sachet, 2 min (ou froid)', legumes: 'sachet vapeur surgelé, 3 min',
+  brocoli: 'surgelé vapeur, 3 min', haricots_verts: 'conserve, 2 min', nuggets: 'précuits, 1 min 30 au micro-ondes', semoule: 'eau chaude de la bouilloire, couvrir 5 min',
+  poulet: 'émincés déjà cuits, froid ou 1 min au micro-ondes', thon: 'boîte', avoine: 'dans du lait ou du fromage blanc, sans cuisson', oeuf: 'au plat ou brouillé, 3 min',
+  blanc_oeuf: 'blancs en brique, omelette 3 min', steak5: '3–4 min à la poêle', steak15: '3–4 min à la poêle', tofu: 'tel quel ou 3 min à la poêle' };
+function fprefs() { state.foodPrefs = Object.assign({ diets: [], ban: {}, like: {}, only: false, quick: false }, state.foodPrefs || {}); return state.foodPrefs; }
+function prepOf(f) { return !f ? null : f.prep !== undefined ? (f.prep || null) : FOOD_PREP[f.id] || null; }
+function foodTags(f) { return (f && (f.tags || FOOD_TAGS[f.id])) || []; }
+/* raison d'exclusion (texte) ou null si l'aliment peut être proposé */
+function foodBlock(f, P = fprefs()) {
+  if (!f) return 'inconnu';
+  if (P.ban[f.id]) return 'exclu';
+  const T = foodTags(f); for (const id of P.diets) { const D = DIETS.find(d => d[0] === id); if (D && D[2].some(t => T.includes(t))) return D[1].toLowerCase(); }
+  return null;
+}
+/* proposable par le Système (suggestions, optimiseur, idées du soir, économies) */
+function foodOk(f, P = fprefs()) {
+  if (foodBlock(f, P)) return false;
+  if (P.only && Object.keys(P.like).length && !P.like[f.id]) return false;
+  if (P.quick && !prepOf(f)) return false;
+  return true;
+}
+function prepBadge(f) { const t = prepOf(f); return t ? `<span class="pq prep" title="${esc(PREP_HINT[f.id] || PREP_TXT[t])}">⚡ ${PREP_TXT[t]}</span>` : ''; }
+function blockBadge(f) { const b = foodBlock(f); const P = fprefs(); return b ? `<span class="pq blk">${b === 'exclu' ? 'exclu' : esc(b)}</span>` : P.like[f.id] ? `<span class="pq lik">♥ aimé</span>` : ''; }
+function viewFoodPrefs() {
+  const P = fprefs(), all = foodList(), nb = Object.keys(P.ban).length, nl = Object.keys(P.like).length;
+  const blocked = all.filter(f => foodBlock(f) && !P.ban[f.id]).length, allowed = all.filter(f => f.k > 0 && foodOk(f)).length;
+  const chip = (on, a, extra, txt) => `<button type="button" class="chip sm ${on ? 'on' : ''}" data-a="${a}" ${extra}>${txt}</button>`;
+  return `<details class="sys" ${ui.openFprefs ? 'open' : ''} data-det="fprefs">
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('heart', 'w-4 h-4')}Mes préférences alimentaires</span>
+      <span class="flex items-center gap-2"><span class="text-[11px] muted">${[P.diets.length ? P.diets.map(id => (DIETS.find(d => d[0] === id) || [, ''])[1]).join(', ') : '', nb ? nb + ' exclu' + (nb > 1 ? 's' : '') : '', P.quick ? '⚡ express' : '', P.only && nl ? 'mes favoris' : ''].filter(Boolean).join(' · ') || 'aucune'}</span><span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></span></summary>
+    <div class="mt-3 flex flex-col gap-3">
+      <p class="text-xs muted">Le Système en tient compte partout où il propose des aliments : « Le Système recommande », l’optimiseur de repas et de journal, les idées du soir, les économies des courses et les tris de la base. Tu peux toujours noter manuellement ce que tu veux.</p>
+      <div><div class="label text-[10px] mb-1">Régime</div><div class="fp-row">${DIETS.map(([id, l]) => chip(P.diets.includes(id), 'fp-diet', `data-v="${id}"`, l)).join('')}</div>
+        ${blocked ? `<p class="text-[11px] muted mt-1">${blocked} aliment${blocked > 1 ? 's' : ''} de la base écarté${blocked > 1 ? 's' : ''} par ce régime.</p>` : ''}</div>
+      <div><div class="label text-[10px] mb-1">Temps de préparation</div>
+        <div class="fp-row">${chip(P.quick, 'fp-quick', '', `${icon('zap', 'w-3 h-3')}Express uniquement`)}</div>
+        <p class="text-[11px] muted mt-1">Seulement des aliments prêts à manger, à réchauffer 1 à 3 min au micro-ondes (riz en sachet, légumes vapeur, conserves) ou à cuire 3 min à la poêle (œufs, steak haché). Badge ⚡ dans la base.</p></div>
+      <div><div class="label text-[10px] mb-1">Aliments que j’aime (${nl})</div>
+        ${nl ? `<div class="fp-row">${Object.keys(P.like).map(id => { const f = getFood(id); return f ? `<button type="button" class="chip sm lik" data-a="fp-like" data-f="${id}" title="Retirer">♥ ${esc(f.name)} ✕</button>` : ''; }).join('')}</div>` : `<p class="text-[11px] muted">Aucun pour l’instant : ouvre un aliment dans la base et touche « J’aime ».</p>`}
+        <div class="fp-row mt-2">${chip(P.only, 'fp-only', nl ? '' : 'disabled', 'Ne me proposer que ceux-là')}</div>
+        <p class="text-[11px] muted mt-1">Pour celles et ceux qui mangent peu d’aliments différents : le Système ne propose alors que tes favoris.</p></div>
+      <div><div class="label text-[10px] mb-1">Aliments exclus (${nb})</div>
+        ${nb ? `<div class="fp-row">${Object.keys(P.ban).map(id => { const f = getFood(id); return f ? `<button type="button" class="chip sm blk" data-a="fp-ban" data-f="${id}" title="Ne plus exclure">${esc(f.name)} ✕</button>` : ''; }).join('')}</div>` : `<p class="text-[11px] muted">Aucun : ouvre un aliment dans la base et touche « Exclure ».</p>`}</div>
+      <p class="text-[11px] ${allowed < 8 ? 'red' : 'muted'}">${allowed} aliment${allowed > 1 ? 's' : ''} de ta base peu${allowed > 1 ? 'vent' : 't'} être proposé${allowed > 1 ? 's' : ''}.${allowed < 8 ? ' C’est peu : ajoute des favoris ou assouplis un filtre pour que les suggestions restent possibles.' : ''}</p>
+    </div></details>`;
+}
+
 /* Repas types par défaut : ton plan actuel, désormais simples raccourcis */
 function defaultMeals() {
   return [
@@ -767,8 +830,9 @@ function suggestions() {
   if (need.kcal <= 0 && need.p <= 0 && need.c <= 0 && need.f <= 0) return { done: true, list: [] };
   const key = { kcal: 'k', p: 'p', c: 'c', f: 'f' };
   const scored = [];
+  const FP = fprefs();
   for (const food of foodList()) {
-    if (!food.k || food.grp === 'supp') continue;
+    if (!food.k || food.grp === 'supp' || !foodOk(food, FP)) continue;
     /* Portion réaliste : 2 unités max, ou environ 500 kcal, 50 g pour les aliments gras */
     let gmax = food.u ? food.u * 2 : Math.min(300, 500 * 100 / food.k);
     if (food.grp === 'gras' && !food.u) gmax = Math.min(gmax, 50);
@@ -1937,7 +2001,7 @@ function macroBar(key, nu) {
 /* Comment valider le Repas d'élite : un aliment très protéiné seul, ou associé à un féculent si beaucoup de calories manquent */
 function eliteFix(k = dk()) {
   const E = eliteInfo(k); if (E.ok) return [];
-  const R = ELITE_RATIO / 100, need = E.need, base = foodList().filter(f => f.k > 0 && f.grp !== 'supp' && !['riz_cru', 'pates_crues'].includes(f.id));
+  const R = ELITE_RATIO / 100, need = E.need, base = foodList().filter(f => f.k > 0 && f.grp !== 'supp' && !['riz_cru', 'pates_crues'].includes(f.id) && foodOk(f));
   const prots = base.filter(f => (f.grp === 'prot' || f.grp === 'lait') && protRatio(f) >= 12);
   const others = base.filter(f => f.grp === 'fec' || f.grp === 'fruit' || f.grp === 'lait' || f.grp === 'prot');
   /* portion type : sert à écarter les quantités irréalistes (au plus 3 portions) et à classer */
@@ -1947,7 +2011,7 @@ function eliteFix(k = dk()) {
   const out = [], seen = new Set();
   /* points de départ : la journée telle quelle, ou la journée + un repas type */
   const starts = [{ K: E.kcal, P: E.ratio * E.kcal / 100, meal: null }];
-  for (const M of state.meals || []) { const T = mealTot(M.items); if (T.kcal > 150) starts.push({ K: E.kcal + T.kcal, P: E.ratio * E.kcal / 100 + T.p, meal: M }); }
+  for (const M of state.meals || []) { if (M.items.some(it => { const f = getFood(it.fid); return f && foodBlock(f); })) continue; const T = mealTot(M.items); if (T.kcal > 150) starts.push({ K: E.kcal + T.kcal, P: E.ratio * E.kcal / 100 + T.p, meal: M }); }
   for (const S0 of starts) {
     const K = S0.K, P = S0.P, dP = R * K - P, Kg = Math.max(0, need - K);
     if (S0.meal && dP <= 0 && Kg <= 0) { out.push({ meal: S0.meal, items: [], T: { kcal: K, p: P }, sc: 0.8 }); continue; }
@@ -2018,7 +2082,7 @@ function mealOptions(m) {
     const f = getFood(it.fid); if (!f || OPT_FAM[f.id] == null || !(f.k > 0)) return;
     const r0 = protRatio(f), c0 = costOf(f.id, it.g), cands = [];
     for (const a of base) {
-      if (a.id === f.id || OPT_FAM[a.id] !== OPT_FAM[f.id] || !(a.k > 0)) continue;
+      if (a.id === f.id || OPT_FAM[a.id] !== OPT_FAM[f.id] || !(a.k > 0) || !foodOk(a)) continue;
       if (!(protRatio(a) >= r0 + 1)) continue;
       /* viandes, poissons, œufs : même poids de portion ; le reste : mêmes calories, sans dépasser 1,5 fois la quantité */
       const g = mealOptRound(a, f.grp === 'prot' ? it.g : Math.min(it.g * f.k / a.k, it.g * 1.5)), dp = a.p * g / 100 - f.p * it.g / 100;
@@ -2092,14 +2156,17 @@ function pqBadge(f, long) {
 function foodResults() {
   const q = norm(ui.foodQuery.trim());
   let list = foodList().filter(f => !q || norm(f.name).includes(q));
+  if (ui.foodQuick) list = list.filter(f => prepOf(f));
+  if (ui.foodSortP) list = list.filter(f => !foodBlock(f));
+  else list = list.slice().sort((a, b) => (foodBlock(a) ? 1 : 0) - (foodBlock(b) ? 1 : 0));
   if (ui.foodSortP === 'eur') list = list.filter(f => protCost(f) != null && protRatio(f) >= 6).sort((a, b) => protCost(a) - protCost(b));
   else if (ui.foodSortP) list = list.slice().sort((a, b) => (protRatio(b) ?? -1) - (protRatio(a) ?? -1));
   list = list.slice(0, q ? 12 : ui.foodSortP ? 12 : 8);
   if (!list.length) return `<p class="text-sm muted py-2">Aucun aliment trouvé. Crée-le dans « Nouvel aliment » avec les valeurs de l’étiquette.</p>`;
   return (ui.foodSortP === 'eur' ? `<p class="text-[11px] muted py-1">Vraies sources de protéines seulement (6 g ou plus pour 100 kcal), classées par prix de 100 g de protéines. Les prix se règlent dans Courses → Budget.</p>` : '') + list.map(f => `
-    <button type="button" class="res ${ui.selFood === f.id ? 'on' : ''}" data-a="sel-food" data-f="${f.id}">
+    <button type="button" class="res ${ui.selFood === f.id ? 'on' : ''}${foodBlock(f) ? ' dim' : ''}" data-a="sel-food" data-f="${f.id}">
       <span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}${f.mine ? ' <span class="text-[10px] glow-umbra">perso</span>' : f.edited ? ' <span class="text-[10px] glow-umbra">modifié</span>' : ''}</span>
-      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}${pqCost(f)}</span>
+      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}${pqCost(f)}${prepBadge(f)}${blockBadge(f)}</span>
       ${icon('chevron-right', 'w-4 h-4 muted')}
     </button>`).join('');
 }
@@ -2116,12 +2183,13 @@ function viewFoodAdder() {
       <div class="relative">
         <input id="food-q" class="input" placeholder="Rechercher : riz, poulet, kiwi…" autocomplete="off" value="${esc(ui.foodQuery)}">
       </div>
-      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
+      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodQuick ? 'on' : ''}" data-a="food-quick">${icon('zap', 'w-3 h-3')}Express</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
       <div id="food-results" class="mt-1">${foodResults()}</div>
       ${f ? `
         <div class="card mt-3" style="border-color:rgba(139,92,246,.5)">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div>${pqBadge(f, true)}${pqCost(f)}</div>
+            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div>${pqBadge(f, true)}${pqCost(f)}${prepBadge(f)}${blockBadge(f)}${PREP_HINT[f.id] ? `<div class="text-[10px] muted mt-1">⚡ ${esc(PREP_HINT[f.id])}</div>` : ''}
+              <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap"><button type="button" class="chip sm ${fprefs().like[f.id] ? 'on' : ''}" data-a="fp-like" data-f="${f.id}">${icon('heart', 'w-3 h-3')}${fprefs().like[f.id] ? 'Aimé' : 'J’aime'}</button><button type="button" class="chip sm ${fprefs().ban[f.id] ? 'on' : ''}" data-a="fp-ban" data-f="${f.id}">${fprefs().ban[f.id] ? 'Exclu' : 'Exclure'}</button></div></div>
             <button type="button" class="btn sm ghost" data-a="edit-food" data-f="${f.id}">${icon('pencil', 'w-3 h-3')}Valeurs</button>
           </div>
           <div class="flex items-end gap-2 mt-3 flex-wrap">
@@ -2186,6 +2254,8 @@ function viewFoodAdder() {
         <div><label for="cf-u" class="text-[10px] label block mb-1">Poids d’une unité (g, facultatif)</label><input id="cf-u" type="number" inputmode="decimal" min="0" class="input sm f-mono" value="${ef && ef.u ? esc(ef.u) : ''}"></div>
         <div><label for="cf-un" class="text-[10px] label block mb-1">Nom de l’unité</label><input id="cf-un" class="input sm" value="${ef && ef.un ? esc(ef.un) : ''}" placeholder="Ex. barre"></div>
       </div>
+      <div class="mt-2"><label for="cf-prep" class="text-[10px] label block mb-1">Préparation</label>
+        <select id="cf-prep" class="input sm">${[['', 'Plus de 3 min / à cuisiner'], ['pret', 'Prêt à manger'], ['micro', 'Micro-ondes 1 à 3 min'], ['poele', '3 min à la poêle ou à la casserole']].map(([v, l]) => `<option value="${v}" ${(ef ? prepOf(ef) || '' : '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="flex justify-end gap-2 mt-3 flex-wrap">
         ${ef ? `<button type="button" class="btn ghost" data-a="cancel-edit-food">Annuler</button>` : ''}
         ${ef && (ef.edited || ef.mine) ? `<button type="button" class="btn danger" data-a="reset-food" data-f="${ef.id}">${ef.mine ? 'Supprimer' : 'Valeurs d’origine'}</button>` : ''}
@@ -2278,6 +2348,7 @@ function viewNutrition() {
         : `<p class="text-sm muted">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond. Ajuste à la main.</p>`}
     </div>
 
+    ${viewFoodPrefs()}
     ${viewFoodAdder()}
 
     <div class="sys">
@@ -3271,6 +3342,7 @@ const handlers = {
     const base = ui.editFoodId ? getFood(ui.editFoodId) : null;
     const food = { id: ui.editFoodId || gid('f'), name, ...vals, grp: base ? base.grp : 'perso' };
     if (isFinite(u) && u > 0) { food.u = u; food.un = un || 'unité'; }
+    { const pe = document.getElementById('cf-prep'); if (pe) { const v = pe.value; if (v !== (FOOD_PREP[food.id] || '')) food.prep = v; } }
     state.foods = state.foods.filter(f => f.id !== food.id).concat(food);
     ui.editFoodId = null; ui.foodMode = 'search'; ui.selFood = food.id; ui.selGrams = food.u ? String(food.u) : '100';
     save(); render();
@@ -3428,6 +3500,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'nutri') ui.openNutri = t.open;
   if (t.dataset.det === 'audio') ui.openAudio = t.open;
   if (t.dataset.det === 'remind') ui.openRemind = t.open;
+  if (t.dataset.det === 'fprefs') ui.openFprefs = t.open;
   if (t.dataset.det === 'seslog') ui.openSesLog = t.open;
   if (t.dataset.det === 'goals') ui.openGoals = t.open;
   if (t.dataset.det === 'plog') ui.openPlog = t.open;
@@ -5936,7 +6009,7 @@ function shopSavings(P, nDays) {
     const k = key(x.f), c0 = costOf(x.f.id, x.g); if (c0 == null || x.f.grp === 'supp' || x.f.grp === 'perso') continue;
     let best = null;
     for (const a of base) {
-      if (a.id === x.f.id || SWAP_FAM[a.id] == null || SWAP_FAM[a.id] !== SWAP_FAM[x.f.id] || priceOf(a.id) == null || L.some(y => y.f.id === a.id)) continue;
+      if (a.id === x.f.id || SWAP_FAM[a.id] == null || SWAP_FAM[a.id] !== SWAP_FAM[x.f.id] || priceOf(a.id) == null || L.some(y => y.f.id === a.id) || !foodOk(a)) continue;
       if (k && !(a[k] > 0)) continue;
       if (cos(vec(a), vec(x.f)) < 0.75) continue;
       const g = k ? x.g * x.f[k] / a[k] : x.g, c = costOf(a.id, g), save = c0 - c;
@@ -5976,7 +6049,7 @@ function shopExample() {
 function shopResults() {
   const q = norm((ui.shopQ || '').trim()); if (!q) return '';
   const L = foodList().filter(f => norm(f.name).includes(q)).slice(0, 6);
-  return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}</span>${icon('plus', 'w-4 h-4')}</button>`).join('')
+  return L.map(f => `<button type="button" class="res" data-a="shop-add" data-f="${f.id}"><span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}</span><span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}${prepBadge(f)}${blockBadge(f)}</span>${icon('plus', 'w-4 h-4')}</button>`).join('')
     + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
 }
 function viewCourses() {
@@ -6095,6 +6168,12 @@ Object.assign(handlers, {
   'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
     for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
+  'food-quick': () => { ui.foodQuick = !ui.foodQuick; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'fp-diet': el => { const P = fprefs(), v = el.dataset.v; P.diets = P.diets.includes(v) ? P.diets.filter(x => x !== v) : P.diets.concat(v); const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
+  'fp-quick': () => { const P = fprefs(); P.quick = !P.quick; const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
+  'fp-only': () => { const P = fprefs(); P.only = !P.only; const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
+  'fp-like': el => { const P = fprefs(), id = el.dataset.f; if (P.like[id]) delete P.like[id]; else { P.like[id] = true; delete P.ban[id]; } const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
+  'fp-ban': el => { const P = fprefs(), id = el.dataset.f, f = getFood(id); if (P.ban[id]) delete P.ban[id]; else { P.ban[id] = true; delete P.like[id]; if (f) toast(`${icon('check', 'w-4 h-4')}<span>${esc(f.name)} ne sera plus proposé.</span>`); } const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
   'food-sortp': (t) => { const v = t.dataset.v === 'eur' ? 'eur' : true; ui.foodSortP = ui.foodSortP === v ? false : v; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
@@ -10116,7 +10195,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=175';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=176';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10844,6 +10923,7 @@ const GUIDE = [
     'Un jour sans séance prévue est un jour de repos : ta quête ce jour-là, c’est seulement la nourriture.'
   ] },
   { id: 'nutri', icon: 'apple', t: 'La nutrition expliquée simplement', p: [
+    'Dans la Nutrition, « Mes préférences alimentaires » : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aimés (boutons « J’aime » et « Exclure » sur la fiche d’un aliment), mode « Ne me proposer que mes favoris » et mode « Express » (seulement des aliments prêts à manger, 1 à 3 min au micro-ondes ou 3 min à la poêle, badge ⚡). Le Système en tient compte dans ses suggestions, l’optimiseur, les idées du soir et les économies des courses.',
     'En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés.',
     'Les calories (kcal), c’est l’énergie que tu manges. Pour prendre du muscle, on mange un peu plus que ce qu’on dépense. Pour perdre du gras, un peu moins.',
     'Les protéines construisent et réparent les muscles. On en trouve dans la viande, le poisson, les œufs, le fromage blanc, le yaourt grec, les lentilles, le tofu.',
