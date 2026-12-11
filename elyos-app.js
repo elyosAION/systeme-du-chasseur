@@ -4800,8 +4800,8 @@ function viewShop() {
 const RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
 function viewCodex() {
   const tab = ui.codexTab || 'bestiaire';
-  const tabs = [['bible', 'Bible du lore'], ['perso', 'Personnages'], ['bestiaire', 'Bestiaire'], ['monarques', 'Monarques'], ['fins', 'Fins'], ['archives', 'Archives'], ['explore', 'Exploration'], ['cosm', 'Cosmétiques'], ['trophees', 'Trophées']];
-  const views = { bible: codexBible, perso: codexPeople, bestiaire: codexBestiary, monarques: codexMonarchs, fins: codexEndings, archives: codexArchives, explore: codexExplore, cosm: codexCosmetics, trophees: codexTrophies };
+  const tabs = [['bible', 'Bible du lore'], ['perso', 'Personnages'], ['bestiaire', 'Bestiaire'], ['monarques', 'Monarques'], ['fins', 'Fins'], ['archives', 'Archives'], ['explore', 'Exploration'], ['cosm', 'Cosmétiques'], ['trophees', 'Trophées'], ['reflex', 'Réflexions']];
+  const views = { bible: codexBible, perso: codexPeople, bestiaire: codexBestiary, monarques: codexMonarchs, fins: codexEndings, archives: codexArchives, explore: codexExplore, cosm: codexCosmetics, trophees: codexTrophies, reflex: codexReflex };
   return `<div class="subtabs">${tabs.map(([id, l]) => `<button type="button" class="chip u ${tab === id ? 'on' : ''}" data-a="codex-tab" data-t="${id}">${l}</button>`).join('')}</div>${views[tab]()}`;
 }
 function bestiaryCard(b) {
@@ -5384,8 +5384,11 @@ async function chatSend(id, text) {
   ui.chatBusy = false;
   if (err) conv.push({ role: 'error', content: chatErrorText(err), t: Date.now() });
   else { conv.push({ role: 'assistant', content: reply || '…', t: Date.now() });
-    try { const Z = quizSt(); if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && !Z.dq.done && /Ma réponse :\s*\S.{8,}/s.test(text)) { Z.dq.done = dk(); Z.dqN = (Z.dqN || 0) + 1; state.bonus = state.bonus || [];
-      state.bonus.push({ date: dk(), k: DQ_K, x: 0, why: 'La question de Daminu' }); toast(`${icon('trees', 'w-4 h-4')}<span>Merci pour ta réponse. <b class="kinah">+${DQ_K} kinahs</b></span>`); } } catch (e) {} }
+    try { const Z = quizSt(), mm = text.match(/Ma réponse :\s*([\s\S]+)$/);
+      if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && mm && mm[1].trim().length >= 9) { const J = Z.dqLog || (Z.dqLog = []);
+        J.push({ wk: Z.dq.wk, d: dk(), q: dqText(Z.dq), a: mm[1].trim().slice(0, 2000), r: String(reply || '').slice(0, 4000) }); if (J.length > 200) J.splice(0, J.length - 200); }
+      if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && !Z.dq.done && /Ma réponse :\s*\S.{8,}/s.test(text)) { Z.dq.done = dk(); Z.dqN = (Z.dqN || 0) + 1; state.bonus = state.bonus || [];
+      state.bonus.push({ date: dk(), k: DQ_K, x: 0, why: 'La question de Daminu' }); toast(`${icon('trees', 'w-4 h-4')}<span>Merci pour ta réponse. <b class="kinah">+${DQ_K} kinahs</b><span class="block text-[11px] muted">Gardée dans Codex → Réflexions.</span></span>`); } } catch (e) {} }
   if (conv.length > 80) conv.splice(0, conv.length - 80);
   save(); render(); chatScroll();
 }
@@ -10503,7 +10506,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=188';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=189';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11305,7 +11308,23 @@ function quizStats() { const Z = quizSt();
   if (!Z.st || typeof Z.st !== 'object') { Z.st = {}; if (typeof QUIZ !== 'undefined') { const M = quizMiss();
     for (const x of QUIZ) { const ok = !!Z.ever[x.id], ko = !!M[x.id]; if (!ok && !ko) continue; const c = Z.st[x.cat] || (Z.st[x.cat] = [0, 0]); if (ok) { c[0]++; c[1]++; } if (ko) c[1]++; } } }
   return Z.st; }
-function quizCount(x, ok) { const S = quizStats(), c = S[x.cat] || (S[x.cat] = [0, 0]); if (ok) c[0]++; c[1]++; }
+function quizCount(x, ok) { const S = quizStats(), c = S[x.cat] || (S[x.cat] = [0, 0]); if (ok) c[0]++; c[1]++;
+  const Z = quizSt(), W = Z.wst || (Z.wst = {}), k = weekMonday(), v = W[k] || (W[k] = [0, 0]); if (ok) v[0]++; v[1]++;
+  const ks = Object.keys(W).sort(); if (ks.length > 104) ks.slice(0, ks.length - 104).forEach(q => delete W[q]); }
+function qsCurve() {
+  const W = quizSt().wst || {}, N = 12, pts = [];
+  for (let i = N - 1; i >= 0; i--) { const k = weekMonday(-i), v = W[k]; pts.push({ k, v: v && v[1] ? Math.round(100 * v[0] / v[1]) : null, n: v ? v[1] : 0 }); }
+  const has = pts.filter(p => p.v != null); if (!has.length) return `<p class="text-[11.5px] muted mt-1">La courbe apparaîtra dès tes premières réponses de la semaine.</p>`;
+  const Wd = 300, H = 90, px = i => 38 + i * (Wd - 48) / (N - 1), py = v => 8 + (100 - v) * (H - 22) / 100;
+  let path = '', prev = false; pts.forEach((p, i) => { if (p.v == null) { prev = false; return; } path += `${prev ? 'L' : 'M'}${px(i).toFixed(1)} ${py(p.v).toFixed(1)} `; prev = true; });
+  const last = has[has.length - 1], first = has[0], d = has.length > 1 ? last.v - first.v : 0;
+  return `<svg viewBox="0 0 ${Wd} ${H}" class="qs-curve mt-2" role="img" aria-label="Taux de réussite des 12 dernières semaines">
+    ${[100, 50].map(v => `<line x1="32" x2="${Wd - 6}" y1="${py(v)}" y2="${py(v)}" stroke="rgba(148,163,184,.18)" stroke-dasharray="3 4"/><text x="27" y="${py(v) + 3}" text-anchor="end" font-size="8" fill="#64748b">${v} %</text>`).join('')}
+    <path d="${path}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => p.v == null ? '' : `<circle cx="${px(i)}" cy="${py(p.v)}" r="${i === N - 1 ? 4 : 2.6}" fill="${qsColor(p.v)}"><title>Semaine du ${fromKey(p.k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} : ${p.v} % (${p.n} réponses)</title></circle>`).join('')}
+    <text x="38" y="${H - 3}" font-size="8" fill="#64748b">il y a 11 sem.</text><text x="${Wd - 10}" y="${H - 3}" font-size="8" fill="#64748b" text-anchor="end">cette semaine</text></svg>
+    <p class="text-[11.5px] mt-1">Cette semaine : <b style="color:${qsColor(last.k === weekMonday() ? last.v : null)}">${last.k === weekMonday() ? last.v + ' %' : '—'}</b>${has.length > 1 ? ` · ${d >= 0 ? '+' : ''}${d} points depuis ${fromKey(first.k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : ''}</p>`;
+}
 function quizMark(x, ok) { quizCount(x, ok); const M = quizMiss(); if (ok) { quizSt().ever[x.id] = 1; delete M[x.id]; } else M[x.id] = dk(); }
 function quizMissN() { const M = quizMiss(); return typeof QUIZ !== 'undefined' ? QUIZ.filter(x => M[x.id]).length : 0; }
 /* Statistiques du savoir : réussite par thème, point faible */
@@ -11324,6 +11343,7 @@ function qsOverlay() {
       <p class="text-[12px] muted mt-1">${W.ok} bonne${W.ok > 1 ? 's' : ''} réponse${W.ok > 1 ? 's' : ''} sur ${W.tot}. Une série de révision sur ce thème, et ça remonte vite.</p>
       <button type="button" class="btn sm solid mt-2" data-a="qt-start" data-t="${W.th.id}">${icon('list-checks', 'w-3.5 h-3.5')}Réviser « ${esc(W.th.t)} »</button></div>`
       : `<p class="text-[12px] muted mt-3">Réponds à au moins 5 questions d’un thème pour voir ton point faible.</p>`}
+    <div class="qs-sec mt-3"><div class="label text-[10px]">Ta réussite, semaine par semaine</div>${qsCurve()}</div>
     <div class="flex flex-col gap-4 mt-4">${L.map(x => `<div class="qs-row${W && W.th.id === x.th.id ? ' weak' : ''}"><div class="flex items-center gap-2 text-[13px]">${icon(x.th.icon, 'w-3.5 h-3.5 shrink-0')}<span class="flex-1">${esc(x.th.t)}</span><b style="color:${qsColor(x.pct)}">${x.pct == null ? '—' : x.pct + ' %'}</b>
         <button type="button" class="ibtn qs-go" data-a="qt-start" data-t="${x.th.id}" aria-label="Réviser ${esc(x.th.t)}" title="Réviser ce thème">${icon('play', 'w-3.5 h-3.5')}</button></div>
       <div class="gd-bar mt-1"><i style="width:${x.pct || 0}%;background:${qsColor(x.pct)}"></i></div>
@@ -11363,8 +11383,69 @@ function viewDqCard() {
     <p class="text-[14px] mt-2">${esc(D.q)}</p>
     <p class="text-[11.5px] muted mt-1">Une question ouverte : pas de bonne ou de mauvaise réponse. Réponds à Daminu avec tes mots, et discutez-en. ${D.done ? '' : `Première réponse de la semaine : +${DQ_K} kinahs.`}</p>
     <button type="button" class="btn sm ${D.done ? 'ghost' : 'solid'} mt-2" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}${D.done ? 'Reprendre la discussion' : 'Répondre à Daminu'}</button>
+    ${(quizSt().dqLog || []).length ? `<button type="button" class="btn sm ghost mt-2 ml-1" data-a="dq-log">${icon('list-checks', 'w-3.5 h-3.5')}Mes réflexions (${quizSt().dqLog.length})</button>` : ''}
     ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : Réglages → Discussion IA.</p>`}</div>`;
 }
+
+/* Journal des réponses à Daminu (Codex → Réflexions) */
+function codexReflex() {
+  const J = (quizSt().dqLog || []).slice().reverse();
+  const head = `<div class="sys"><div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('trees', 'w-4 h-4')}Réflexions</div><span class="f-mono text-sm">${J.length}</span></div>
+    <p class="text-xs muted mt-2">Tes réponses aux questions de Daminu, semaine après semaine, avec ce qu’il t’a répondu. Relis-les dans quelques mois : tu verras le chemin parcouru.</p>
+    <button type="button" class="btn sm mt-3" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}La question de cette semaine</button></div>`;
+  if (!J.length) return head + `<p class="text-sm muted px-1">Aucune réflexion pour l’instant. Réponds à la question de Daminu (Statut, sous le quiz) : ta réponse sera gardée ici.</p>`;
+  return head + J.map(e => `<details class="card refl"><summary class="flex items-center gap-2"><span class="flex-1 min-w-0"><span class="block text-[11px] muted">${esc(fromKey(e.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span><span class="block text-[13.5px] truncate">${esc(e.q)}</span></span><span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></summary>
+    <div class="mt-3 flex flex-col gap-2"><p class="text-[13px] muted" style="font-style:italic">${esc(e.q)}</p>
+      <div class="refl-me"><div class="label text-[10px]">Ta réponse</div><p class="text-[14px] mt-1" style="white-space:pre-wrap">${esc(e.a)}</p></div>
+      ${e.r ? `<div class="refl-dam"><div class="label text-[10px] flex items-center gap-1">${icon('trees', 'w-3 h-3')} Daminu</div><p class="text-[14px] mt-1" style="white-space:pre-wrap;font-family:var(--font-prose)">${esc(e.r)}</p></div>` : ''}</div></details>`).join('');
+}
+
+/* Défi entre amis : 10 questions identiques, un code à partager, comparaison des scores */
+const DF_N = 10, DF_K = 50, DF_DAY = 3;
+function dfSt() { const Z = quizSt(); return Z.df || (Z.df = { cur: null, done: {}, paid: {} }); }
+function dfCode(o) { return 'EQ1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function dfParse(str) { const mm = String(str || '').match(/EQ1\.([A-Za-z0-9_-]+)/); if (!mm || typeof QUIZ === 'undefined') return null;
+  try { let b = mm[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; const o = JSON.parse(decodeURIComponent(escape(atob(b))));
+    const ids = (Array.isArray(o.q) ? o.q : []).filter(id => QUIZ.some(x => x.id === id)).slice(0, DF_N); if (ids.length < 5) return null;
+    return { q: ids, n: String(o.n || 'Un Chasseur').replace(/[<>]/g, '').slice(0, 24), s: o.s == null ? null : Math.max(0, Math.min(ids.length, +o.s || 0)), m: typeof o.m === 'string' ? o.m.slice(0, ids.length) : '', key: ids.join(',') }; } catch (e) { return null; } }
+function dfNew() { const L = QUIZ.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  const pick = [], cats = {}; for (const x of L) { if (pick.length >= DF_N) break; if ((cats[x.cat] || 0) < 2) { pick.push(x); cats[x.cat] = (cats[x.cat] || 0) + 1; } } return pick.map(x => x.id); }
+function dfStart(R) { const D = dfSt(); D.cur = { q: R ? R.q : dfNew(), from: R ? { n: R.n, s: R.s, m: R.m } : null, ans: {}, i: 0, key: R ? R.key : null }; if (!D.cur.key) D.cur.key = D.cur.q.join(','); }
+function dfMine(C) { const qs = C.q.map(id => QUIZ.find(x => x.id === id)); return { s: qs.filter(x => x && C.ans[x.id] === x.a).length, m: qs.map(x => x && C.ans[x.id] === x.a ? '1' : '0').join('') }; }
+function dfLink(code) { return location.origin + location.pathname + '#defi=' + code; }
+function dfOverlay() {
+  const D = dfSt(), C = D.cur, head = `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('swords', 'w-4 h-4')}Défi entre amis</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
+  if (!C) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
+    <p class="text-[13.5px] mt-2">Joue ${DF_N} questions, puis envoie le même défi à un ami : il répond aux <b>mêmes questions</b> et vous comparez vos scores.</p>
+    <button type="button" class="btn solid w-full mt-3" data-a="df-new">${icon('play', 'w-4 h-4')}Créer un défi</button>
+    <div class="label text-[10px] mt-4">Tu as reçu un défi ?</div>
+    <div class="flex gap-1.5 mt-1"><input id="df-code" type="text" autocomplete="off" class="flex-1" placeholder="Colle le lien ou le code EQ1.…"><button type="button" class="btn sm" data-a="df-import">${icon('download', 'w-3.5 h-3.5')}Jouer</button></div>
+    <p class="text-[11px] muted mt-2">Relever le défi d’un ami rapporte ${DF_K} kinahs (une fois par défi, ${DF_DAY} par jour au plus).</p></div>`;
+  const qs = C.q.map(id => QUIZ.find(x => x.id === id)).filter(Boolean), done = qs.every(x => C.ans[x.id] != null);
+  if (done && C.i >= qs.length) { const M = dfMine(C), F = C.from, code = dfCode({ q: C.q, n: state.profile.name || 'Chasseur', s: M.s, m: M.m });
+    const verdict = !F || F.s == null ? '' : M.s > F.s ? `Tu bats ${esc(F.n)} !` : M.s < F.s ? `${esc(F.n)} l’emporte cette fois.` : 'Égalité parfaite !';
+    const row = (n, s, m, me) => `<div class="df-row${me ? ' me' : ''}"><span class="flex-1 truncate">${esc(n)}</span><span class="flex gap-0.5">${qs.map((_, j) => `<span class="qz-dot ${m[j] === '1' ? 'ok' : m[j] === '0' ? 'ko' : ''}"></span>`).join('')}</span><b class="f-mono">${s}/${qs.length}</b></div>`;
+    return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
+      <div class="text-center mt-3"><div class="f-display" style="font-size:40px;color:${qsColor(Math.round(100 * M.s / qs.length))}">${M.s}/${qs.length}</div>${verdict ? `<p class="f-display text-[17px] mt-1">${verdict}</p>` : ''}${C.paid ? `<p class="text-[12px] kinah mt-1">+${DF_K} kinahs</p>` : ''}</div>
+      <div class="flex flex-col gap-1.5 mt-3">${row((state.profile.name ? state.profile.name + ' (toi)' : 'Toi'), M.s, M.m, true)}${F && F.s != null ? row(F.n, F.s, F.m || '', false) : ''}</div>
+      <p class="text-[12.5px] mt-3">${F ? 'Renvoie-lui ton score avec le même défi :' : 'Envoie ce défi à un ami : il verra ton score et tentera de te battre.'}</p>
+      <button type="button" class="btn solid w-full mt-2" data-a="df-share" data-c="${esc(code)}">${icon('share-2', 'w-4 h-4')}Partager le défi</button>
+      <button type="button" class="btn sm ghost w-full mt-2" data-a="df-reset">Nouveau défi</button></div>`; }
+  const i = Math.min(C.i, qs.length - 1), x = qs[i], a = C.ans[x.id], answered = a != null;
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
+    ${C.from ? `<p class="text-[12px] muted mt-1">Défi de <b>${esc(C.from.n)}</b>${C.from.s != null ? ` · son score : ${C.from.s}/${qs.length}` : ''}</p>` : ''}
+    <div class="flex items-center justify-between mt-2"><span class="label text-[10px]">Question ${i + 1} / ${qs.length}</span><span class="flex gap-1">${qs.map((y, j) => { const r = C.ans[y.id]; return `<span class="qz-dot ${j === i ? 'cur' : ''} ${r == null ? '' : r === y.a ? 'ok' : 'ko'}"></span>`; }).join('')}</span></div>
+    <p class="f-display text-[17px] mt-2 leading-snug">${esc(x.q)}</p>
+    <div class="flex flex-col gap-1.5 mt-3">${quizOpts(x).map(o => { const cls = !answered ? '' : o === x.a ? 'ok' : o === a ? 'ko' : 'dim';
+      return `<button type="button" class="qz-opt ${cls}" data-a="df-ans" data-o="${esc(o)}" ${answered ? 'disabled' : ''}>${answered && o === x.a ? icon('check', 'w-4 h-4') : answered && o === a ? icon('x', 'w-4 h-4') : ''}<span>${esc(o)}</span></button>`; }).join('')}</div>
+    ${answered ? `<div class="qz-ex mt-3"><b style="color:${a === x.a ? '#4ade80' : '#ff6b8a'}">${a === x.a ? 'Juste !' : 'Raté.'}</b><p class="text-[13px] mt-1">${esc(x.e)}</p></div>
+      <button type="button" class="btn sm solid w-full mt-3" data-a="df-next">${i === qs.length - 1 ? 'Voir le résultat' : 'Question suivante'}${icon('arrow-right', 'w-3.5 h-3.5')}</button>` : ''}</div>`;
+}
+function dfHashCheck() { try { const h = decodeURIComponent(location.hash || ''); if (!/EQ1\./.test(h)) return false; const R = dfParse(h);
+  history.replaceState(null, '', location.pathname + location.search); if (!R) return false; ui.dfInbox = R; return true; } catch (e) { return false; } }
+window.addEventListener('hashchange', () => { if (dfHashCheck()) dfOpenInbox(); });
+function dfWhenReady() { setTimeout(() => { try { if (document.getElementById('elx')) return dfWhenReady(); if (state.tour && state.tour.done) dfOpenInbox(); else ui.dfAfterTour = 1; } catch (e) {} }, 700); }
+function dfOpenInbox() { const R = ui.dfInbox; if (!R) return; ui.dfInbox = null; state.tab = 'status'; dfStart(R); save(); render(); showOverlay(dfOverlay()); }
 
 /* Série de jours de quiz (flamme) */
 const QUIZ_STREAK = [[7, 250], [30, 1000]];
@@ -11449,7 +11530,8 @@ function viewQuizCard() {
     <p class="text-[12.5px] muted mt-1">${T.done ? `Fait pour aujourd’hui : ${T.good} bonne${T.good > 1 ? 's' : ''} réponse${T.good > 1 ? 's' : ''}. Nouvelles questions demain.` : `${QUIZ_N} questions tirées du guide (sport, nutrition, règles, histoire…). +${QUIZ_K} kinahs par bonne réponse, +${QUIZ_BONUS} si tout est juste.`}</p>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'}" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button>
       <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button>
-      <button type="button" class="btn sm ghost" data-a="qs-open" aria-label="Statistiques du savoir">${icon('chart-column', 'w-3.5 h-3.5')}Stats</button></div>
+      <button type="button" class="btn sm ghost" data-a="qs-open" aria-label="Statistiques du savoir">${icon('chart-column', 'w-3.5 h-3.5')}Stats</button>
+      <button type="button" class="btn sm ghost" data-a="df-open">${icon('swords', 'w-3.5 h-3.5')}Défier un ami</button></div>
     ${PG ? `<button type="button" class="qz-pg mt-2${PG.P.ans != null ? ' done' : ''}" data-a="pg-open">${icon('zap', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Question piège de la semaine</b><span class="block text-[11px] muted">${PG.P.ans == null ? `Plus difficile, un seul essai : +${QUIZ_PG_K} kinahs` : PG.P.ans === PG.x.a ? `Déjouée ! +${QUIZ_PG_K} kinahs · nouvelle lundi` : 'Ratée · nouvelle question lundi'}</span></span>${PG.P.ans == null ? icon('chevron-right', 'w-4 h-4 muted') : PG.P.ans === PG.x.a ? `<span style="color:#4ade80;display:inline-flex">${icon('check', 'w-4 h-4')}</span>` : icon('x', 'w-4 h-4 muted')}</button>` : ''}
     ${viewMonBtn()}
     ${(() => { const n = quizMissN(); return n ? `<button type="button" class="qz-pg qz-errb mt-2" data-a="qt-err">${icon('target', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Carnet d’erreurs</b><span class="block text-[11px] muted">${n} question${n > 1 ? 's' : ''} ratée${n > 1 ? 's' : ''} à reprendre · +${QUIZ_ERR_K} kinahs par question corrigée</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>` : ''; })()}
@@ -11475,6 +11557,25 @@ function quizOverlay() {
 }
 Object.assign(handlers, {
   'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'dq-log': () => { state.tab = 'realm'; state.realmTab = 'codex'; ui.codexTab = 'reflex'; ui.person = null; save(); render(); window.scrollTo({ top: 0 }); },
+  'df-open': () => { save(); showOverlay(dfOverlay()); },
+  'df-new': () => { dfStart(null); save(); ovRedraw(dfOverlay()); },
+  'df-reset': () => { dfSt().cur = null; save(); ovRedraw(dfOverlay()); },
+  'df-import': () => { const inp = document.getElementById('df-code'), R = dfParse(inp && inp.value);
+    if (!R) { toast(`${icon('x', 'w-4 h-4')}<span>Code non reconnu : colle le lien ou le code EQ1.… reçu.</span>`); return; } dfStart(R); save(); ovRedraw(dfOverlay()); },
+  'df-ans': el => { const C = dfSt().cur; if (!C) return; const x = QUIZ.find(y => y.id === C.q[Math.min(C.i, C.q.length - 1)]); if (!x || C.ans[x.id] != null) return;
+    C.ans[x.id] = el.dataset.o; quizMark(x, el.dataset.o === x.a); save(); ovRedraw(dfOverlay()); },
+  'df-next': () => { const D = dfSt(), C = D.cur; if (!C) return; C.i++;
+    if (C.i >= C.q.length) { const t = dk(); D.n = (D.n || 0) + 1;
+      if (C.from && !D.done[C.key]) { D.done[C.key] = t; const today = Object.values(D.done).filter(v => v === t).length;
+        if (today <= DF_DAY) { C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: t, k: DF_K, x: 0, why: 'Défi d’un ami relevé' }); } }
+      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } } else save();
+    ovRedraw(dfOverlay()); },
+  'df-share': async el => { const code = el.dataset.c, R = dfParse(code), link = dfLink(code);
+    const t = `${R && R.s != null ? `J’ai fait ${R.s}/${R.q.length} au Quiz du Chasseur d’Elyos. ` : ''}Tu peux faire mieux ? Mêmes ${R ? R.q.length : DF_N} questions pour toi :\n${link}\n\nOu colle ce code dans « Défi entre amis » : ${code}`;
+    try { if (navigator.share) { await navigator.share({ title: 'Défi du Quiz du Chasseur', text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Lien et code copiés : envoie-les à ton ami.</span>`); }
+    catch (e) { toast(`<span>Code du défi : <b class="f-mono" style="word-break:break-all">${esc(code)}</b></span>`, '', 12000); } },
   'qs-open': () => { save(); if (document.querySelector('#overlay .pop')) ovRedraw(qsOverlay()); else showOverlay(qsOverlay()); },
   'dq-ask': () => { const D = dqWeek(); closeOverlay(); ui.guide = false; state.tab = 'realm'; state.realmTab = 'conseil'; ui.chatWith = 'daminu'; ui.dqWk = D.wk;
     ui.chatDraft = `Ta question de la semaine : ${dqText(D)}\nMa réponse : `; save(); render(); window.scrollTo({ top: 0 });
@@ -11629,7 +11730,8 @@ function tourPlace(T) {
   bu.style.left = left + 'px'; bu.style.top = top + 'px';
 }
 function tourEnd() { const L = document.getElementById('tour'); if (L) L.remove(); tourI = -1; state.tour = { done: dk() }; state.tab = state.mpInbox ? 'food' : 'status'; if (state.mpInbox) ui.openShop = true; save(); render();
-  const e = state.mpInbox && document.querySelector('.xp-in'); if (e) e.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0); }
+  const e = state.mpInbox && document.querySelector('.xp-in'); if (e) e.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
+  if (ui.dfAfterTour && ui.dfInbox) { ui.dfAfterTour = 0; setTimeout(dfOpenInbox, 400); } }
 function tourStart() { if (tourI >= 0) return; ui.guide = false; closeOverlay(); tourShow(0); }
 const TOUR_FROM = '2026-12-11'; /* lancement automatique seulement pour les profils créés depuis la sortie de la visite */
 function tourReady() { return !!state.profile && (state.profile.created || '') >= TOUR_FROM && !(state.tour && state.tour.done) && tourI < 0 && !document.getElementById('elx') && !document.querySelector('.ew, #wm')
@@ -12013,7 +12115,7 @@ function mpHashCheck() { try { const h = decodeURIComponent(location.hash || '')
   history.replaceState(null, '', location.pathname + location.search); if (!R) return false; state.mpInbox = R; state.tab = 'food'; ui.openShop = true; return true; } catch (e) { return false; } }
 window.addEventListener('hashchange', () => { if (mpHashCheck()) { save(); render(); const e = document.querySelector('.xp-in'); if (e) e.scrollIntoView({ block: 'center' }); } });
 function boot() {
-  mpHashCheck();
+  mpHashCheck(); if (dfHashCheck()) dfWhenReady();
   save(); // enregistre une éventuelle migration v1 → v2
   const RES = readResume();
   render();

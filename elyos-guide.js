@@ -334,11 +334,14 @@ const GUIDE = [
 "Défi du Monarque (carte du quiz) : une fois par mois, 20 questions d’affilée sans une seule erreur, dont 5 questions pièges à la fin. Un seul essai par mois : à la première erreur, le défi s’arrête. Si tu vas au bout : 2 000 kinahs et une puce Savoir Légendaire (+13 % d’XP). Tu peux fermer et reprendre plus tard dans le mois.",
 "Statistiques du savoir (bouton « Stats » de la carte du quiz, ou haut du guide) : ton pourcentage de bonnes réponses par thème, les questions déjà réussies, ta série, tes pièges et tes défis. Ton point faible (le thème où tu réussis le moins, dès 5 réponses) est mis en avant, avec un bouton pour le réviser tout de suite.",
 "La question de Daminu (Statut, sous le quiz) : chaque semaine, Daminu te pose une question ouverte sur un verset ou un choix que tu as fait dans le récit, seulement parmi ce que tu as déjà lu (rien n’est dévoilé). Il n’y a pas de bonne réponse : réponds-lui avec tes mots et discutez-en. Ta première réponse de la semaine rapporte 150 kinahs (il faut la discussion activée : Réglages → Discussion IA).",
+"Réflexions : chaque réponse que tu donnes à la question de Daminu est gardée, avec ce qu’il t’a répondu, dans Royaume → Codex → Réflexions (ou le bouton « Mes réflexions » sous la question). Tu peux les relire quand tu veux, même des mois plus tard.",
+"Ta progression : dans les statistiques du savoir, une courbe montre ton taux de bonnes réponses semaine par semaine, sur les 12 dernières semaines. Touche un point pour voir le détail.",
+"Défi entre amis : sous le quiz, « Défier un ami » te fait jouer 10 questions, puis te donne un lien et un code à envoyer. Ton ami joue les 10 mêmes questions et voit vos deux scores côte à côte ; il peut te renvoyer son propre score. Relever le défi d’un ami rapporte 50 kinahs (une fois par défi, 3 par jour au plus).",
 "Fiches « Nouveau » : quand une mise à jour change une fiche que tu as déjà lue, un badge « Nouveau » apparaît dessus, et le haut du guide indique combien de fiches ont changé. Ouvre la fiche pour retirer le badge.",
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "785bed22"
+"h": "114e2b73"
 },
 {
 "id": "pause",
