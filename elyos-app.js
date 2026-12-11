@@ -2307,6 +2307,7 @@ function viewSettings() {
     <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
     ${viewNutritionSettings(N, macroKcal, diff)}
     ${viewProgramEditor()}
+    ${viewProgLog()}
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
@@ -2356,6 +2357,43 @@ function viewNutritionSettings(N, macroKcal, diff) {
       </div>
       <p class="text-[11px] muted">Minimum : atteint dès que tu dépasses la valeur. Cible : il faut être dans la fourchette ± %. Maximum : ne pas dépasser, une fois les calories atteintes. Les changements s’appliquent à aujourd’hui et aux jours suivants, jamais aux jours passés.</p>
     </div>
+  </details>`;
+}
+
+/* ---------- Historique des modifications du programme ---------- */
+const PLOG_F = { warm: 'échauffement', setsMin: 'séries', setsMax: 'séries', repMin: 'répétitions', repMax: 'répétitions', rest: 'pause' };
+function plog(o) {
+  state.progLog = state.progLog || [];
+  const L = state.progLog, last = L[L.length - 1], now = Date.now();
+  if (!o.mk && o.from != null && o.from === o.to) return;
+  /* plusieurs saisies de suite sur le même réglage (frappe au clavier) : une seule ligne */
+  if (o.mk && last && last.mk === o.mk && now - last.ts < 180000) { last.to = o.to; last.ts = now; if (last.to === last.from) L.pop(); return; }
+  L.push(Object.assign({ ts: now, date: dk(), src: 'manuel' }, o));
+  if (L.length > 300) L.splice(0, L.length - 300);
+}
+function plogFieldTxt(e, k) { return k === 'setsMin' || k === 'setsMax' ? (e.setsMin === e.setsMax ? String(e.setsMin) : e.setsMin + '–' + e.setsMax) : k === 'repMin' || k === 'repMax' ? (e.repMin === e.repMax ? String(e.repMin) : e.repMin + '–' + e.repMax) : k === 'rest' ? fmtSec(e[k]) : String(e[k]); }
+function plogEffect(x) {
+  /* effet sur le 1RM estimé : 4 semaines avant le changement contre 4 semaines après */
+  if (!x.ex) return null;
+  const { H } = loadHistory(), E = (H[x.ex] || []).filter(y => y.e1); if (E.length < 2) return null;
+  const d0 = x.date, best = (a, b) => { const R = E.filter(y => y.k >= a && y.k < b); return R.length ? Math.max(...R.map(y => y.e1)) : null; };
+  const pre = best(addDays(d0, -28), d0), pre0 = best(addDays(d0, -56), addDays(d0, -28)), post = best(d0, addDays(d0, 28)), days = Math.round((fromKey(dk()) - fromKey(d0)) / 864e5);
+  if (pre == null) return null;
+  if (days < 14 || post == null) return { wait: Math.max(1, 14 - days) };
+  return { before: pre0 != null ? pre - pre0 : null, after: post - pre, partial: days < 28 };
+}
+function viewProgLog() {
+  const L = (state.progLog || []).slice().reverse(), n = ui.plogN || 10, f1 = x => (x > 0 ? '+' : '') + (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  const fd = k => { const t = fromKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: fromKey(k).getFullYear() !== fromKey(dk()).getFullYear() ? 'numeric' : undefined }); return t; };
+  const rows = L.slice(0, n).map(x => {
+    const ef = plogEffect(x);
+    const eff = !ef ? '' : ef.wait ? `<span class="pl-e muted">effet mesurable dans ${ef.wait} j.</span>` : `<span class="pl-e">1RM ${ef.before != null ? `<i class="${ef.before > 0 ? 'up' : ef.before < 0 ? 'dn' : ''}">${f1(ef.before)} kg</i> avant → ` : ''}<b class="${ef.after > 0 ? 'up' : ef.after < 0 ? 'dn' : ''}">${f1(ef.after)} kg</b> ${ef.partial ? 'depuis' : 'en 4 sem. après'}${ef.before != null && ef.after > ef.before + .4 ? ` <u>${icon('trending-up', 'w-3 h-3 inline -mt-0.5')} a aidé</u>` : ''}</span>`;
+    return `<div class="pl-i ${x.src}"><span class="pl-ic">${icon(x.src === 'conseil' ? 'brain' : x.kind === 'tpl' ? 'list-checks' : x.kind === 'add' ? 'plus' : x.kind === 'del' ? 'trash-2' : x.kind === 'week' ? 'calendar-days' : x.kind === 'deload' ? 'battery-charging' : 'pencil', 'w-3.5 h-3.5')}</span>
+      <div class="min-w-0 flex-1"><div class="pl-t">${esc(x.txt)}${x.from != null && x.to != null ? ` : <span class="f-mono">${esc(x.from)} → ${esc(x.to)}</span>` : ''}</div>
+      <div class="pl-m">${fd(x.date)} · ${x.src === 'conseil' ? 'Conseil du Système' : 'modification manuelle'}${eff ? ' · ' + eff : ''}</div></div></div>`; }).join('');
+  return `<details class="sys" data-det="plog" ${ui.openPlog ? 'open' : ''}>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('list-checks', 'w-4 h-4')}Historique du programme</span><span class="flex items-center gap-2"><span class="text-[11px] muted f-mono">${L.length}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+    <div class="mt-3">${L.length ? `<p class="text-[11px] muted mb-2">Chaque changement de séries, répétitions, exercices ou planning. Pour un exercice, le 1RM estimé des 4 semaines suivantes est comparé aux 4 semaines précédentes : vous voyez ce qui vous a fait progresser.</p>${rows}${L.length > n ? `<button type="button" class="btn sm ghost w-full mt-2" data-a="plog-more">Voir plus (${L.length - n})</button>` : ''}` : '<p class="text-sm muted">Aucune modification enregistrée pour l’instant. Les changements faits dans l’éditeur ci-dessus ou via le Conseil du Système apparaîtront ici, avec leur effet sur vos charges.</p>'}</div>
   </details>`;
 }
 function viewProgramEditor() {
@@ -2968,19 +3006,20 @@ const handlers = {
   'tpl-cancel': () => { ui.tplPick = null; render(); },
   'tpl-apply': () => {
     const t = PROGRAM_TEMPLATES[ui.tplPick]; if (!t) return;
-    act(() => { state.program = t.build(); const d = state.days[dk()]; if (d) delete d.sid; });
+    act(() => { state.program = t.build(); const d = state.days[dk()]; if (d) delete d.sid; plog({ kind: 'tpl', txt: `Programme « ${t.label} » appliqué` }); });
     ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(t.label)} » appliqué.</span>`);
   },
   'add-session': () => {
     const id = gid('s');
     state.program.sessions[id] = { name: `Séance ${state.program.order.length + 1}`, muscles: '', stat: 'str', ex: [] };
-    state.program.order.push(id);
+    state.program.order.push(id); plog({ kind: 'add', txt: `Séance ajoutée : ${state.program.sessions[id].name}` });
     ui.openSessions.add(id); ui.openProgram = true; save(); render();
   },
   'sess-del': el => {
     const sid = el.dataset.sid;
     act(() => {
+      plog({ kind: 'del', txt: `Séance supprimée : ${(state.program.sessions[sid] || {}).name || 'Séance'}` });
       delete state.program.sessions[sid];
       state.program.order = state.program.order.filter(x => x !== sid);
       state.program.week = state.program.week.map(x => (x === sid ? null : x));
@@ -2989,9 +3028,9 @@ const handlers = {
   },
   'ex-add': el => {
     const S = findSession(el.dataset.sid); if (!S) return;
-    act(() => { S.ex.push(E(gid('e'), 'Nouvel exercice', '', 90)); });
+    act(() => { S.ex.push(E(gid('e'), 'Nouvel exercice', '', 90)); plog({ kind: 'add', txt: `Exercice ajouté à ${S.name}` }); });
   },
-  'ex-del': el => { const S = findSession(el.dataset.sid); if (!S) return; act(() => { S.ex = S.ex.filter(e => e.id !== el.dataset.eid); }); },
+  'ex-del': el => { const S = findSession(el.dataset.sid); if (!S) return; act(() => { const e = S.ex.find(x => x.id === el.dataset.eid); if (e) plog({ kind: 'del', txt: `${e.name} retiré de ${S.name}` }); S.ex = S.ex.filter(e => e.id !== el.dataset.eid); }); },
   'ex-up': el => { const S = findSession(el.dataset.sid); const i = S.ex.findIndex(e => e.id === el.dataset.eid); if (i > 0) { [S.ex[i - 1], S.ex[i]] = [S.ex[i], S.ex[i - 1]]; save(); render(); } },
   'ex-down': el => { const S = findSession(el.dataset.sid); const i = S.ex.findIndex(e => e.id === el.dataset.eid); if (i >= 0 && i < S.ex.length - 1) { [S.ex[i + 1], S.ex[i]] = [S.ex[i], S.ex[i + 1]]; save(); render(); } },
 
@@ -3020,7 +3059,7 @@ const handlers = {
   'timer-pause': () => timerPause(),
   'ses-open': el => showSessionSummary(el.dataset.k, null, true),
   'ses-more': () => { ui.sesN = (ui.sesN || 8) + 10; render(); },
-  'deload-on': () => { deloadSt().weeks[weekMon(dk())] = true; save(); render(); toast(`${icon('battery-charging', 'w-4 h-4 text-neon')}<span>Semaine de décharge activée.</span>`); },
+  'deload-on': () => { deloadSt().weeks[weekMon(dk())] = true; plog({ kind: 'deload', txt: 'Semaine de décharge activée' }); save(); render(); toast(`${icon('battery-charging', 'w-4 h-4 text-neon')}<span>Semaine de décharge activée.</span>`); },
   'deload-off': () => { delete deloadSt().weeks[weekMon(dk())]; deloadSt().snooze = addDays(weekMon(dk()), 7); save(); render(); },
   'deload-later': () => { deloadSt().snooze = addDays(dk(), 7); save(); render(); },
   'csv-train': () => { const t = csvTraining(), n = t.split('\r\n').length - 2; if (n < 1) { toast('Aucune série enregistrée pour l’instant.'); return; } toast(downloadText(`elyos-entrainement-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} ligne${n > 1 ? 's' : ''} exportée${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
@@ -3071,6 +3110,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'remind') ui.openRemind = t.open;
   if (t.dataset.det === 'seslog') ui.openSesLog = t.open;
   if (t.dataset.det === 'goals') ui.openGoals = t.open;
+  if (t.dataset.det === 'plog') ui.openPlog = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
 
@@ -3147,7 +3187,7 @@ document.addEventListener('change', ev => {
   }
   /* Programme */
   if (t.dataset.pg === 'name') { state.program.name = t.value.trim() || 'Mon programme'; save(); return; }
-  if (t.dataset.week !== undefined) { act(() => { state.program.week[Number(t.dataset.week)] = t.value || null; }); return; }
+  if (t.dataset.week !== undefined) { act(() => { const dw = Number(t.dataset.week), nm = id => id && state.program.sessions[id] ? state.program.sessions[id].name : 'repos', was = nm(state.program.week[dw]); state.program.week[dw] = t.value || null; plog({ kind: 'week', txt: `Planning du ${['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][dw]}`, from: was, to: nm(t.value) }); }); return; }
   if (t.dataset.sf) {
     const S = findSession(t.dataset.sid); if (!S) return;
     if (t.dataset.sf === 'stat') act(() => { S.stat = t.value; });
@@ -3157,13 +3197,15 @@ document.addEventListener('change', ev => {
   if (t.dataset.ef) {
     const e = findEx(t.dataset.sid, t.dataset.eid); if (!e) return;
     const k = t.dataset.ef;
-    if (['name', 'muscle', 'note'].includes(k)) { e[k] = t.value.trim() || (k === 'name' ? 'Exercice' : ''); save(); return; }
+    if (['name', 'muscle', 'note'].includes(k)) { const was = e[k]; e[k] = t.value.trim() || (k === 'name' ? 'Exercice' : ''); if (k === 'name' && was !== e.name) plog({ kind: 'edit', ex: e.id, mk: 'n' + e.id, txt: 'Exercice renommé', from: was, to: e.name }); save(); return; }
     const v = r0(numIn(t.id)); if (!isFinite(v)) return;
     const lim = { warm: [0, 4], setsMin: [1, 8], setsMax: [1, 8], repMin: [1, 50], repMax: [1, 50], rest: [15, 600] }[k];
     act(() => {
+      const was = plogFieldTxt(e, k);
       e[k] = clamp(v, lim[0], lim[1]);
       if (e.setsMin > e.setsMax) { if (k === 'setsMin') e.setsMax = e.setsMin; else e.setsMin = e.setsMax; }
       if (e.repMin > e.repMax) { if (k === 'repMin') e.repMax = e.repMin; else e.repMin = e.repMax; }
+      const now = plogFieldTxt(e, k); if (now !== was) plog({ kind: 'edit', ex: e.id, mk: e.id + PLOG_F[k], txt: `${e.name} · ${PLOG_F[k]}`, from: was, to: now });
     });
     return;
   }
@@ -5532,7 +5574,7 @@ Object.assign(handlers, {
   'lib-add': el => {
     const S = findSession(el.dataset.sid), x = EXERCISE_LIBRARY[el.dataset.m] && EXERCISE_LIBRARY[el.dataset.m][Number(el.dataset.i)];
     if (!S || !x) return;
-    act(() => { S.ex.push(libToEx(x, el.dataset.m)); });
+    act(() => { const ne = libToEx(x, el.dataset.m); S.ex.push(ne); plog({ kind: 'add', ex: ne.id, txt: `${x.name} ajouté à ${S.name}` }); });
     toast(`${icon('plus', 'w-4 h-4')}<span>${esc(x.name)} ajouté à ${esc(S.name)}.</span>`);
   }
 });
@@ -9002,7 +9044,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=160';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=161';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9906,6 +9948,7 @@ Object.assign(handlers, {
   'recap-week': el => showWeeklyRecap(el.dataset.w),
   'adv-apply': el => { try { advApply(el.dataset.m, JSON.parse(el.dataset.act)); } catch (e) {} },
   'adv-undo': el => advUndo(el.dataset.m, el.dataset.key),
+  'plog-more': () => { ui.plogN = (ui.plogN || 10) + 20; render(); },
   'recap-month': el => showMonthlyRecap(el.dataset.m || monthShift(monthKey(dk()), -1)),
   'prog-metric': el => { ui.progM = el.dataset.m; render(); },
   'prog-range': el => { ui.progN = +el.dataset.n || 8; render(); },
@@ -10057,8 +10100,10 @@ async function advApply(ym, a) {
   if (a.k === 'sets' || a.k === 'reps') {
     const L = advExAll(a.id); if (!L.length) { toast('Cet exercice n’est plus dans votre programme.', 'bad'); return; }
     undo = L.map(e => ({ setsMin: e.setsMin, setsMax: e.setsMax, repMin: e.repMin, repMax: e.repMax }));
+    const was = plogFieldTxt(L[0], a.k === 'sets' ? 'setsMin' : 'repMin');
     for (const e of L) { if (a.k === 'sets') { e.setsMin = Math.min(10, e.setsMin + a.n); e.setsMax = Math.max(e.setsMax, e.setsMin); } else { e.repMin = a.min; e.repMax = a.max; } }
-  } else if (a.k === 'deload') { const w = addDays(weekMon(dk()), 7); undo = { w }; deloadSt().weeks[w] = true; }
+    plog({ kind: 'edit', src: 'conseil', ex: a.id, txt: `${L[0].name} · ${a.k === 'sets' ? 'séries' : 'répétitions'}`, from: was, to: plogFieldTxt(L[0], a.k === 'sets' ? 'setsMin' : 'repMin') });
+  } else if (a.k === 'deload') { const w = addDays(weekMon(dk()), 7); undo = { w }; deloadSt().weeks[w] = true; plog({ kind: 'deload', src: 'conseil', txt: 'Semaine de décharge planifiée' }); }
   else if (a.k === 'remind') { await remindToggle(true); if (!remindPrefs().on) return; undo = {}; }
   state.advDone[key] = { date: dk(), a, undo }; save(); render(); advRedraw(ym);
   try { fx.tap && fx.tap(); } catch (e) {}
@@ -10066,7 +10111,7 @@ async function advApply(ym, a) {
 }
 async function advUndo(ym, key) {
   const D = (state.advDone || {})[key]; if (!D) return; const a = D.a;
-  if ((a.k === 'sets' || a.k === 'reps') && Array.isArray(D.undo)) advExAll(a.id).forEach((e, i) => Object.assign(e, D.undo[i] || D.undo[0]));
+  if ((a.k === 'sets' || a.k === 'reps') && Array.isArray(D.undo)) { const X = advExAll(a.id), fk = a.k === 'sets' ? 'setsMin' : 'repMin', was = X[0] ? plogFieldTxt(X[0], fk) : ''; X.forEach((e, i) => Object.assign(e, D.undo[i] || D.undo[0])); if (X[0]) plog({ kind: 'edit', src: 'conseil', ex: a.id, txt: `Conseil annulé · ${X[0].name} · ${a.k === 'sets' ? 'séries' : 'répétitions'}`, from: was, to: plogFieldTxt(X[0], fk) }); }
   else if (a.k === 'deload' && D.undo) delete deloadSt().weeks[D.undo.w];
   else if (a.k === 'remind') await remindToggle(false);
   delete state.advDone[key]; save(); render(); advRedraw(ym);
