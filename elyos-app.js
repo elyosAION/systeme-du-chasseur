@@ -1002,7 +1002,7 @@ function troNext() {
 }
 
 /* ---------- Rappel du soir : notification si la quête du jour n'est pas accomplie ---------- */
-function remindPrefs() { state.remind = Object.assign({ on: false, at: '20:00', last: '' }, state.remind || {}); return state.remind; }
+function remindPrefs() { state.remind = Object.assign({ on: false, at: '20:00', last: '', elite: false, eliteAt: '19:00', eliteLast: '' }, state.remind || {}); return state.remind; }
 const hhmm = t => { const [h, m] = String(t || '20:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 function remindInfo() {
   const k = dk(), r = dayResult(k), miss = [];
@@ -1046,6 +1046,20 @@ function remindTick() {
   P.last = k; save(); remindSync();
   remindShow('⚠ Quête quotidienne inachevée', I.body);
 }
+/* Rappel « Repas d'élite » : seulement si des repas sont notés aujourd'hui et que la prime n'est pas validée */
+function eliteRemindBody() {
+  const E = eliteInfo(dk()), O = eliteFix(), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  const miss = [E.okR ? '' : `${r1(ELITE_RATIO - E.ratio)} g / 100 kcal de densité`, E.okK ? '' : `${Math.round(E.need - E.kcal)} kcal`].filter(Boolean).join(' et ');
+  return `Il manque ${miss || 'peu'}.${O.length ? ` Idée : ${eliteFixTxt(O[0])}.` : ''} Prime : +${primeK(ELITE_K)} kinahs.`;
+}
+function eliteTick() {
+  const P = remindPrefs(), k = dk();
+  if (!P.elite || !state.profile || P.eliteLast === k || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  if (!eliteEvening()) return;
+  const d = state.days[k]; if (!d || !(d.food || []).length || eliteOk(k) || isPaused(k)) return;
+  const body = eliteRemindBody(); remindPrefs().eliteLast = k; save();
+  remindShow('Repas d’élite pas encore validé', body);
+}
 async function remindPeriodic() {
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -1085,13 +1099,25 @@ function viewReminderSettings() {
         <button type="button" class="btn sm ghost" data-a="remind-test" ${S.perm === 'granted' ? '' : 'disabled'}>${icon('bell', 'w-3.5 h-3.5')}Tester</button>
       </div>
       <p class="text-[11px] ${S.perm === 'denied' || !S.notif ? 'red' : 'muted'}">${note}</p>
+      <div class="border-t border-[#24242c] pt-3">
+        <div class="text-sm f-display font-semibold">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite</div>
+        <p class="text-xs muted mt-1">À l’heure choisie, si tu as noté des repas mais que la densité protéique ou les calories ne suffisent pas encore, le Système te dit ce qui manque et propose de quoi valider. L’encadré de la Nutrition affiche aussi ces idées à partir de cette heure.</p>
+        <div class="flex items-center gap-3 flex-wrap mt-2">
+          <button type="button" class="chip ${P.elite ? 'on' : ''} flex items-center gap-1.5" data-a="elite-remind">${icon(P.elite ? 'bell-ring' : 'bell-off', 'w-3.5 h-3.5')}${P.elite ? 'Activé' : 'Désactivé'}</button>
+          <label for="elite-at" class="text-xs muted">Heure</label>
+          <input id="elite-at" type="time" value="${esc(P.eliteAt)}" class="remind-at" data-elite-at>
+          <button type="button" class="btn sm ghost" data-a="elite-test" ${S.perm === 'granted' ? '' : 'disabled'}>${icon('bell', 'w-3.5 h-3.5')}Tester</button>
+        </div>
+      </div>
     </div>
   </details>`;
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  setInterval(() => { try { remindTick(); } catch (e) {} }, 30000);
-  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') remindSync(); else remindTick(); } catch (e) {} });
+  setInterval(() => { try { remindTick(); } catch (e) {} try { eliteTick(); } catch (e) {} }, 30000);
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') remindSync(); else { remindTick(); eliteTick(); } } catch (e) {} });
   document.addEventListener('change', e => {
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-elite-at')) { const v = e.target.value; if (!/^\d{2}:\d{2}$/.test(v)) return;
+      const P = remindPrefs(); P.eliteAt = v; const now = new Date(); if (hhmm(v) > now.getHours() * 60 + now.getMinutes() && P.eliteLast === dk()) P.eliteLast = ''; save(); render(); return; }
     if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-remind-at')) return;
     const v = e.target.value; if (!/^\d{2}:\d{2}$/.test(v)) return;
     const P = remindPrefs(); P.at = v;
@@ -1908,6 +1934,65 @@ function macroBar(key, nu) {
     </div>`;
 }
 /* Rapport protéines / calories : grammes de protéines pour 100 kcal */
+/* Comment valider le Repas d'élite : un aliment très protéiné seul, ou associé à un féculent si beaucoup de calories manquent */
+function eliteFix(k = dk()) {
+  const E = eliteInfo(k); if (E.ok) return [];
+  const R = ELITE_RATIO / 100, need = E.need, base = foodList().filter(f => f.k > 0 && f.grp !== 'supp' && !['riz_cru', 'pates_crues'].includes(f.id));
+  const prots = base.filter(f => (f.grp === 'prot' || f.grp === 'lait') && protRatio(f) >= 12);
+  const others = base.filter(f => f.grp === 'fec' || f.grp === 'fruit' || f.grp === 'lait' || f.grp === 'prot');
+  /* portion type : sert à écarter les quantités irréalistes (au plus 3 portions) et à classer */
+  const por = f => f.id === 'whey' ? 30 : f.u >= 50 && f.un ? f.u * 2 : f.grp === 'prot' ? 150 : f.grp === 'lait' ? 200 : f.k > 250 ? 80 : f.grp === 'fruit' ? 150 : 200;
+  const rnd = (f, g) => f.u >= 50 && f.un ? Math.max(1, Math.ceil(g / f.u - 0.05)) * f.u : Math.max(10, Math.ceil(g / 10) * 10);
+  const ex = f => (f.p - R * f.k) / 100;
+  const out = [], seen = new Set();
+  /* points de départ : la journée telle quelle, ou la journée + un repas type */
+  const starts = [{ K: E.kcal, P: E.ratio * E.kcal / 100, meal: null }];
+  for (const M of state.meals || []) { const T = mealTot(M.items); if (T.kcal > 150) starts.push({ K: E.kcal + T.kcal, P: E.ratio * E.kcal / 100 + T.p, meal: M }); }
+  for (const S0 of starts) {
+    const K = S0.K, P = S0.P, dP = R * K - P, Kg = Math.max(0, need - K);
+    if (S0.meal && dP <= 0 && Kg <= 0) { out.push({ meal: S0.meal, items: [], T: { kcal: K, p: P }, sc: 0.8 }); continue; }
+    for (const f of prots) {
+      const g1 = Math.max(dP > 0 ? dP / ex(f) : 0, Kg * 100 / f.k);
+      if (g1 > 0 && g1 <= 3 * por(f)) out.push({ meal: S0.meal, items: [{ f, g: rnd(f, g1) }] });
+      for (const c of others) {
+        if (c.id === f.id) continue;
+        const a1 = f.k / 100, b1 = c.k / 100, a2 = ex(f), b2 = ex(c), det = a1 * b2 - a2 * b1; if (!det) continue;
+        const a = (Kg * b2 - dP * b1) / det, b = (a1 * dP - a2 * Kg) / det;
+        if (a > 0 && b > 0 && a <= 3 * por(f) && b <= 3 * por(c)) out.push({ meal: S0.meal, items: [{ f, g: rnd(f, a) }, { f: c, g: rnd(c, b) }] });
+      }
+    }
+  }
+  const res = [];
+  for (const o of out) {
+    if (!o.T) { const T = { kcal: 0, p: 0 }; const s0 = o.meal ? mealTot(o.meal.items) : { kcal: 0, p: 0 }; T.kcal = E.kcal + s0.kcal; T.p = E.ratio * E.kcal / 100 + s0.p;
+      for (const x of o.items) { T.kcal += x.f.k * x.g / 100; T.p += x.f.p * x.g / 100; } o.T = T;
+      if (!(T.p / T.kcal * 100 >= ELITE_RATIO - 1e-9 && T.kcal >= need)) continue;
+      const rs = o.items.map(x => x.g / por(x.f)); o.sc = Math.max(...rs) + 0.35 * rs.reduce((a, b) => a + b, 0) + (o.meal ? 0.8 : 0); }
+    const key = (o.meal ? o.meal.id : '') + '|' + o.items.map(x => x.f.id).sort().join('+');
+    if (seen.has(key)) { const r0 = res.find(x => x.key === key); if (r0 && o.sc < r0.sc) Object.assign(r0, o); continue; }
+    seen.add(key); res.push({ ...o, key });
+  }
+  /* trois options variées : pas deux fois la même source principale */
+  res.sort((a, b) => a.sc - b.sc); const pick = [], used = new Set();
+  for (const o of res) { const top = o.items.slice().sort((a, b) => b.f.p * b.g - a.f.p * a.g)[0], m = top ? top.f.id : 'meal:' + o.meal.id;
+    if (used.has(m)) continue; used.add(m); pick.push(o); if (pick.length === 3) break; }
+  return pick;
+}
+const deFr = n => (/^[aeiouyéèêœh]/i.test(n) ? 'd’' : 'de ') + n;
+function eliteFixTxt(o) { return [o.meal ? `repas type « ${o.meal.name} »` : ''].concat(o.items.map(x => x.f.u >= 50 && x.f.un ? `${Math.round(x.g / x.f.u)} ${x.f.un}${x.g / x.f.u > 1 && !/[s.]$/.test(x.f.un) ? 's' : ''} (${x.g} g) ${deFr(x.f.name.toLowerCase())}` : `${x.g} g ${deFr(x.f.name.toLowerCase())}`)).filter(Boolean).join(' + '); }
+function eliteEvening() { const now = new Date(); return now.getHours() * 60 + now.getMinutes() >= hhmm((state.remind && state.remind.eliteAt) || '19:00'); }
+function viewEliteFix(E) {
+  if (E.ok) return '';
+  const open = ui.eliteFix != null ? ui.eliteFix : eliteEvening();
+  if (!open) return `<button type="button" class="btn sm ghost mt-2" data-a="elite-fix">${icon('sparkles', 'w-3.5 h-3.5')}Comment valider aujourd’hui ?</button>`;
+  const O = eliteFix();
+  return `<div class="elite-fix"><div class="text-[11px] label mb-1">${eliteEvening() ? 'Ce soir, pour valider' : 'Pour valider'} : une seule de ces options suffit</div>
+    ${O.length ? O.map(o => `<div class="elite-o"><div class="flex-1 min-w-0"><div class="text-sm">${esc(eliteFixTxt(o))}</div>
+      <div class="text-[10px] muted f-mono">→ ${Math.round(o.T.kcal)} kcal · ${(Math.round(o.T.p / o.T.kcal * 1000) / 10).toLocaleString('fr-FR')} g / 100 kcal</div></div>
+      <button type="button" class="btn sm" data-a="elite-add" data-x="${o.items.map(x => x.f.id + ':' + x.g).join(',')}" data-m="${o.meal ? o.meal.id : ''}">${icon('plus', 'w-3 h-3')}Ajouter</button></div>`).join('')
+      : `<p class="text-xs muted">Trop d’écart pour rattraper raisonnablement aujourd’hui. Demain, commence la journée par une source très protéinée (skyr, blanc de poulet, thon).</p>`}
+    ${ui.eliteFix ? `<button type="button" class="btn sm ghost mt-1" data-a="elite-fix">Masquer</button>` : ''}</div>`;
+}
 function viewElite() {
   const E = eliteInfo(dk()), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), K = primeK(ELITE_K);
   const pr = Math.min(100, E.ratio / ELITE_RATIO * 100), pk = E.need > 0 ? Math.min(100, E.kcal / E.need * 100) : 0;
@@ -1919,7 +2004,7 @@ function viewElite() {
     <div class="flex items-center justify-between gap-2"><span class="f-display font-semibold text-sm">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite</span><span class="text-[11px] f-mono ${E.ok ? 'glow' : 'muted'}">+${K} kinahs</span></div>
     <div class="elite-r"><span>Densité</span><div class="elite-b"><i style="width:${pr}%"></i></div><span class="f-mono">${r1(E.ratio)} / ${ELITE_RATIO}</span></div>
     <div class="elite-r"><span>Calories</span><div class="elite-b"><i style="width:${pk}%"></i></div><span class="f-mono">${Math.round(E.kcal)} / ${Math.round(E.need)}</span></div>
-    <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div></div>`;
+    <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div>${viewEliteFix(E)}</div>`;
 }
 /* ---------- Optimiseur de repas type : même famille d'aliments, plus de protéines pour les mêmes calories ---------- */
 function mealTot(items) { const T = { kcal: 0, p: 0, c: 0, f: 0 }; for (const it of items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; T.kcal += f.k * r; T.p += f.p * r; T.c += f.c * r; T.f += f.f * r; } } return T; }
@@ -10017,7 +10102,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=172';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=173';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10916,6 +11001,16 @@ Object.assign(handlers, {
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); },
   'vol-test': () => vicSound(),
   'remind-toggle': () => remindToggle(!remindPrefs().on),
+  'elite-remind': async () => { const P = remindPrefs(), S = remindSupport();
+    if (!P.elite) { if (!S.notif) { toast('Ce navigateur ne gère pas les notifications.', 'bad'); return; }
+      let perm = Notification.permission; if (perm === 'default') perm = await Notification.requestPermission().catch(() => 'denied');
+      if (perm !== 'granted') { toast('Notifications refusées : autorise-les dans les réglages du navigateur.', 'bad'); return; } }
+    P.elite = !P.elite; save(); render(); if (P.elite) toast(`Rappel Repas d’élite activé à ${P.eliteAt}.`); },
+  'elite-test': () => remindShow('Repas d’élite pas encore validé', eliteOk(dk()) ? 'Test : le Repas d’élite est déjà validé, ce rappel ne partirait pas ce soir.' : eliteRemindBody(), true),
+  'elite-fix': () => { ui.eliteFix = !(ui.eliteFix != null ? ui.eliteFix : eliteEvening()); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'elite-add': el => { const xs = String(el.dataset.x || '').split(',').map(z => z.split(':')).filter(z => getFood(z[0]) && +z[1] > 0);
+    const M = el.dataset.m && state.meals.find(x => x.id === el.dataset.m);
+    act(() => { const d = dayEntry(dk()); if (M) for (const it of M.items) { const f = getFood(it.fid); if (f) d.food.push(mkEntry(f, it.g)); } for (const [fid, g] of xs) d.food.push(mkEntry(getFood(fid), +g)); }); },
   'remind-test': () => { const I = remindInfo(); remindShow('⚠ Quête quotidienne inachevée', I.done ? 'Test : la quête du jour est accomplie, ce rappel ne partirait pas ce soir.' : I.body, true); },
   'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
   'recap-week': el => showWeeklyRecap(el.dataset.w),
