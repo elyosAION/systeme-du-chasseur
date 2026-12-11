@@ -1,6 +1,6 @@
 /* Service worker : appli disponible hors connexion */
-const CACHE = 'elyos-system-v140';
-const CORE = ['./', './index.html', './elyos3d.js?v=140', './elyos-app.js?v=140', './elyos-data.js?v=140', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const CACHE = 'elyos-system-v141';
+const CORE = ['./', './index.html', './elyos3d.js?v=141', './elyos-app.js?v=141', './elyos-data.js?v=141', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const CDN = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js',
@@ -16,7 +16,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== 'elyos-rappel') await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -36,4 +36,32 @@ self.addEventListener('fetch', e => {
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; }).catch(() => hit);
     return hit || net;
   }));
+});
+
+/* Rappel du soir : vérification périodique (Android, appli installée) et ouverture au toucher */
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function rappel() {
+  const c = await caches.open('elyos-rappel');
+  const r = await c.match('./__rappel'); if (!r) return;
+  const S = await r.json().catch(() => null); if (!S || !S.on) return;
+  const now = new Date(), k = dkey(now), [h, m] = String(S.at || '20:00').split(':').map(Number);
+  if (now.getHours() * 60 + now.getMinutes() < h * 60 + (m || 0) || S.sent === k) return;
+  if ((S.pauses || []).some(p => k >= p[0] && k <= p[1])) return;
+  if (S.day === k && S.done) return;
+  const wins = await self.clients.matchAll({ type: 'window' });
+  if (wins.some(w => w.visibilityState === 'visible')) return; /* l'appli ouverte s'en charge */
+  S.sent = k; await c.put('./__rappel', new Response(JSON.stringify(S), { headers: { 'content-type': 'application/json' } }));
+  await self.registration.showNotification('⚠ Quête quotidienne inachevée', {
+    body: S.day === k ? S.body : 'La quête du jour t’attend. Le Système ne tolère pas la faiblesse.',
+    icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'elyos-quete', renotify: true, data: { url: './' }, vibrate: [80, 60, 160]
+  });
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'elyos-rappel') e.waitUntil(rappel()); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) if ('focus' in w) return w.focus();
+    if (self.clients.openWindow) return self.clients.openWindow((e.notification.data && e.notification.data.url) || './');
+  })());
 });

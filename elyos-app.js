@@ -897,6 +897,106 @@ function troNext() {
   const T = setTimeout(end, 4200);
   el.addEventListener('click', () => { clearTimeout(T); end(); });
 }
+
+/* ---------- Rappel du soir : notification si la quête du jour n'est pas accomplie ---------- */
+function remindPrefs() { state.remind = Object.assign({ on: false, at: '20:00', last: '' }, state.remind || {}); return state.remind; }
+const hhmm = t => { const [h, m] = String(t || '20:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+function remindInfo() {
+  const k = dk(), r = dayResult(k), miss = [];
+  if (r.plan && r.plan.sid && r.n > 0 && !r.workoutDone) miss.push(`séance ${r.exDone}/${r.n}`);
+  if (!r.nutritionDone) miss.push(`nutrition ${r.nu ? r.nu.metCount : 0}/4`);
+  const st = streak();
+  return { done: r.success || isPaused(k), body: `Il reste : ${miss.join(' · ') || 'la quête du jour'}.${st > 0 ? ` Ta série de ${st} jour${st > 1 ? 's' : ''} est en jeu.` : ' Ne laisse pas la journée filer.'}` };
+}
+function remindSupport() {
+  const notif = typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent), standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  return { notif, ios, standalone, perm: notif ? Notification.permission : 'unsupported' };
+}
+async function remindSync() {
+  /* état lu par le service worker (cache dédié, conservé entre les versions) */
+  try {
+    if (!('caches' in window) || !state.profile) return;
+    const P = remindPrefs(), I = remindInfo();
+    const c = await caches.open('elyos-rappel');
+    const prev = await c.match('./__rappel').then(r => r && r.json()).catch(() => null);
+    if (prev && prev.sent && prev.sent > (P.last || '')) P.last = prev.sent;
+    await c.put('./__rappel', new Response(JSON.stringify({ on: P.on, at: P.at, day: dk(), done: I.done, body: I.body, sent: P.last,
+      pauses: (state.pauses || []).map(p => [p.from, p.to || '9999-12-31']) }), { headers: { 'content-type': 'application/json' } }));
+  } catch (e) { /* stockage indisponible */ }
+}
+async function remindShow(title, body, test) {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'elyos-quete', renotify: true, data: { url: './' }, vibrate: [80, 60, 160] });
+    return true;
+  } catch (e) {
+    try { new Notification(title, { body, icon: 'icons/icon-192.png' }); return true; } catch (e2) { if (test) toast('Notification impossible sur cet appareil.', 'bad'); return false; }
+  }
+}
+function remindTick() {
+  const P = remindPrefs(), k = dk();
+  if (!P.on || !state.profile || P.last === k || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
+  if (min < hhmm(P.at)) return;
+  const I = remindInfo(); if (I.done) return;
+  P.last = k; save(); remindSync();
+  remindShow('⚠ Quête quotidienne inachevée', I.body);
+}
+async function remindPeriodic() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (!reg.periodicSync) return false;
+    const st = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null);
+    if (st && st.state !== 'granted') return false;
+    if (remindPrefs().on) await reg.periodicSync.register('elyos-rappel', { minInterval: 60 * 60 * 1000 }); else await reg.periodicSync.unregister('elyos-rappel');
+    return true;
+  } catch (e) { return false; }
+}
+async function remindToggle(on) {
+  const P = remindPrefs(), S = remindSupport();
+  if (on) {
+    if (!S.notif) { toast('Ce navigateur ne gère pas les notifications.', 'bad'); return; }
+    let perm = Notification.permission;
+    if (perm === 'default') perm = await Notification.requestPermission().catch(() => 'denied');
+    if (perm !== 'granted') { toast('Notifications refusées : autorise-les dans les réglages du navigateur.', 'bad'); P.on = false; save(); render(); return; }
+  }
+  P.on = on; save(); await remindSync(); ui.remindBg = await remindPeriodic(); render();
+  if (on) toast(`Rappel activé à ${P.at} si la quête n’est pas accomplie.`);
+}
+function viewReminderSettings() {
+  const P = remindPrefs(), S = remindSupport();
+  const note = !S.notif ? (S.ios && !S.standalone ? 'Sur iPhone, ajoute d’abord l’appli à l’écran d’accueil (Partager → Sur l’écran d’accueil), puis ouvre-la depuis l’icône.' : 'Ce navigateur ne gère pas les notifications.')
+    : S.perm === 'denied' ? 'Les notifications sont bloquées pour ce site : autorise-les dans les réglages du navigateur ou du téléphone.'
+    : ui.remindBg ? 'Vérification en arrière-plan active : le rappel peut arriver même appli fermée, à une heure approximative choisie par le téléphone.'
+    : 'Le rappel part tant que l’appli est ouverte ou en arrière-plan. Appli complètement fermée, le téléphone peut le retarder jusqu’à la prochaine ouverture.';
+  return `
+  <details class="sys" ${ui.openRemind ? 'open' : ''} data-det="remind">
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Rappel du soir</span><span class="flex items-center gap-2"><span class="text-[11px] ${P.on ? 'glow' : 'muted'}">${P.on ? 'activé · ' + esc(P.at) : 'désactivé'}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+    <div class="mt-4 flex flex-col gap-3">
+      <p class="text-xs muted">Le Système t’envoie une notification à l’heure choisie si la quête du jour n’est pas encore accomplie, avec ce qu’il reste à faire. Rien les jours réussis ni pendant une pause.</p>
+      <div class="flex items-center gap-3 flex-wrap">
+        <button type="button" class="chip ${P.on ? 'on' : ''} flex items-center gap-1.5" data-a="remind-toggle">${icon(P.on ? 'bell-ring' : 'bell-off', 'w-3.5 h-3.5')}${P.on ? 'Activé' : 'Désactivé'}</button>
+        <label for="remind-at" class="text-xs muted">Heure</label>
+        <input id="remind-at" type="time" value="${esc(P.at)}" class="remind-at" data-remind-at>
+        <button type="button" class="btn sm ghost" data-a="remind-test" ${S.perm === 'granted' ? '' : 'disabled'}>${icon('bell', 'w-3.5 h-3.5')}Tester</button>
+      </div>
+      <p class="text-[11px] ${S.perm === 'denied' || !S.notif ? 'red' : 'muted'}">${note}</p>
+    </div>
+  </details>`;
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  setInterval(() => { try { remindTick(); } catch (e) {} }, 30000);
+  document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') remindSync(); else remindTick(); } catch (e) {} });
+  document.addEventListener('change', e => {
+    if (!e.target || !e.target.hasAttribute || !e.target.hasAttribute('data-remind-at')) return;
+    const v = e.target.value; if (!/^\d{2}:\d{2}$/.test(v)) return;
+    const P = remindPrefs(); P.at = v;
+    const now = new Date(); if (hhmm(v) > now.getHours() * 60 + now.getMinutes() && P.last === dk()) P.last = '';
+    save(); remindSync(); render();
+  });
+  setTimeout(() => { try { remindSync(); remindPeriodic().then(b => { ui.remindBg = b; }); remindTick(); } catch (e) {} }, 4000);
+}
 /* ---------- Volumes audio (réglages) ---------- */
 function audioPrefs() { state.audio = Object.assign({ all: 1, fx: 1, amb: 1, pas: 1 }, state.audio || {}); return state.audio; }
 function applyAudio() { if (typeof window !== 'undefined') window.ElyosAudio = Object.assign({}, audioPrefs()); }
@@ -1794,6 +1894,7 @@ function viewSettings() {
     ${viewProgramEditor()}
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
+    ${viewReminderSettings()}
     ${viewPauseSettings()}
     ${viewSoftSettings()}
     ${viewInstall()}
@@ -2432,6 +2533,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'program') ui.openProgram = t.open;
   if (t.dataset.det === 'nutri') ui.openNutri = t.open;
   if (t.dataset.det === 'audio') ui.openAudio = t.open;
+  if (t.dataset.det === 'remind') ui.openRemind = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
 }, true);
 
@@ -8246,7 +8348,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=140';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=141';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9142,6 +9244,8 @@ function viewGuide() {
 Object.assign(handlers, {
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); },
   'vol-test': () => vicSound(),
+  'remind-toggle': () => remindToggle(!remindPrefs().on),
+  'remind-test': () => { const I = remindInfo(); remindShow('⚠ Quête quotidienne inachevée', I.done ? 'Test : la quête du jour est accomplie, ce rappel ne partirait pas ce soir.' : I.body, true); },
   'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
   'recap-week': el => showWeeklyRecap(el.dataset.w),
   'prog-metric': el => { ui.progM = el.dataset.m; render(); },
