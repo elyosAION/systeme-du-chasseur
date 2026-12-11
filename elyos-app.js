@@ -1650,6 +1650,92 @@ function viewFoodWeek() {
   </div>`;
 }
 /* ---------- Journal ---------- */
+
+/* ---------- Progression sur plusieurs semaines : XP, régularité, poids ---------- */
+function progWeeks(n) {
+  const cur = weekMon(dk()), out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const mon = addDays(cur, -7 * i);
+    if (state.profile && addDays(mon, 6) < state.profile.created) continue;
+    const w = weekStats(mon);
+    out.push({ mon, xp: w.xp, reg: w.counted ? Math.round(w.succ / w.counted * 100) : null, ses: w.ses, cur: i === 0 });
+  }
+  return out;
+}
+function bodyW() { if (!state.bodyW || typeof state.bodyW !== 'object') state.bodyW = {}; return state.bodyW; }
+const fmtKg = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+function progChart(pts, o) {
+  /* pts : [{x: libellé, v: valeur ou null, hi: bool}] ; o.kind 'bar' | 'line' */
+  const W = 320, H = 150, L = 34, R = 8, T = 12, B = 22, iw = W - L - R, ih = H - T - B;
+  const vals = pts.map(p => p.v).filter(v => v != null);
+  if (!vals.length) return `<div class="prog-empty">${o.empty}</div>`;
+  let lo = o.min != null ? o.min : Math.min(...vals), hi = o.max != null ? o.max : Math.max(...vals);
+  if (o.kind === 'bar') lo = 0;
+  if (hi - lo < (o.span || 1)) { const m = (hi + lo) / 2; lo = o.min != null ? o.min : m - (o.span || 1) / 2; hi = lo + (o.span || 1); }
+  else if (o.kind === 'line' && o.min == null) { const pad = (hi - lo) * .12; lo -= pad; hi += pad; }
+  const n = pts.length, step = iw / Math.max(1, n), X = i => pts[i].pos != null ? L + 6 + (iw - 12) * pts[i].pos : L + step * (i + .5), Y = v => T + ih - (v - lo) / (hi - lo) * ih;
+  let g = '';
+  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v).toFixed(1);
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="pg-grid"/><text x="${L - 5}" y="${(+y + 3).toFixed(1)}" text-anchor="end" class="pg-ax">${o.fmt(v)}</text>`; }
+  let lbl = '', lastX = 1e9;
+  for (let i = n - 1; i >= 0; i--) { const x = X(i); if (lastX - x < 36 || x < L + 6) continue; lastX = x; lbl += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" class="pg-ax ${pts[i].hi ? 'hi' : ''}">${pts[i].x}</text>`; }
+  let body = '';
+  if (o.kind === 'bar') {
+    const bw = Math.min(26, step * .62);
+    body = pts.map((p, i) => p.v == null ? '' : `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Y(p.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Y(lo) - Y(p.v)).toFixed(1)}" rx="2" class="pg-bar ${p.hi ? 'hi' : ''}" style="animation-delay:${(i * .03).toFixed(2)}s"><title>${esc(p.t || '')}</title></rect>`).join('');
+    if (o.avg != null) { const y = Y(o.avg).toFixed(1); body += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="pg-avg"/>`; }
+  } else {
+    const P = pts.map((p, i) => p.v == null ? null : [X(i), Y(p.v)]).filter(Boolean);
+    const d = P.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+    if (P.length > 1) body += `<path d="${d} L${P[P.length - 1][0].toFixed(1)} ${T + ih} L${P[0][0].toFixed(1)} ${T + ih} Z" class="pg-area"/>`;
+    body += `<path d="${d}" class="pg-line" pathLength="1"/>` + pts.map((p, i) => p.v == null ? '' : `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.hi ? 4 : 2.6}" class="pg-dot ${p.hi ? 'hi' : ''}"><title>${esc(p.t || '')}</title></circle>`).join('');
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" class="prog-svg" role="img" aria-label="${esc(o.aria)}">${g}${body}${lbl}</svg>`;
+}
+function viewProgress() {
+  const m = ui.progM || 'xp', n = ui.progN || 8;
+  const tabs = [['xp', 'zap', 'XP'], ['reg', 'flame', 'Régularité'], ['bw', 'scale', 'Poids']];
+  const dd = k => { const d = fromKey(k); return d.getDate() + '/' + (d.getMonth() + 1); };
+  let chart = '', sum = '';
+  if (m !== 'bw') {
+    const W = progWeeks(n);
+    if (m === 'xp') {
+      const done = W.filter(w => !w.cur), avg = done.length ? Math.round(done.reduce((a, w) => a + w.xp, 0) / done.length) : null;
+      const best = W.reduce((b, w) => w.xp > (b ? b.xp : -1) ? w : b, null);
+      chart = progChart(W.map(w => ({ x: dd(w.mon), v: w.xp, hi: w.cur, t: `Semaine du ${dd(w.mon)} : ${w.xp.toLocaleString('fr-FR')} XP` })), { kind: 'bar', fmt: v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + 'k' : Math.round(v), avg, empty: 'Pas encore de semaine enregistrée.', aria: 'XP gagnée par semaine' });
+      sum = `<div class="prog-sum"><div><b>${avg == null ? '–' : avg.toLocaleString('fr-FR')}</b><i>XP / semaine en moyenne</i></div><div><b>${best ? best.xp.toLocaleString('fr-FR') : '–'}</b><i>meilleure semaine${best ? ' (' + dd(best.mon) + ')' : ''}</i></div><div><b>${W.reduce((a, w) => a + w.ses, 0)}</b><i>séances sur la période</i></div></div>`;
+    } else {
+      const done = W.filter(w => w.reg != null), avg = done.length ? Math.round(done.reduce((a, w) => a + w.reg, 0) / done.length) : null;
+      const perfect = W.filter(w => w.reg === 100 && !w.cur).length;
+      chart = progChart(W.map(w => ({ x: dd(w.mon), v: w.reg, hi: w.cur, t: `Semaine du ${dd(w.mon)} : ${w.reg == null ? '–' : w.reg + ' %'} de quêtes réussies` })), { kind: 'line', min: 0, max: 100, fmt: v => Math.round(v) + '%', empty: 'Pas encore de jour évalué.', aria: 'Part de quêtes réussies par semaine' });
+      sum = `<div class="prog-sum"><div><b>${avg == null ? '–' : avg + ' %'}</b><i>de quêtes réussies en moyenne</i></div><div><b>${perfect}</b><i>semaine${perfect > 1 ? 's' : ''} parfaite${perfect > 1 ? 's' : ''}</i></div><div><b>${streak()} j.</b><i>série actuelle</i></div></div>`;
+    }
+  } else {
+    const B = bodyW(), from = addDays(dk(), -7 * n + 1);
+    const keys = Object.keys(B).filter(k => k >= from).sort(), all = Object.keys(B).sort();
+    const last = all.length ? B[all[all.length - 1]] : null, first = keys.length ? B[keys[0]] : null;
+    const span = Math.max(1, (fromKey(dk()) - fromKey(from)) / 864e5);
+    const pts = keys.map(k => ({ x: dd(k), v: B[k], hi: k === dk(), pos: (fromKey(k) - fromKey(from)) / 864e5 / span, t: `${prettyDate(k)} : ${fmtKg(B[k])} kg` }));
+    chart = progChart(pts, { kind: 'line', span: 2, fmt: v => fmtKg(v), empty: 'Note ton poids ci-dessous : la courbe apparaîtra dès la première pesée.', aria: 'Poids corporel' });
+    const diff = last != null && first != null && keys.length > 1 ? last - first : null;
+    sum = `<div class="prog-sum"><div><b>${last == null ? '–' : fmtKg(last) + ' kg'}</b><i>dernière pesée</i></div><div><b class="${diff == null ? '' : diff < 0 ? 'dn' : diff > 0 ? 'up' : ''}">${diff == null ? '–' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmtKg(Math.abs(diff)) + ' kg'}</b><i>sur la période</i></div><div><b>${keys.length}</b><i>pesée${keys.length > 1 ? 's' : ''}</i></div></div>
+      <div class="flex items-end gap-2 mt-3">
+        <div class="flex-1"><label for="bw-in" class="text-[10px] label block mb-1">Poids du jour (kg)</label><input id="bw-in" type="text" inputmode="decimal" autocomplete="off" placeholder="${last == null ? 'ex. 72,5' : fmtKg(last)}" value="${B[dk()] != null ? fmtKg(B[dk()]) : ''}" class="w-full"></div>
+        <button type="button" class="btn sm" data-a="bw-save">${icon('check', 'w-3.5 h-3.5')}Enregistrer</button>
+        ${B[dk()] != null ? `<button type="button" class="btn sm ghost" data-a="bw-del" aria-label="Effacer la pesée du jour">${icon('trash-2', 'w-3.5 h-3.5')}</button>` : ''}
+      </div>
+      <p class="text-[11px] muted mt-2">Une pesée par jour au maximum, idéalement le matin à jeun : la tendance compte plus que le chiffre d’un jour.</p>`;
+  }
+  return `
+    <div class="sys prog">
+      <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <div class="sys-title">Progression</div>
+        <div class="flex gap-1">${[8, 12, 26].map(x => `<button type="button" class="chip sm ${n === x ? 'on' : ''}" data-a="prog-range" data-n="${x}">${x} sem.</button>`).join('')}</div>
+      </div>
+      <div class="flex gap-2 mb-3">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${m === id ? 'on' : ''} flex items-center gap-1.5" data-a="prog-metric" data-m="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}</button>`).join('')}</div>
+      ${chart}${sum}
+    </div>`;
+}
 function viewLog() {
   const today = dk(), created = state.profile.created, start = addDays(today, -27);
   const offset = (fromKey(start).getDay() + 6) % 7;
@@ -1668,6 +1754,7 @@ function viewLog() {
   const pens = state.penalties.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   return `
   <section class="flex flex-col gap-4">
+    ${viewProgress()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <div class="sys-title">28 derniers jours</div>
@@ -8159,7 +8246,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=139';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=140';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9057,6 +9144,12 @@ Object.assign(handlers, {
   'vol-test': () => vicSound(),
   'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
   'recap-week': el => showWeeklyRecap(el.dataset.w),
+  'prog-metric': el => { ui.progM = el.dataset.m; render(); },
+  'prog-range': el => { ui.progN = +el.dataset.n || 8; render(); },
+  'bw-save': () => { const inp = document.getElementById('bw-in'), v = parseFloat(String(inp && inp.value || '').replace(',', '.'));
+    if (!(v >= 20 && v <= 400)) { toast('Poids invalide : entre 20 et 400 kg.', 'bad'); return; }
+    bodyW()[dk()] = Math.round(v * 10) / 10; save(); render(); toast(`Pesée enregistrée : ${fmtKg(v)} kg`); },
+  'bw-del': () => { delete bodyW()[dk()]; save(); render(); },
   'guide-close': () => { ui.guide = false; render(); window.scrollTo({ top: 0 }); }
 });
 
