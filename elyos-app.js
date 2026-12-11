@@ -2031,8 +2031,21 @@ function mealOptions(m) {
   });
   return out;
 }
+/* source optimisable : un repas type, ou le journal du jour (id « journal ») */
+function optSrc(mid) {
+  if (mid === 'journal') {
+    const d = state.days[dk()], list = (d && d.food) || [];
+    const items = list.filter(e => e.fid && e.per && getFood(e.fid) && +e.g > 0).map(e => ({ fid: e.fid, g: +e.g, eid: e.id }));
+    return { id: 'journal', name: 'Journal du jour', items, journal: true, set(items2) {
+      const d2 = dayEntry(dk()), by = new Map(items2.filter(x => x.eid).map(x => [x.eid, x])), opt = new Set(items.map(x => x.eid));
+      d2.food = d2.food.flatMap(e => { if (!opt.has(e.id)) return [e]; const x = by.get(e.id); if (!x) return [];
+        if (x.fid === e.fid) return [{ ...e, g: x.g }]; const f = getFood(x.fid); return f ? [{ ...mkEntry(f, x.g), id: e.id }] : [e]; }); } };
+  }
+  const m = state.meals.find(x => x.id === mid); if (!m) return null;
+  return { id: m.id, name: m.name, items: m.items, set(items2) { m.items = items2; } };
+}
 function mealOptOverlay(mid) {
-  const m = state.meals.find(x => x.id === mid); if (!m) return '';
+  const m = optSrc(mid); if (!m) return '';
   const T = mealTot(m.items), O = mealOptions(m), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), sg = x => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x));
   const TA = mealTot(mealOptAll(m.items));
   const rows = O.map(o => `<div class="mo-it"><div class="text-sm"><b>${o.g} g ${esc(o.f.name.toLowerCase())}</b> ${pqBadge(o.f)}</div>
@@ -2046,7 +2059,7 @@ function mealOptOverlay(mid) {
     <div class="mo-sum"><div><span class="label text-[10px]">Maintenant</span>${pqBadge(T, true)}</div>${O.length ? `<div><span class="label text-[10px]">Tout optimisé</span>${pqBadge(TA, true)}<div class="text-[11px] f-mono muted">${macroLine(TA)}</div></div>` : ''}</div>
     ${O.length ? `<p class="text-[11px] muted mb-2">Chaque remplacement reste dans la même famille d’aliments. Viandes, poissons et œufs : même poids de portion (plus de protéines, souvent moins de calories). Le reste : à peu près les mêmes calories.</p>${rows}
       <button type="button" class="btn solid w-full mt-3" data-a="mopt-all" data-m="${m.id}">${icon('sparkles', 'w-4 h-4')}Tout optimiser</button>`
-      : `<p class="text-sm muted mt-3">Rien à gagner : chaque aliment de ce repas est déjà le plus protéiné de sa famille (ou n’a pas d’équivalent dans la base).</p>`}
+      : `<p class="text-sm muted mt-3">Rien à gagner : chaque aliment ${m.journal ? 'du journal' : 'de ce repas'} est déjà le plus protéiné de sa famille (ou n’a pas d’équivalent dans la base).${m.journal ? ' Les saisies libres ne sont pas modifiées.' : ''}</p>`}
   </div>`;
 }
 /* remplace la ligne i ; si l'aliment est déjà dans le repas, la quantité s'ajoute à sa ligne */
@@ -2063,8 +2076,8 @@ function mealOptAll(items0) {
   return items;
 }
 function mealOptDo(mid, i, fid, g) {
-  const m = state.meals.find(x => x.id === mid); if (!m || !m.items[i] || !getFood(fid)) return;
-  m.items = mealOptApply(m.items.map(x => ({ ...x })), i, fid, g); save(); render(); ovRedraw(mealOptOverlay(mid));
+  const m = optSrc(mid); if (!m || !m.items[i] || !getFood(fid)) return;
+  m.set(mealOptApply(m.items.map(x => ({ ...x })), i, fid, g)); save(); render(); ovRedraw(mealOptOverlay(mid));
 }
 function protRatio(f) { if (!f) return null; const k = f.k != null ? f.k : f.kcal; return k > 0 ? f.p / k * 100 : null; }
 /* Coût de 100 g de protéines (à partir des prix du module Budget) */
@@ -2273,6 +2286,7 @@ function viewNutrition() {
         <span class="text-xs muted f-mono">${list.length} entrée${list.length > 1 ? 's' : ''}</span>
       </div>
       ${list.length ? (() => { const T = { kcal: 0, p: 0 }; for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; } return T.kcal > 0 ? `<div class="text-[11px] muted mb-1">Densité protéique de la journée : ${pqBadge(T, true)}</div>` : ''; })() : ''}
+      ${list.some(e => e.fid && e.per) ? `<button type="button" class="btn sm ghost mb-1" data-a="mopt-open" data-m="journal">${icon('sparkles', 'w-3.5 h-3.5')}Optimiser le journal (plus de protéines)</button>` : ''}
       ${viewElite()}
       ${list.length ? list.map(e => {
         const m = entryMacros(e);
@@ -3199,10 +3213,10 @@ const handlers = {
   },
   'sugg-add': el => { const f = getFood(el.dataset.f); if (f) act(() => { dayEntry(dk()).food.push(mkEntry(f, Number(el.dataset.g))); }); },
   'mopt-open': el => showOverlay(mealOptOverlay(el.dataset.m)),
-  'mopt-do': el => { mealOptDo(el.dataset.m, +el.dataset.i, el.dataset.f, +el.dataset.g); toast(`${icon('check', 'w-4 h-4')}<span>Repas type mis à jour.</span>`); },
-  'mopt-all': el => { const m = state.meals.find(x => x.id === el.dataset.m); if (!m) return; const p0 = mealTot(m.items).p;
-    m.items = mealOptAll(m.items); save(); render(); ovRedraw(mealOptOverlay(m.id));
-    toast(`${icon('check', 'w-4 h-4')}<span>Repas optimisé : +${Math.round(mealTot(m.items).p - p0)} g de protéines.</span>`); },
+  'mopt-do': el => { mealOptDo(el.dataset.m, +el.dataset.i, el.dataset.f, +el.dataset.g); toast(`${icon('check', 'w-4 h-4')}<span>${el.dataset.m === 'journal' ? 'Journal' : 'Repas type'} mis à jour.</span>`); },
+  'mopt-all': el => { const m = optSrc(el.dataset.m); if (!m) return; const p0 = mealTot(m.items).p;
+    m.set(mealOptAll(m.items)); save(); render(); ovRedraw(mealOptOverlay(m.id)); const p1 = mealTot(optSrc(m.id).items).p;
+    toast(`${icon('check', 'w-4 h-4')}<span>${m.journal ? 'Journal' : 'Repas'} optimisé : +${Math.round(p1 - p0)} g de protéines.</span>`); },
   'add-meal': el => {
     const m = state.meals.find(x => x.id === el.dataset.m); if (!m) return;
     act(() => { const d = dayEntry(dk()); for (const it of m.items) { const f = getFood(it.fid); if (f) d.food.push(mkEntry(f, it.g)); } });
@@ -10102,7 +10116,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=174';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=175';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11171,6 +11185,19 @@ const MUSCLE_GROUPS = [
   ['fes', 'Fessiers', /fess|fesse/i], ['add', 'Adducteurs', /intérieur des cuisses|adduct/i], ['mol', 'Mollets', /mollet/i]
 ];
 function muscleGroups(str) { const out = []; String(str || '').split('·').map(x => x.trim()).forEach((part, i) => { for (const [id, , re] of MUSCLE_GROUPS) if (re.test(part) && !out.some(o => o.id === id)) out.push({ id, w: i ? .5 : 1 }); }); return out; }
+function monthNutriAdvice(ym) {
+  const res = [], f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  /* 4. nutrition : densité protéique du mois sous la barre des 8 g → optimiser le repas type qui y gagne le plus */
+  try { const N = monthNutri(ym).all;
+    if (N.days >= 5 && N.dens != null) {
+      const cand = (state.meals || []).map(M => { const T0 = mealTot(M.items), T1 = mealTot(mealOptAll(M.items)); return { M, r0: protRatio(T0), r1: protRatio(T1), dp: T1.p - T0.p }; }).filter(c => c.dp >= 5).sort((a, b) => b.dp - a.dp);
+      const done = Object.entries(state.advDone || {}).find(([k]) => k.startsWith(ym + ':meal:')), dm = done && state.meals.find(x => x.id === done[1].a.id);
+      if (N.dens < ELITE_RATIO && (cand.length || dm)) { const c = dm ? null : cand[0], M = dm || c.M;
+        res.push({ ic: 'utensils', t: `Protéines : ${f1(N.dens)} g / 100 kcal ce mois-ci`, d: c ? `En dessous des ${ELITE_RATIO} g du Repas d’élite. Le repas type « ${M.name} » passerait de ${f1(c.r0)} à ${f1(c.r1)} g / 100 kcal (+${Math.round(c.dp)} g de protéines) avec des aliments de la même famille.` : `En dessous des ${ELITE_RATIO} g du Repas d’élite. Repas type optimisé : gardez-le comme base de vos journées.`, act: M ? { k: 'meal', id: M.id, lbl: `Optimiser « ${M.name} »` } : null }); }
+      else if (N.dens >= ELITE_RATIO) res.push({ ic: 'utensils', t: `Protéines au rendez-vous : ${f1(N.dens)} g / 100 kcal`, d: `${N.elite} Repas d’élite ce mois-ci. Gardez vos sources principales et variez-les pour ne pas vous lasser.` });
+    } } catch (e) {}
+  return res;
+}
 function monthAdvice(ym) {
   const prog = state.program, exInfo = {}, groupEx = {};
   for (const sid of prog.order) { const S = prog.sessions[sid]; if (S) for (const e of S.ex) { exInfo[e.id] = e; for (const g of muscleGroups(e.muscle)) if (g.w === 1 && !(groupEx[g.id] || []).some(x => x.id === e.id)) (groupEx[g.id] = groupEx[g.id] || []).push(e); } }
@@ -11179,7 +11206,7 @@ function monthAdvice(ym) {
   for (let k = first; k <= end; k = addDays(k, 1)) { const d = state.days[k]; if (!d || !d.ex) continue;
     for (const id in d.ex) { const n = effCount(d.ex[id]); if (!n) continue; const e = exInfo[id]; if (!e) continue; total += n; for (const g of muscleGroups(e.muscle)) sets[g.id] = (sets[g.id] || 0) + n * g.w; } }
   const out = [];
-  if (!total) return out;
+  if (!total) return monthNutriAdvice(ym);
   const weeks = Math.max(1, ((fromKey(end) - fromKey(first)) / 864e5 + 1) / 7), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
   /* 1. le groupe musculaire le moins travaillé parmi ceux du programme */
   const G = MUSCLE_GROUPS.filter(([id]) => groupEx[id]).map(([id, name]) => ({ id, name, pw: (sets[id] || 0) / weeks })).sort((a, b) => a.pw - b.pw);
@@ -11198,7 +11225,7 @@ function monthAdvice(ym) {
   if (m.sesPlan && m.ses / m.sesPlan < .75) out.push({ ic: 'calendar-days', t: 'Priorité : la régularité', d: `${m.ses} séance${m.ses > 1 ? 's' : ''} sur ${m.sesPlan} prévues. Choisissez des créneaux fixes et activez le rappel du soir dans Réglages : une séance courte vaut mieux qu’une séance manquée.`, act: remindPrefs().on && !(state.advDone || {})[advKey(ym, { k: 'remind' })] ? null : { k: 'remind', lbl: 'Activer le rappel du soir' } });
   else if (tw >= DELOAD_AFTER - 1) out.push({ ic: 'battery-charging', t: 'Pensez à la récupération', d: `${tw} semaines d’entraînement d’affilée. Une semaine de décharge (volume divisé par deux) vous fera revenir plus fort.`, act: { k: 'deload', lbl: 'Décharge la semaine prochaine' } });
   else if (m.top) out.push({ ic: 'flame', t: 'Gardez le cap', d: `Belle régularité. ${m.top.n} progresse de ${Math.round(m.top.pc)} % : continuez d’ajouter un peu de charge dès que vous atteignez le haut de la plage de répétitions.` });
-  return out.slice(0, 3);
+  return out.slice(0, 3).concat(monthNutriAdvice(ym));
 }
 
 /* ---------- Appliquer un conseil du Système (et pouvoir l'annuler) ---------- */
@@ -11216,6 +11243,7 @@ async function advApply(ym, a) {
     plog({ kind: 'edit', src: 'conseil', ex: a.id, txt: `${L[0].name} · ${a.k === 'sets' ? 'séries' : 'répétitions'}`, from: was, to: plogFieldTxt(L[0], a.k === 'sets' ? 'setsMin' : 'repMin') });
   } else if (a.k === 'deload') { const w = addDays(weekMon(dk()), 7); undo = { w }; deloadSt().weeks[w] = true; plog({ kind: 'deload', src: 'conseil', txt: 'Semaine de décharge planifiée' }); }
   else if (a.k === 'remind') { await remindToggle(true); if (!remindPrefs().on) return; undo = {}; }
+  else if (a.k === 'meal') { const M = state.meals.find(x => x.id === a.id); if (!M) { toast('Ce repas type n’existe plus.', 'bad'); return; } undo = M.items.map(x => ({ ...x })); M.items = mealOptAll(M.items); }
   state.advDone[key] = { date: dk(), a, undo }; save(); render(); advRedraw(ym);
   try { fx.tap && fx.tap(); } catch (e) {}
   toast(`${icon('brain', 'w-4 h-4')}<span>Conseil appliqué : <b>${esc(a.lbl)}</b></span>`);
@@ -11225,6 +11253,7 @@ async function advUndo(ym, key) {
   if ((a.k === 'sets' || a.k === 'reps') && Array.isArray(D.undo)) { const X = advExAll(a.id), fk = a.k === 'sets' ? 'setsMin' : 'repMin', was = X[0] ? plogFieldTxt(X[0], fk) : ''; X.forEach((e, i) => Object.assign(e, D.undo[i] || D.undo[0])); if (X[0]) plog({ kind: 'edit', src: 'conseil', ex: a.id, txt: `Conseil annulé · ${X[0].name} · ${a.k === 'sets' ? 'séries' : 'répétitions'}`, from: was, to: plogFieldTxt(X[0], fk) }); }
   else if (a.k === 'deload' && D.undo) delete deloadSt().weeks[D.undo.w];
   else if (a.k === 'remind') await remindToggle(false);
+  else if (a.k === 'meal' && Array.isArray(D.undo)) { const M = state.meals.find(x => x.id === a.id); if (M) M.items = D.undo; }
   delete state.advDone[key]; save(); render(); advRedraw(ym);
   toast('Conseil annulé : le programme est revenu comme avant.');
 }
