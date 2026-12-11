@@ -1321,6 +1321,7 @@ function viewStatus() {
     ${typeof viewSocialCard === 'function' ? viewSocialCard() : ''}
     ${typeof viewPowerCard === 'function' ? `<div class="sys" style="padding-top:4px">${viewPowerCard()}</div>` : ''}
     ${viewQuest()}
+    ${viewWanderer(true)}
     ${viewWeekQuests()}
     <div class="sys umbra">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -2870,6 +2871,8 @@ const handlers = {
   'csv-daily': () => { const t = csvDaily(), n = t.split('\r\n').length - 2; toast(downloadText(`elyos-journal-${dk()}.csv`, t, 'text/csv;charset=utf-8') ? `${icon('download', 'w-4 h-4 text-neon')}<span>${n} jour${n > 1 ? 's' : ''} exporté${n > 1 ? 's' : ''}.</span>` : 'Téléchargement impossible sur cet appareil.'); },
   'wq-claim': el => wqClaim(el.dataset.q),
   'wq-chest': () => wqChest(),
+  'wn-buy': el => wnBuy(el.dataset.id),
+  'wn-go': () => { state.tab = 'realm'; state.realmTab = 'shop'; save(); render(); window.scrollTo({ top: 0 }); },
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
@@ -3963,6 +3966,72 @@ const MAT_PACKS = Object.keys(MAT_UNIT).flatMap(m => [1, 10, 100].map(n => ({ id
 /* ce qui manque pour une amélioration, et son prix */
 function missingCost(cost) { let k = 0; const miss = {}; for (const m in MAT_UNIT) { const n = Math.max(0, (cost[m] || 0) - (state.mats[m] || 0)); if (n) { miss[m] = n; k += n * MAT_UNIT[m]; } } return { miss, k }; }
 function gearPrice(r) { return Math.round(RARITIES[r].price * (hasF('theo') ? 0.85 : 1)); }
+
+/* ---------- Marchand itinérant : le samedi et le dimanche, un stock différent chaque semaine ---------- */
+function wnOpen() { if (window.__wnForce) return true; const d = fromKey(dk()).getDay(); return d === 6 || d === 0; }
+function wnTier() { const L = curLevel(); let r = 0; for (let i = 0; i <= 6; i++) if (RARITIES[i].lvl <= L + 3) r = i; return r; }
+function wnDisc() { const q = weekQuests().find(x => x.q.id === 'ses'); return q && q.done ? 0.55 : 0.75; }
+function wnStock(mon = weekMon(dk())) {
+  const rt = wnTier(), H = x => wqHash(mon + ':wn:' + x), d = wnDisc(), out = [];
+  const { weapons, armors } = lootTypes(), gt = [...weapons, ...armors], ct = Object.keys(CHIP_TYPES);
+  const g = gt[H('g') % gt.length];
+  out.push({ id: 'gear', kind: 'gear', t: g, r: rt, up: 2, price: Math.round(gearPrice(rt) * 1.5 * d), why: 'déjà amélioré à +2' });
+  const cr = Math.min(6, rt + 1), c = ct[H('c') % ct.length];
+  out.push({ id: 'chip', kind: 'chip', t: c, r: cr, price: Math.round(CHIP_PRICES[cr] * d), why: cr > rt ? 'une rareté au-dessus de votre rang' : 'rareté maximale' });
+  if (rt >= 4) { const rk = Object.keys(RUNE_TYPES).filter(t => RUNE_PRICES[rt] !== undefined), rr = Math.min(6, rt); const t = rk[H('r') % rk.length]; out.push({ id: 'rune', kind: 'rune', t, r: rr, price: Math.round(RUNE_PRICES[rr] * d), why: 'rune rare, rarement en stock' }); }
+  const m = rt >= 4 ? { coeur: 2 + (H('m') % 3), cendre: 1 + (H('n') % 2) } : rt >= 2 ? { ether: 4 + (H('m') % 4), coeur: 1 + (H('n') % 2) } : { ferraille: 20 + (H('m') % 15), ether: 2 + (H('n') % 3) };
+  out.push({ id: 'mats', kind: 'mats', m, price: Math.round(Object.keys(m).reduce((a, x) => a + m[x] * MAT_UNIT[x], 0) * 0.6 * d / 0.75), why: 'lot de matériaux à moitié prix' });
+  /* trois offres par week-end, choisies selon la semaine */
+  return out.map(o => ({ o, h: H('pick' + o.id) })).sort((a, b) => a.h - b.h).slice(0, 3).map(x => x.o).sort((a, b) => a.price - b.price);
+}
+function wnBought(id) { return !!(((state.wn || {})[weekMon(dk())]) || {})[id]; }
+function wnName(o) {
+  if (o.kind === 'gear') return itemName({ type: o.t, r: o.r }) + ' +2';
+  if (o.kind === 'chip') return 'Puce ' + CHIP_TYPES[o.t].name;
+  if (o.kind === 'rune') return 'Rune ' + RUNE_TYPES[o.t].name;
+  return Object.keys(o.m).map(x => o.m[x] + ' ' + MATERIALS[x].name.toLowerCase()).join(' · ');
+}
+function wnArt(o) {
+  if (o.kind === 'gear') return artGear(o.t, o.r, 52);
+  if (o.kind === 'chip') return artChipTile(o.t, o.r, 52);
+  if (o.kind === 'rune') return `<span class="wn-ic" style="color:${RARITIES[o.r].color}">${icon(RUNE_TYPES[o.t].icon || 'gem', 'w-7 h-7')}</span>`;
+  return artMat(Object.keys(o.m).slice(-1)[0], 52);
+}
+function viewWanderer(compact) {
+  if (!wnOpen()) {
+    if (compact) return '';
+    const d = fromKey(dk()).getDay(), n = (6 - d + 7) % 7 || 7;
+    return `<div class="card wn-off flex items-center gap-3"><span class="wn-ic">${icon('tent', 'w-5 h-5')}</span><div class="text-xs muted flex-1">Le <b>marchand itinérant</b> plante sa tente le samedi et le dimanche, avec un stock différent chaque semaine. Prochain passage dans ${n} jour${n > 1 ? 's' : ''}.</div></div>`;
+  }
+  const L = wnStock(), k = kinahs(), d = wnDisc();
+  if (compact) {
+    const left = L.filter(o => !wnBought(o.id)).length;
+    if (!left) return '';
+    return `<button type="button" class="sys wn-tease w-full text-left flex items-center gap-3" data-a="wn-go"><span class="wn-ic">${icon('tent', 'w-5 h-5')}</span><span class="flex-1 min-w-0"><span class="block f-display font-semibold">Le marchand itinérant est là</span><span class="block text-[11px] muted">${left} offre${left > 1 ? 's' : ''} jusqu’à dimanche soir · −${Math.round((1 - d) * 100)} %</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+  }
+  return `<div class="sys wn">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title flex items-center gap-2">${icon('tent', 'w-4 h-4')}Marchand itinérant</div><span class="wn-badge">−${Math.round((1 - d) * 100)} %</span></div>
+    <p class="text-[11px] muted mt-1">${d < 0.75 ? 'Vous avez fait vos séances de la semaine : le marchand respecte les Chasseurs assidus.' : 'Faites vos séances de la semaine et il baissera encore ses prix (−45 %).'} Une seule pièce de chaque, jusqu’à dimanche minuit.</p>
+    <div class="flex flex-col gap-2 mt-3">${L.map(o => { const got = wnBought(o.id), c = o.r !== undefined ? RARITIES[o.r].color : 'var(--txt)';
+      return `<div class="wn-i ${got ? 'got' : ''}">${wnArt(o)}<div class="flex-1 min-w-0"><div class="f-display text-sm font-semibold leading-tight" style="color:${c}">${esc(wnName(o))}</div><div class="text-[11px] muted">${o.r !== undefined ? RARITIES[o.r].name + ' · ' : ''}${esc(o.why)}</div></div>
+        ${got ? `<span class="wn-sold">${icon('check', 'w-4 h-4')} Acheté</span>` : `<button type="button" class="btn sm wn-buy" data-a="wn-buy" data-id="${o.id}" ${k < o.price ? 'disabled' : ''}><span class="f-mono">${fmtK(o.price)}</span></button>`}</div>`; }).join('')}</div>
+  </div>`;
+}
+function wnBuy(id) {
+  if (!wnOpen() || wnBought(id)) return;
+  const o = wnStock().find(x => x.id === id); if (!o || kinahs() < o.price) return;
+  const mon = weekMon(dk());
+  state.wn = state.wn || {}; state.wn[mon] = state.wn[mon] || {}; state.wn[mon][id] = 1;
+  for (const w of Object.keys(state.wn)) if (w < addDays(mon, -28)) delete state.wn[w];
+  if (o.kind === 'gear') { const it = makeItem(o.r, o.t); it.up = 2; state.inv.push(it); }
+  else if (o.kind === 'chip') addChip(o.t, o.r);
+  else if (o.kind === 'rune') { state.runes = state.runes || {}; const rk = runeKey(o.t, o.r); state.runes[rk] = (state.runes[rk] || 0) + 1; }
+  else for (const x in o.m) state.mats[x] = (state.mats[x] || 0) + o.m[x];
+  state.buys.push({ id: 'wn:' + mon + ':' + id, price: o.price, date: dk() });
+  _memo = null; save(); render();
+  try { fx.tap && fx.tap(); } catch (e) {}
+  toast(`${icon('tent', 'w-4 h-4')}<span>Marchand itinérant : <b>${esc(wnName(o))}</b></span>`);
+}
 function viewShop() {
   let cat = ui.shopCat || 'armurerie';
   if (!SHOP_TABS.some(t => t[0] === cat)) cat = 'armurerie';
@@ -4031,6 +4100,7 @@ function viewShop() {
       <p class="text-xs muted mt-2">Kinahs : séances, macros, quête accomplie, combats et expéditions.${hasF('theo') ? ' Théo vous fait −15 % sur l’armurerie et les montures.' : ''}</p>
       <div class="subtabs mt-3">${SHOP_TABS.map(([id, l, ic]) => `<button type="button" class="chip ${cat === id ? 'on' : ''} flex items-center gap-1.5" data-a="shop-cat" data-c="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}</button>`).join('')}</div>
     </div>
+    ${viewWanderer()}
     ${body}`;
 }
 
@@ -8770,7 +8840,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=152';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=153';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
