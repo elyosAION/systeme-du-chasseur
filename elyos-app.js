@@ -1897,7 +1897,10 @@ function macroBar(key, nu) {
     </div>`;
 }
 /* Rapport protéines / calories : grammes de protéines pour 100 kcal */
-function protRatio(f) { return f && f.k > 0 ? f.p / f.k * 100 : null; }
+function protRatio(f) { if (!f) return null; const k = f.k != null ? f.k : f.kcal; return k > 0 ? f.p / k * 100 : null; }
+/* Coût de 100 g de protéines (à partir des prix du module Budget) */
+function protCost(f) { if (!f || !f.id || !(f.p >= 3)) return null; return costOf(f.id, 10000 / f.p); }
+function pqCost(f) { const c = protCost(f); return c == null ? '' : `<span class="pq pqc" title="Prix de 100 g de protéines avec cet aliment">100 g prot. ≈ ${eur(c)}</span>`; }
 function protGrade(r) { return r == null ? null : r >= 10 ? ['q4', 'excellent'] : r >= 6 ? ['q3', 'bon'] : r >= 3 ? ['q2', 'moyen'] : ['q1', 'faible']; }
 function pqBadge(f, long) {
   const r = protRatio(f), g = protGrade(r); if (!g) return '';
@@ -1907,13 +1910,14 @@ function pqBadge(f, long) {
 function foodResults() {
   const q = norm(ui.foodQuery.trim());
   let list = foodList().filter(f => !q || norm(f.name).includes(q));
-  if (ui.foodSortP) list = list.slice().sort((a, b) => (protRatio(b) ?? -1) - (protRatio(a) ?? -1));
+  if (ui.foodSortP === 'eur') list = list.filter(f => protCost(f) != null && protRatio(f) >= 6).sort((a, b) => protCost(a) - protCost(b));
+  else if (ui.foodSortP) list = list.slice().sort((a, b) => (protRatio(b) ?? -1) - (protRatio(a) ?? -1));
   list = list.slice(0, q ? 12 : ui.foodSortP ? 12 : 8);
   if (!list.length) return `<p class="text-sm muted py-2">Aucun aliment trouvé. Crée-le dans « Nouvel aliment » avec les valeurs de l’étiquette.</p>`;
-  return list.map(f => `
+  return (ui.foodSortP === 'eur' ? `<p class="text-[11px] muted py-1">Vraies sources de protéines seulement (6 g ou plus pour 100 kcal), classées par prix de 100 g de protéines. Les prix se règlent dans Courses → Budget.</p>` : '') + list.map(f => `
     <button type="button" class="res ${ui.selFood === f.id ? 'on' : ''}" data-a="sel-food" data-f="${f.id}">
       <span class="flex-1 min-w-0"><span class="block truncate">${esc(f.name)}${f.mine ? ' <span class="text-[10px] glow-umbra">perso</span>' : f.edited ? ' <span class="text-[10px] glow-umbra">modifié</span>' : ''}</span>
-      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}</span>
+      <span class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</span>${pqBadge(f)}${pqCost(f)}</span>
       ${icon('chevron-right', 'w-4 h-4 muted')}
     </button>`).join('');
 }
@@ -1930,12 +1934,12 @@ function viewFoodAdder() {
       <div class="relative">
         <input id="food-q" class="input" placeholder="Rechercher : riz, poulet, kiwi…" autocomplete="off" value="${esc(ui.foodQuery)}">
       </div>
-      <div class="flex items-center gap-2 mt-1.5"><button type="button" class="chip sm ${ui.foodSortP ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button></div>
+      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
       <div id="food-results" class="mt-1">${foodResults()}</div>
       ${f ? `
         <div class="card mt-3" style="border-color:rgba(139,92,246,.5)">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div>${pqBadge(f, true)}</div>
+            <div class="min-w-0"><div class="f-display font-semibold">${esc(f.name)}</div><div class="text-[11px] muted f-mono">pour 100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}</div>${pqBadge(f, true)}${pqCost(f)}</div>
             <button type="button" class="btn sm ghost" data-a="edit-food" data-f="${f.id}">${icon('pencil', 'w-3 h-3')}Valeurs</button>
           </div>
           <div class="flex items-end gap-2 mt-3 flex-wrap">
@@ -1956,7 +1960,7 @@ function viewFoodAdder() {
           for (const it of m.items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; tot.kcal += f.k * r; tot.p += f.p * r; tot.c += f.c * r; tot.f += f.f * r; } }
           return `<div class="res" style="cursor:default">
             <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${esc(m.name)}</span>
-            <span class="text-[11px] muted f-mono block">${macroLine(tot)}</span>
+            <span class="text-[11px] muted f-mono block">${macroLine(tot)}</span>${pqBadge(tot)}
             <span class="text-[11px] muted block truncate">${m.items.map(it => { const f = getFood(it.fid); return f ? `${it.g} g ${f.name.toLowerCase()}` : ''; }).filter(Boolean).join(', ')}</span></span>
             <button type="button" class="ibtn danger" data-a="del-meal" data-m="${m.id}" aria-label="Supprimer ${esc(m.name)}">${icon('trash-2', 'w-4 h-4')}</button>
             <button type="button" class="btn sm u" data-a="add-meal" data-m="${m.id}">${icon('plus', 'w-3 h-3')}Ajouter</button>
@@ -2098,12 +2102,13 @@ function viewNutrition() {
         <div class="sys-title">Journal du jour</div>
         <span class="text-xs muted f-mono">${list.length} entrée${list.length > 1 ? 's' : ''}</span>
       </div>
+      ${list.length ? (() => { const T = { kcal: 0, p: 0 }; for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; } return T.kcal > 0 ? `<div class="text-[11px] muted mb-1">Densité protéique de la journée : ${pqBadge(T, true)}</div>` : ''; })() : ''}
       ${list.length ? list.map(e => {
         const m = entryMacros(e);
         return `<div class="flex items-center gap-2 py-2 border-t border-[#22222a] first:border-0">
           <div class="flex-1 min-w-0">
             <div class="truncate">${esc(e.name)}</div>
-            <div class="text-[11px] muted f-mono">${macroLine(m)}</div>
+            <div class="text-[11px] muted f-mono">${macroLine(m)}</div>${pqBadge(m)}
           </div>
           ${e.per ? `<input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:76px" id="eg-${e.id}" data-eg="${e.id}" value="${esc(e.g)}" aria-label="Grammes de ${esc(e.name)}"><span class="text-xs muted">g</span>`
                   : `<button type="button" class="ibtn" data-a="entry-to-base" data-e="${e.id}" aria-label="Enregistrer ${esc(e.name)} dans ma base" title="Enregistrer dans ma base">${icon('bookmark-plus', 'w-4 h-4')}</button>`}
@@ -5872,7 +5877,7 @@ Object.assign(handlers, {
   'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
     for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
-  'food-sortp': () => { ui.foodSortP = !ui.foodSortP; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'food-sortp': (t) => { const v = t.dataset.v === 'eur' ? 'eur' : true; ui.foodSortP = ui.foodSortP === v ? false : v; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${D.items.length} aliments ajoutés au journal du jour.</span>`); }
@@ -9893,7 +9898,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=168';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=169';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
