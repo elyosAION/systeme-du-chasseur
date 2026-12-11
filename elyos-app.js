@@ -532,7 +532,8 @@ function livePlan(k) {
   let sid = d && Object.prototype.hasOwnProperty.call(d, 'sid') ? d.sid : scheduled;
   const s = sid ? state.program.sessions[sid] : null;
   if (!s) sid = null;
-  return { sid, name: s ? s.name : null, stat: s ? s.stat : null, ex: s ? s.ex : [], required: !!(scheduled && state.program.sessions[scheduled]) };
+  const dl = s && isDeload(k);
+  return { sid, name: s ? s.name : null, stat: s ? s.stat : null, ex: s ? (dl ? s.ex.map(e => { const n = Math.max(1, Math.ceil(e.setsMin / 2)); return Object.assign({}, e, { setsMin: n, setsMax: n, deload: true }); }) : s.ex) : [], required: !!(scheduled && state.program.sessions[scheduled]), deload: !!dl };
 }
 function snapPlan(p) {
   return { sid: p.sid, name: p.name, stat: p.stat, required: p.required, ex: p.ex.map(e => ({ id: e.id, name: e.name, setsMin: e.setsMin })) };
@@ -1388,6 +1389,8 @@ function lastReps(exId, beforeKey) {
 /* Conseil de charge (double progression) d'après la dernière séance de l'exercice */
 function loadStep(kg) { return kg < 12 ? 1 : kg < 40 ? 2 : 2.5; }
 function loadAdvice(e, today) {
+  if (e.deload) { const L = lastWeight(e.id, weekMon(today)); if (!L) return null; const kg0 = parseFloat(String(L.kg).replace(',', '.')); if (!(kg0 > 0)) return null;
+    const kg = Math.max(0.5, Math.round(kg0 * 0.6 * 2) / 2); return { kind: 'up', kg, prev: kg0, k: L.date, deload: true, msg: `Décharge : environ 60 % de ${String(kg0).replace('.', ',')} kg, sans aller à l’échec.` }; }
   const keys = Object.keys(state.days).filter(k => k < today).sort().reverse();
   for (const k of keys) {
     const d = state.days[k], kg = parseFloat(String((d.w || {})[e.id] ?? '').replace(',', '.'));
@@ -1424,6 +1427,35 @@ function viewWeekStrip() {
   }
   return `<div class="grid grid-cols-7 gap-1.5">${html}</div>`;
 }
+
+/* ---------- Semaine de décharge ---------- */
+function deloadSt() { return state.deload || (state.deload = { weeks: {}, snooze: '' }); }
+function isDeload(k) { return !!(state.deload && state.deload.weeks && state.deload.weeks[weekMon(k)]); }
+function trainWeeks() {
+  /* semaines d'entraînement d'affilée (au moins 2 séances complètes), depuis la dernière décharge */
+  let n = 0, mon = addDays(weekMon(dk()), -7);
+  while (n < 60) {
+    if (isDeload(mon) || (state.profile && addDays(mon, 6) < state.profile.created)) break;
+    let ses = 0; for (let i = 0; i < 7; i++) { const k = addDays(mon, i); if (state.days[k] && dayResult(k).workoutDone) ses++; }
+    if (ses < 2) break; n++; mon = addDays(mon, -7);
+  }
+  return n;
+}
+const DELOAD_AFTER = 6;
+function viewDeload() {
+  const today = dk(), D = deloadSt();
+  if (isDeload(today)) {
+    const end = addDays(weekMon(today), 6);
+    return `<div class="dl on">${icon('battery-charging', 'w-5 h-5')}<div class="flex-1 min-w-0"><div class="dl-t">Semaine de décharge en cours</div>
+      <p>Jusqu’à dimanche ${fromKey(end).getDate()} : moitié moins de séries et environ 60 % de tes charges habituelles. Le corps se reconstruit, la quête reste validée.</p>
+      <button type="button" class="dl-x" data-a="deload-off">Arrêter la décharge</button></div></div>`;
+  }
+  const w = trainWeeks();
+  if (w < DELOAD_AFTER || (D.snooze && D.snooze > today)) return '';
+  return `<div class="dl">${icon('battery-low', 'w-5 h-5')}<div class="flex-1 min-w-0"><div class="dl-t">Décharge conseillée</div>
+    <p>${w} semaines d’entraînement d’affilée. Une semaine plus légère (moitié des séries, ~60 % des charges) laisse les muscles et les articulations récupérer, pour mieux repartir ensuite.</p>
+    <div class="flex gap-2 mt-2 flex-wrap"><button type="button" class="btn sm" data-a="deload-on">${icon('battery-charging', 'w-3.5 h-3.5')}Décharger cette semaine</button><button type="button" class="btn sm ghost" data-a="deload-later">Plus tard</button></div></div></div>`;
+}
 function viewTraining() {
   const today = dk(), r = dayResult(today), d = state.days[today] || {};
   const prog = state.program, plan = livePlan(today);
@@ -1459,13 +1491,14 @@ function viewTraining() {
         </div>
         <div class="bar mt-3"><i style="width:${pct}%"></i></div>
       </div>
-      ${S.ex.length ? S.ex.map((e, i) => viewExercise(e, i, d, today)).join('') : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
+      ${S.ex.length ? plan.ex.map((e, i) => viewExercise(e, i, d, today)).join('') : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
       ${r.workoutDone
         ? `<div class="sys pop"><div class="sys-title mb-2"><span class="bang">!</span>Donjon nettoyé</div><p class="f-display">Séance complète. +${xpK(fullXP())} XP et ${STATS[S.stat] ? STATS[S.stat].name : 'Force'} +${STAT_PART + STAT_BONUS}. Le Système prend acte.</p></div>`
         : (r.n ? `<p class="text-xs muted px-1">Un exercice est validé dès que son nombre minimum de vraies séries est coché. La séance complète rapporte ${xpK(fullXP())} XP, autant que des macros atteintes.${arenaScale(dk()) > 1 ? ` Indexée sur votre record d’arène (${Math.round(arenaRef(dk())).toLocaleString('fr-FR')} XP en une journée) : l’effort réel rapporte toujours au moins autant que le jeu.` : ''}</p>` : '')}`;
   }
   return `
   <section class="flex flex-col gap-4">
+    ${viewDeload()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title">Semaine</div>
@@ -2728,6 +2761,9 @@ const handlers = {
   'timer-pause': () => timerPause(),
   'ses-open': el => showSessionSummary(el.dataset.k, null, true),
   'ses-more': () => { ui.sesN = (ui.sesN || 8) + 10; render(); },
+  'deload-on': () => { deloadSt().weeks[weekMon(dk())] = true; save(); render(); toast(`${icon('battery-charging', 'w-4 h-4 text-neon')}<span>Semaine de décharge activée.</span>`); },
+  'deload-off': () => { delete deloadSt().weeks[weekMon(dk())]; deloadSt().snooze = addDays(weekMon(dk()), 7); save(); render(); },
+  'deload-later': () => { deloadSt().snooze = addDays(dk(), 7); save(); render(); },
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
@@ -8628,7 +8664,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=148';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=149';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
