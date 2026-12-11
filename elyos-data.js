@@ -11172,7 +11172,24 @@ const TROPHIES = [
   { id: 'house12', cat: 'Collection', name: 'Ami des ombres', desc: 'Accueillir les 12 membres de la Maison.', test: c => c.members >= 12, bonus: { kin: 5, keys: 1 }, cosmetic: ['aur_ombre'] },
   { id: 'rarity7', cat: 'Collection', name: 'Arc-en-ciel d’éther', desc: 'Posséder un équipement de chaque rareté.', test: c => c.rarities >= 7, bonus: { rar: 4 } },
   { id: 'cosm15', cat: 'Collection', name: 'Garde-robe', desc: 'Collectionner 15 cosmétiques.', test: c => c.cosmetics >= 15, bonus: { kin: 3 } },
-  { id: 'cosm76', cat: 'Collection', name: 'Haute couture', desc: 'Collectionner les 76 cosmétiques.', test: c => c.cosmetics >= 76, bonus: { kin: 10, xp: 10 } }
+  { id: 'cosm76', cat: 'Collection', name: 'Haute couture', desc: 'Collectionner les 76 cosmétiques.', test: c => c.cosmetics >= 76, bonus: { kin: 10, xp: 10 } },
+  { id: 'dis_s1', cat: 'Discipline', name: 'Premier pas', desc: 'Terminer une première séance complète.', test: c => (c.sessions || 0) >= 1, prog: c => [c.sessions || 0, 1], bonus: { kin: 1 } },
+  { id: 'dis_s25', cat: 'Discipline', name: 'Habitude forgée', desc: 'Terminer 25 séances complètes.', test: c => (c.sessions || 0) >= 25, prog: c => [c.sessions || 0, 25], bonus: { xp: 2 } },
+  { id: 'dis_s100', cat: 'Discipline', name: 'Cent combats intérieurs', desc: 'Terminer 100 séances complètes.', test: c => (c.sessions || 0) >= 100, prog: c => [c.sessions || 0, 100], bonus: { xp: 4, kin: 2 } },
+  { id: 'dis_s300', cat: 'Discipline', name: 'Corps d’acier', desc: 'Terminer 300 séances complètes.', test: c => (c.sessions || 0) >= 300, prog: c => [c.sessions || 0, 300], bonus: { xp: 8, crit: 2 } },
+  { id: 'dis_q1', cat: 'Discipline', name: 'Le Système vous reconnaît', desc: 'Accomplir une première quête quotidienne.', test: c => (c.quests || 0) >= 1, prog: c => [c.quests || 0, 1], bonus: { kin: 1 } },
+  { id: 'dis_q50', cat: 'Discipline', name: 'Cinquante aubes', desc: 'Accomplir 50 quêtes quotidiennes.', test: c => (c.quests || 0) >= 50, prog: c => [c.quests || 0, 50], bonus: { kin: 3 } },
+  { id: 'dis_q200', cat: 'Discipline', name: 'Deux cents levers', desc: 'Accomplir 200 quêtes quotidiennes.', test: c => (c.quests || 0) >= 200, prog: c => [c.quests || 0, 200], bonus: { xp: 5, kin: 5 } },
+  { id: 'dis_q365', cat: 'Discipline', name: 'Une année de chasse', desc: 'Accomplir 365 quêtes quotidiennes.', test: c => (c.quests || 0) >= 365, prog: c => [c.quests || 0, 365], bonus: { xp: 10, kin: 10, keys: 1 } },
+  { id: 'dis_r3', cat: 'Discipline', name: 'L’étincelle', desc: '3 quêtes quotidiennes d’affilée.', test: c => (c.streak || 0) >= 3, prog: c => [c.streak || 0, 3], bonus: { kin: 1 } },
+  { id: 'dis_r14', cat: 'Discipline', name: 'Deux semaines de fer', desc: '14 quêtes quotidiennes d’affilée.', test: c => (c.streak || 0) >= 14, prog: c => [c.streak || 0, 14], bonus: { kin: 3, xp: 2 } },
+  { id: 'dis_r60', cat: 'Discipline', name: 'Volonté inflexible', desc: '60 quêtes quotidiennes d’affilée.', test: c => (c.streak || 0) >= 60, prog: c => [c.streak || 0, 60], bonus: { xp: 6, rar: 2 } },
+  { id: 'dis_r100', cat: 'Discipline', name: 'Centurion', desc: '100 quêtes quotidiennes d’affilée.', test: c => (c.streak || 0) >= 100, prog: c => [c.streak || 0, 100], bonus: { xp: 8, kin: 8, keys: 1 } },
+  { id: 'dis_n7', cat: 'Discipline', name: 'Premier équilibre', desc: '7 jours de macros 4/4.', test: c => (c.nutrition || 0) >= 7, prog: c => [c.nutrition || 0, 7], bonus: { kin: 1 } },
+  { id: 'dis_n200', cat: 'Discipline', name: 'Alchimiste accompli', desc: '200 jours de macros 4/4.', test: c => (c.nutrition || 0) >= 200, prog: c => [c.nutrition || 0, 200], bonus: { xp: 5, kin: 5 } },
+  { id: 'dis_w1', cat: 'Discipline', name: 'Semaine parfaite', desc: 'Réussir toutes les quêtes d’une semaine, du lundi au dimanche.', test: c => (c.perfectWeeks || 0) >= 1, prog: c => [c.perfectWeeks || 0, 1], bonus: { xp: 2, kin: 2 } },
+  { id: 'dis_w4', cat: 'Discipline', name: 'Mois sans faille', desc: 'Réussir 4 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 4, prog: c => [c.perfectWeeks || 0, 4], bonus: { xp: 4, rar: 2 } },
+  { id: 'dis_w12', cat: 'Discipline', name: 'Saison immaculée', desc: 'Réussir 12 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 12, prog: c => [c.perfectWeeks || 0, 12], bonus: { xp: 8, kin: 8, crit: 2 } }
 ];
 
 /* ==========================================================================

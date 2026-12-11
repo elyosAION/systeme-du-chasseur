@@ -495,6 +495,7 @@ function save() {
   syncToday();
   _memo = null;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (typeof window !== 'undefined' && !save._tro) save._tro = setTimeout(() => { save._tro = 0; try { checkTrophies(); } catch (e) {} }, 700);
 }
 function dayEntry(k) {
   if (!state.days[k]) state.days[k] = {};
@@ -853,6 +854,48 @@ function act(fn, opts = {}) {
     return;
   }
   checkLevel();
+}
+
+/* ---------- Annonce des trophées obtenus ---------- */
+const TRO_Q = [];
+function checkTrophies() {
+  if (!state.profile || typeof TROPHIES === 'undefined') return;
+  const got = boosts().trophies;
+  if (!Array.isArray(state.troSeen)) { state.troSeen = got.filter(id => { const t = TROPHIES.find(x => x.id === id); return !t || t.cat !== 'Discipline'; }); if (state.troSeen.length === got.length) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} return; } }
+  const fresh = got.filter(id => !state.troSeen.includes(id));
+  if (!fresh.length) return;
+  state.troSeen.push(...fresh);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  const list = fresh.map(id => TROPHIES.find(x => x.id === id)).filter(Boolean);
+  if (list.length > 3) TRO_Q.push({ name: `${list.length} nouveaux trophées`, desc: list.map(t => t.name).join(' · '), cat: '', bonus: list.reduce((b, t) => { for (const k in t.bonus || {}) b[k] = (b[k] || 0) + t.bonus[k]; return b; }, {}) });
+  else TRO_Q.push(...list);
+  troNext();
+}
+function troSound() {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime;
+    [[880, 0], [1318.5, .09], [1760, .2]].forEach(([f, d]) => {
+      const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle';
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.06, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.7);
+      o.frequency.value = f; o.connect(g).connect(sceneOut(A)); o.start(t + d); o.stop(t + d + 0.8);
+    });
+  } catch (e) { /* audio indisponible */ }
+}
+function troNext() {
+  if (typeof document === 'undefined' || !document.body || troNext.busy || !TRO_Q.length) return;
+  if (document.querySelector('#elx,#rku,#pnl,#vic')) { setTimeout(troNext, 600); return; }
+  const t = TRO_Q.shift(); troNext.busy = true;
+  const fmt = bo => Object.entries(bo).map(([k, v]) => ({ xp: `+${v} % XP`, kin: `+${v} % kinahs`, rar: `+${v} % rareté`, mat: `+${v} % matériaux`, crit: `+${v} % critique`, keys: `+${v} clé par quête` }[k])).filter(Boolean).join(' · ');
+  const el = document.createElement('div'); el.className = 'tro-ban'; el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="tro-ic">${icon('trophy', 'w-6 h-6')}</div><div class="min-w-0"><div class="tro-k">Trophée obtenu${t.cat ? ' · ' + esc(t.cat) : ''}</div><div class="tro-n">${esc(t.name)}</div><div class="tro-d">${esc(t.desc)}</div>${t.bonus ? `<div class="tro-b">${fmt(t.bonus)}</div>` : ''}</div><i class="tro-sh"></i>`;
+  document.body.appendChild(el); troSound();
+  if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch (e) {}
+  const end = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); troNext.busy = false; troNext(); }, 450); };
+  const T = setTimeout(end, 4200);
+  el.addEventListener('click', () => { clearTimeout(T); end(); });
 }
 /* ---------- Volumes audio (réglages) ---------- */
 function audioPrefs() { state.audio = Object.assign({ all: 1, fx: 1, amb: 1, pas: 1 }, state.audio || {}); return state.audio; }
@@ -2966,6 +3009,11 @@ function cosmOwned(id, skipTrophies) {
   return false;
 }
 function cosmPct(c) { return COSMETIC_PCT[c.r]; }
+function perfectWeeks(list) {
+  const S = new Set(list); let n = 0;
+  for (const k of list) { if (fromKey(k).getDay() !== 1) continue; let ok = true; for (let i = 1; i < 7 && ok; i++) ok = S.has(addDays(k, i)); if (ok) n++; }
+  return n;
+}
 function trophyCtx() {
   const t = totals(), S = state.story;
   let streak = 0, cur = 0, prev = null;
@@ -2975,7 +3023,7 @@ function trophyCtx() {
   for (const k in state.chips) if (state.chips[k] > 0) maxChip = Math.max(maxChip, Number(k.split(':')[1]));
   return {
     wins: state.counters.wins || 0, expeditions: state.counters.expeditions || 0, crits: state.counters.crits || 0,
-    sessions: t.sessions, nutrition: t.nutrition, streak, level: levelInfo(t.xp).level,
+    sessions: t.sessions, nutrition: t.nutrition, streak, quests: t.success.length, perfectWeeks: perfectWeeks(t.success), level: levelInfo(t.xp).level,
     maxUp: state.inv.reduce((a, i) => Math.max(a, i.up || 0), 0), maxChip,
     bestiary: killed.length, bestiaryBase: killed.filter(id => BESTIARY.some(b => b.id === id)).length,
     monarchs: killed.filter(id => id.startsWith('m_')).length, absolute: killed.includes('absolu'),
@@ -3493,11 +3541,12 @@ function codexCosmetics() {
 function codexTrophies() {
   const b = boosts();
   const fmtBonus = bo => Object.entries(bo).map(([k, v]) => ({ xp: `+${v} % XP`, kin: `+${v} % kinahs`, rar: `+${v} % rareté`, mat: `+${v} % matériaux`, crit: `+${v} % critique`, keys: `+${v} clé par quête` }[k])).join(' · ');
+  const ctx = trophyCtx();
   return `<div class="sys"><div class="flex items-center justify-between gap-2"><div class="sys-title">Trophées</div><span class="f-mono text-sm">${b.trophies.length} / ${TROPHIES.length}</span></div>
       <p class="text-xs mt-2">Bonus cumulés : <span class="glow f-mono">XP +${b.xp - chipSum('savoir')} % · kinahs +${b.kin - chipSum('fortune')} % · rareté +${b.rar - chipSum('prospect')} % · matériaux +${b.mat - chipSum('recolte')} % · critique +${b.crit - chipSum('critique')} %</span> (hors puces)</p></div>
-    ${['Collection', 'Accomplissement'].map(cat => `<div class="label px-1">${cat}</div>${TROPHIES.filter(t => t.cat === cat).map(t => { const ok = b.trophies.includes(t.id);
+    ${['Discipline', 'Accomplissement', 'Collection'].map(cat => `<div class="label px-1">${cat}</div>${TROPHIES.filter(t => t.cat === cat).map(t => { const ok = b.trophies.includes(t.id);
       return `<div class="item" style="color:${ok ? '#ffd479' : 'var(--muted)'}"><div class="ic">${icon(ok ? 'trophy' : 'lock', 'w-5 h-5')}</div>
-        <div class="flex-1 min-w-0" style="color:var(--text)"><div class="f-display font-semibold ${ok ? 'kinah' : ''}">${esc(t.name)}</div><div class="text-xs muted">${esc(t.desc)}</div>
+        <div class="flex-1 min-w-0" style="color:var(--text)"><div class="f-display font-semibold ${ok ? 'kinah' : ''}">${esc(t.name)}</div><div class="text-xs muted">${esc(t.desc)}</div>${!ok && t.prog ? (() => { const [v, g] = t.prog(ctx); const p = Math.min(100, Math.round(v / g * 100)); return `<div class="tro-pg"><i style="width:${p}%"></i></div><div class="text-[10px] muted f-mono">${Math.min(v, g)} / ${g}</div>`; })() : ''}
         <div class="text-[11px] mt-1 ${ok ? 'glow' : 'muted'}">${fmtBonus(t.bonus)}${t.cosmetic ? ` · cosmétique : ${t.cosmetic.map(id => esc(COSMETICS.find(c => c.id === id).name)).join(', ')}` : ''}</div></div></div>`; }).join('')}`).join('')}`;
 }
 function chipSum(type) { return state.chipEq.filter(k => k.startsWith(type + ':') && state.chips[k] > 0).reduce((a, k) => a + CHIP_VALUES[Number(k.split(':')[1])], 0); }
@@ -8110,7 +8159,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=138';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=139';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
