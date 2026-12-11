@@ -906,6 +906,7 @@ function vicSound() {
 }
 function showVictory(info, then) {
   if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  if (document.getElementById('elx')) { setTimeout(() => showVictory(info, then), 300); return; }
   const prev = document.getElementById('vic'); if (prev) prev.remove();
   const el = document.createElement('div'); el.id = 'vic'; el.className = 'vic';
   const d0 = 0.55, step = 0.32, dS = d0 + info.obj.length * step + 0.1, dR = dS + 0.45;
@@ -1661,6 +1662,7 @@ function viewSettings() {
     <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
     ${viewNutritionSettings(N, macroKcal, diff)}
     ${viewProgramEditor()}
+    <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
     ${viewPauseSettings()}
     ${viewSoftSettings()}
@@ -1871,6 +1873,7 @@ function rkuSound(kind) {
 }
 function showRankUp(rk, then) {
   if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  if (document.getElementById('elx')) { setTimeout(() => showRankUp(rk, then), 300); return; }
   const prev = document.getElementById('rku'); if (prev) prev.remove();
   const el = document.createElement('div'); el.id = 'rku'; el.className = 'rku'; el.style.setProperty('--c', rk.color || '#00f0ff');
   const parts = Array.from({ length: 28 }, () => `<i class="rku-p" style="left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(1.2 + Math.random() * 3).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3.5).toFixed(2)}s"></i>`).join('');
@@ -1953,6 +1956,7 @@ function pnlSound(kind) {
 }
 function showPenaltyScene(then) {
   if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  if (document.getElementById('elx')) { setTimeout(() => showPenaltyScene(then), 300); return; }
   const prev = document.getElementById('pnl'); if (prev) prev.remove();
   const el = document.createElement('div'); el.id = 'pnl'; el.className = 'pnl';
   const segs = Array.from({ length: 15 }, (_, i) => {
@@ -8106,7 +8110,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=137';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=138';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9002,9 +9006,83 @@ function viewGuide() {
 Object.assign(handlers, {
   'guide-open': () => { ui.guide = true; render(); window.scrollTo({ top: 0 }); },
   'vol-test': () => vicSound(),
+  'recap-open': () => showWeeklyRecap(weekMon(addDays(dk(), -7))),
+  'recap-week': el => showWeeklyRecap(el.dataset.w),
   'guide-close': () => { ui.guide = false; render(); window.scrollTo({ top: 0 }); }
 });
 
+
+
+/* ==========================================================================
+   Rapport hebdomadaire du Système (affiché une fois par semaine, le lundi ou à la première ouverture qui suit)
+   ========================================================================== */
+function weekMon(k) { const d = fromKey(k); return addDays(k, -((d.getDay() + 6) % 7)); }
+function weekStats(mon) {
+  const today = dk(), days = []; let xp = 0, succ = 0, ses = 0, sesPlan = 0, nut = 0, paused = 0, counted = 0, best = 0, run = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(mon, i);
+    if (!state.profile || k < state.profile.created || k > today) { days.push({ k, st: 'off' }); run = 0; continue; }
+    if (isPaused(k)) { paused++; days.push({ k, st: 'pause' }); continue; }
+    const r = dayResult(k); xp += r.xp;
+    if (k === today && !r.success) { if (r.plan && r.plan.sid && r.n > 0 && r.workoutDone) { ses++; sesPlan++; } if (r.nutritionDone) nut++; days.push({ k, st: 'now' }); continue; }
+    counted++;
+    if (r.plan && r.plan.sid && r.n > 0) { sesPlan++; if (r.workoutDone) ses++; }
+    if (r.nutritionDone) nut++;
+    if (r.success) { succ++; run++; best = Math.max(best, run); } else run = 0;
+    days.push({ k, st: r.success ? 'ok' : (r.workoutDone || r.nutritionDone) ? 'part' : (k === today ? 'now' : 'no') });
+  }
+  return { mon, days, xp, succ, ses, sesPlan, nut, paused, counted, best };
+}
+function weekGrade(w) { if (!w.counted) return null; const q = w.succ / w.counted; return q >= 1 ? 'S' : q >= .85 ? 'A' : q >= .7 ? 'B' : q >= .5 ? 'C' : q >= .3 ? 'D' : 'E'; }
+const WEEK_MSG = {
+  S: 'Aucune faille. Le Système enregistre une semaine parfaite.',
+  A: 'Une discipline remarquable. Continuez sur cette lancée.',
+  B: 'Bonne progression. Quelques jours manqués, rien d’irrattrapable.',
+  C: 'Résultat moyen. Le Système attend davantage de constance.',
+  D: 'Progression insuffisante. Reprenez le contrôle dès aujourd’hui.',
+  E: 'Avertissement : la faiblesse s’installe. La zone de pénalité vous guette.'
+};
+function showWeeklyRecap(mon) {
+  const w = weekStats(mon), prev = weekStats(addDays(mon, -7)), g = weekGrade(w), cur = mon === weekMon(dk());
+  const rk = g && RANKS.find(r => r.r === g), col = rk ? rk.color : '#8b8f9c';
+  const fmt = k => { const d = fromKey(k); return d.getDate() + (d.getMonth() !== fromKey(addDays(mon, 6)).getMonth() || k === addDays(mon, 6) ? ' ' + d.toLocaleDateString('fr-FR', { month: 'long' }) : ''); };
+  const dx = !cur && prev.counted && prev.xp > 0 ? Math.round((w.xp - prev.xp) / prev.xp * 100) : null;
+  const L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const stat = (lbl, val, sub, cls = '') => `<div class="wk-s ${cls}"><b>${val}</b><i>${lbl}</i>${sub ? `<u>${sub}</u>` : ''}</div>`;
+  showOverlay(`
+    <div class="sys pop w-full max-w-sm wk" style="padding:22px 18px;--c:${col}">
+      <div class="sys-title mb-1"><span class="bang">!</span>Rapport hebdomadaire</div>
+      <div class="text-xs muted">Semaine du ${fmt(mon)} au ${fmt(addDays(mon, 6))}${cur ? ' · en cours' : ''}</div>
+      <div class="flex gap-2 mt-3">
+        <button type="button" class="chip ${!cur ? 'on' : ''}" data-a="recap-week" data-w="${weekMon(addDays(dk(), -7))}">Semaine dernière</button>
+        <button type="button" class="chip ${cur ? 'on' : ''}" data-a="recap-week" data-w="${weekMon(dk())}">Cette semaine</button>
+      </div>
+      <div class="wk-top">
+        <div class="wk-grade">${g || '–'}</div>
+        <div class="min-w-0"><div class="label">Évaluation du Système</div><p class="text-sm mt-1">${g ? WEEK_MSG[g] : 'Pas encore de jour évalué cette semaine.'}</p></div>
+      </div>
+      <div class="wk-days">${w.days.map((d, i) => `<div class="wk-d ${d.st}" style="animation-delay:${(.15 + i * .06).toFixed(2)}s" title="${esc(prettyDate(d.k))}"><span>${L[i]}</span><i></i></div>`).join('')}</div>
+      <div class="wk-leg"><span><i class="ok"></i>quête</span><span><i class="part"></i>partielle</span><span><i class="no"></i>manquée</span><span><i class="pause"></i>pause</span></div>
+      <div class="wk-grid">
+        ${stat('Quêtes accomplies', `${w.succ}/${w.counted}`)}
+        ${stat('Séances', `${w.ses}/${w.sesPlan}`)}
+        ${stat('Nutrition', `${w.nut}/${w.counted}`)}
+        ${stat('Meilleure série', `${w.best} j.`)}
+        ${stat('XP gagnée', '+' + w.xp.toLocaleString('fr-FR'), dx == null ? '' : `${dx >= 0 ? '▲' : '▼'} ${Math.abs(dx)} % vs semaine précédente`, 'wide ' + (dx == null ? '' : dx >= 0 ? 'up' : 'down'))}
+      </div>
+      <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button>
+    </div>`);
+}
+function maybeWeeklyRecap(tries = 0) {
+  if (!state.profile || typeof document === 'undefined') return;
+  const thisMon = weekMon(dk()), prevMon = addDays(thisMon, -7);
+  if (state.recapWeek === thisMon) return;
+  if (state.profile.created > addDays(prevMon, 6)) { state.recapWeek = thisMon; save(); return; }
+  const ov = document.getElementById('overlay');
+  if (document.getElementById('elx') || (ov && ov.innerHTML.trim()) || document.querySelector('#rku,#pnl,#vic')) { if (tries < 400) setTimeout(() => maybeWeeklyRecap(tries + 1), 700); return; }
+  state.recapWeek = thisMon; save();
+  showWeeklyRecap(prevMon);
+}
 
 /* ==========================================================================
    Démarrage et changement de jour
@@ -9018,6 +9096,7 @@ function dayRollover() {
   render();
   if (fails.length) showPenalties(fails);
   checkLevel();
+  maybeWeeklyRecap();
 }
 /* Reprise : si le téléphone ferme l'appli en arrière-plan, on revient là où l'on était
    (onglet, défilement, minuteur de repos, musique) sans repasser par l'écran d'accueil. */
@@ -9074,6 +9153,7 @@ function boot() {
   const fails = evaluateQuests();
   if (fails.length) { render(); showPenalties(fails); }
   checkLevel();
+  maybeWeeklyRecap();
 }
 setInterval(() => { updateCountdown(); if (timer.end) drawTimer(); }, 250);
 setInterval(dayRollover, 30000);

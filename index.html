@@ -481,6 +481,33 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   @keyframes vic-fl{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
   @media (prefers-reduced-motion:reduce){.vic *{animation-duration:.01s!important;animation-delay:0s!important}}
   .vol-range{width:100%;accent-color:#00f0ff;margin:6px 0 2px;height:24px}
+
+/* Rapport hebdomadaire */
+.wk{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.wk-top{display:flex;gap:14px;align-items:center;margin-top:16px;padding:12px;border:1px solid rgba(0,240,255,.18);border-radius:12px;background:rgba(0,240,255,.04)}
+.wk-grade{flex:none;width:58px;height:58px;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:32px;color:var(--c);border:2px solid var(--c);border-radius:12px;text-shadow:0 0 14px var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 14px color-mix(in srgb,var(--c) 25%,transparent);animation:wkStamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wkStamp{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+.wk-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.wk-d{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#8b93a7;animation:wkIn .35s ease both}
+@keyframes wkIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.wk-d i,.wk-leg i{display:block;width:100%;aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.wk-leg i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+.wk-d.ok i,.wk-leg i.ok{background:linear-gradient(135deg,#ffd76a,#e0a526);border-color:#ffd76a;box-shadow:0 0 10px rgba(255,200,80,.45)}
+.wk-d.part i,.wk-leg i.part{background:rgba(0,240,255,.22);border-color:rgba(0,240,255,.6)}
+.wk-d.no i,.wk-leg i.no{background:rgba(255,70,90,.12);border-color:rgba(255,70,90,.4)}
+.wk-d.now i{border:1px dashed rgba(0,240,255,.6)}
+.wk-d.pause i,.wk-leg i.pause{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 3px,transparent 3px 6px)}
+.wk-d.off{opacity:.35}
+.wk-d.ok span{color:#ffd76a}
+.wk-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:10.5px;color:#8b93a7}
+.wk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.wk-s{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.wk-s b{display:block;font-family:var(--font-display);font-size:18px;color:#e8f9ff}
+.wk-s i{font-style:normal;font-size:11px;color:#8b93a7}
+.wk-s u{display:block;text-decoration:none;font-size:11px;margin-top:3px}
+.wk-s.wide{grid-column:1/-1}
+.wk-s.up u{color:#5fe0a0}.wk-s.down u{color:#ff7a8a}
+.wk-s.wide b{color:#ffd76a}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -501,8 +528,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=137"></script>
-<script src="elyos-app.js?v=137"></script>
+<script src="elyos-data.js?v=138"></script>
+<script src="elyos-app.js?v=138"></script>
 
 </body>
 </html>
