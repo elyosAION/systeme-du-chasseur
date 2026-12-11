@@ -1516,6 +1516,7 @@ function viewStatus() {
     ${viewWanderer(true)}
     ${viewWeekQuests()}
     ${viewQuizCard()}
+    ${viewDqCard()}
     <div class="sys umbra">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title u">Statistiques</div>
@@ -4303,7 +4304,7 @@ function trophyCtx() {
     rarities: new Set(state.inv.map(i => i.r)).size, cosmetics: COSMETICS.filter(c => cosmOwned(c.id, true)).length,
     ...(typeof arenaCtx === 'function' ? arenaCtx() : {}),
     ...(() => { try { const E = eliteStats(); return { eliteBest: E.best, eliteDays: E.days }; } catch (e) { return {}; } })(),
-    ...(() => { try { const Q = quizEverInfo(); return { quizDays: (state.quiz && state.quiz.days) || 0, quizEver: Q.n, quizTotal: Q.tot, quizAll: Q.all, quizStreakBest: (state.quiz && state.quiz.sBest) || 0, quizPgOk: (state.quiz && state.quiz.pgOk) || 0 }; } catch (e) { return {}; } })()
+    ...(() => { try { const Q = quizEverInfo(); return { quizDays: (state.quiz && state.quiz.days) || 0, quizEver: Q.n, quizTotal: Q.tot, quizAll: Q.all, quizStreakBest: (state.quiz && state.quiz.sBest) || 0, quizPgOk: (state.quiz && state.quiz.pgOk) || 0, quizMonWon: (state.quiz && state.quiz.monWon) || 0 }; } catch (e) { return {}; } })()
   };
 }
 const CHIP_BOOST = { regen: 'regen', soin: 'soin', savoir: 'xp', fortune: 'kin', prospect: 'rar', recolte: 'mat', critique: 'crit', force: 'force', vitesse: 'vitesse', rempart: 'rempart', arcane: 'arcane', garde: 'garde', echo: 'echo' };
@@ -5382,7 +5383,9 @@ async function chatSend(id, text) {
   try { reply = await callDirect(id, text, history, context, cfg, extra); } catch (e) { err = e; }
   ui.chatBusy = false;
   if (err) conv.push({ role: 'error', content: chatErrorText(err), t: Date.now() });
-  else conv.push({ role: 'assistant', content: reply || '…', t: Date.now() });
+  else { conv.push({ role: 'assistant', content: reply || '…', t: Date.now() });
+    try { const Z = quizSt(); if (id === 'daminu' && Z.dq && ui.dqWk === Z.dq.wk && !Z.dq.done && /Ma réponse :\s*\S.{8,}/s.test(text)) { Z.dq.done = dk(); Z.dqN = (Z.dqN || 0) + 1; state.bonus = state.bonus || [];
+      state.bonus.push({ date: dk(), k: DQ_K, x: 0, why: 'La question de Daminu' }); toast(`${icon('trees', 'w-4 h-4')}<span>Merci pour ta réponse. <b class="kinah">+${DQ_K} kinahs</b></span>`); } } catch (e) {} }
   if (conv.length > 80) conv.splice(0, conv.length - 80);
   save(); render(); chatScroll();
 }
@@ -10067,7 +10070,7 @@ const TENUES = {
   ten_roi: { cut: 'coat', c: ["#0e0b16", "#050308", "#c9a8ff"], glow: true }
 };
 const ART_ACC = { acc_lunettes: 'lunettes', acc_bandeau: 'bandeau', acc_couteau: 'couteau', acc_echarpe: 'echarpe', acc_medaille: 'medaille', acc_petrin: 'gant', acc_corbeau: 'masque', acc_avion: 'avion', acc_montre: 'montre', acc_gant: 'gant', acc_partition: 'partition', acc_lanterne: 'lanterne', acc_verre: 'boucle', acc_plume: 'plume', acc_monocle: 'monocle', acc_couronne: 'couronne', acc_croc: 'croc', acc_clefantome: 'cle', acc_mesures: 'broche', acc_toujours: 'couronne', acc_kitsune: 'masque', acc_jade: 'broche', acc_lunettes_or: 'lunettes', acc_agrafe: 'broche', acc_phenix: 'plume', acc_gant_runes: 'gant', acc_cle_abysses: 'cle', acc_epines: 'couronne', acc_oeil: 'monocle', acc_croc_dragon: 'croc', acc_lanterne_ames: 'lanterne', acc_echarpe_vent: 'echarpe', acc_medaille_heros: 'medaille', acc_boucle_sang: 'boucle', acc_couronne_aube: 'couronne', acc_aureole: 'broche', acc_plume_aion: 'plume', acc_partition_eternelle: 'partition', acc_montre_temps: 'montre', acc_masque_roi: 'masque', acc_cle_monde: 'cle' };
-const ART_AURA = { aur_pr: ['#fff6e0', 'ray'], aur_contre: ['#9a7cd8', 'dust'], aur_wb6: ['#e8c48a', 'dust'], aur_wb7: ['#ffd56a', 'spark'], aur_wb8: ['#e8f6ff', 'snow'], aur_wb9: ['#d9a85a', 'wave'], aur_wb10: ['#7ad06a', 'leaf'], aur_wb16: ['#fff1b8', 'ray'], aur_lampe: ['#ffd27a', 'spark'], aur_soupe: ['#d9e2e6', 'steam'], aur_farine: ['#f3ecd9', 'dust'], aur_braise: ['#ff7a3c', 'flame'], aur_bruine: ['#7fb8d8', 'drop'], aur_bougie: ['#ffc861', 'flame'], aur_givre: ['#bfeaff', 'snow'], aur_ether: ['#38bdf8', 'bolt'], aur_pluie: ['#8fa9bd', 'drop'], aur_ombre: ['#8b5cf6', 'smoke'], aur_corbeaux: ['#3a3340', 'bird'], aur_chene: ['#7fae4e', 'leaf'], aur_sang: ['#d32f4a', 'drop'], aur_boreale: ['#5dffb5', 'wave'], aur_notes: ['#ffd479', 'note'], aur_abysses: ['#1f6f8f', 'wave'], aur_flammes: ['#5b4a6b', 'flame'], aur_tempete: ['#7ad7ff', 'bolt'], aur_aube: ['#ffe9b0', 'ray'], aur_toujours: ['#9ffcff', 'ray'], aur_sakura: ['#ffb7d0', 'leaf'], aur_lucioles: ['#e8ff7a', 'spark'], aur_neige: ['#eaf6ff', 'snow'], aur_eclairs: ['#4fb8ff', 'bolt'], aur_encre: ['#4a4a5a', 'smoke'], aur_runes: ['#c8b6ff', 'note'], aur_sable: ['#e0b870', 'dust'], aur_phenix: ['#ff7a2a', 'flame'], aur_dragon: ['#ff4d2a', 'flame'], aur_galaxie: ['#8a7bff', 'spark'], aur_ombres_mon: ['#5a3a90', 'smoke'], aur_maree: ['#2a9dd8', 'wave'], aur_lune_sang: ['#c2183a', 'drop'], aur_chaines: ['#b9bcc6', 'bolt'], aur_soleil: ['#ffd56a', 'ray'], aur_celeste: ['#fff1b8', 'ray'], aur_etoiles: ['#fff6d8', 'spark'], aur_aurore: ['#7fffd0', 'wave'], aur_seraph: ['#ffffff', 'leaf'], aur_regne: ['#6a3cff', 'smoke'], aur_ether_aion: ['#7fe0ff', 'bolt'] };
+const ART_AURA = { aur_pr: ['#fff6e0', 'ray'], aur_contre: ['#9a7cd8', 'dust'], aur_wb6: ['#e8c48a', 'dust'], aur_wb7: ['#ffd56a', 'spark'], aur_wb8: ['#e8f6ff', 'snow'], aur_wb9: ['#d9a85a', 'wave'], aur_wb10: ['#7ad06a', 'leaf'], aur_wb16: ['#fff1b8', 'ray'], aur_lampe: ['#ffd27a', 'spark'], aur_soupe: ['#d9e2e6', 'steam'], aur_farine: ['#f3ecd9', 'dust'], aur_braise: ['#ff7a3c', 'flame'], aur_bruine: ['#7fb8d8', 'drop'], aur_bougie: ['#ffc861', 'flame'], aur_givre: ['#bfeaff', 'snow'], aur_ether: ['#38bdf8', 'bolt'], aur_pluie: ['#8fa9bd', 'drop'], aur_ombre: ['#8b5cf6', 'smoke'], aur_corbeaux: ['#3a3340', 'bird'], aur_chene: ['#7fae4e', 'leaf'], aur_sang: ['#d32f4a', 'drop'], aur_boreale: ['#5dffb5', 'wave'], aur_notes: ['#ffd479', 'note'], aur_abysses: ['#1f6f8f', 'wave'], aur_flammes: ['#5b4a6b', 'flame'], aur_tempete: ['#7ad7ff', 'bolt'], aur_aube: ['#ffe9b0', 'ray'], aur_toujours: ['#9ffcff', 'ray'], aur_sakura: ['#ffb7d0', 'leaf'], aur_lucioles: ['#e8ff7a', 'spark'], aur_neige: ['#eaf6ff', 'snow'], aur_eclairs: ['#4fb8ff', 'bolt'], aur_encre: ['#4a4a5a', 'smoke'], aur_runes: ['#c8b6ff', 'note'], aur_sable: ['#e0b870', 'dust'], aur_phenix: ['#ff7a2a', 'flame'], aur_dragon: ['#ff4d2a', 'flame'], aur_galaxie: ['#8a7bff', 'spark'], aur_ombres_mon: ['#5a3a90', 'smoke'], aur_maree: ['#2a9dd8', 'wave'], aur_lune_sang: ['#c2183a', 'drop'], aur_chaines: ['#b9bcc6', 'bolt'], aur_soleil: ['#ffd56a', 'ray'], aur_celeste: ['#fff1b8', 'ray'], aur_etoiles: ['#fff6d8', 'spark'], aur_aurore: ['#7fffd0', 'wave'], aur_seraph: ['#ffffff', 'leaf'], aur_regne: ['#6a3cff', 'smoke'], aur_ether_aion: ['#7fe0ff', 'bolt'], aur_couronne_savoir: ['#ffd56a', 'note'] };
 /* Skins d'armes : effet + [lame, lueur, effet 1, effet 2] — utilisés aussi par le moteur 3D */
 const SKIN_FX = {
   skn_toujours: { fx: 'prism', c: ['#f8feff', '#9ffcff', '#ffffff', '#ffd56a'] },
@@ -10500,7 +10503,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=187';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=188';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11259,6 +11262,7 @@ function viewGuide() {
       <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm" data-a="guide-ask">${icon('trees', 'w-3.5 h-3.5')}Poser une question à Daminu</button>
         <button type="button" class="btn sm ghost" data-a="quiz-open">${icon('graduation-cap', 'w-3.5 h-3.5')}Quiz du jour</button>
         <button type="button" class="btn sm ghost" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button>
+        <button type="button" class="btn sm ghost" data-a="qs-open">${icon('chart-column', 'w-3.5 h-3.5')}Statistiques du savoir</button>
         <button type="button" class="btn sm ghost" data-a="tour-start">${icon('play', 'w-3.5 h-3.5')}Visite guidée</button></div></div>
     ${parts.map(P => { const L = GUIDE.filter(g => (g.part || '') === P.id); if (!L.length) return '';
       return `<div class="gd-part" id="gdp-${P.id}"><div class="label mt-2 mb-2 flex items-center gap-1.5">${icon(P.icon, 'w-3.5 h-3.5')}${esc(P.t)}<span class="gd-pc${L.every(g => R[g.id]) ? ' done' : ''}">${L.filter(g => R[g.id]).length}/${L.length}</span></div><div class="flex flex-col gap-3">${L.map(g => card(g, ++n)).join('')}</div></div>`; }).join('')}
@@ -11297,8 +11301,71 @@ function quizToday() {
 /* Carnet d’erreurs : chaque question ratée y entre, elle en sort quand elle est réussie */
 const QUIZ_ERR_K = 20;
 function quizMiss() { const Z = quizSt(); if (!Z.miss || typeof Z.miss !== 'object') Z.miss = {}; return Z.miss; }
-function quizMark(x, ok) { const M = quizMiss(); if (ok) { quizSt().ever[x.id] = 1; delete M[x.id]; } else M[x.id] = dk(); }
+function quizStats() { const Z = quizSt();
+  if (!Z.st || typeof Z.st !== 'object') { Z.st = {}; if (typeof QUIZ !== 'undefined') { const M = quizMiss();
+    for (const x of QUIZ) { const ok = !!Z.ever[x.id], ko = !!M[x.id]; if (!ok && !ko) continue; const c = Z.st[x.cat] || (Z.st[x.cat] = [0, 0]); if (ok) { c[0]++; c[1]++; } if (ko) c[1]++; } } }
+  return Z.st; }
+function quizCount(x, ok) { const S = quizStats(), c = S[x.cat] || (S[x.cat] = [0, 0]); if (ok) c[0]++; c[1]++; }
+function quizMark(x, ok) { quizCount(x, ok); const M = quizMiss(); if (ok) { quizSt().ever[x.id] = 1; delete M[x.id]; } else M[x.id] = dk(); }
 function quizMissN() { const M = quizMiss(); return typeof QUIZ !== 'undefined' ? QUIZ.filter(x => M[x.id]).length : 0; }
+/* Statistiques du savoir : réussite par thème, point faible */
+function qsThemes() { const S = quizStats(), Z = quizSt();
+  return QUIZ_THEMES.map(th => { let ok = 0, tot = 0; for (const c of th.cats) { const v = S[c]; if (v) { ok += v[0]; tot += v[1]; } }
+    const pool = qtPool(th), cov = pool.filter(x => Z.ever[x.id]).length; return { th, ok, tot, pct: tot ? Math.round(100 * ok / tot) : null, cov, n: pool.length }; }); }
+function qsWeak(L) { const E = L.filter(x => x.tot >= 5); if (!E.length) return null; return E.slice().sort((a, b) => a.pct - b.pct || a.cov / a.n - b.cov / b.n)[0]; }
+function qsColor(p) { return p == null ? '#64748b' : p >= 85 ? '#4ade80' : p >= 65 ? '#facc15' : '#f87171'; }
+function qsOverlay() {
+  const L = qsThemes(), W = qsWeak(L), Z = quizSt(), E = quizEverInfo(), ok = L.reduce((a, x) => a + x.ok, 0), tot = L.reduce((a, x) => a + x.tot, 0), pct = tot ? Math.round(100 * ok / tot) : null, nm = quizMissN();
+  const tile = (v, t) => `<div class="qs-tile"><div class="f-display text-[18px]">${v}</div><div class="text-[10.5px] muted">${t}</div></div>`;
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('chart-column', 'w-4 h-4')}Statistiques du savoir</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="qs-grid mt-3">${tile(pct == null ? '—' : pct + ' %', 'de bonnes réponses')}${tile(tot, 'réponses données')}${tile(`${E.n}<span class="text-[12px] muted">/${E.tot}</span>`, 'questions réussies')}</div>
+    ${W ? `<div class="qs-weak mt-3"><div class="label text-[10px]">Ton point faible</div><div class="flex items-center gap-2 mt-1">${icon(W.th.icon, 'w-4 h-4 shrink-0')}<b class="flex-1">${esc(W.th.t)} : ${W.pct} %</b></div>
+      <p class="text-[12px] muted mt-1">${W.ok} bonne${W.ok > 1 ? 's' : ''} réponse${W.ok > 1 ? 's' : ''} sur ${W.tot}. Une série de révision sur ce thème, et ça remonte vite.</p>
+      <button type="button" class="btn sm solid mt-2" data-a="qt-start" data-t="${W.th.id}">${icon('list-checks', 'w-3.5 h-3.5')}Réviser « ${esc(W.th.t)} »</button></div>`
+      : `<p class="text-[12px] muted mt-3">Réponds à au moins 5 questions d’un thème pour voir ton point faible.</p>`}
+    <div class="flex flex-col gap-4 mt-4">${L.map(x => `<div class="qs-row${W && W.th.id === x.th.id ? ' weak' : ''}"><div class="flex items-center gap-2 text-[13px]">${icon(x.th.icon, 'w-3.5 h-3.5 shrink-0')}<span class="flex-1">${esc(x.th.t)}</span><b style="color:${qsColor(x.pct)}">${x.pct == null ? '—' : x.pct + ' %'}</b>
+        <button type="button" class="ibtn qs-go" data-a="qt-start" data-t="${x.th.id}" aria-label="Réviser ${esc(x.th.t)}" title="Réviser ce thème">${icon('play', 'w-3.5 h-3.5')}</button></div>
+      <div class="gd-bar mt-1"><i style="width:${x.pct || 0}%;background:${qsColor(x.pct)}"></i></div>
+      <div class="text-[10.5px] muted mt-0.5">${x.tot ? `${x.ok}/${x.tot} justes` : 'pas encore de réponse'} · ${x.cov}/${x.n} questions réussies au moins une fois</div></div>`).join('')}</div>
+    <div class="qs-grid mt-3">${tile(`${quizStreakNow()}<span class="text-[12px] muted"> / ${Z.sBest || 0}</span>`, 'série / record')}${tile(Z.pgOk || 0, 'pièges déjoués')}${tile(Z.monWon || 0, 'défis du Monarque')}</div>
+    ${nm ? `<button type="button" class="btn sm ghost w-full mt-3" data-a="qt-start" data-t="err">${icon('target', 'w-3.5 h-3.5')}Carnet d’erreurs : ${nm} question${nm > 1 ? 's' : ''} à reprendre</button>` : ''}
+    <p class="text-[10.5px] muted mt-2">Compte toutes tes réponses : quiz du jour, révisions, carnet, pièges et Défi du Monarque.</p></div>`;
+}
+
+/* La question de Daminu : une fois par semaine, une question ouverte sur un verset ou un choix du récit déjà lu */
+const DQ_K = 150;
+function dqPool() {
+  const P = [];
+  for (const id in TOMES) { const T = TOMES[id]; let S; try { S = id === 'I' ? state.story : (state.story.tomes || {})[id]; } catch (e) { S = null; } if (!S) continue;
+    const reached = S.reached || 0;
+    for (const c of T.chapters || []) if (c.verse && c.n <= reached && (id === 'I' || S.log)) P.push({ k: 'v', key: `v:${id}:${c.n}`, verse: c.verse, ref: c.ref, where: c.title, tome: T.title });
+    for (const e of (Array.isArray(S.log) ? S.log : [])) if (e.c && ALL_NODES[e.n]) { const ch = chapOf(ALL_NODES[e.n]); P.push({ k: 'c', key: `c:${e.n}`, c: e.c, where: ch ? ch.title : '', tome: T.title }); }
+  }
+  if (!P.length) { const c = CHAPTERS[0]; P.push({ k: 'v', key: 'v:I:0', verse: c.verse, ref: c.ref, where: c.title, tome: TOMES.I.title }); }
+  return P;
+}
+const DQ_VQ = ['À ton avis, pourquoi ce verset a-t-il été choisi pour ouvrir ce passage ?', 'Que dit ce verset du héros, et de ce qu’il porte ?', 'Qu’est-ce que ce verset te dit à toi, aujourd’hui ?', 'À quel personnage du récit ce verset te fait-il penser, et pourquoi ?'];
+const DQ_CQ = ['Pourquoi as-tu fait ce choix ? Le referais-tu aujourd’hui ?', 'Qu’est-ce que ce choix dit de la personne que ton héros est en train de devenir ?', 'Qu’aurait fait, à ta place, quelqu’un qui n’a plus peur ?'];
+function dqWeek() {
+  const Z = quizSt(), wk = weekMonday();
+  if (!Z.dq || Z.dq.wk !== wk) { const P = dqPool(), seen = Z.dqSeen || (Z.dqSeen = {}); let L = P.filter(x => !seen[x.key]); if (!L.length) L = P;
+    const it = L.map(x => ({ x, h: wqHash(wk + ':dq:' + x.key) })).sort((a, b) => a.h - b.h)[0].x, Q = it.k === 'v' ? DQ_VQ : DQ_CQ;
+    Z.dq = { wk, it, q: Q[wqHash(wk + it.key) % Q.length], done: null }; seen[it.key] = wk; }
+  return Z.dq;
+}
+function dqText(D) { const it = D.it; return it.k === 'v' ? `« ${it.verse} » (${it.ref}) ouvre « ${it.where} ». ${D.q}` : `Dans « ${it.where} », tu as choisi : « ${it.c} ». ${D.q}`; }
+function viewDqCard() {
+  let D; try { D = dqWeek(); } catch (e) { return ''; } if (!D) return ''; const it = D.it, key = !!aiCfg().key;
+  return `<div class="sys dq-card" id="dq-card"><div class="flex items-center justify-between gap-2"><span class="sys-title">${icon('trees', 'w-4 h-4')}La question de Daminu</span><span class="text-[11px] ${D.done ? 'glow' : 'muted'}">${D.done ? icon('check', 'w-3.5 h-3.5') + ' répondue' : 'cette semaine'}</span></div>
+    ${it.k === 'v' ? `<blockquote class="dq-verse mt-2">« ${esc(it.verse)} »<span class="block text-[11px] muted mt-1">${esc(it.ref)} · ${esc(it.where)}</span></blockquote>`
+      : `<blockquote class="dq-verse mt-2"><span class="text-[11px] muted block mb-1">${esc(it.where)} · ton choix</span>« ${esc(it.c)} »</blockquote>`}
+    <p class="text-[14px] mt-2">${esc(D.q)}</p>
+    <p class="text-[11.5px] muted mt-1">Une question ouverte : pas de bonne ou de mauvaise réponse. Réponds à Daminu avec tes mots, et discutez-en. ${D.done ? '' : `Première réponse de la semaine : +${DQ_K} kinahs.`}</p>
+    <button type="button" class="btn sm ${D.done ? 'ghost' : 'solid'} mt-2" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}${D.done ? 'Reprendre la discussion' : 'Répondre à Daminu'}</button>
+    ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : Réglages → Discussion IA.</p>`}</div>`;
+}
+
 /* Série de jours de quiz (flamme) */
 const QUIZ_STREAK = [[7, 250], [30, 1000]];
 function quizStreakPrev(t) { let k = addDays(t, -1), g = 0; while (isPaused(k) && g++ < 120) k = addDays(k, -1); return k; }
@@ -11381,7 +11448,8 @@ function viewQuizCard() {
       <span class="text-[11px] ${T.done ? 'glow' : 'muted'} f-mono">${T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`}</span></span></div>
     <p class="text-[12.5px] muted mt-1">${T.done ? `Fait pour aujourd’hui : ${T.good} bonne${T.good > 1 ? 's' : ''} réponse${T.good > 1 ? 's' : ''}. Nouvelles questions demain.` : `${QUIZ_N} questions tirées du guide (sport, nutrition, règles, histoire…). +${QUIZ_K} kinahs par bonne réponse, +${QUIZ_BONUS} si tout est juste.`}</p>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${T.done ? 'ghost' : 'solid'}" data-a="quiz-open">${icon(T.done ? 'eye' : 'play', 'w-3.5 h-3.5')}${T.done ? 'Revoir les réponses' : n ? 'Continuer le quiz' : 'Lancer le quiz'}</button>
-      <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button></div>
+      <button type="button" class="btn sm ${T.done ? 'solid' : 'ghost'}" data-a="qt-open">${icon('list-checks', 'w-3.5 h-3.5')}Réviser un thème</button>
+      <button type="button" class="btn sm ghost" data-a="qs-open" aria-label="Statistiques du savoir">${icon('chart-column', 'w-3.5 h-3.5')}Stats</button></div>
     ${PG ? `<button type="button" class="qz-pg mt-2${PG.P.ans != null ? ' done' : ''}" data-a="pg-open">${icon('zap', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Question piège de la semaine</b><span class="block text-[11px] muted">${PG.P.ans == null ? `Plus difficile, un seul essai : +${QUIZ_PG_K} kinahs` : PG.P.ans === PG.x.a ? `Déjouée ! +${QUIZ_PG_K} kinahs · nouvelle lundi` : 'Ratée · nouvelle question lundi'}</span></span>${PG.P.ans == null ? icon('chevron-right', 'w-4 h-4 muted') : PG.P.ans === PG.x.a ? `<span style="color:#4ade80;display:inline-flex">${icon('check', 'w-4 h-4')}</span>` : icon('x', 'w-4 h-4 muted')}</button>` : ''}
     ${viewMonBtn()}
     ${(() => { const n = quizMissN(); return n ? `<button type="button" class="qz-pg qz-errb mt-2" data-a="qt-err">${icon('target', 'w-4 h-4 shrink-0')}<span class="flex-1 text-left"><b>Carnet d’erreurs</b><span class="block text-[11px] muted">${n} question${n > 1 ? 's' : ''} ratée${n > 1 ? 's' : ''} à reprendre · +${QUIZ_ERR_K} kinahs par question corrigée</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>` : ''; })()}
@@ -11407,6 +11475,10 @@ function quizOverlay() {
 }
 Object.assign(handlers, {
   'quiz-open': () => { const T = quizToday(); if (!T) return; save(); const k = T.qs.findIndex(x => T.Z.ans[x.id] == null); ui.quizI = k < 0 ? 0 : k; showOverlay(quizOverlay()); },
+  'qs-open': () => { save(); if (document.querySelector('#overlay .pop')) ovRedraw(qsOverlay()); else showOverlay(qsOverlay()); },
+  'dq-ask': () => { const D = dqWeek(); closeOverlay(); ui.guide = false; state.tab = 'realm'; state.realmTab = 'conseil'; ui.chatWith = 'daminu'; ui.dqWk = D.wk;
+    ui.chatDraft = `Ta question de la semaine : ${dqText(D)}\nMa réponse : `; save(); render(); window.scrollTo({ top: 0 });
+    setTimeout(() => { const t = document.getElementById('chat-input'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60); },
   'mon-open': () => { monSt(); save(); showOverlay(monOverlay()); },
   'mon-start': () => { monStart(); save(); ovRedraw(monOverlay()); },
   'mon-ans': el => { const M = monSt(); if (!M.ids || M.end) return; const x = QUIZ.find(y => y.id === M.ids[Math.min(M.i, M.ids.length - 1)]); if (!x || M.ans[x.id] != null) return;
@@ -11491,7 +11563,7 @@ Object.assign(handlers, {
   'qt-start': el => { qtStart(el.dataset.t); save(); ovRedraw(qtOverlay()); },
   'qt-ans': el => { const H = qtSt(), C = H.cur; if (!C) return; const x = QUIZ.find(y => y.id === C.ids[Math.min(C.i, C.ids.length - 1)]); if (!x || C.ans[x.id] != null) return;
     const ok = el.dataset.o === x.a; C.ans[x.id] = el.dataset.o;
-    if (C.th === 'err') { if (ok) { quizMark(x, true); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_ERR_K, x: 0, why: 'Carnet d’erreurs : question corrigée' }); } }
+    if (C.th === 'err') { if (!ok) quizCount(x, false); if (ok) { quizMark(x, true); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_ERR_K, x: 0, why: 'Carnet d’erreurs : question corrigée' }); } }
     else quizMark(x, ok);
     save(); ovRedraw(qtOverlay()); },
   'qt-next': () => { const H = qtSt(), C = H.cur; if (!C) return; C.i++;

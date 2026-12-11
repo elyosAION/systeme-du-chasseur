@@ -10901,6 +10901,8 @@ const COSMETICS = [
   C_('tit_qzall', 'titre', 3, 'Mémoire de Daminu', { type: 'trophy' }),
   C_('tit_qzs100', 'titre', 3, 'Flamme éternelle', { type: 'trophy' }),
   C_('tit_qzpg10', 'titre', 2, 'Déjoueur de pièges', { type: 'trophy' }),
+  C_('aur_couronne_savoir', 'aura', 5, 'Couronne du Monarque', { type: 'trophy' }),
+  C_('tit_qzmon12', 'titre', 4, 'Monarque du savoir', { type: 'trophy' }),
   C_('tit_loups', 'titre', 1, 'Ami des loups', { type: 'story', req: [['II.wolves', '==', 'followed']], txt: 'Tome II, suivre les loups' }),
   C_('tit_levetot', 'titre', 1, 'Lève-tôt', { type: 'shop' }),
   C_('tit_briseur', 'titre', 2, 'Briseur de Failles', { type: 'trophy' }),
@@ -11203,6 +11205,8 @@ const TROPHIES = [
   { id: 'qzall', cat: 'Accomplissement', name: 'Mémoire de Daminu', desc: 'Réussir au moins une fois chaque question du quiz (quiz du jour ou révisions).', test: c => !!c.quizAll, prog: c => [c.quizEver || 0, c.quizTotal || 0], bonus: { xp: 2, kin: 2 }, cosmetic: ['tit_qzall'] },
   { id: 'qzs100', cat: 'Accomplissement', name: 'Flamme éternelle', desc: 'Finir le Quiz du Chasseur 100 jours d’affilée (les jours de pause ne cassent pas la série).', test: c => (c.quizStreakBest || 0) >= 100, prog: c => [Math.min(c.quizStreakBest || 0, 100), 100], bonus: { xp: 2, kin: 3 }, cosmetic: ['tit_qzs100'] },
   { id: 'qzpg10', cat: 'Accomplissement', name: 'Déjoueur de pièges', desc: 'Réussir 10 questions pièges de la semaine.', test: c => (c.quizPgOk || 0) >= 10, prog: c => [Math.min(c.quizPgOk || 0, 10), 10], bonus: { xp: 1, kin: 2 }, cosmetic: ['tit_qzpg10'] },
+  { id: 'qzmon3', cat: 'Accomplissement', name: 'Couronne du Monarque', desc: 'Remporter 3 Défis du Monarque (20 questions sans erreur).', test: c => (c.quizMonWon || 0) >= 3, prog: c => [Math.min(c.quizMonWon || 0, 3), 3], bonus: { xp: 2, kin: 3 }, cosmetic: ['aur_couronne_savoir'] },
+  { id: 'qzmon12', cat: 'Accomplissement', name: 'Monarque du savoir', desc: 'Remporter 12 Défis du Monarque : un an sans faute.', test: c => (c.quizMonWon || 0) >= 12, prog: c => [Math.min(c.quizMonWon || 0, 12), 12], bonus: { xp: 4, kin: 5 }, cosmetic: ['tit_qzmon12'] },
   { id: 'dis_w12', cat: 'Discipline', name: 'Saison immaculée', desc: 'Réussir 12 semaines parfaites.', test: c => (c.perfectWeeks || 0) >= 12, prog: c => [c.perfectWeeks || 0, 12], bonus: { xp: 8, kin: 8, crit: 2 } }
 ];
 
