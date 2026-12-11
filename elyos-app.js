@@ -1307,6 +1307,12 @@ function viewQuest() {
 }
 
 /* ---------- Entraînement ---------- */
+
+function lastReps(exId, beforeKey) {
+  const keys = Object.keys(state.days).filter(k => k < beforeKey).sort().reverse();
+  for (const k of keys) { const st = state.days[k].ex && state.days[k].ex[exId]; if (st && st.r && st.r.some(x => x > 0)) return st.r; }
+  return null;
+}
 function lastWeight(exId, beforeKey) {
   const keys = Object.keys(state.days).filter(k => k < beforeKey).sort().reverse();
   for (const k of keys) { const w = state.days[k].w && state.days[k].w[exId]; if (w !== undefined && w !== '' && w !== null) return { kg: w, date: k }; }
@@ -1391,7 +1397,7 @@ function loadHistory() {
   const H = {};
   for (const k of Object.keys(state.days).sort()) { const d = state.days[k]; if (!d || !d.w) continue;
     if (d.plan && d.plan.ex) for (const e of d.plan.ex) if (!names[e.id] && e.name) names[e.id] = e.name;
-    for (const id in d.w) { const kg = parseFloat(String(d.w[id]).replace(',', '.')); if (!(kg > 0)) continue; (H[id] = H[id] || []).push({ k, kg, sets: effCount(d.ex && d.ex[id]) }); } }
+    for (const id in d.w) { const kg = parseFloat(String(d.w[id]).replace(',', '.')); if (!(kg > 0)) continue; const st = d.ex && d.ex[id], reps = st && st.r && Array.isArray(st.s) ? st.s.map((on, j) => on && st.r[j] > 0 ? st.r[j] : null).filter(Boolean) : []; (H[id] = H[id] || []).push({ k, kg, sets: effCount(st), reps }); } }
   return { H, names, sess };
 }
 function sparkSVG(v, w = 92, h = 26) {
@@ -1409,7 +1415,7 @@ function viewLoadTracker() {
       <span class="flex-1 min-w-0"><span class="block text-sm f-display truncate">${esc(names[id] || id)}</span><span class="block text-[11px] muted f-mono">${f1(last.kg)} kg · record ${f1(best)} kg${L.length > 1 ? ` · <span style="color:${dk_ > 0 ? '#4ade80' : dk_ < 0 ? '#ff4d6d' : '#a9adb8'}">${dk_ > 0 ? '+' : ''}${f1(dk_)} kg (${dk_ > 0 ? '+' : ''}${Math.round(pc)} %)</span>` : ''}</span></span>
       ${sparkSVG(L.slice(-12).map(x => x.kg))}</summary>
       <table class="w-full text-[11px] f-mono mt-2"><thead><tr class="muted"><th class="text-left font-normal">Date</th><th class="text-right font-normal">Charge</th><th class="text-right font-normal">Séries</th><th class="text-right font-normal">Écart</th></tr></thead><tbody>
-      ${L.slice(-10).reverse().map((x, i, a) => { const prev = a[i + 1], dd = prev ? x.kg - prev.kg : 0; return `<tr><td>${fd(x.k)}</td><td class="text-right">${f1(x.kg)} kg${x.kg === best ? ' ★' : ''}</td><td class="text-right">${x.sets || '—'}</td><td class="text-right" style="color:${dd > 0 ? '#4ade80' : dd < 0 ? '#ff4d6d' : '#7c8190'}">${prev ? (dd > 0 ? '+' : '') + f1(dd) : ''}</td></tr>`; }).join('')}
+      ${L.slice(-10).reverse().map((x, i, a) => { const prev = a[i + 1], dd = prev ? x.kg - prev.kg : 0; return `<tr><td>${fd(x.k)}</td><td class="text-right">${f1(x.kg)} kg${x.kg === best ? ' ★' : ''}</td><td class="text-right">${x.reps && x.reps.length ? x.reps.join('/') : x.sets || '—'}</td><td class="text-right" style="color:${dd > 0 ? '#4ade80' : dd < 0 ? '#ff4d6d' : '#7c8190'}">${prev ? (dd > 0 ? '+' : '') + f1(dd) : ''}</td></tr>`; }).join('')}
       </tbody></table>${L.length > 10 ? `<div class="text-[10px] muted mt-1">${L.length} séances enregistrées, les 10 dernières affichées.</div>` : ''}</details>`; }).join('');
   return `<details class="sys" data-det="loads">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('trending-up', 'w-4 h-4')}Suivi des charges</span><span class="chev muted">${icon('chevron-down')}</span></summary>
@@ -1446,6 +1452,7 @@ function viewExercise(e, i, d, today) {
         <input id="w-${e.id}" data-w="${e.id}" type="number" inputmode="decimal" step="0.5" min="0" class="input sm f-mono" value="${esc(cur)}" placeholder="${last ? esc(last.kg) : '—'}">
       </div>
     </div>
+    ${eff ? (() => { const lr = lastReps(e.id, today); return `<div class="rep-row mt-2"><span class="text-[10px] label">Reps faites</span>${st.s.map((on, j) => on ? `<label class="rep-in"><i>S${j + 1}</i><input data-rep="${e.id}" data-i="${j}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${st.r && st.r[j] ? st.r[j] : ''}" placeholder="${lr && lr[j] ? lr[j] : e.repMin === e.repMax ? e.repMin : e.repMin + '-' + e.repMax}" aria-label="Répétitions de la série ${j + 1}"></label>` : '').join('')}</div>`; })() : ''}
     ${last ? `<div class="text-[11px] muted mt-2 f-mono">Dernière fois : ${esc(last.kg)} kg (${esc(fromKey(last.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}). Fais un peu mieux.</div>` : ''}
   </article>`;
 }
@@ -1752,6 +1759,15 @@ function viewFoodWeek() {
 /* ---------- Journal ---------- */
 
 
+
+function prRepsAnnounce(input, id, kg, n, prev) {
+  const { names } = loadHistory(), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), name = names[id] || 'cet exercice';
+  try { const r = input.getBoundingClientRect(); fx.tap = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: performance.now() }; } catch (e) {}
+  if (!fxCalm()) { const { x, y } = fxPoint(); fxBurst(x, y, 20, ['#ffd479', '#fff1b8', '#5fe0ff']); fxAdd('fx-xp pr', x, y - 8, `RECORD · ${n} reps`); }
+  try { troSound(); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate([40, 40, 90]); } catch (e) {}
+  toast(`${icon('trophy', 'w-4 h-4')}<span><b>Record de répétitions</b> · ${esc(name)} : ${n} reps à ${f1(kg)} kg <span class="muted">(avant : ${prev})</span></span>`);
+}
 /* Nouveau record personnel de charge */
 function prAnnounce(input, id, kg, prev) {
   const { names } = loadHistory(), f1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), name = names[id] || 'cet exercice';
@@ -1768,7 +1784,8 @@ function dayVolume(k) {
   const d = state.days[k]; if (!d || !d.w) return 0;
   const plan = planOf(k); let v = 0;
   for (const e of plan.ex || []) { const kg = parseFloat(String(d.w[e.id] ?? '').replace(',', '.')); if (!(kg > 0)) continue;
-    const n = effCount(d.ex && d.ex[e.id]); if (!n) continue; v += n * ((+e.repMin || 10) + (+e.repMax || +e.repMin || 10)) / 2 * kg; }
+    const st = d.ex && d.ex[e.id]; if (!st || !Array.isArray(st.s)) continue; const mid = ((+e.repMin || 10) + (+e.repMax || +e.repMin || 10)) / 2;
+    st.s.forEach((on, j) => { if (on) v += ((st.r && st.r[j] > 0) ? st.r[j] : mid) * kg; }); }
   return Math.round(v);
 }
 const fmtT = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + ' t' : Math.round(v).toLocaleString('fr-FR') + ' kg';
@@ -1831,7 +1848,7 @@ function viewProgress() {
       chart = progChart(W.map(w => ({ x: dd(w.mon), v: w.vol || (w.cur ? null : 0), hi: w.cur, t: `Semaine du ${dd(w.mon)} : ${fmtT(w.vol)} en ${w.vs} séance${w.vs > 1 ? 's' : ''}` })), { kind: 'bar', fmt: v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + 't' : Math.round(v), avg, empty: 'Note la charge de tes exercices dans le Donjon : le volume apparaîtra ici.', aria: 'Volume soulevé par semaine' });
       if (!tot) chart = progChart([], { empty: 'Note la charge de tes exercices dans le Donjon et coche tes séries : le volume apparaîtra ici.' });
       sum = `<div class="prog-sum"><div><b>${fmtT(tot)}</b><i>soulevés sur la période</i></div><div><b>${ns ? fmtT(Math.round(tot / ns)) : '–'}</b><i>par séance en moyenne</i></div><div><b>${best ? fmtT(best) : '–'}</b><i>meilleure séance</i></div></div>
-      <p class="text-[11px] muted mt-2">Estimation : séries cochées × répétitions moyennes du programme × charge notée. Les exercices sans charge (poids du corps) ne comptent pas.</p>`;
+      <p class="text-[11px] muted mt-2">Séries cochées × répétitions notées (sinon la moyenne prévue par le programme) × charge. Les exercices sans charge (poids du corps) ne comptent pas.</p>`;
     } else {
       const done = W.filter(w => w.reg != null), avg = done.length ? Math.round(done.reduce((a, w) => a + w.reg, 0) / done.length) : null;
       const perfect = W.filter(w => w.reg === 100 && !w.cur).length;
@@ -2644,6 +2661,20 @@ document.addEventListener('change', ev => {
   if (t.id === 'sleep-h') {
     const v = parseFloat(String(t.value).replace(',', '.'));
     act(() => { const d = dayEntry(today); if (isFinite(v) && v >= 0) d.sleep = Math.min(16, v); else delete d.sleep; });
+    return;
+  }
+  if (t.dataset.rep) {
+    const d = dayEntry(today), id = t.dataset.rep, j = +t.dataset.i, n = Math.min(999, Math.max(0, parseInt(t.value, 10) || 0));
+    const st = d.ex[id] || (d.ex[id] = { w: [], s: [] }); st.r = st.r || [];
+    if (n > 0) st.r[j] = n; else delete st.r[j];
+    t.value = n > 0 ? n : '';
+    save();
+    const kg = parseFloat(String((d.w || {})[id] ?? '').replace(',', '.'));
+    if (n > 0 && kg > 0) { let best = 0;
+      for (const k in state.days) { if (k >= today) continue; const dd = state.days[k], w = parseFloat(String((dd.w || {})[id] ?? '').replace(',', '.')), s2 = dd.ex && dd.ex[id];
+        if (w >= kg && s2 && s2.r) for (const x of s2.r) if (x > best) best = x; }
+      const prevToday = Math.max(0, ...(st.r || []).filter((x, q) => q !== j && x > 0));
+      if (best > 0 && n > best && n > prevToday && d.prR !== id + ':' + kg + ':' + n) { d.prR = id + ':' + kg + ':' + n; save(); prRepsAnnounce(t, id, kg, n, best); } }
     return;
   }
   if (t.dataset.w) {
@@ -8475,7 +8506,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=144';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=145';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

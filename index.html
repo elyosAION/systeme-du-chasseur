@@ -582,6 +582,14 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 
 .prog-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .prog-tabs .chip{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:9.5px;letter-spacing:.06em;justify-content:center;min-width:0}
+
+/* Répétitions par série */
+.rep-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rep-in{display:inline-flex;align-items:center;border:1px solid #2c3242;background:#0f1118}
+.rep-in i{font-style:normal;font-family:var(--font-mono,monospace);font-size:10px;color:#00f0ff;padding:0 5px;border-right:1px solid #2c3242;align-self:stretch;display:grid;place-items:center;background:rgba(0,240,255,.06)}
+.rep-in input{width:40px;background:transparent;border:0;color:#e8f9ff;font-family:var(--font-mono,monospace);font-size:13px;text-align:center;padding:5px 2px;outline:none}
+.rep-in input::placeholder{color:#5b6274;font-size:11px}
+.rep-in:focus-within{border-color:#00f0ff;box-shadow:0 0 8px rgba(0,240,255,.3)}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -602,8 +610,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=144"></script>
-<script src="elyos-app.js?v=144"></script>
+<script src="elyos-data.js?v=145"></script>
+<script src="elyos-app.js?v=145"></script>
 
 </body>
 </html>
