@@ -6190,6 +6190,20 @@ function xPreview(sel) {
     return { ok: withFood.filter(D => D.ok).length, days: withFood.length, cost: L.reduce((a, x) => a + (x.cost || 0), 0), p: withFood.length ? withFood.reduce((a, D) => a + D.tot.p, 0) / withFood.length : 0, k: withFood.length ? withFood.reduce((a, D) => a + D.tot.kcal, 0) / withFood.length : 0 };
   } catch (e) { return null; } finally { if (keep) state.shop = keep; else delete state.shop; }
 }
+function mealProfs() { return state.mealProf || (state.mealProf = []); }
+function mpSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function mpClean(sel, slots) { const ok = new Set(expressMeals().map(X => X.id)), out = {}; let lost = 0;
+  SHOP_MEALS.forEach(([m]) => { out[m] = slots.includes(m) ? ((sel || {})[m] || []).filter(id => ok.has(id) || (lost++, false)) : []; }); return { sel: out, lost }; }
+function mpDefaultName(slots) { const n = slots.length; return `Ma semaine ${n} repas`; }
+function mpCurrent() { const slots = fprefs().slots, sel = ui.xsel; if (!sel) return null;
+  return mealProfs().find(P => mpSame(P.slots, slots) && mpSame(mpClean(P.sel, P.slots).sel, mpClean(sel, slots).sel)) || null; }
+function mpLoad(P) { const F = fprefs(); F.slots = P.slots.slice(); const c = mpClean(P.sel, P.slots); ui.xsel = c.sel; return c.lost; }
+function mpSummary(P) { const L = expressMeals(), nm = id => (L.find(X => X.id === id) || {}).name;
+  return P.slots.map(m => { const l = (SHOP_MEALS.find(x => x[0] === m) || [])[1] || m, ids = (P.sel[m] || []).filter(nm); return `${l} : ${ids.length ? ids.map(nm).join(' / ') : '—'}`; }).join(' · '); }
+function viewMealProfs() { const L = mealProfs(); if (!L.length) return ''; const cur = mpCurrent();
+  return `<div class="label text-[10px] mt-3 mb-1">Mes profils de repas</div><div class="flex flex-col gap-1.5">${L.map(P => `<div class="xp-row ${cur && cur.id === P.id ? 'on' : ''}">
+    <button type="button" class="flex-1 min-w-0 text-left" data-a="xp-load" data-id="${P.id}"><span class="block text-sm truncate">${cur && cur.id === P.id ? '✓ ' : ''}${esc(P.name)}</span><span class="block text-[10.5px] muted truncate">${P.slots.length} repas/jour · ${esc(mpSummary(P))}</span></button>
+    <button type="button" class="ibtn" data-a="xp-del" data-id="${P.id}" aria-label="Supprimer le profil ${esc(P.name)}">${ui.armed === 'xpd:' + P.id ? '<span class="text-[10px]" style="color:#f87171">Sûr ?</span>' : icon('trash-2', 'w-3.5 h-3.5')}</button></div>`).join('')}</div>`; }
 function xCarteOverlay() {
   const L = expressMeals(), sel = ui.xsel || (ui.xsel = xDefaultSel()), all = !!ui.xAll, S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
   const pv = xPreview(sel), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
@@ -6203,6 +6217,7 @@ function xCarteOverlay() {
     <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Semaine express à la carte</div>
       <p class="text-[11px] muted mt-1">Choisis les repas de chaque créneau : ils alternent d’un jour à l’autre (A, B, C…). Le Système calcule ensuite les grammes pour tes cibles.</p></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    ${viewMealProfs()}
     <div class="label text-[10px] mt-3 mb-1">Combien de repas par jour ?</div>
     <div class="flex gap-1.5" style="flex-wrap:wrap">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${slots.length === n ? 'on' : ''}" data-a="xc-count" data-n="${n}">${n}${n === 6 ? ' ou +' : ''}</button>`).join('')}</div>
     <div class="label text-[10px] mt-2 mb-1">Lesquels ?</div>
@@ -6216,6 +6231,9 @@ function xCarteOverlay() {
         return `<div class="text-[11px] mt-1">${nm} repas/jour → ≈ <b>${Math.round(per).toLocaleString('fr-FR')} kcal</b> par repas · ta voie, tes macros</div>`; })()}
       ${pv.ok < pv.days ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Certains jours n’atteignent pas tous les objectifs : ajoute un repas ou une collation, ou choisis des repas plus protéinés.</p>` : ''}`
       : `<p class="text-[11px] muted">Choisis au moins un repas.</p>`}</div>
+    ${pv ? (() => { const cur = mpCurrent(); return cur ? `<p class="text-[11px] glow mt-2">${icon('check', 'w-3.5 h-3.5')} Sélection enregistrée dans le profil « ${esc(cur.name)} ».</p>`
+      : `<div class="label text-[10px] mt-3 mb-1">Sauvegarder cette sélection</div><div class="flex gap-1.5"><input id="xp-name" type="text" maxlength="32" autocomplete="off" class="flex-1 min-w-0" placeholder="${esc(mpDefaultName(slots))}" aria-label="Nom du profil de repas">
+        <button type="button" class="btn sm" data-a="xp-save">${icon('save', 'w-3.5 h-3.5')}Sauver</button></div>`; })() : ''}
     <button type="button" class="btn solid w-full mt-3" data-a="xc-apply" ${pv ? '' : 'disabled'}>${icon('shopping-cart', 'w-4 h-4')}Remplir mon plan de courses</button>
     ${has ? '<p class="text-[11px] muted mt-1 text-center">Remplace les menus actuels de « Préparer mes courses ».</p>' : ''}
   </div>`;
@@ -6273,6 +6291,7 @@ function viewCourses() {
       ${empty ? `<button type="button" class="btn sm mt-2" data-a="shop-example">${icon('sparkles', 'w-3.5 h-3.5')}Partir d’un exemple</button>` : ''}
       <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ${ui.armed === 'shopx' ? 'danger' : ''}" data-a="shop-express">${icon('zap', 'w-3.5 h-3.5')}${ui.armed === 'shopx' ? 'Remplacer mes menus actuels ? Touche à nouveau' : 'Semaine express automatique'}</button>
         <button type="button" class="btn sm ghost" data-a="xc-open">${icon('list-checks', 'w-3.5 h-3.5')}Semaine express à la carte</button></div>
+      ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''} ${ui.armed === 'xpa:' + P.id ? 'danger' : ''}" data-a="xp-apply" data-id="${P.id}">${ui.armed === 'xpa:' + P.id ? 'Remplacer mes menus ? Touche encore' : esc(P.name)}</button>`).join('')}</div>` : ''}
       <div class="label mt-3 mb-1.5">1 · Mes repas</div>${editor}${missBox}${viewShopBlocked()}
       ${empty ? '' : `<div class="label mt-4 mb-1.5">2 · Ma semaine</div>${grid}
       <div class="label mt-4 mb-1.5">3 · Grammages calculés</div><div class="flex flex-col gap-1">${days}</div>
@@ -6344,6 +6363,19 @@ Object.assign(handlers, {
   'shop-swap': el => { const from = el.dataset.f, to = getFood(el.dataset.to), f0 = getFood(from); if (!to) return; let n = 0;
     for (const [m] of SHOP_MEALS) for (const mn of shopSt().menus[m]) for (const it of mn.items) if (it.fid === from) { it.fid = to.id; n++; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.</span>`); },
+  'xp-save': () => { const inp = document.querySelector('#xp-name'), slots = fprefs().slots.slice(), name = ((inp && inp.value) || '').trim() || mpDefaultName(slots), L = mealProfs();
+    const sel = mpClean(ui.xsel || xDefaultSel(), slots).sel; let P = L.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (P) { P.slots = slots; P.sel = sel; P.at = dk(); } else { if (L.length >= 8) { toast(`${icon('x', 'w-4 h-4')}<span>8 profils maximum : supprimes-en un d’abord.</span>`); return; } P = { id: 'mp' + Date.now().toString(36), name, slots, sel, at: dk() }; L.push(P); }
+    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); toast(`${icon('save', 'w-4 h-4')}<span>Profil « ${esc(name)} » sauvegardé.</span>`); },
+  'xp-load': el => { const P = mealProfs().find(x => x.id === el.dataset.id); if (!P) return; const lost = mpLoad(P); save(); ovRedraw(xCarteOverlay());
+    if (lost) toast(`${icon('info', 'w-4 h-4')}<span>${lost} repas du profil ne passe${lost > 1 ? 'nt' : ''} plus tes préférences : retiré${lost > 1 ? 's' : ''}.</span>`); },
+  'xp-del': el => { const id = el.dataset.id; if (ui.armed !== 'xpd:' + id) { ui.armed = 'xpd:' + id; ovRedraw(xCarteOverlay()); return; }
+    ui.armed = null; state.mealProf = mealProfs().filter(x => x.id !== id); const S = shopSt(); if (S.prof === id) delete S.prof; save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); },
+  'xp-apply': el => { const id = el.dataset.id, P = mealProfs().find(x => x.id === id); if (!P) return; const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
+    if (has && ui.armed !== 'xpa:' + id) { ui.armed = 'xpa:' + id; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    ui.armed = null; const lost = mpLoad(P), n = shopExpressFill(ui.xsel); if (!n) { toast(`${icon('x', 'w-4 h-4')}<span>Ce profil n’a plus aucun repas compatible avec tes préférences.</span>`); return; }
+    shopSt().prof = id; { const f = SHOP_MEALS.find(([m]) => shopSt().menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+    toast(`${icon('zap', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » chargé : ${n} repas, grammes calculés pour tes cibles.${lost ? ` (${lost} repas retiré${lost > 1 ? 's' : ''})` : ''}</span>`); },
   'xc-open': () => { ui.xsel = null; showOverlay(xCarteOverlay()); },
   'xc-tog': el => { const sel = ui.xsel || (ui.xsel = xDefaultSel()), m = el.dataset.m, id = el.dataset.x, L = sel[m] = sel[m] || [];
     const k = L.indexOf(id); if (k >= 0) L.splice(k, 1); else if (L.length >= 6) { toast('6 repas au plus par créneau.', 'redt'); return; } else L.push(id); ovRedraw(xCarteOverlay()); },
@@ -6357,7 +6389,7 @@ Object.assign(handlers, {
   'xc-all': () => { ui.xAll = !ui.xAll; ovRedraw(xCarteOverlay()); },
   'xc-reset': () => { ui.xsel = xDefaultSel(); ovRedraw(xCarteOverlay()); },
   'xc-clear': () => { ui.xsel = { matin: [], midi: [], soir: [], coll: [] }; ovRedraw(xCarteOverlay()); },
-  'xc-apply': () => { const n = shopExpressFill(ui.xsel || xDefaultSel()); if (!n) return; ui.openShop = true; ui.shopShow = false; ui.armed = null; save(); render();
+  'xc-apply': () => { const n = shopExpressFill(ui.xsel || xDefaultSel()); if (!n) return; const cur = mpCurrent(), S0 = shopSt(); if (cur) S0.prof = cur.id; else delete S0.prof; { const f = SHOP_MEALS.find(([m]) => S0.menus[m].length); if (f) ui.shopMeal = f[0]; } ui.openShop = true; ui.shopShow = false; ui.armed = null; save(); render();
     document.querySelector('#overlay').innerHTML = ''; const el = document.querySelector('[data-det="shop"]'); if (el) el.scrollIntoView({ block: 'start' });
     toast(`${icon('zap', 'w-4 h-4')}<span>Plan rempli : ${n} repas express. Grammes calculés pour tes cibles.</span>`); },
   'shop-express': () => { const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
@@ -10404,7 +10436,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=179';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=180';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
