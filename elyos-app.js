@@ -1921,6 +1921,66 @@ function viewElite() {
     <div class="elite-r"><span>Calories</span><div class="elite-b"><i style="width:${pk}%"></i></div><span class="f-mono">${Math.round(E.kcal)} / ${Math.round(E.need)}</span></div>
     <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div></div>`;
 }
+/* ---------- Optimiseur de repas type : même famille d'aliments, plus de protéines pour les mêmes calories ---------- */
+function mealTot(items) { const T = { kcal: 0, p: 0, c: 0, f: 0 }; for (const it of items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; T.kcal += f.k * r; T.p += f.p * r; T.c += f.c * r; T.f += f.f * r; } } return T; }
+const OPT_FAM = {}; [['poulet', 'dinde', 'nuggets', 'steak5', 'steak15', 'jambon', 'oeuf', 'blanc_oeuf', 'tofu', 'thon', 'saumon'], ['avoine', 'cereales'],
+  ['riz_cuit', 'pates_cuites', 'semoule', 'quinoa', 'pdt', 'patate_douce', 'lentilles'], ['riz_cru', 'pates_crues'], ['pain', 'pain_complet'],
+  ['fb0', 'fb3', 'skyr', 'yaourt'], ['lait_demi', 'lait_ecreme'], ['cacahuetes', 'amandes', 'emmental']].forEach((L, i) => L.forEach(id => OPT_FAM[id] = i));
+function mealOptRound(a, g) { return a.u >= 50 && a.un ? Math.max(1, Math.round(g / a.u)) * a.u : Math.max(5, Math.round(g / 5) * 5); }
+function mealOptions(m) {
+  const base = foodList(), out = [];
+  m.items.forEach((it, i) => {
+    const f = getFood(it.fid); if (!f || OPT_FAM[f.id] == null || !(f.k > 0)) return;
+    const r0 = protRatio(f), c0 = costOf(f.id, it.g), cands = [];
+    for (const a of base) {
+      if (a.id === f.id || OPT_FAM[a.id] !== OPT_FAM[f.id] || !(a.k > 0)) continue;
+      if (!(protRatio(a) >= r0 + 1)) continue;
+      /* viandes, poissons, œufs : même poids de portion ; le reste : mêmes calories, sans dépasser 1,5 fois la quantité */
+      const g = mealOptRound(a, f.grp === 'prot' ? it.g : Math.min(it.g * f.k / a.k, it.g * 1.5)), dp = a.p * g / 100 - f.p * it.g / 100;
+      if (dp < 2) continue;
+      const c = costOf(a.id, g);
+      cands.push({ a, g, dp, dk: a.k * g / 100 - f.k * it.g / 100, dc: c != null && c0 != null ? c - c0 : null, merge: m.items.some(x => x.fid === a.id) });
+    }
+    cands.sort((x, y) => y.dp - x.dp);
+    if (cands.length) out.push({ i, f, g: it.g, alts: cands.slice(0, 3) });
+  });
+  return out;
+}
+function mealOptOverlay(mid) {
+  const m = state.meals.find(x => x.id === mid); if (!m) return '';
+  const T = mealTot(m.items), O = mealOptions(m), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR'), sg = x => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x));
+  const TA = mealTot(mealOptAll(m.items));
+  const rows = O.map(o => `<div class="mo-it"><div class="text-sm"><b>${o.g} g ${esc(o.f.name.toLowerCase())}</b> ${pqBadge(o.f)}</div>
+    ${o.alts.map(x => `<div class="mo-alt"><div class="flex-1 min-w-0"><div class="text-sm">→ ${x.g} g ${esc(x.a.name.toLowerCase())}${x.merge ? ' <span class="text-[10px] muted">(ajouté à la portion déjà prévue)</span>' : ''} ${pqBadge(x.a)}</div>
+      <div class="text-[11px] f-mono muted">P <b class="glow">${sg(x.dp)} g</b> · ${sg(x.dk)} kcal${x.dc != null ? ` · ${x.dc > 0.005 ? '+' + eur(x.dc) : x.dc < -0.005 ? '−' + eur(-x.dc) : '0 €'}` : ''}</div></div>
+      <button type="button" class="btn sm" data-a="mopt-do" data-m="${m.id}" data-i="${o.i}" data-f="${x.a.id}" data-g="${x.g}">Remplacer</button></div>`).join('')}</div>`).join('');
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('sparkles', 'w-4 h-4')}Optimiser</div><div class="f-display font-semibold mt-1">${esc(m.name)}</div>
+      <div class="text-[11px] muted f-mono">${macroLine(T)}</div></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="mo-sum"><div><span class="label text-[10px]">Maintenant</span>${pqBadge(T, true)}</div>${O.length ? `<div><span class="label text-[10px]">Tout optimisé</span>${pqBadge(TA, true)}<div class="text-[11px] f-mono muted">${macroLine(TA)}</div></div>` : ''}</div>
+    ${O.length ? `<p class="text-[11px] muted mb-2">Chaque remplacement reste dans la même famille d’aliments. Viandes, poissons et œufs : même poids de portion (plus de protéines, souvent moins de calories). Le reste : à peu près les mêmes calories.</p>${rows}
+      <button type="button" class="btn solid w-full mt-3" data-a="mopt-all" data-m="${m.id}">${icon('sparkles', 'w-4 h-4')}Tout optimiser</button>`
+      : `<p class="text-sm muted mt-3">Rien à gagner : chaque aliment de ce repas est déjà le plus protéiné de sa famille (ou n’a pas d’équivalent dans la base).</p>`}
+  </div>`;
+}
+/* remplace la ligne i ; si l'aliment est déjà dans le repas, la quantité s'ajoute à sa ligne */
+function mealOptApply(items, i, fid, g) {
+  const j = items.findIndex((x, k) => k !== i && x.fid === fid);
+  if (j >= 0) { items[j] = { ...items[j], g: items[j].g + g }; items.splice(i, 1); } else items[i] = { ...items[i], fid, g };
+  return items;
+}
+/* « Tout optimiser » : on applique le meilleur gain, on recalcule, et ainsi de suite */
+function mealOptAll(items0) {
+  let items = items0.map(x => ({ ...x }));
+  for (let n = 0; n < 12; n++) { const O = mealOptions({ items }); if (!O.length) break;
+    const best = O.map(o => ({ o, x: o.alts[0] })).sort((a, b) => b.x.dp - a.x.dp)[0]; items = mealOptApply(items, best.o.i, best.x.a.id, best.x.g); }
+  return items;
+}
+function mealOptDo(mid, i, fid, g) {
+  const m = state.meals.find(x => x.id === mid); if (!m || !m.items[i] || !getFood(fid)) return;
+  m.items = mealOptApply(m.items.map(x => ({ ...x })), i, fid, g); save(); render(); ovRedraw(mealOptOverlay(mid));
+}
 function protRatio(f) { if (!f) return null; const k = f.k != null ? f.k : f.kcal; return k > 0 ? f.p / k * 100 : null; }
 /* Coût de 100 g de protéines (à partir des prix du module Budget) */
 function protCost(f) { if (!f || !f.id || !(f.p >= 3)) return null; return costOf(f.id, 10000 / f.p); }
@@ -1986,6 +2046,7 @@ function viewFoodAdder() {
             <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${esc(m.name)}</span>
             <span class="text-[11px] muted f-mono block">${macroLine(tot)}</span>${pqBadge(tot)}
             <span class="text-[11px] muted block truncate">${m.items.map(it => { const f = getFood(it.fid); return f ? `${it.g} g ${f.name.toLowerCase()}` : ''; }).filter(Boolean).join(', ')}</span></span>
+            <button type="button" class="ibtn" data-a="mopt-open" data-m="${m.id}" aria-label="Optimiser ${esc(m.name)}" title="Optimiser les protéines">${icon('sparkles', 'w-4 h-4')}</button>
             <button type="button" class="ibtn danger" data-a="del-meal" data-m="${m.id}" aria-label="Supprimer ${esc(m.name)}">${icon('trash-2', 'w-4 h-4')}</button>
             <button type="button" class="btn sm u" data-a="add-meal" data-m="${m.id}">${icon('plus', 'w-3 h-3')}Ajouter</button>
           </div>`;
@@ -3052,6 +3113,11 @@ const handlers = {
     ui.selFood = null; ui.selGrams = ''; ui.foodQuery = ''; render();
   },
   'sugg-add': el => { const f = getFood(el.dataset.f); if (f) act(() => { dayEntry(dk()).food.push(mkEntry(f, Number(el.dataset.g))); }); },
+  'mopt-open': el => showOverlay(mealOptOverlay(el.dataset.m)),
+  'mopt-do': el => { mealOptDo(el.dataset.m, +el.dataset.i, el.dataset.f, +el.dataset.g); toast(`${icon('check', 'w-4 h-4')}<span>Repas type mis à jour.</span>`); },
+  'mopt-all': el => { const m = state.meals.find(x => x.id === el.dataset.m); if (!m) return; const p0 = mealTot(m.items).p;
+    m.items = mealOptAll(m.items); save(); render(); ovRedraw(mealOptOverlay(m.id));
+    toast(`${icon('check', 'w-4 h-4')}<span>Repas optimisé : +${Math.round(mealTot(m.items).p - p0)} g de protéines.</span>`); },
   'add-meal': el => {
     const m = state.meals.find(x => x.id === el.dataset.m); if (!m) return;
     act(() => { const d = dayEntry(dk()); for (const it of m.items) { const f = getFood(it.fid); if (f) d.food.push(mkEntry(f, it.g)); } });
@@ -9951,7 +10017,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=171';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=172';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
