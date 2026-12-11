@@ -590,6 +590,34 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .rep-in input{width:40px;background:transparent;border:0;color:#e8f9ff;font-family:var(--font-mono,monospace);font-size:13px;text-align:center;padding:5px 2px;outline:none}
 .rep-in input::placeholder{color:#5b6274;font-size:11px}
 .rep-in:focus-within{border-color:#00f0ff;box-shadow:0 0 8px rgba(0,240,255,.3)}
+
+/* Résumé de séance */
+.ses{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:18px}
+.ses-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(0,44,56,.95),rgba(3,4,9,.985) 70%);animation:sesFade .4s ease both}
+.ses.out{animation:sesFade .35s ease reverse both}
+@keyframes sesFade{from{opacity:0}to{opacity:1}}
+.ses-win{position:relative;width:min(380px,100%);padding:22px 18px;border:1px solid rgba(0,240,255,.55);background:rgba(8,12,20,.92);box-shadow:0 0 40px rgba(0,240,255,.18),inset 0 0 24px rgba(0,240,255,.06);animation:sesIn .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes sesIn{from{transform:scale(.9) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.ses-hd{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;letter-spacing:.2em;font-size:12px;color:#00f0ff}
+.ses-t{font-family:var(--font-display);font-weight:800;font-size:26px;color:#e8f9ff;margin-top:8px;text-shadow:0 0 14px rgba(0,240,255,.45)}
+.ses-sub{font-size:12.5px;color:#8b93a7;margin-top:2px}
+.ses-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.ses-c,.ses-pr,.ses-msg,.ses-go{animation:sesUp .45s ease both}
+@keyframes sesUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.ses-c{padding:10px 12px;border:1px solid #26262f;background:rgba(255,255,255,.02)}
+.ses-c b{display:block;font-family:var(--font-mono,monospace);font-size:20px;color:#e8f9ff}
+.ses-c i{font-style:normal;font-size:11px;color:#8b93a7;letter-spacing:.06em;text-transform:uppercase}
+.ses-c u{display:block;text-decoration:none;font-size:11px;color:#8b93a7;margin-top:3px}
+.ses-c.up u{color:#5fe0a0}.ses-c.down u{color:#ff7a8a}
+.ses-pr{margin-top:12px;padding:10px 12px;border:1px solid rgba(255,212,121,.55);background:linear-gradient(135deg,rgba(60,44,10,.5),rgba(12,12,20,.6))}
+.ses-prh{display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#ffd479;margin-bottom:4px}
+.ses-pri{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 0;border-top:1px solid rgba(255,212,121,.15);font-size:12.5px}
+.ses-pri:first-of-type{border-top:0}
+.ses-pri span{color:#e8e2cf;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ses-pri b{font-family:var(--font-mono,monospace);color:#ffd479;font-weight:600}
+.ses-pri i{grid-column:1/-1;font-style:normal;font-size:10.5px;color:#8b93a7}
+.ses-msg{font-family:var(--font-display);font-size:14px;color:#cfe9f2;margin-top:14px;line-height:1.35}
+.ses-go{width:100%;margin-top:16px}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -610,8 +638,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=145"></script>
-<script src="elyos-app.js?v=145"></script>
+<script src="elyos-data.js?v=146"></script>
+<script src="elyos-app.js?v=146"></script>
 
 </body>
 </html>

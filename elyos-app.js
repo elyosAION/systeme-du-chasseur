@@ -845,6 +845,17 @@ function act(fn, opts = {}) {
   if (!rB.success && rA.success) fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']);
   else if ((!rB.workoutDone && rA.workoutDone) || (!rB.nutritionDone && rA.nutritionDone)) fxCelebrate();
   if (!opts.noRender) { render(); fxAfter(barW); }
+  if (!rB.workoutDone && rA.workoutDone && !opts.noVictory) {
+    const vic = !rB.success && rA.success, kin = Math.max(0, dk_);
+    showSessionSummary(today, () => {
+      if (!vic) { checkLevel(); return; }
+      const obj = [];
+      if (rA.plan && rA.plan.sid && rA.n > 0) obj.push(['Donjon du jour', `${rA.exDone}/${rA.n} exercices`]);
+      obj.push(['Nutrition', '4 objectifs atteints']);
+      showVictory({ obj, xp: rA.xp, kin, streak: streak() }, checkLevel);
+    });
+    return;
+  }
   if (!rB.success && rA.success && !opts.noVictory) {
     const obj = [];
     if (rA.plan && rA.plan.sid && rA.n > 0) obj.push(['Donjon du jour', `${rA.exDone}/${rA.n} exercices`]);
@@ -856,6 +867,55 @@ function act(fn, opts = {}) {
   checkLevel();
 }
 
+
+/* ---------- Résumé de fin de séance ---------- */
+function prLog(p) { const d = dayEntry(dk()); d.prs = (d.prs || []).filter(x => !(x.id === p.id && x.txt.endsWith('kg') === p.txt.endsWith('kg') && x.txt.includes('reps') === p.txt.includes('reps'))); d.prs.push(p); save(); }
+function sessionStats(k) {
+  const d = state.days[k] || {}, plan = planOf(k); let sets = 0, reps = 0, ex = 0;
+  for (const e of plan.ex || []) { const st = d.ex && d.ex[e.id]; const n = effCount(st); if (n) ex++; sets += n; if (st && st.r) st.s.forEach((on, j) => { if (on && st.r[j] > 0) reps += st.r[j]; }); }
+  return { sid: plan.sid, name: (state.program.sessions[plan.sid] || {}).name || plan.name || 'Séance', vol: dayVolume(k), sets, reps, ex, n: (plan.ex || []).length, t0: d.t0, tL: d.tL, prs: d.prs || [] };
+}
+function sessionSound() {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime, out = sceneOut(A);
+    [[196, 0, 1.4, .12, 'sawtooth'], [293.7, .12, 1.3, .08, 'triangle'], [392, .24, 1.6, .08, 'triangle'], [587.3, .5, 1.2, .05, 'sine']].forEach(([f, d, len, v, type]) => {
+      const o = A.createOscillator(), g = A.createGain(), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+      o.connect(lp).connect(g).connect(out); o.start(t + d); o.stop(t + d + len + .05); });
+  } catch (e) { /* audio indisponible */ }
+}
+function showSessionSummary(k, then) {
+  if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
+  if (document.getElementById('elx')) { setTimeout(() => showSessionSummary(k, then), 300); return; }
+  const S = sessionStats(k);
+  let prev = null;
+  for (const kk of Object.keys(state.days).filter(x => x < k).sort().reverse()) { if (planOf(kk).sid === S.sid && dayVolume(kk) > 0) { prev = { k: kk, vol: dayVolume(kk) }; break; } }
+  const dur = S.t0 && S.tL && S.tL > S.t0 ? Math.round((Math.max(S.tL, Date.now()) - S.t0) / 60000) : null;
+  const fd = x => fromKey(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const dv = prev && S.vol ? Math.round((S.vol - prev.vol) / prev.vol * 100) : null;
+  const cell = (lbl, val, sub, cls = '', i = 0) => `<div class="ses-c ${cls}" style="animation-delay:${(.45 + i * .12).toFixed(2)}s"><b>${val}</b><i>${lbl}</i>${sub ? `<u>${sub}</u>` : ''}</div>`;
+  const el = document.createElement('div'); el.id = 'ses'; el.className = 'ses';
+  el.innerHTML = `<div class="ses-bg"></div>
+    <div class="ses-win">
+      <div class="ses-hd"><span class="bang">!</span>DONJON NETTOYÉ</div>
+      <div class="ses-t">${esc(S.name)}</div>
+      <div class="ses-sub">${S.ex}/${S.n} exercices · ${S.sets} séries${S.reps ? ` · ${S.reps} répétitions` : ''}</div>
+      <div class="ses-grid">
+        ${cell('Durée', dur != null && dur < 300 ? (dur >= 60 ? `${Math.floor(dur / 60)} h ${String(dur % 60).padStart(2, '0')}` : `${Math.max(1, dur)} min`) : '–', dur != null ? 'de la 1re à la dernière série' : '', '', 0)}
+        ${cell('Volume', S.vol ? fmtT(S.vol) : '–', dv == null ? (S.vol ? 'première fois notée' : 'note tes charges') : `${dv >= 0 ? '▲' : '▼'} ${Math.abs(dv)} % vs le ${fd(prev.k)}`, dv == null ? '' : dv >= 0 ? 'up' : 'down', 1)}
+      </div>
+      ${S.prs.length ? `<div class="ses-pr" style="animation-delay:.8s"><div class="ses-prh">${icon('trophy', 'w-4 h-4')}${S.prs.length} record${S.prs.length > 1 ? 's' : ''} battu${S.prs.length > 1 ? 's' : ''}</div>${S.prs.map(p => `<div class="ses-pri"><span>${esc(p.name)}</span><b>${esc(p.txt)}</b><i>avant ${esc(p.was)}</i></div>`).join('')}</div>` : ''}
+      <p class="ses-msg" style="animation-delay:1s">${S.prs.length ? 'Le Système enregistre ta progression. Tes limites d’hier ne sont plus les tiennes.' : dv != null && dv > 0 ? 'Plus lourd que la dernière fois. C’est ainsi qu’on monte de rang.' : 'Séance accomplie. La régularité forge les Chasseurs.'}</p>
+      <button type="button" class="btn solid ses-go" data-ses="go" style="animation-delay:1.2s">Continuer</button>
+    </div>`;
+  document.body.appendChild(el); refreshIcons();
+  sessionSound(); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {}
+  const close = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); if (then) then(); }, 350); };
+  el.querySelector('[data-ses="go"]').addEventListener('click', close);
+}
 /* ---------- Annonce des trophées obtenus ---------- */
 const TRO_Q = [];
 function checkTrophies() {
@@ -886,7 +946,7 @@ function troSound() {
 }
 function troNext() {
   if (typeof document === 'undefined' || !document.body || troNext.busy || !TRO_Q.length) return;
-  if (document.querySelector('#elx,#rku,#pnl,#vic')) { setTimeout(troNext, 600); return; }
+  if (document.querySelector('#elx,#rku,#pnl,#vic,#ses')) { setTimeout(troNext, 600); return; }
   const t = TRO_Q.shift(); troNext.busy = true;
   const fmt = bo => Object.entries(bo).map(([k, v]) => ({ xp: `+${v} % XP`, kin: `+${v} % kinahs`, rar: `+${v} % rareté`, mat: `+${v} % matériaux`, crit: `+${v} % critique`, keys: `+${v} clé par quête` }[k])).filter(Boolean).join(' · ');
   const el = document.createElement('div'); el.className = 'tro-ban'; el.setAttribute('role', 'status');
@@ -1766,6 +1826,7 @@ function prRepsAnnounce(input, id, kg, n, prev) {
   if (!fxCalm()) { const { x, y } = fxPoint(); fxBurst(x, y, 20, ['#ffd479', '#fff1b8', '#5fe0ff']); fxAdd('fx-xp pr', x, y - 8, `RECORD · ${n} reps`); }
   try { troSound(); } catch (e) {}
   try { if (navigator.vibrate) navigator.vibrate([40, 40, 90]); } catch (e) {}
+  prLog({ id, name, txt: `${n} reps à ${f1(kg)} kg`, was: `${prev} reps` });
   toast(`${icon('trophy', 'w-4 h-4')}<span><b>Record de répétitions</b> · ${esc(name)} : ${n} reps à ${f1(kg)} kg <span class="muted">(avant : ${prev})</span></span>`);
 }
 /* Nouveau record personnel de charge */
@@ -1775,6 +1836,7 @@ function prAnnounce(input, id, kg, prev) {
   if (!fxCalm()) { const { x, y } = fxPoint(); fxBurst(x, y, 26, ['#ffd479', '#fff1b8', '#ffb35f']); fxAdd('fx-xp pr', x, y - 8, `RECORD · ${f1(kg)} kg`); }
   try { troSound(); } catch (e) {}
   try { if (navigator.vibrate) navigator.vibrate([40, 40, 90]); } catch (e) {}
+  prLog({ id, name, txt: `${f1(kg)} kg`, was: `${f1(prev)} kg` });
   toast(`${icon('trophy', 'w-4 h-4')}<span><b>Nouveau record</b> · ${esc(name)} : ${f1(kg)} kg <span class="muted">(+${f1(kg - prev)} kg)</span></span>`);
 }
 /* ---------- Progression sur plusieurs semaines : XP, régularité, poids ---------- */
@@ -2451,6 +2513,7 @@ const handlers = {
       st.w = st.w || []; st.s = st.s || [];
       st[kind][i] = !st[kind][i];
       d.ex[exId] = st;
+      if (st[kind][i]) { const now = Date.now(); if (!d.t0 || now - (d.tL || d.t0) > 3 * 3600e3) d.t0 = now; d.tL = now; }
       if (kind === 's' && st.s[i] && ex) startTimer(ex.rest, ex.name);
     });
   },
@@ -8506,7 +8569,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=145';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=146';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -9485,7 +9548,7 @@ function maybeWeeklyRecap(tries = 0) {
   if (state.recapWeek === thisMon) return;
   if (state.profile.created > addDays(prevMon, 6)) { state.recapWeek = thisMon; save(); return; }
   const ov = document.getElementById('overlay');
-  if (document.getElementById('elx') || (ov && ov.innerHTML.trim()) || document.querySelector('#rku,#pnl,#vic')) { if (tries < 400) setTimeout(() => maybeWeeklyRecap(tries + 1), 700); return; }
+  if (document.getElementById('elx') || (ov && ov.innerHTML.trim()) || document.querySelector('#rku,#pnl,#vic,#ses')) { if (tries < 400) setTimeout(() => maybeWeeklyRecap(tries + 1), 700); return; }
   state.recapWeek = thisMon; save();
   showWeeklyRecap(prevMon);
 }
