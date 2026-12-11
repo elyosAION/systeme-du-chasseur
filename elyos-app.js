@@ -2544,7 +2544,7 @@ function viewSettings() {
     ${viewProgramEditor()}
     ${viewProgLog()}
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité, nutrition et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
     ${viewReminderSettings()}
     ${viewPauseSettings()}
@@ -10102,7 +10102,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=173';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=174';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11121,6 +11121,49 @@ function monthStats(ym) {
   return { ym, first, last, days, counted, succ, ses, sesPlan, sets, vol, xp, prs, best, w0, w1, wN: W.length, up, top, tro };
 }
 
+/* ---------- Nutrition du mois : densité protéique, Repas d'élite, macros 4/4 et coût, semaine par semaine ---------- */
+function nutriDay(k) {
+  const d = state.days[k], list = (d && d.food) || []; if (!list.length) return null;
+  const T = { kcal: 0, p: 0 }; let cost = 0, priced = 0;
+  for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; const c = e.fid && e.per ? costOf(e.fid, +e.g || 0) : null; if (c != null) { cost += c; priced++; } }
+  let r = null; try { r = dayResult(k); } catch (e) {}
+  return { k, kcal: T.kcal, p: T.p, cost, priced, n: list.length, elite: eliteOk(k), macros: !!(r && r.nutritionDone) };
+}
+function monthNutri(ym) {
+  const first = ym + '-01', last0 = addDays(monthShift(ym, 1) + '-01', -1), today = dk(), last = last0 < today ? last0 : today;
+  const weeks = [], all = { days: 0, kcal: 0, p: 0, elite: 0, macros: 0, cost: 0, priced: 0, n: 0 };
+  const add = (A, D) => { A.days++; A.kcal += D.kcal; A.p += D.p; A.elite += D.elite ? 1 : 0; A.macros += D.macros ? 1 : 0; A.cost += D.cost; A.priced += D.priced; A.n += D.n; };
+  for (let mon = weekMon(first); mon <= last; mon = addDays(mon, 7)) {
+    const W = { mon, from: mon < first ? first : mon, to: addDays(mon, 6) > last ? last : addDays(mon, 6), days: 0, kcal: 0, p: 0, elite: 0, macros: 0, cost: 0, priced: 0, n: 0 };
+    for (let k = W.from; k <= W.to; k = addDays(k, 1)) { const D = nutriDay(k); if (D) { add(W, D); add(all, D); } }
+    W.span = Math.round((fromKey(W.to) - fromKey(W.from)) / 864e5) + 1; weeks.push(W);
+  }
+  const dens = A => A.kcal > 0 ? A.p / A.kcal * 100 : null;
+  weeks.forEach(W => W.dens = dens(W)); all.dens = dens(all);
+  all.span = last < first ? 0 : Math.round((fromKey(last) - fromKey(first)) / 864e5) + 1;
+  return { weeks, all };
+}
+function viewMonthNutri(ym) {
+  const N = monthNutri(ym), P = monthNutri(monthShift(ym, -1)), A = N.all, r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
+  if (!A.days) return `<div class="mn"><div class="sys-title mb-1">${icon('utensils', 'w-4 h-4')}Nutrition du mois</div><p class="text-xs muted">Aucun repas noté ce mois-ci.</p></div>`;
+  const top = Math.max(14, ...N.weeks.map(W => W.dens || 0)), dd = A.dens != null && P.all.dens != null ? A.dens - P.all.dens : null;
+  const full = A.priced && A.priced === A.n, perDay = A.days ? A.cost / A.days : 0;
+  const rows = N.weeks.map(W => { const lab = W.from === W.to ? `${fromKey(W.from).getDate()}` : `${fromKey(W.from).getDate()}–${fromKey(W.to).getDate()}`, g = protGrade(W.dens);
+    return `<div class="mn-r"><span class="mn-l">${lab}</span>
+      <div class="mn-b">${W.dens != null ? `<i class="${g[0]}" style="width:${Math.min(100, W.dens / top * 100).toFixed(1)}%"></i>` : ''}<s style="left:${(ELITE_RATIO / top * 100).toFixed(1)}%"></s></div>
+      <span class="mn-v">${W.dens != null ? r1(W.dens) : '—'}</span><span class="mn-e">${W.days ? `${W.elite}★ · ${W.macros}/${W.days}` : `0/${W.span} j.`}</span><span class="mn-c">${W.priced ? eur(W.cost, 0) : '—'}</span></div>`; }).join('');
+  return `<div class="mn"><div class="sys-title mb-2">${icon('utensils', 'w-4 h-4')}Nutrition du mois</div>
+    <div class="wk-grid">
+      <div class="wk-s"><b>${A.days}/${A.span}</b><i>Jours notés</i><u>${A.macros} jour${A.macros > 1 ? 's' : ''} de macros 4/4</u></div>
+      <div class="wk-s ${A.dens >= ELITE_RATIO ? 'up' : ''}"><b>${r1(A.dens)}</b><i>g prot. / 100 kcal</i><u>${dd != null ? `${dd >= 0 ? '▲ +' : '▼ −'}${r1(Math.abs(dd))} vs ${monthLabel(monthShift(ym, -1)).split(' ')[0].toLowerCase()}` : protGrade(A.dens)[1]}</u></div>
+      <div class="wk-s"><b>${A.elite}</b><i>Repas d’élite</i><u>${A.elite ? `+${(A.elite * ELITE_K).toLocaleString('fr-FR')} kinahs de base` : `il faut ${ELITE_RATIO} g / 100 kcal`}</u></div>
+      <div class="wk-s"><b>${A.priced ? eur(A.cost, 0) : '—'}</b><i>Coût estimé</i><u>${A.priced ? `≈ ${eur(perDay)} par jour noté${full ? '' : ' (aliments sans prix exclus)'}` : 'aucun prix connu'}</u></div>
+    </div>
+    <div class="mn-h"><span>Jours</span><span>Densité · ligne ${ELITE_RATIO} g</span><span></span><span>★ · 4/4</span><span>Coût</span></div>
+    ${rows}
+    <p class="text-[10px] muted mt-1">Coût calculé avec les prix actuels du module Budget (Courses).</p></div>`;
+}
+
 /* ---------- Conseil du Système : à la fin du bilan mensuel ---------- */
 const MUSCLE_GROUPS = [
   ['pec', 'Pectoraux', /pector/i], ['dos', 'Dos', /\bdos\b/i], ['epa', 'Épaules', /épaule/i], ['bra', 'Bras', /biceps|triceps|\bbras\b/i],
@@ -11219,6 +11262,7 @@ function showMonthlyRecap(ym) {
         ${m.top ? stat('Exercice du mois', esc(m.top.n), `1RM ${f1(m.top.v)} kg · +${f1(m.top.g)} kg (+${Math.round(m.top.pc)} %)`, 'wide up') : ''}
         ${stat('XP gagnée', '+' + m.xp.toLocaleString('fr-FR'), cmp(m.xp, p.xp), 'wide ' + (p.xp > 0 ? (m.xp >= p.xp ? 'up' : 'down') : ''))}
       </div>
+      ${viewMonthNutri(ym)}
       ${(() => { const A = monthAdvice(ym); return A.length ? `<div class="adv-m"><div class="sys-title mb-2">${icon('brain', 'w-4 h-4')}Conseil du Système</div>${A.map(a => { const key = a.act && advKey(ym, a.act), done = key && (state.advDone || {})[key];
         return `<div class="adv-i"><span class="adv-ic">${icon(a.ic, 'w-4 h-4')}</span><div class="min-w-0 flex-1"><b>${esc(a.t)}</b><p>${esc(a.d)}</p>${a.act ? (done ? `<div class="adv-ok">${icon('check', 'w-3.5 h-3.5')}<span>Appliqué : ${esc(a.act.lbl)}</span><button type="button" data-a="adv-undo" data-key="${esc(key)}" data-m="${ym}">Annuler</button></div>` : `<button type="button" class="btn sm adv-b" data-a="adv-apply" data-m="${ym}" data-act="${esc(JSON.stringify(a.act))}">${icon('check', 'w-4 h-4')}Appliquer · ${esc(a.act.lbl)}</button>`) : ''}</div></div>`; }).join('')}</div>` : ''; })()}
       <button type="button" class="btn solid w-full mt-5" data-a="close-overlay">Continuer</button>
