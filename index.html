@@ -882,6 +882,17 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .lk-item button{padding:6px 10px;font-size:13px;background:#141418}
 .lk-item button+button{padding:6px 8px;border-left:1px solid #2a2a35;color:#9aa0ad}
 .ps-shot img{width:100%;border-radius:10px;border:1px solid #2a2a35;display:block}
+.ten-line{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 14%,transparent),transparent 70%);cursor:pointer;color:var(--text)}
+.ten-gem{flex:none;width:14px;height:14px;transform:rotate(45deg);background:var(--rc);box-shadow:0 0 8px var(--rc),0 0 2px #fff inset}
+.ten-gem.ult{background:conic-gradient(#ffd76a,#7ff6ff,#c084fc,#ff7ad9,#ffd76a);box-shadow:0 0 10px #ffd76a,0 0 16px #7ff6ff88;animation:tenspin 4s linear infinite}
+@keyframes tenspin{to{filter:hue-rotate(360deg)}}
+.rar.rar-ult{background:linear-gradient(90deg,#ffd76a,#7ff6ff,#c084fc,#ffd76a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;border-color:#ffd76a}
+.ten-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ten-pick{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid color-mix(in srgb,var(--rc) 35%,#2a2a33);background:#0f0f14;color:var(--text);min-width:0;cursor:pointer}
+.ten-pick.on{outline:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 14%,#0f0f14)}
+.ten-tiers{display:flex;flex-direction:column;gap:4px}
+.ten-tier{display:flex;align-items:center;gap:10px;padding:6px 8px;border-left:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 7%,transparent)}
+.ten-tier.off{opacity:.55}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
@@ -902,9 +913,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=192"></script>
-<script src="elyos-guide.js?v=192"></script>
-<script src="elyos-app.js?v=192"></script>
+<script src="elyos-data.js?v=193"></script>
+<script src="elyos-guide.js?v=193"></script>
+<script src="elyos-app.js?v=193"></script>
 
 </body>
 </html>

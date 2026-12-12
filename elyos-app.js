@@ -1450,7 +1450,8 @@ function viewAwakening() {
       <input id="aw-name" class="input f-display" maxlength="24" placeholder="Votre nom" autocomplete="off" value="${esc(ui.draftName)}">
       <div class="label mt-5 mb-1">Ton apparence</div>
       <p class="text-xs muted mb-2">Choisis un profil de départ. Tu pourras tout modifier ensuite : taille, carrure, visage, cheveux, couleurs, et les tenues et armures gagnées au fil du jeu.</p>
-      ${heroProfCards(ui.draftLook || '', 'data-a="pick-look" data-id')}
+      ${heroGenderSeg(ui.draftGender, 'data-a="pick-gender" data-g')}
+      ${ui.draftGender ? heroProfCards(ui.draftLook || '', 'data-a="pick-look" data-id', ui.draftGender) : '<p class="text-xs muted">Choisis Homme ou Femme pour voir les profils.</p>'}
       <div class="label mt-5 mb-2">Classe de base</div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         ${Object.entries(CLASSES).map(([id, c]) => `
@@ -3325,6 +3326,7 @@ const handlers = {
   },
 
   /* Éveil */
+  'pick-gender': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftGender = el.dataset.g; const P = HERO_PROFILES.find(x => x[0] === ui.draftLook); if (P && P[2] !== ui.draftGender) ui.draftLook = ''; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'pick-look': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftLook = el.dataset.id; const y = window.scrollY; render(); window.scrollTo(0, y); },
   'pick-class': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ''; ui.draftClass = el.dataset.cls; render(); },
   'awaken': () => {
@@ -3332,7 +3334,7 @@ const handlers = {
     if (!name) { document.getElementById('aw-err').hidden = false; return; }
     const today = dk();
     state.profile = { name, cls: ui.draftClass, created: today };
-    { const P = HERO_PROFILES.find(x => x[0] === ui.draftLook); if (P) state.profile.look = Object.assign({}, HERO_DEFAULT, { vrm: /^jeu-/.test(P[0]) ? '' : P[0], vrmMeta: null, gender: P[2], hair: P[2] === 'f' ? 'tl_lisse' : 'court' }); }
+    { const P = HERO_PROFILES.find(x => x[0] === ui.draftLook) || (ui.draftGender && HERO_PROFILES.find(x => x[2] === ui.draftGender)); if (P) state.profile.look = Object.assign({}, HERO_DEFAULT, { vrm: /^jeu-/.test(P[0]) ? '' : P[0], vrmMeta: null, gender: P[2], hair: P[2] === 'f' ? 'tl_lisse' : 'court' }); }
     state.evaluated = addDays(today, -1);
     state.seenLevel = 1; state.tab = 'status';
     save(); render();
@@ -4880,7 +4882,7 @@ function codexCosmetics() {
     <details class="sys" ${state.cosmEq[cat] ? '' : ''}><summary class="flex items-center justify-between gap-2 mb-2" style="cursor:pointer;list-style:none"><div class="sys-title">${label}</div><span class="f-mono text-sm">${COSMETICS.filter(c => c.cat === cat && cosmOwned(c.id)).length} / ${COSMETICS.filter(c => c.cat === cat).length} ${cosmOf(cat) ? `· <span style="color:${cosmOf(cat).color}">${esc(cosmOf(cat).name)}</span>` : ''}</span></summary>
       ${COSMETICS.filter(c => c.cat === cat).map(c => { const own = cosmOwned(c.id), on = state.cosmEq[cat] === c.id;
         return `<div class="res" style="cursor:default">${artCosm(c, 48, own ? '' : 'lock')}
-          <span class="flex-1 min-w-0">${own && c.cat === 'titre' ? `<span class="block" style="overflow:hidden">${titleHTML(c.name, c.r)}</span>` : `<span class="block truncate f-display" style="color:${own ? c.color : 'var(--muted)'}">${own ? esc(c.name) : '???'}</span>`}<span class="text-[11px] muted">${RARITIES[c.r].name} · +${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats · ${esc(cosmSource(c))}</span></span>
+          <span class="flex-1 min-w-0">${own && c.cat === 'titre' ? `<span class="block" style="overflow:hidden">${titleHTML(c.name, c.r)}</span>` : `<span class="block truncate f-display" style="color:${own ? c.color : 'var(--muted)'}">${own ? esc(c.name) : '???'}</span>`}<span class="text-[11px] muted">${RARITIES[c.r].name} · +${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats · ${esc(cosmSource(c))}</span>${cat === 'tenue' ? `<span class="block text-[11px]" style="color:${RAR_FX[c.r].c}">Effet 3D : ${esc(RAR_FX[c.r].n)}</span>` : ''}</span>
           ${own ? (on ? `<button type="button" class="btn sm ghost" data-a="cosm-eq" data-c="${cat}" data-id="">Retirer</button>` : `<button type="button" class="btn sm u" data-a="cosm-eq" data-c="${cat}" data-id="${c.id}">Porter</button>`) : icon('lock', 'w-4 h-4 muted')}</div>`; }).join('')}
     </details>`).join('');
 }
@@ -10491,7 +10493,7 @@ function plateData() { const V = heroVis(), t = V.titre ? cosmOf('titre') : null
 function titleHTML(name, r) { r = Math.max(0, Math.min(7, r | 0)); return `<span class="ttl ttl-r${r}"><i class="l"></i><b>« ${esc(name)} »</b><i class="r"></i></span>`; }
 function heroPlate() { const P = plateData(); if (!P.title && !P.name) return ''; return `<div class="hero-plate">${P.title ? `<div class="hp-t">${titleHTML(P.title, P.r)}</div>` : ''}${P.name ? `<div class="hp-n">${esc(P.name)}</div>` : ''}</div>`; }
 /* Ce qu'on affiche sur le personnage (les bonus restent actifs même masqués) */
-const HERO_VIS = { tenue: 'Tenue', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bouclier: 'Bouclier', armes: 'Armes', skin: 'Skin d’arme', ailes: 'Ailes', aura: 'Aura', titre: 'Titre', pseudo: 'Pseudo' };
+const HERO_VIS = { tenue: 'Tenue', rarfx: 'Effets de rareté', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bouclier: 'Bouclier', armes: 'Armes', skin: 'Skin d’arme', ailes: 'Ailes', aura: 'Aura', titre: 'Titre', pseudo: 'Pseudo' };
 function heroVis() {
   const L = (state.profile && state.profile.look) || {}, v = Object.assign({}, L.vis || {}), out = {};
   for (const k in HERO_VIS) out[k] = v[k] !== false;
@@ -10499,6 +10501,45 @@ function heroVis() {
   return out;
 }
 function heroLook() { const L = Object.assign({}, HERO_DEFAULT, (state.profile && state.profile.look) || {}); if (L.vrm && /^b:/.test(L.vrm) && !L.vrmMeta) { const m = heroBuiltinMeta(L.vrm); if (m) { L.vrmMeta = m; if (state.profile && state.profile.look) state.profile.look.vrmMeta = m; } } return L; }
+/* ---------- Effets de tenue par rareté (personnage 3D : couleurs, reflets, aura, particules) ---------- */
+const RAR_FX = [
+  { n: 'Tenue de base, sans effet', c: '#a3a8b4' },
+  { n: 'Teinte émeraude et léger reflet', c: '#34e39a', tint: '#2fbf7f' },
+  { n: 'Teinte saphir, reflet cyan et faible lueur bleutée', c: '#2f7bff', tint: '#2f6fe0', trim: '#38e1ff' },
+  { n: 'Teinte améthyste et aura violette', c: '#a855f7', tint: '#8b4fe0', trim: '#d08bff' },
+  { n: 'Reflets d’or métallique, aura dorée et étincelles', c: '#ffcf4a', tint: '#d9a520', trim: '#ffe28a' },
+  { n: 'Cramoisi et braise, aura rouge intense et braises', c: '#ff2340', tint: '#b3122a', trim: '#ff7a1a' },
+  { n: 'Armure d’énergie cyan, aura électrique et éclairs', c: '#00f0ff', tint: '#0fb8d0', trim: '#c8fdff' },
+  { n: 'Éclat cosmique : noir et or céleste, reflets prismatiques, anneaux et poussière d’étoiles', c: '#ffd76a', tint: '#1c1430', trim: '#ffd76a' }
+];
+const RAR_MIX = [0, 0.45, 0.5, 0.5, 0.45, 0.55, 0.6, 0.8];
+function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+function tenueRar(tid) { const c = COSMETICS.find(x => x.id === tid); return c ? c.r : 0; }
+function tenueOutfit(tid, fx) {
+  const T = TENUES[tid] || TENUES.ten_e, r = tenueRar(tid), F = RAR_FX[r];
+  if (!fx || !r) return Object.assign({}, T, { rar: 0 });
+  return Object.assign({}, T, { rar: r, c: [hexMix(T.c[0], F.tint, RAR_MIX[r]), hexMix(T.c[1], F.tint, RAR_MIX[r] * 0.8), F.trim ? hexMix(T.c[2], F.trim, 0.7) : T.c[2]] });
+}
+function rarTag(r) { return `<span class="rar ${r === 7 ? 'rar-ult' : ''}" style="color:${RARITIES[r].color}">${esc(RARITIES[r].name)}</span>`; }
+function tenueWorn() { const V = heroVis(), te = V.tenue ? cosmOf('tenue') : null; return te || COSMETICS.find(x => x.id === 'ten_e'); }
+function viewTenueLine() {
+  const c = tenueWorn(), r = c.r, fx = heroVis().rarfx;
+  return `<button type="button" class="ten-line" data-a="ten-open" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0 text-left"><span class="block truncate f-display text-sm">Tenue : ${esc(c.name)}</span><span class="block text-[11px] muted truncate">${rarTag(r)} · ${esc(fx ? RAR_FX[r].n : 'effets de rareté masqués')}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+}
+function heroRarPanel() {
+  const cur = tenueWorn(), on = state.cosmEq.tenue, own = COSMETICS.filter(c => c.cat === 'tenue' && cosmOwned(c.id)).sort((a, b) => b.r - a.r), all = COSMETICS.filter(c => c.cat === 'tenue');
+  return `<div class="sys p-3 mb-3" style="border-color:${RAR_FX[cur.r].c}88">
+      <div class="label mb-1">Tenue portée</div>
+      <div class="flex items-center gap-2"><span class="ten-gem ${cur.r === 7 ? 'ult' : ''}" style="--rc:${RAR_FX[cur.r].c}"></span><b class="f-display">${esc(cur.name)}</b></div>
+      <div class="text-xs mt-1">${rarTag(cur.r)} · ${esc(RAR_FX[cur.r].n)}</div>
+      ${heroVis().rarfx ? '' : '<p class="text-[11px] mt-1" style="color:var(--kinah)">Effets de rareté masqués : réactive-les dans « Affichage ».</p>'}
+    </div>
+    <div class="label mb-1">Mes tenues (${own.length} / ${all.length})</div>
+    <p class="text-[11px] muted mb-2">Touche une tenue pour la porter tout de suite. Les autres se gagnent au fil du jeu : boutique, donjons, Monarques, récit.</p>
+    <div class="ten-list">${own.map(c => `<button type="button" class="ten-pick ${on === c.id || (!on && c.id === 'ten_e') ? 'on' : ''}" data-ccact="teneq" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="min-w-0 text-left"><span class="block truncate text-[13px]">${esc(c.name)}</span><span class="block text-[10px]">${rarTag(c.r)}</span></span></button>`).join('')}</div>
+    <div class="label mt-3 mb-1">Effets selon la rareté</div>
+    <div class="ten-tiers">${RARITIES.map((R, r) => { const n = all.filter(c => c.r === r).length, k = own.filter(c => c.r === r).length; return `<div class="ten-tier ${k ? '' : 'off'}" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0"><span class="block text-[12px]">${rarTag(r)} <span class="muted f-mono">${k}/${n}</span></span><span class="block text-[11px] muted">${esc(RAR_FX[r].n)}</span></span></div>`; }).join('')}</div>`;
+}
 function heroDesc(look) {
   const L = look || heroLook();
   const V = heroVis(), tid = V.tenue && state.cosmEq.tenue && cosmOwned(state.cosmEq.tenue) && TENUES[state.cosmEq.tenue] ? state.cosmEq.tenue : 'ten_e';
@@ -10506,7 +10547,7 @@ function heroDesc(look) {
   const A = {}; for (const s of ['casque', 'plastron', 'jambieres']) { const it = g(s); if (it && V[s]) A[s] = it.r; }
   const au = V.aura ? cosmOf('aura') : null, sk = V.skin ? cosmOf('skin') : null, wi = V.ailes ? cosmOf('ailes') : null;
   let main = V.armes ? g('main') : null, off = g('off'); if (off && (off.type === 'bouclier' ? !V.bouclier : !V.armes)) off = null;
-  return { look: L, outfit: TENUES[tid], armor: A, main, off, aura: au && ART_AURA[au.id] ? ART_AURA[au.id][0] : null, showArmor: true,
+  return { look: L, outfit: tenueOutfit(tid, V.rarfx), armor: A, main, off, aura: au && ART_AURA[au.id] ? ART_AURA[au.id][0] : null, showArmor: true,
     skin: sk && SKIN_FX[sk.id] ? Object.assign({ r: sk.r }, SKIN_FX[sk.id]) : null, wings: wi && WING_FX[wi.id] ? Object.assign({ r: wi.r }, WING_FX[wi.id]) : null, runPose: state.profile && (state.profile.cls === 'assassin' || state.profile.cls === 'pistolero') ? 'aion' : null };
 }
 function load3D() {
@@ -10514,7 +10555,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=192';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=193';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10570,6 +10611,7 @@ function viewHeroCard() {
     </div>
     ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Tenue masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
     ${viewLooksRow()}
+    ${viewTenueLine()}
     ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
     <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
     <div class="hero-opts">
@@ -10591,7 +10633,7 @@ function heroSwatches(k, list) { return `<div class="cc-sw">${list.map(c => `<bu
 function heroCreatorPanel() {
   const D = HERO.draft, tab = HERO.tab || 'corps', f = D.gender === 'f';
   const vm = D.vrm && D.vrmMeta, lock = vm && !vm.modif, vx = vm && !lock;
-  const tabs = [['modele', 'Profil'], ['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs']].concat(vm ? [['tenue', 'Tenue']] : []).concat([['allure', 'Allure']]);
+  const tabs = [['modele', 'Profil'], ['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs']].concat([['tenue', 'Tenue']]).concat([['allure', 'Allure']]);
   let body = '';
   if (tab === 'corps') body = `${lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">Modèle importé « ${esc(vm.title)} » : sa licence interdit les modifications. Les réglages ci-dessous ne s’appliquent qu’au personnage du jeu.</p>` : vm ? `<p class="text-xs muted mb-2">Tous les réglages ci-dessous s’appliquent à « ${esc(vm.title)} » : taille, carrure, épaules, torse, taille, hanches, membres et tête.</p>` : ''}
     <div class="cc-seg"><button type="button" class="${!f ? 'on' : ''}" data-ccset="gender" data-v="m">Homme</button><button type="button" class="${f ? 'on' : ''}" data-ccset="gender" data-v="f">Femme</button></div>
@@ -10620,7 +10662,7 @@ function heroCreatorPanel() {
     <p class="text-xs muted mt-1">${HERO_MOVES[D.move] ? HERO_MOVES[D.move][1] : ''}.</p>
     <button type="button" class="btn sm ghost mt-3" data-ccact="walk" aria-pressed="${!!HERO.walk}">${HERO.walk ? 'Arrêter' : 'Voir en mouvement'}</button>`;
   else if (tab === 'modele') body = heroVrmPanel();
-  else if (tab === 'tenue') body = lock ? `<p class="text-xs" style="color:var(--kinah)">La licence de ce modèle interdit de modifier ses vêtements. Les pièces d’armure, armes, ailes et auras s’affichent quand même par-dessus.</p>` : heroTenuePanel();
+  else if (tab === 'tenue') body = !vm ? heroRarPanel() + `<p class="text-xs muted mt-3">Le personnage du jeu porte la coupe et les couleurs de ta tenue, avec l’effet de sa rareté. Par-dessus s’ajoutent pièces d’armure, armes, ailes et aura.</p>` : lock ? heroRarPanel() + `<p class="text-xs mt-3" style="color:var(--kinah)">La licence de ce modèle interdit de modifier ses vêtements : seuls l’aura et les particules de rareté s’affichent. Les pièces d’armure, armes, ailes et auras s’affichent quand même par-dessus.</p>` : heroRarPanel() + heroTenuePanel();
   else if (tab === 'couleurs' && vx) body = `<div class="label mb-1">Peau</div>${heroChips('vrmSkinCol', { modele: 'Teint d’origine', perso: 'Mon teint' })}${heroSwatches('skin', HERO_SKINS)}
     <div class="label mt-3 mb-1">Yeux</div>${heroChips('vrmEyeCol', { modele: 'Yeux d’origine', perso: 'Ma couleur' })}${heroSwatches('eyeColor', HERO_EYES)}
     <p class="text-xs muted mt-2">Toucher une couleur l’applique tout de suite. La couleur des cheveux se règle dans l’onglet Cheveux, celle des vêtements dans l’onglet Tenue.</p>`;
@@ -10720,7 +10762,7 @@ function psClose() { const root = document.getElementById('ps'); HERO.studio = f
 const HERO_CLOTH = ['#f4f4f2', '#c9cbd1', '#6b6f78', '#1d1d22', '#3b4452', '#2f5f8f', '#1f6f6a', '#3a7d3a', '#6b7a3a', '#7a1f2b', '#b0412e', '#d9a441', '#5d3f80', '#c46aa0', '#7a5a3a', '#e8d9a0'];
 function heroTenuePanel() {
   const D = HERO.draft, te = cosmOf('tenue'), T = TENUES[(te && te.id) || 'ten_e'] || TENUES.ten_e, m = D.vrmCloth || 'modele';
-  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { modele: 'Couleurs d’origine', tenue: 'Couleurs de ma tenue', perso: 'Mes couleurs' })}
+  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { modele: 'Couleurs d’origine', tenue: 'Couleurs de ma tenue', perso: 'Mes couleurs' })}<p class="text-[11px] muted mt-1">${m === 'modele' ? 'Les vêtements d’origine prennent la teinte de la rareté de ta tenue.' : m === 'tenue' ? 'Les couleurs de ta tenue, mêlées à la teinte de sa rareté.' : 'Tes couleurs, avec les reflets de la rareté de ta tenue.'}</p>
     ${m === 'tenue' ? `<div class="sys mt-2 p-3 text-xs" style="line-height:1.5"><div class="flex items-center gap-2"><b>${esc(te ? te.name : 'Uniforme de Chasseur E')}</b><span class="flex gap-1">${T.c.map(c => `<span class="pf-dot" style="background:${c}"></span>`).join('')}</span></div>
       <div class="muted mt-1">Chaque tenue gagnée au fil du jeu habille ton modèle de ses couleurs : haut, bas et chaussures, détails et accessoires. Change de tenue dans ta collection, le modèle suit.</div></div>`
     : m === 'perso' ? `<div class="label mt-3 mb-1">Haut et robe</div>${heroSwatches('vrmTop', HERO_CLOTH)}<div class="label mt-3 mb-1">Bas</div>${heroSwatches('vrmBot', HERO_CLOTH)}<div class="label mt-3 mb-1">Chaussures</div>${heroSwatches('vrmShoe', HERO_CLOTH)}<div class="label mt-3 mb-1">Accessoires</div>${heroSwatches('vrmAccC', HERO_CLOTH)}` : ''}
@@ -10736,7 +10778,8 @@ function heroVrmPanel() {
   const chip = x => `<button type="button" class="${D.vrm === x.id ? 'on' : ''}" data-ccact="vrmsel" data-id="${x.id}">${esc(x.meta.title)}</button>`;
   return `<div class="label mb-1">Choisis ton profil</div>
     <p class="text-xs muted mb-2">Chaque profil se modifie ensuite entièrement : corps, visage, cheveux, couleurs et tenue.</p>
-    ${heroProfCards(heroProfSel(D), 'data-ccprof')}
+    ${heroGenderSeg(D.gender === 'f' ? 'f' : 'm', 'data-ccgen')}
+    ${heroProfCards(heroProfSel(D), 'data-ccprof', D.gender === 'f' ? 'f' : 'm')}
     ${heroLooksPanel()}
     ${L.length ? `<div class="label mt-3 mb-1">Vos modèles importés</div><div class="cc-chips">${L.map(chip).join('')}</div>` : ''}
     <div class="label mt-3 mb-1">Importer</div>
@@ -10754,10 +10797,18 @@ function heroVrmPanel() {
     <details class="mt-3 text-xs muted"><summary>Crédits des modèles fournis</summary><p class="mt-1" style="line-height:1.6">${BI.map(x => `« ${esc(x.meta.title)} » par ${esc(x.meta.author || '?')}`).join(' · ')}. Modèles VRoid partagés par leurs auteurs avec une licence qui autorise leur utilisation et leur modification.</p></details>`;
 }
 /* Profils proposés à la création : modèles fournis avec le jeu (portraits pré-rendus) et personnage du jeu */
-const HERO_PROFILES = [['b:moongirl', 'Moongirl', 'f'], ['b:nekowitch', 'Neko Witch', 'f'], ['b:silas', 'Silas', 'm'], ['b:emi', 'Emi', 'f'], ['b:renarde', 'Renarde', 'f'], ['b:eden', 'Eden', 'm'], ['b:nuro', 'Nuro', 'm'], ['b:kimi', 'Kimi', 'f'], ['b:fish', 'Fish', 'f'], ['jeu-m', 'Chasseur du jeu', 'm'], ['jeu-f', 'Chasseuse du jeu', 'f']];
+const HERO_PROFILES = [['b:moongirl', 'Moongirl', 'f'], ['b:nekowitch', 'Neko Witch', 'f'], ['b:silas', 'Silas', 'm'], ['b:emi', 'Emi', 'f'], ['b:renarde', 'Renarde', 'f'], ['b:eden', 'Eden', 'm'], ['b:nuro', 'Nuro', 'm'], ['b:kimi', 'Kimi', 'f'], ['b:fish', 'Fish', 'f']];
 const heroProfImg = id => 'vrm/p/' + id.replace('b:', '') + '.webp?v=1';
-function heroProfCards(sel, attr) {
-  return `<div class="pf-grid">${HERO_PROFILES.map(([id, n]) => `<button type="button" class="pf-card${sel === id ? ' on' : ''}" ${attr}="${id}" aria-pressed="${sel === id}"><img src="${heroProfImg(id)}" alt="" loading="lazy" decoding="async"><span>${esc(n)}</span></button>`).join('')}</div>`;
+function heroGenderSeg(g, attr) { return `<div class="cc-seg mb-2"><button type="button" class="${g === 'm' ? 'on' : ''}" ${attr}="m" aria-pressed="${g === 'm'}">Homme</button><button type="button" class="${g === 'f' ? 'on' : ''}" ${attr}="f" aria-pressed="${g === 'f'}">Femme</button></div>`; }
+function heroGenderProf(g) {
+  const D = HERO.draft; if (!D) return;
+  const cur = HERO_PROFILES.find(x => x[0] === D.vrm); if (D.vrm && !cur) return;   /* modèle importé : on n'y touche pas */
+  if (cur && cur[2] === g) return;
+  const P = HERO_PROFILES.find(x => x[2] === g); if (!P) return; HERO.vrmPicked = true; D.vrm = P[0]; D.vrmMeta = heroBuiltinMeta(P[0]); D.gender = g;
+  if (g === 'f' && !HERO_HAIR_F[D.hair]) D.hair = 'tl_lisse'; if (g === 'm' && !HERO_HAIR_M[D.hair]) D.hair = 'court'; if (g === 'f') D.beard = 'aucune';
+}
+function heroProfCards(sel, attr, g) {
+  return `<div class="pf-grid">${HERO_PROFILES.filter(x => !g || x[2] === g).map(([id, n]) => `<button type="button" class="pf-card${sel === id ? ' on' : ''}" ${attr}="${id}" aria-pressed="${sel === id}"><img src="${heroProfImg(id)}" alt="" loading="lazy" decoding="async"><span>${esc(n)}</span></button>`).join('')}</div>`;
 }
 function heroProfSel(L) { return L.vrm ? L.vrm : 'jeu-' + (L.gender === 'f' ? 'f' : 'm'); }
 function heroBuiltinMeta(id) { const E = window.Elyos3D, m = E && E.vrm && E.vrm.builtin && E.vrm.builtin().find(x => x.id === id); return m ? m.meta : null; }
@@ -10771,8 +10822,8 @@ function heroGenderModel(g) {
   D.vrm = m ? id : ''; D.vrmMeta = m ? m.meta : null;
 }
 function heroCredit(L) { const m = L && L.vrm && L.vrmMeta; return m && m.credit ? `<p class="text-xs muted mt-1" style="text-align:center">Modèle 3D « ${esc(m.title)} »${m.author ? ` par ${esc(m.author)}` : ''}</p>` : ''; }
-function heroCreatorOpen() {
-  HERO.draft = heroLook(); HERO.tab = state.profile && state.profile.look ? 'corps' : 'modele'; HERO.zoom = 'body';
+function heroCreatorOpen(tab) {
+  HERO.draft = heroLook(); HERO.tab = tab || (state.profile && state.profile.look ? 'corps' : 'modele'); HERO.zoom = 'body';
   document.body.insertAdjacentHTML('beforeend', `<div id="cc" class="cc" role="dialog" aria-modal="true" aria-label="Création du personnage">
     <div class="cc-stage"><div id="cc-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div>
       <div class="cc-top"><div class="sys-title u">Création du personnage</div><button type="button" class="ibtn" data-ccact="close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
@@ -10799,12 +10850,13 @@ function heroCreatorOpen() {
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.cctab) { HERO.tab = b.dataset.cctab; if (HERO.walk) { HERO.walk = false; if (HERO.view) HERO.view.setWalk(false); } const z = HERO.tab === 'corps' || HERO.tab === 'allure' || HERO.tab === 'tenue' || HERO.tab === 'modele' ? 'body' : HERO.tab === 'visage' && HERO.draft.faceStyle === 'realiste' ? 'close' : 'face'; HERO.zoom = z; if (HERO.view) { HERO.view.setZoom(z); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === z)); paint(); return; }
+    if (b.dataset.ccgen) { heroGenderProf(b.dataset.ccgen); HERO.draft.gender = b.dataset.ccgen; apply(); paint(); return; }
     if (b.dataset.ccprof) { const id = b.dataset.ccprof, P = HERO_PROFILES.find(x => x[0] === id); if (!P) return; HERO.vrmPicked = true;
       if (/^jeu-/.test(id)) { HERO.draft.vrm = ''; HERO.draft.vrmMeta = null; HERO.draft.gender = P[2]; } else { HERO.draft.vrm = id; HERO.draft.vrmMeta = heroBuiltinMeta(id); HERO.draft.gender = P[2]; }
       if (P[2] === 'f' && !HERO_HAIR_F[HERO.draft.hair]) HERO.draft.hair = 'tl_lisse'; if (P[2] === 'm' && !HERO_HAIR_M[HERO.draft.hair]) HERO.draft.hair = 'court'; if (P[2] === 'f') HERO.draft.beard = 'aucune';
       apply(); paint(); return; }
     if (b.dataset.ccset) { const AUTO = { skin: 'vrmSkinCol', hairColor: 'vrmHairCol', eyeColor: 'vrmEyeCol', vrmTop: 'vrmCloth', vrmBot: 'vrmCloth', vrmShoe: 'vrmCloth', vrmAccC: 'vrmCloth' }; if (HERO.draft.vrm && AUTO[b.dataset.ccset]) HERO.draft[AUTO[b.dataset.ccset]] = 'perso';
-      HERO.draft[b.dataset.ccset] = b.dataset.v; if (b.dataset.ccset === 'move' && HERO.view) { HERO.walk = true; HERO.view.setWalk(true); } if (b.dataset.ccset === 'stance' && HERO.view) { HERO.walk = false; HERO.view.setWalk(false); } if (b.dataset.ccset === 'gender') { HERO.draft.beard = 'aucune'; heroGenderModel(b.dataset.v); if (b.dataset.v === 'f' && !HERO_HAIR_F[HERO.draft.hair]) HERO.draft.hair = 'tl_lisse'; if (b.dataset.v === 'm' && !HERO_HAIR_M[HERO.draft.hair]) HERO.draft.hair = 'court'; } apply(); paint(); return; }
+      HERO.draft[b.dataset.ccset] = b.dataset.v; if (b.dataset.ccset === 'move' && HERO.view) { HERO.walk = true; HERO.view.setWalk(true); } if (b.dataset.ccset === 'stance' && HERO.view) { HERO.walk = false; HERO.view.setWalk(false); } if (b.dataset.ccset === 'gender') { HERO.draft.beard = 'aucune'; heroGenderModel(b.dataset.v); heroGenderProf(b.dataset.v); if (b.dataset.v === 'f' && !HERO_HAIR_F[HERO.draft.hair]) HERO.draft.hair = 'tl_lisse'; if (b.dataset.v === 'm' && !HERO_HAIR_M[HERO.draft.hair]) HERO.draft.hair = 'court'; } apply(); paint(); return; }
     const a = b.dataset.ccact; if (!a) return;
     if (a === 'vrmsel') { HERO.vrmPicked = true; const id = b.dataset.id, m = id && (HERO.vrms || []).concat(window.Elyos3D && window.Elyos3D.vrm.builtin ? window.Elyos3D.vrm.builtin() : []).find(x => x.id === id); if (id && !m) return; HERO.draft.vrm = id || ''; HERO.draft.vrmMeta = m ? m.meta : null; apply(); paint(); return; }
     if (a === 'vrmdel') { const id = b.dataset.id; if (!confirm('Supprimer ce modèle de l’appareil ?')) return; load3D().then(E => E.vrm.remove(id)).then(() => { HERO.vrms = null; if (HERO.draft.vrm === id) { HERO.draft.vrm = ''; HERO.draft.vrmMeta = null; apply(); } const p = state.profile && state.profile.look; if (p && p.vrm === id) { p.vrm = ''; p.vrmMeta = null; save(); } paint(); }); return; }
@@ -10813,6 +10865,7 @@ function heroCreatorOpen() {
       if (i >= 0) L[i] = item; else if (L.length < LOOKS_MAX) L.push(item); save(); paint(); toast(`${icon('check', 'w-4 h-4')}<span>Look « ${esc(n)} » enregistré.</span>`); return; }
     if (a === 'lookload') { const x = heroLooks()[+b.dataset.i]; if (!x) return; HERO.vrmPicked = true; HERO.draft = Object.assign({}, HERO_DEFAULT, x.L); apply(); paint(); return; }
     if (a === 'lookdel') { const L = heroLooks(), x = L[+b.dataset.i]; if (!x || !confirm(`Supprimer le look « ${x.n} » ?`)) return; L.splice(+b.dataset.i, 1); save(); paint(); return; }
+    if (a === 'teneq') { const id = b.dataset.id; if (!cosmOwned(id)) return; state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); apply(); paint(); const c = COSMETICS.find(x => x.id === id); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b> · ${esc(RARITIES[c.r].name)}</span>`); return; }
     if (a === 'walk') { HERO.walk = !HERO.walk; if (HERO.view) HERO.view.setWalk(HERO.walk); paint(); return; }
     if (a === 'body' || a === 'face') { HERO.zoom = a; if (HERO.view) { HERO.view.setZoom(a); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === a)); }
     else if (a === 'random') { const r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), p = l => l[Math.floor(Math.random() * l.length)]; const D = HERO.draft; Object.assign(D, { height: r(0.82, 1.2), build: r(0.88, 1.18), shoulders: r(0.9, 1.15), legs: r(0.94, 1.08), headSize: r(0.95, 1.08), chest: r(0.94, 1.1), waist: r(0.9, 1.1), hips: r(0.94, 1.08), limbs: r(0.9, 1.15), arms: r(0.97, 1.04), eyes: r(0.9, 1.25), eyeGap: r(0.92, 1.1), brows: r(-0.6, 0.6), nose: r(0.8, 1.3), mouth: r(0.85, 1.2), jaw: r(0.88, 1.14), skin: p(HERO_SKINS), hairColor: p(HERO_HAIRS), eyeColor: p(HERO_EYES), lips: p(HERO_LIPS), hair: p(Object.keys(D.gender === 'f' ? HERO_HAIR_F : HERO_HAIR_M)), beard: D.gender === 'm' ? p(['aucune', 'aucune', 'troisjours', 'courte', 'moustache', 'bouc', 'collier', 'pleine']) : 'aucune', eyeShape: p(Object.keys(HERO_EYESHAPES)), browShape: p(Object.keys(HERO_BROWSHAPES)), eyeOpen: r(0.88, 1.1), cheek: r(0.7, 1.4), chin: r(0.8, 1.3), noseBr: r(0.7, 1.35), lipVol: r(0.8, 1.3), browW: r(0.75, 1.35), blush: r(0.6, 1.3) }); apply(); paint(); }
@@ -10829,6 +10882,7 @@ function heroCreatorClose() {
 }
 Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
+  'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
   'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
   'hero-draw': () => { HERO.armed = !HERO.armed; render(); },
