@@ -454,6 +454,9 @@ const GUIDE = [
 "Onglet Tenue : garde les couleurs d’origine des vêtements, prends les couleurs de la tenue que tu as équipée (chaque tenue gagnée change ton look), ou choisis tes propres couleurs pour le haut, le bas, les chaussures et les accessoires. Tu peux aussi retirer les accessoires du modèle (casquette, lunettes, cravate…). Les armures, armes, ailes et auras gagnées s’affichent par-dessus.",
 "Rareté de la tenue : la tenue portée donne son effet au personnage 3D selon sa rareté. Commun : aucun effet. Raffiné : teinte émeraude et léger reflet. Rare : saphir, reflet cyan et lueur bleutée. Épique : améthyste et aura violette. Légendaire : reflets d’or, aura dorée et étincelles. Mythique : cramoisi et braise, aura rouge et braises. Éternel : armure d’énergie cyan, aura électrique et éclairs. De toute éternité : noir et or céleste, reflets prismatiques, anneaux et poussière d’étoiles. La tenue portée et sa rareté s’affichent sous le personnage ; un toucher ouvre l’onglet Tenue pour en changer. « Affichage » → « Effets de rareté » les masque.",
 "Mes looks : dans Créer / Modifier → Profil, enregistre ton apparence sous un nom (Combat, Ville, Fête…), jusqu’à 8. Ensuite, un toucher sur le nom, sous ton personnage dans Statut, change de look.",
+"Album photo : chaque photo prise dans le studio se range dans ton album, avec la date, ton niveau, ton rang et ta tenue (les 12 dernières, sur cet appareil). Le bouton « Album » du studio les montre, avec « Avant · Maintenant » pour voir ton évolution ; chaque photo se partage, s’enregistre ou se supprime.",
+"Nouvelle tenue : quand tu gagnes une tenue Légendaire ou plus, ton personnage la présente en plein écran avec l’effet de sa rareté. Tu peux la porter, la porter et la photographier, ou attendre.",
+"Photo de rang : quand tu passes un rang (E → D…), le message de niveau propose « Photo de rang » : le studio s’ouvre avec le fond Sacre doré et le cadre doré du rang. Fond et cadre restent disponibles ensuite dans le studio.",
 "Studio photo : le bouton « Photo » du cadre Personnage ouvre un studio. Choisis le fond (Donjon, Royaume, Monde ouvert, Système, Aube, Nuit étoilée), le cadrage, la pose, l’expression et l’arme, fais tourner le personnage, puis « Prendre la photo ». L’image (avec ton nom, ton titre et ton rang si tu veux) se partage ou s’enregistre.",
 "Tu peux aussi importer ton propre modèle 3D (fichier .vrm) : il reste sur ton appareil."
 ],
@@ -466,7 +469,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "7d89c335"
+"h": "db7e49ed"
 },
 {
 "id": "histoire",

@@ -1403,6 +1403,7 @@ function render() {
   bumpStats = [];
   updateCountdown();
   if (typeof heroAfterRender === 'function') heroAfterRender();
+  if (typeof cerCheck === 'function') cerCheck();
 }
 
 /* défilement : c'est le conteneur #scroll qui défile, plus la page (voir .scroller) */
@@ -3071,7 +3072,7 @@ function showLevelUp(level, gained, newRank, afterRk) {
       <p class="f-display">Vous êtes monté de ${gained} niveau${gained > 1 ? 'x' : ''}.</p>
       <p class="text-sm muted mt-1">${(() => { const n = availablePoints(powerLvl()); return n > 0 ? `<b class="glow">${n.toLocaleString('fr-FR')}</b> points de statistiques à répartir.` : 'Les points de statistiques arrivent avec l’XP, entre les niveaux.'; })()}</p>${newRank ? `<p class="text-xs mt-1" style="color:${newRank.color}">Rang ${newRank.r} : désormais +${pointsPerLevel(level)} points à chaque niveau${newRank.k ? ` et toutes les statistiques ×${newRank.k}` : ''}.</p>` : ''}
       ${newRank ? `<div class="mt-5 flex items-center gap-3"><div class="rank" style="color:${newRank.color};width:48px;height:48px;font-size:26px">${rankBadge(newRank)}</div><div><div class="label">Éveil</div><div class="f-display font-bold" style="color:${newRank.color}">${esc(newRank.title)}</div></div></div>` : ''}
-      <button type="button" class="btn solid w-full mt-6" data-a="close-overlay">Continuer</button>
+      ${newRank && state.profile && state.profile.look ? `<button type="button" class="btn solid w-full mt-6" data-a="rank-photo">${icon('camera', 'w-4 h-4')}Photo de rang</button><button type="button" class="btn ghost w-full mt-2" data-a="close-overlay">Plus tard</button>` : `<button type="button" class="btn solid w-full mt-6" data-a="close-overlay">Continuer</button>`}
     </div>`);
 }
 /* Scène de pénalité (alarme, désert, mille-pattes), puis la carte habituelle */
@@ -10684,7 +10685,7 @@ function heroLooksPanel() { const L = heroLooks(), k = lookKey(HERO.draft);
       : `<p class="text-xs muted">${LOOKS_MAX} looks au maximum : supprimes-en un pour en ajouter.</p>`}`; }
 
 /* ---------- Studio photo : pose, cadrage et fond, puis une image à garder ou partager ---------- */
-const PS_BG = { donjon: 'Donjon', royaume: 'Royaume', monde: 'Monde ouvert', systeme: 'Système', aube: 'Aube', nuit: 'Nuit étoilée' };
+const PS_BG = { donjon: 'Donjon', royaume: 'Royaume', monde: 'Monde ouvert', systeme: 'Système', aube: 'Aube', nuit: 'Nuit étoilée', sacre: 'Sacre doré' };
 function psDrawBg(g, W, H, id) {
   const lin = (cs) => { const G = g.createLinearGradient(0, 0, 0, H); cs.forEach(([o, c]) => G.addColorStop(o, c)); g.fillStyle = G; g.fillRect(0, 0, W, H); };
   const rad = (x, y, r, c0, c1) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c0); G.addColorStop(1, c1); g.fillStyle = G; g.fillRect(0, 0, W, H); };
@@ -10702,36 +10703,48 @@ function psDrawBg(g, W, H, id) {
     g.strokeStyle = 'rgba(0,240,255,.18)'; g.lineWidth = Math.max(1, W * .0015); const hz = H * .62;
     for (let i = -12; i <= 12; i++) { g.beginPath(); g.moveTo(W / 2 + i * W * .02, hz); g.lineTo(W / 2 + i * W * .16, H); g.stroke(); }
     for (let k = 0; k < 9; k++) { const y = hz + (H - hz) * Math.pow(k / 8, 1.8); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }
+  else if (id === 'sacre') { const rc = (HERO.ps && HERO.ps.rkc) || rankOf(levelInfo(totals().xp).level).color || '#ffd56a';
+    lin([[0, '#0b0710'], [.55, '#1c1208'], [1, '#060406']]); rad(W / 2, H * .42, H * .7, 'rgba(255,200,90,.5)', 'rgba(0,0,0,0)');
+    g.save(); g.translate(W / 2, H * .42); for (let i = 0; i < 28; i++) { g.rotate(Math.PI * 2 / 28); g.fillStyle = i % 2 ? 'rgba(255,214,110,.10)' : 'rgba(255,240,200,.05)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .05, -H); g.lineTo(W * .05, -H); g.fill(); } g.restore();
+    rad(W / 2, H * .42, W * .45, rc + '55', 'rgba(0,0,0,0)');
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,${200 + rnd() * 55 | 0},120,${.2 + rnd() * .7})`; g.beginPath(); g.arc(rnd() * W, rnd() * H, W * (.002 + rnd() * .004), 0, 6.3); g.fill(); } }
   else if (id === 'aube') { lin([[0, '#30264f'], [.45, '#e0789a'], [.75, '#f8b878'], [1, '#2b2138']]); rad(W / 2, H * .72, W * .35, 'rgba(255,230,170,.95)', 'rgba(255,200,140,0)'); }
   else { lin([[0, '#02030a'], [1, '#121836']]); for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .8})`; g.fillRect(rnd() * W, rnd() * H * .85, W * .002 * (1 + rnd() * 1.5), W * .002 * (1 + rnd() * 1.5)); }
     rad(W * .25, H * .22, W * .5, 'rgba(120,90,220,.25)', 'rgba(0,0,0,0)'); }
 }
 function psBgUrl(id) { const c = document.createElement('canvas'); c.width = 270; c.height = 480; psDrawBg(c.getContext('2d'), 270, 480, id); return c.toDataURL('image/jpeg', .85); }
 function psDesc() { const P = HERO.ps, L = Object.assign(heroLook(), { stance: P.stance, expr: P.expr }); const d = heroDesc(L); d.armed = !!P.armed; return d; }
-function psPanel() { const P = HERO.ps, chips = (k, o) => `<div class="cc-chips">${Object.entries(o).map(([id, n]) => `<button type="button" class="${P[k] === id ? 'on' : ''}" data-psset="${k}" data-v="${id}">${n}</button>`).join('')}</div>`;
-  if (P.shot) return `<div class="ps-shot"><img src="${P.shot}" alt="Photo du personnage"></div>
+function psPanel() { const P = HERO.ps, chips = (k, o) => `<div class="cc-chips">${Object.entries(o).map(([id, n]) => `<button type="button" class="${(P[k] || '') === id ? 'on' : ''}" data-psset="${k}" data-v="${id}">${n}</button>`).join('')}</div>`;
+  if (P.album) return albumPanel();
+  const top = `<div class="flex items-center gap-2 mb-3">${P.rankNew ? `<span class="text-xs f-display flex-1" style="color:#ffd56a">Photo de rang : ${esc(P.rankNew)}</span>` : '<span class="flex-1"></span>'}<button type="button" class="btn sm ghost" data-psact="album">${icon('image', 'w-3.5 h-3.5')}Album${HERO.albumN != null ? ` (${HERO.albumN})` : ''}</button></div>`;
+  if (P.shot) return `${P.saved ? `<p class="text-xs glow mb-2">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Ajoutée à ton album.</p>` : ''}<div class="ps-shot"><img src="${P.shot}" alt="Photo du personnage"></div>
     <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="share">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="dl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
-    <button type="button" class="btn sm ghost w-full mt-2" data-psact="again">${icon('rotate-ccw', 'w-3.5 h-3.5')}Reprendre une photo</button>`;
-  return `<div class="label mb-1">Fond</div>${chips('bg', PS_BG)}
+    <div class="flex gap-2 mt-2"><button type="button" class="btn sm ghost flex-1" data-psact="again">${icon('rotate-ccw', 'w-3.5 h-3.5')}Reprendre une photo</button><button type="button" class="btn sm ghost flex-1" data-psact="album">${icon('image', 'w-3.5 h-3.5')}Album${HERO.albumN != null ? ` (${HERO.albumN})` : ''}</button></div>`;
+  return top + `<div class="label mb-1">Fond</div>${chips('bg', PS_BG)}
     <div class="label mt-3 mb-1">Cadrage</div>${chips('zoom', { body: 'En pied', face: 'Portrait' })}
     <div class="label mt-3 mb-1">Pose</div>${chips('stance', Object.fromEntries(Object.entries(HERO_STANCES).map(([k, v]) => [k, v[0]])))}
     <div class="label mt-3 mb-1">Expression</div>${chips('expr', HERO_EXPRS)}
     ${state.gear && state.gear.main ? `<div class="label mt-3 mb-1">Arme</div>${chips('armed', { '': 'Au fourreau', '1': 'En main' })}` : ''}
     <div class="label mt-3 mb-1">Texte</div>${chips('txt', { '1': 'Nom, titre et rang', '': 'Sans texte' })}
-    <p class="text-xs muted mt-2">Fais tourner le personnage avec le doigt avant la photo.</p>`; }
+    <div class="label mt-3 mb-1">Cadre</div>${chips('frame', { '': 'Sans cadre', rang: 'Cadre doré du rang' })}
+    <p class="text-xs muted mt-2">Fais tourner le personnage avec le doigt avant la photo. Chaque photo prise va dans ton album (${ALBUM_MAX} dernières).</p>`; }
 function psCompose(src) { return new Promise(res => { const im = new Image(); im.onload = () => {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); psDrawBg(g, W, H, HERO.ps.bg);
-  const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  const fr = HERO.ps.frame ? .8 : 1, k = Math.max(W / im.width, H / im.height) * fr, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, fr < 1 ? H - h - 20 : (H - h) / 2, w, h);
   if (HERO.ps.txt) { const G = g.createLinearGradient(0, H * .74, 0, H); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = G; g.fillRect(0, H * .74, W, H * .26);
     const t = totals(), lv = levelInfo(t.xp).level, rk = rankOf(lv), ti = cosmOf('titre'), cl = CLASSES[state.profile.cls];
     g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '700 64px Oxanium, sans-serif'; g.fillText(state.profile.name || 'Chasseur', W / 2, H - 150);
     if (ti) { g.fillStyle = '#e8d9a0'; g.font = 'italic 500 34px Spectral, serif'; g.fillText('« ' + ti.name + ' »', W / 2, H - 98); }
     g.fillStyle = rk.color || '#9ffcff'; g.font = '600 28px "JetBrains Mono", monospace'; g.fillText(`${rk.title.toUpperCase()} · NIV. ${lv}${cl ? ' · ' + cl.name.toUpperCase() : ''}`, W / 2, H - 52); }
-  g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 22px Oxanium, sans-serif'; g.fillText('ELYOS SYSTEM', W - 30, 44);
-  const m = state.profile.look && state.profile.look.vrm && heroLook().vrmMeta; if (m && m.credit) { g.textAlign = 'left'; g.font = '18px Barlow, sans-serif'; g.fillText(`Modèle 3D « ${m.title} » par ${m.author}`, 30, 44); }
+  if (HERO.ps.frame) psFrame(g, W, H);
+  g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 22px Oxanium, sans-serif'; g.fillText('ELYOS SYSTEM', HERO.ps.frame ? W - 66 : W - 30, HERO.ps.frame ? 84 : 44);
+  const m = state.profile.look && state.profile.look.vrm && heroLook().vrmMeta; if (m && m.credit) { g.textAlign = 'left'; g.font = '18px Barlow, sans-serif'; g.fillText(`Modèle 3D « ${m.title} » par ${m.author}`, HERO.ps.frame ? 66 : 30, HERO.ps.frame ? 84 : 44); }
   res(c.toDataURL('image/jpeg', .9)); }; im.src = src; }); }
-function psOpen() {
-  HERO.ps = Object.assign({ bg: 'systeme', zoom: 'body', stance: heroLook().stance || 'neutre', expr: heroLook().expr || 'neutre', armed: '', txt: '1', shot: '' }, HERO.psLast || {}, { shot: '' }); HERO.studio = true;
+function psOpen(opt) {
+  opt = opt || {};
+  HERO.ps = Object.assign({ bg: 'systeme', zoom: 'body', stance: heroLook().stance || 'neutre', expr: heroLook().expr || 'neutre', armed: '', txt: '1', frame: '', shot: '' }, HERO.psLast || {}, { shot: '', album: !!opt.album, rankNew: '', rkc: '' }); HERO.studio = true;
+  if (opt.rank) Object.assign(HERO.ps, { bg: 'sacre', frame: 'rang', txt: '1', zoom: 'body', stance: 'souverain', expr: 'sourire', rankNew: opt.rank.title, rkc: opt.rank.color });
+  albumList().then(l => { HERO.albumN = l.length; HERO.albumL = l; if (HERO.ps) HERO.paint && HERO.paint(); }).catch(() => { HERO.albumN = 0; HERO.albumL = []; });
   document.body.insertAdjacentHTML('beforeend', `<div id="ps" class="cc" role="dialog" aria-modal="true" aria-label="Studio photo">
     <div class="cc-stage" id="ps-stage"><div id="ps-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div>
       <div class="cc-top"><div class="sys-title u">Studio photo</div><button type="button" class="ibtn" data-psact="close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
@@ -10739,22 +10752,108 @@ function psOpen() {
     <div class="cc-panel"><div id="ps-panel" class="cc-body"></div></div></div>`);
   document.body.style.overflow = 'hidden';
   const root = document.getElementById('ps'), stage = document.getElementById('ps-stage');
-  const paint = () => { document.getElementById('ps-panel').innerHTML = psPanel(); stage.style.backgroundImage = `url(${psBgUrl(HERO.ps.bg)})`; stage.style.backgroundSize = 'cover'; root.querySelector('.cc-view').hidden = !!HERO.ps.shot; refreshIcons(); };
+  const paint = () => { if (!HERO.ps || !document.getElementById('ps-panel')) return; document.getElementById('ps-panel').innerHTML = psPanel(); stage.style.backgroundImage = `url(${psBgUrl(HERO.ps.bg)})`; stage.style.backgroundSize = 'cover'; root.querySelector('.cc-view').hidden = !!HERO.ps.shot || !!HERO.ps.album; refreshIcons(); }; HERO.paint = paint;
   const apply = () => { if (!HERO.view) return; HERO.view.set(psDesc()); HERO.view.setZoom(HERO.ps.zoom); HERO.last = ''; };
   paint();
   heroEnsure().then(v => { const s = document.getElementById('ps-slot'); if (!s) return; s.innerHTML = ''; s.appendChild(HERO.cv); apply(); v.setYaw(-0.35); })
     .catch(() => { const s = document.getElementById('ps-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
   root.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.psset) { HERO.ps[b.dataset.psset] = b.dataset.v; HERO.psLast = Object.assign({}, HERO.ps, { shot: '' }); apply(); paint(); return; }
+    if (b.dataset.psset) { HERO.ps[b.dataset.psset] = b.dataset.v; HERO.psLast = Object.assign({}, HERO.ps, { shot: '', album: false, rankNew: '', rkc: '' }); apply(); paint(); return; }
     const a = b.dataset.psact; if (!a) return;
     if (a === 'close') { psClose(); return; }
-    if (a === 'snap') { if (!HERO.view || !HERO.view.snapshot) return; b.disabled = true; try { HERO.ps.shot = await psCompose(HERO.view.snapshot()); } catch (err) { toast(`${icon('x', 'w-4 h-4')}<span>Photo impossible sur cet appareil.</span>`); } b.disabled = false; paint(); return; }
+    if (a === 'snap') { if (!HERO.view || !HERO.view.snapshot) return; b.disabled = true; HERO.ps.saved = false; try { HERO.ps.shot = await psCompose(HERO.view.snapshot()); } catch (err) { toast(`${icon('x', 'w-4 h-4')}<span>Photo impossible sur cet appareil.</span>`); } b.disabled = false; paint();
+      if (HERO.ps && HERO.ps.shot) albumAdd(HERO.ps.shot, HERO.ps.rankNew ? 'rang' : '').then(n => { HERO.albumN = n; if (HERO.ps) { HERO.ps.saved = true; paint(); } }).catch(() => {}); return; }
     if (a === 'again') { HERO.ps.shot = ''; paint(); return; }
+    if (a === 'album') { HERO.ps.album = true; HERO.ps.view = null; HERO.ps.shot = ''; albumList().then(l => { HERO.albumL = l; HERO.albumN = l.length; paint(); }).catch(() => { HERO.albumL = []; paint(); }); paint(); return; }
+    if (a === 'aback') { if (HERO.ps.view) HERO.ps.view = null; else HERO.ps.album = false; paint(); return; }
+    if (a === 'aview') { HERO.ps.view = +b.dataset.id; paint(); return; }
+    if (a === 'adel') { const id = +b.dataset.id; if (!confirm('Supprimer cette photo de l’album ?')) return; await albumDel(id).catch(() => {}); HERO.albumL = await albumList().catch(() => []); HERO.albumN = HERO.albumL.length; HERO.ps.view = null; paint(); return; }
+    const ae = (a === 'ashare' || a === 'adl') && (HERO.albumL || []).find(x => x.id === HERO.ps.view);
+    if (ae) { const nm = `elyos-${(state.profile.name || 'chasseur').replace(/[^\w-]+/g, '_')}-${ae.d}.jpg`; if (a === 'ashare') psShare(ae.img, nm); else psDl(ae.img, nm); return; }
     const name = `elyos-${(state.profile.name || 'chasseur').replace(/[^\w-]+/g, '_')}.jpg`;
-    if (a === 'share') { try { const blob = await (await fetch(HERO.ps.shot)).blob(), f = new File([blob], name, { type: 'image/jpeg' });
-        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Mon personnage — Elyos System' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
-      toast(`${icon('download', 'w-4 h-4')}<span>Partage indisponible ici : l’image est enregistrée à la place.</span>`); }
-    const l = document.createElement('a'); l.href = HERO.ps.shot; l.download = name; document.body.appendChild(l); l.click(); l.remove(); });
+    if (a === 'share') psShare(HERO.ps.shot, name); else if (a === 'dl') psDl(HERO.ps.shot, name); });
+}
+async function psShare(src, name) {
+  try { const blob = await (await fetch(src)).blob(), f = new File([blob], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Mon personnage — Elyos System' }); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+  toast(`${icon('download', 'w-4 h-4')}<span>Partage indisponible ici : l’image est enregistrée à la place.</span>`); psDl(src, name);
+}
+function psDl(src, name) { const l = document.createElement('a'); l.href = src; l.download = name; document.body.appendChild(l); l.click(); l.remove(); }
+/* Cadre doré « de rang » : double bordure, coins, bannière et insigne du rang */
+function psFrame(g, W, H) {
+  const lv = levelInfo(totals().xp).level, rk = rankOf(lv), rc = HERO.ps.rkc || rk.color || '#ffd56a', G = g.createLinearGradient(0, 0, W, H);
+  G.addColorStop(0, '#fff3c4'); G.addColorStop(.35, '#e2b443'); G.addColorStop(.65, '#8a5a0c'); G.addColorStop(1, '#ffe08a');
+  g.save(); g.strokeStyle = G; g.lineWidth = 14; g.strokeRect(22, 22, W - 44, H - 44); g.lineWidth = 3; g.strokeRect(44, 44, W - 88, H - 88);
+  g.fillStyle = G; for (const [x, y] of [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]]) { g.beginPath(); g.moveTo(x, y - 30); g.lineTo(x + 30, y); g.lineTo(x, y + 30); g.lineTo(x - 30, y); g.fill(); }
+  const cx = W / 2, cy = 130; g.shadowColor = rc; g.shadowBlur = 40; g.beginPath(); g.arc(cx, cy, 62, 0, 6.3); g.fillStyle = 'rgba(10,8,14,.85)'; g.fill(); g.lineWidth = 8; g.strokeStyle = G; g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = rc; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${(rk.s || rk.r).length > 1 ? 44 : 72}px Oxanium, sans-serif`; g.fillText(rk.s || rk.r, cx, cy + 4); g.textBaseline = 'alphabetic';
+  g.fillStyle = G; g.font = '700 34px Oxanium, sans-serif'; g.fillText(HERO.ps.rankNew ? 'RANG ATTEINT' : 'RANG', cx, 240);
+  g.fillStyle = '#fff3c4'; g.font = '500 26px Oxanium, sans-serif'; g.fillText(rk.title.toUpperCase(), cx, 278); g.restore();
+}
+
+/* ---------- Album photo : les 12 dernières photos du studio, gardées sur l'appareil (IndexedDB) ---------- */
+const ALBUM_MAX = 12;
+function albumDB() { return HERO.adb || (HERO.adb = new Promise((res, rej) => { if (!window.indexedDB) { rej(new Error('stockage indisponible')); return; } const q = indexedDB.open('elyos-album', 1); q.onupgradeneeded = () => q.result.createObjectStore('p', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => { HERO.adb = null; rej(q.error); }; })); }
+function albumTx(mode, f) { return albumDB().then(db => new Promise((res, rej) => { const t = db.transaction('p', mode), r = f(t.objectStore('p')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); })); }
+function albumList() { return albumTx('readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => b.id - a.id)); }
+function albumDel(id) { return albumTx('readwrite', s => s.delete(id)); }
+function albumThumb(src) { return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 216; c.height = 270; c.getContext('2d').drawImage(im, 0, 0, 216, 270); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = () => res(src); im.src = src; }); }
+async function albumAdd(img, why) {
+  const th = await albumThumb(img), lv = levelInfo(totals().xp).level, rk = rankOf(lv), te = tenueWorn();
+  await albumTx('readwrite', s => s.put({ id: Date.now(), d: dk(), lv, rk: rk.s || rk.r, rc: rk.color, te: te.name, tr: te.r, why: why || '', img, th }));
+  const l = await albumList(); for (const x of l.slice(ALBUM_MAX)) await albumDel(x.id);
+  HERO.albumL = l.slice(0, ALBUM_MAX); return HERO.albumL.length;
+}
+function albumMeta(x) { return `${esc(prettyDate(x.d))} · niv. ${x.lv} · rang ${esc(x.rk)}`; }
+function albumPanel() {
+  const L = HERO.albumL, V = HERO.ps.view && (L || []).find(x => x.id === HERO.ps.view);
+  const head = `<div class="flex items-center gap-2 mb-2"><button type="button" class="btn sm ghost" data-psact="aback">${icon('arrow-left', 'w-3.5 h-3.5')}${V ? 'Album' : 'Studio'}</button><div class="label flex-1 text-right">Album · ${L ? L.length : '…'} / ${ALBUM_MAX}</div></div>`;
+  if (!L) return head + '<p class="text-sm muted">Chargement…</p>';
+  if (V) return head + `<div class="ps-shot"><img src="${V.img}" alt="Photo du ${esc(prettyDate(V.d))}"></div>
+    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : ''}</p><p class="text-xs muted">Tenue : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
+    <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="ashare">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="adl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
+    <button type="button" class="btn sm ghost w-full mt-2" data-psact="adel" data-id="${V.id}" style="color:#ff8a9a">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer de l’album</button>`;
+  if (!L.length) return head + '<p class="text-sm muted">Ton album est vide. Prends une photo dans le studio : elle s’y range toute seule, avec la date, ton niveau, ton rang et ta tenue.</p>';
+  const a = L[L.length - 1], z = L[0];
+  return head + `${L.length > 1 ? `<div class="label mb-1">Ton évolution</div><div class="al-cmp"><button type="button" data-psact="aview" data-id="${a.id}"><img src="${a.th}" alt=""><span>Avant · niv. ${a.lv}</span></button><span class="al-arrow">${icon('arrow-right', 'w-5 h-5')}</span><button type="button" data-psact="aview" data-id="${z.id}"><img src="${z.th}" alt=""><span>Maintenant · niv. ${z.lv}</span></button></div>` : ''}
+    <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : ''}</span></button>`).join('')}</div>
+    <p class="text-[11px] muted mt-2">Les ${ALBUM_MAX} dernières photos restent sur cet appareil ; la plus ancienne part quand une nouvelle arrive.</p>`;
+}
+
+/* ---------- Cérémonie : nouvelle tenue Légendaire ou plus ---------- */
+const CER_MIN = 4;
+function cerOwnedHigh() { return COSMETICS.filter(c => c.cat === 'tenue' && c.r >= CER_MIN && cosmOwned(c.id)).sort((a, b) => b.r - a.r).map(c => c.id); }
+function cerQueue() {
+  if (!state.profile) return [];
+  if (!Array.isArray(state.tenSeen)) { state.tenSeen = cerOwnedHigh(); save(); return []; }
+  return cerOwnedHigh().filter(id => !state.tenSeen.includes(id));
+}
+function cerFree() { return !document.getElementById('elx') && !document.getElementById('tour') && !document.getElementById('cc') && !document.getElementById('ps') && !document.getElementById('cer') && !($('#overlay') && $('#overlay').innerHTML.trim()) && !document.querySelector('.vic,.rku,.pnl,.ses'); }
+function cerCheck() { if (HERO.cerT) return; HERO.cerT = setTimeout(() => { HERO.cerT = null; const q = cerQueue(); if (q.length && cerFree()) cerOpen(q); }, 900); }
+function cerOpen(q) {
+  const id = q[0], c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; state.tenSeen.push(id); save();
+  HERO.studio = true; HERO.cer = id;
+  document.body.insertAdjacentHTML('beforeend', `<div id="cer" class="cc cer" role="dialog" aria-modal="true" aria-label="Nouvelle tenue" style="--rc:${F.c}">
+    <div class="cc-stage cer-stage"><div id="cer-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div>
+</div>
+    <div class="cc-panel"><div class="cc-body">
+      <div class="cer-head"><div class="label">Nouvelle tenue</div><div class="cer-name f-display">${esc(c.name)}</div><div class="mt-1">${rarTag(c.r)}</div></div>
+      <p class="text-sm mt-3">${esc(F.n)}.</p><p class="text-xs muted mt-1">${esc(cosmSource(c))}${q.length > 1 ? ` · encore ${q.length - 1} nouvelle${q.length > 2 ? 's' : ''} tenue${q.length > 2 ? 's' : ''} après celle-ci` : ''}</p>
+      <div class="flex gap-2 mt-4">${state.cosmEq.tenue === id ? '' : `<button type="button" class="btn solid flex-1" data-cer="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`}<button type="button" class="btn flex-1" data-cer="photo">${icon('camera', 'w-4 h-4')}La porter et la photographier</button></div>
+      <button type="button" class="btn ghost w-full mt-2" data-cer="close">Plus tard</button></div></div></div>`);
+  document.body.style.overflow = 'hidden'; refreshIcons();
+  if (typeof fxCelebrate === 'function') setTimeout(() => fxCelebrate([F.c, '#fff3c4', '#ffffff']), 300);
+  heroEnsure().then(v => { const s = document.getElementById('cer-slot'); if (!s || HERO.cer !== id) return; s.innerHTML = ''; s.appendChild(HERO.cv); const d = heroDesc(); d.outfit = tenueOutfit(id, true); d.aura = null; v.set(d); HERO.last = ''; v.setZoom('body'); v.setYaw(-0.35); if (v.setSpin) v.setSpin(true); })
+    .catch(() => { const s = document.getElementById('cer-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
+  document.getElementById('cer').addEventListener('click', e => { const b = e.target.closest('[data-cer]'); if (!b) return; const a = b.dataset.cer;
+    if (a === 'wear' || a === 'photo') { state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${F.c}">${esc(c.name)}</b></span>`); }
+    cerClose(a === 'photo'); });
+}
+function cerClose(photo) {
+  const root = document.getElementById('cer'); HERO.cer = null; HERO.studio = false; HERO.last = '';
+  if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin);
+  if (HERO.cv && HERO.cv.parentNode) HERO.cv.parentNode.removeChild(HERO.cv); if (root) root.remove(); document.body.style.overflow = '';
+  if (photo) psOpen(); else render();
 }
 function psClose() { const root = document.getElementById('ps'); HERO.studio = false; HERO.ps = null; HERO.last = '';
   if (HERO.cv && HERO.cv.parentNode) HERO.cv.parentNode.removeChild(HERO.cv); if (root) root.remove(); document.body.style.overflow = ''; render(); }
@@ -10884,6 +10983,7 @@ Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
   'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
+  'rank-photo': () => { closeOverlay(); psOpen({ rank: rankOf(levelInfo(totals().xp).level) }); },
   'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
   'hero-draw': () => { HERO.armed = !HERO.armed; render(); },
   'hero-armor': () => { const L = heroLook(); L.showArmor = L.showArmor === false; state.profile.look = L; save(); render(); },

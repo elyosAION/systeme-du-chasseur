@@ -893,6 +893,16 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .ten-tiers{display:flex;flex-direction:column;gap:4px}
 .ten-tier{display:flex;align-items:center;gap:10px;padding:6px 8px;border-left:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 7%,transparent)}
 .ten-tier.off{opacity:.55}
+.al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.al-item{position:relative;border:1px solid color-mix(in srgb,var(--rc) 45%,#2a2a33);background:#0d0d12;padding:0;cursor:pointer;overflow:hidden}
+.al-item img,.al-cmp img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.al-item span,.al-cmp span{display:block;font-size:10px;padding:3px 4px;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.al-cmp button{border:1px solid #2a2a33;background:#0d0d12;padding:0;cursor:pointer}
+.al-arrow{color:#ffd56a}
+.cer .cc-stage.cer-stage{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--rc) 35%,transparent),transparent 65%),#06060a}
+.cer-head{text-align:center}
+.cer-name{font-size:21px;line-height:1.15;font-weight:700;color:var(--rc);text-shadow:0 0 18px var(--rc)}
 </style>
 
 <meta name="description" content="Fitness RPG : entraînement, macros, XP et rangs.">
