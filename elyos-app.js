@@ -991,6 +991,7 @@ function act(fn, opts = {}) {
   fn();
   save();
   const after = totals(), rA = dayResult(today);
+  if (!rB.workoutDone && rA.workoutDone) tdefGrant(today); else if (rB.workoutDone && !rA.workoutDone) tdefRevoke(today);
   const dxp = after.xp - before.xp;
   const dk_ = after.kinah - before.kinah;
   if (dk_ > 0 && !opts.quietKinah) toast(`${icon('gem', 'w-4 h-4')}<span class="kinah">+${fmtK(dk_)} kinahs</span>`);
@@ -1073,6 +1074,7 @@ function showSessionSummary(k, then, view) {
   const el = document.createElement('div'); el.id = 'ses'; el.className = 'ses';
   el.innerHTML = `<div class="ses-bg"></div>
     <div class="ses-win">
+      ${view ? '' : vicHeroSlot('ses-hero')}
       <div class="ses-hd"><span class="bang">!</span>${view ? 'SÉANCE DU ' + esc(fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()) : 'DONJON NETTOYÉ'}</div>
       <div class="ses-t">${esc(S.name)}</div>
       <div class="ses-sub">${S.ex}/${S.n} exercices · ${S.sets} séries${S.reps ? ` · ${S.reps} répétitions` : ''}</div>
@@ -1082,13 +1084,14 @@ function showSessionSummary(k, then, view) {
       </div>
       ${S.prs.length ? `<div class="ses-pr" style="animation-delay:.8s"><div class="ses-prh">${icon('trophy', 'w-4 h-4')}${S.prs.length} record${S.prs.length > 1 ? 's' : ''} battu${S.prs.length > 1 ? 's' : ''}</div>${S.prs.map(p => `<div class="ses-pri"><span>${esc(p.name)}</span><b>${esc(p.txt)}</b><i>avant ${esc(p.was)}</i></div>`).join('')}</div>` : ''}
       ${view ? sessionDetail(k) : ''}
+      ${tdefLine(k)}
       <p class="ses-msg" style="animation-delay:1s">${view ? '' : S.prs.length ? 'Le Système enregistre ta progression. Tes limites d’hier ne sont plus les tiennes.' : dv != null && dv > 0 ? 'Plus lourd que la dernière fois. C’est ainsi qu’on monte de rang.' : 'Séance accomplie. La régularité forge les Chasseurs.'}</p>
       <button type="button" class="btn solid ses-go" data-ses="go" style="animation-delay:${view ? '.5s' : '1.2s'}">${view ? 'Fermer' : 'Continuer'}</button>
     </div>`;
-  document.body.appendChild(el); refreshIcons();
+  document.body.appendChild(el); refreshIcons(); if (!view) vicHeroOn('ses-hero');
   if (!view) { sessionSound(); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {} }
   if (view) el.querySelector('.ses-bg').addEventListener('click', () => el.querySelector('[data-ses="go"]').click());
-  const close = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); if (then) then(); }, 350); };
+  const close = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); vicHeroOff(); if (then) then(); }, 350); };
   el.querySelector('[data-ses="go"]').addEventListener('click', close);
 }
 /* ---------- Annonce des trophées obtenus ---------- */
@@ -1318,6 +1321,7 @@ function showVictory(info, then) {
   const d0 = 0.55, step = 0.32, dS = d0 + info.obj.length * step + 0.1, dR = dS + 0.45;
   el.innerHTML = `<div class="vic-bg"></div><div class="vic-rays"></div>
     <div class="vic-win">
+      ${vicHeroSlot('vic-hero')}
       <div class="vic-hd"><span class="bang">!</span>QUÊTE QUOTIDIENNE</div>
       <div class="vic-t">Préparation à devenir fort</div>
       <div class="vic-list">${info.obj.map((o, i) => `<div class="vic-o" style="animation-delay:${(d0 + i * step).toFixed(2)}s"><span class="ck" style="animation-delay:${(d0 + i * step + 0.12).toFixed(2)}s"></span>${esc(o[0])}<span class="ok">${esc(o[1])}</span></div>`).join('')}</div>
@@ -1329,7 +1333,7 @@ function showVictory(info, then) {
       </div>
       <button type="button" class="btn solid vic-go" data-vic="go" style="animation-delay:${(dR + 0.7).toFixed(2)}s">Continuer</button>
     </div>`;
-  document.body.appendChild(el);
+  document.body.appendChild(el); vicHeroOn('vic-hero');
   const T = [];
   const count = () => el.querySelectorAll('[data-n]').forEach(b => {
     const n = +b.dataset.n || 0, t0 = performance.now(), dur = 900;
@@ -1340,7 +1344,7 @@ function showVictory(info, then) {
   T.push(setTimeout(() => { if (el.isConnected) { fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']); if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} } }, dS * 1000));
   vicSound(); const fl = fxLayer(); fl.style.zIndex = '9999';
   let done = false;
-  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); fl.style.zIndex = ''; if (then) then(); };
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); vicHeroOff(); fl.style.zIndex = ''; if (then) then(); };
   el.addEventListener('click', e => {
     if (e.target.closest('[data-vic="go"]')) { finish(); return; }
     if (!el.classList.contains('end')) { el.classList.add('end'); T.forEach(clearTimeout); count(); }
@@ -10481,7 +10485,7 @@ const HERO_LIPS = ['#b9695f', '#c9837a', '#a8483f', '#d0567a', '#8a3a36', '#7a50
 const HERO_HAIR_M = { 'v2_milong_asym': '★ Mi-long asymétrique', 'v2_undercut': '★ Undercut dégradé', 'v2_long_attache': '★ Long attaché bas', 'rase': 'Rasé', 'tondeuse': 'Tondeuse', 'brosse': 'En brosse', 'court': 'Court', 'courtcote': 'Court, raie sur le côté', 'militaire': 'Coupe militaire', 'undercut': 'Undercut', 'plaque': 'Plaqué en arrière', 'banane': 'Banane', 'pompadour': 'Pompadour', 'crete': 'Crête', 'pics': 'Pics', 'herisse': 'Hérissé', 'frangedroite': 'Frange droite courte', 'rebelle': 'Mèche rebelle', 'cesar': 'Coupe César', 'courtonde': 'Court ondulé', 'mi-long': 'Mi-long', 'milongraie': 'Mi-long, raie au milieu', 'bol': 'Coupe au bol', 'mulet': 'Mulet', 'long': 'Long', 'longraie': 'Long, raie au milieu', 'longonde': 'Long ondulé', 'queue': 'Queue de cheval', 'samourai': 'Queue de samouraï', 'chignon': 'Chignon', 'topknot': 'Chignon de samouraï', 'demichignon': 'Demi-chignon', 'boucles': 'Boucles', 'bouclescourtes': 'Boucles courtes', 'afro': 'Afro', 'nattes': 'Tresses plaquées', 'dreads': 'Dreadlocks', 'tresseh': 'Tresse unique', 'sauvage': 'Long sauvage', 'ninja': 'Mèche sur l’œil', 'degrade': 'Dégradé texturé', 'rideau': 'Frange rideau', 'criniere': 'Crinière' };
 const HERO_HAIR_F = { 'v2_ondule_couches': '★ Longue ondulée en couches', 'v2_hime': '★ Frange droite et longs', 'v2_chignon_tresse': '★ Chignon tressé', 'pixie': 'Pixie', 'pixiefrange': 'Pixie à frange', 'garconne': 'Garçonne plaquée', 'carre': 'Carré court', 'carreplongeant': 'Carré plongeant', 'carrefrange': 'Carré à frange', 'carreboucle': 'Carré bouclé', 'milong': 'Mi-long lisse', 'milongonde': 'Mi-long ondulé', 'afrof': 'Afro volumineux', 'bouclesmi': 'Boucles mi-longues', 'queuecourte': 'Queue courte', 'couettescourtes': 'Couettes courtes', 'rasecote': 'Rasé sur le côté', 'tl_lisse': 'Très long lisse', 'tl_raie': 'Très long, raie au milieu', 'tl_hime': 'Très long, frange droite', 'tl_onde': 'Très long ondulé', 'tl_boucle': 'Très long bouclé', 'tl_hanches': 'Cascade jusqu’aux hanches', 'tl_genoux': 'Jusqu’aux genoux', 'tl_queuehaute': 'Queue haute très longue', 'tl_queuebasse': 'Queue basse très longue', 'tl_tresse': 'Tresse très longue', 'tl_deuxtresses': 'Deux tresses très longues', 'tl_couettes': 'Couettes très longues', 'tl_demiqueue': 'Demi-queue très longue', 'tl_princesse': 'Princesse', 'tl_couronne': 'Tresse couronne', 'tl_odango': 'Deux chignons et longueurs', 'tl_epaule': 'Ondulé sur une épaule', 'tl_encadre': 'Très long, mèches qui encadrent', 'tl_cote': 'Très long, frange de côté', 'tl_sirene': 'Sirène', 'tl_epi': 'Tresse épi', 'tl_queuetressee': 'Queue de cheval tressée', 'tl_degrade': 'Très long dégradé', 'tl_sauvage': 'Long sauvage', 'tl_chignonhaut': 'Chignon haut et longues mèches', 'tl_bouclesqueue': 'Queue bouclée très longue' };
 const HERO_HAIR_NAMES = Object.assign({}, HERO_HAIR_M, HERO_HAIR_F);
-const HERO_STANCES = { neutre: ['Neutre', 'Détendu, pieds un peu écartés, bras relâchés'], ninja: ['Ninja', 'À l’affût, bas et de trois quarts, prêt à bondir'], souverain: ['Souverain', 'Majestueux, poings sur les hanches'], digne: ['Digne', 'Bras croisés, aura maximale'], humble: ['Humble', 'Posé, mains jointes sans raideur, regard un peu baissé'], timide: ['Timide', 'Tient son bras, regard de côté'], hanche: ['Main sur la hanche', 'Bassin incliné, l’autre bras libre'], detendu: ['Détendu', 'Mains derrière la nuque, regard vers le ciel'], guerrier: ['Guerrier', 'Appuis larges, poitrine ouverte'], pensif: ['Pensif', 'Une main au menton'], martial: ['Martial', 'Fente légère, main ouverte en avant'], recueilli: ['Recueilli', 'Mains jointes, yeux baissés'], nonchalant: ['Nonchalant', 'Mains aux poches, tête penchée'], vigilant: ['Vigilant', 'Le regard balaie l’horizon'], elegant: ['Élégant', 'Un pied devant l’autre, tête haute'], impatient: ['Impatient', 'Bras croisés, le pied qui tape'], levitation: ['Lévitation', 'Flotte au-dessus du sol, une main sur la hanche (même avec un autre déplacement)'] };
+const HERO_STANCES = { neutre: ['Neutre', 'Détendu, pieds un peu écartés, bras relâchés'], ninja: ['Ninja', 'À l’affût, bas et de trois quarts, prêt à bondir'], souverain: ['Souverain', 'Majestueux, poings sur les hanches'], digne: ['Digne', 'Bras croisés, aura maximale'], humble: ['Humble', 'Posé, mains jointes sans raideur, regard un peu baissé'], timide: ['Timide', 'Tient son bras, regard de côté'], hanche: ['Main sur la hanche', 'Bassin incliné, l’autre bras libre'], detendu: ['Détendu', 'Mains derrière la nuque, regard vers le ciel'], guerrier: ['Guerrier', 'Appuis larges, poitrine ouverte'], pensif: ['Pensif', 'Une main au menton'], martial: ['Martial', 'Fente légère, main ouverte en avant'], recueilli: ['Recueilli', 'Mains jointes, yeux baissés'], nonchalant: ['Nonchalant', 'Mains aux poches, tête penchée'], vigilant: ['Vigilant', 'Le regard balaie l’horizon'], elegant: ['Élégant', 'Un pied devant l’autre, tête haute'], impatient: ['Impatient', 'Bras croisés, le pied qui tape'], victoire: ['Victoire', 'Un bras levé vers le ciel, l’autre main sur la hanche'], levitation: ['Lévitation', 'Flotte au-dessus du sol, une main sur la hanche (même avec un autre déplacement)'] };
 const HERO_MOVES = { neutre: ['Course', 'Course normale, rapide'], ninja: ['Ninja', 'Buste penché, bras tendus en arrière comme des ailes'], levitation: ['Lévitation', 'Glisse accroupi au ras du sol, genoux pliés, buste penché'] };
 /* options d'affichage : 3D automatique (oui par défaut), rotation automatique (non par défaut) */
 function heroOpt() { const o = (state && state.heroOpt) || {}; return { auto: o.auto !== false, spin: o.spin === true }; }
@@ -10556,7 +10560,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=194';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=195';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10613,6 +10617,8 @@ function viewHeroCard() {
     ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Tenue masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
     ${viewLooksRow()}
     ${viewTenueLine()}
+    ${viewTdefLine()}
+    ${viewColLine()}
     ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
     <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
     <div class="hero-opts">
@@ -10828,7 +10834,7 @@ function cerQueue() {
   if (!Array.isArray(state.tenSeen)) { state.tenSeen = cerOwnedHigh(); save(); return []; }
   return cerOwnedHigh().filter(id => !state.tenSeen.includes(id));
 }
-function cerFree() { return !document.getElementById('elx') && !document.getElementById('tour') && !document.getElementById('cc') && !document.getElementById('ps') && !document.getElementById('cer') && !($('#overlay') && $('#overlay').innerHTML.trim()) && !document.querySelector('.vic,.rku,.pnl,.ses'); }
+function cerFree() { return !document.getElementById('elx') && !document.getElementById('tour') && !document.getElementById('cc') && !document.getElementById('ps') && !document.getElementById('cer') && !document.getElementById('col') && !HERO.vic && !($('#overlay') && $('#overlay').innerHTML.trim()) && !document.querySelector('.vic,.rku,.pnl,.ses'); }
 function cerCheck() { if (HERO.cerT) return; HERO.cerT = setTimeout(() => { HERO.cerT = null; const q = cerQueue(); if (q.length && cerFree()) cerOpen(q); }, 900); }
 function cerOpen(q) {
   const id = q[0], c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; state.tenSeen.push(id); save();
@@ -10848,6 +10854,114 @@ function cerOpen(q) {
   document.getElementById('cer').addEventListener('click', e => { const b = e.target.closest('[data-cer]'); if (!b) return; const a = b.dataset.cer;
     if (a === 'wear' || a === 'photo') { state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${F.c}">${esc(c.name)}</b></span>`); }
     cerClose(a === 'photo'); });
+}
+/* ---------- Pose de victoire : le personnage lève le poing sur les écrans de victoire ---------- */
+function vicHeroWant() { return !!(state.profile && state.profile.look) && !HERO.failed && !HERO.draft && !HERO.studio && heroWant() && typeof heroEnsure === 'function'; }
+function vicHeroSlot(id) { if (!vicHeroWant()) return ''; const r = tenueWorn().r; return `<div class="vic-hero" style="--rc:${RAR_FX[r].c}"><div id="${id}" class="vic-hero-slot"></div><div class="vic-hero-floor"></div></div>`; }
+function vicHeroOn(id) {
+  if (!document.getElementById(id) || !vicHeroWant()) return;
+  HERO.studio = true; HERO.vic = id;
+  heroEnsure().then(v => { const s = document.getElementById(id); if (!s || HERO.vic !== id) return;
+    s.innerHTML = ''; s.appendChild(HERO.cv); const d = heroDesc(Object.assign(heroLook(), { stance: 'victoire', expr: 'sourire' })); d.armed = false;
+    v.set(d); HERO.last = ''; v.setZoom('pose'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(false); s.parentNode.classList.add('on'); })
+    .catch(() => { const s = document.getElementById(id); if (s && s.parentNode) s.parentNode.remove(); vicHeroOff(); });
+}
+function vicHeroOff() {
+  if (!HERO.vic) return; HERO.vic = null; HERO.studio = false; HERO.last = '';
+  if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin);
+  if (HERO.cv && HERO.cv.parentNode) HERO.cv.parentNode.removeChild(HERO.cv);
+  heroAfterRender();
+}
+
+/* ---------- Défi de tenue de la semaine : une tenue possédée, mise en avant, rapporte de l'XP par séance ---------- */
+const TDEF_PCT = 20, TDEF_STEP = 5;   /* % de l'XP d'une séance complète : 20 % + 5 % par rang de rareté */
+function tdefWeek() {
+  const wk = weekMonday(), own = COSMETICS.filter(c => c.cat === 'tenue' && (c.id === 'ten_e' || cosmOwned(c.id)));
+  let D = state.tdef;
+  if (!D || D.wk !== wk || !own.some(c => c.id === D.id) || (D.id === 'ten_e' && own.length > 1 && !tdefCount(wk))) {
+    const pool = own.length > 1 ? own.filter(c => c.id !== 'ten_e' && !(state.tdef && state.tdef.id === c.id)) : own;
+    const L = pool.length ? pool : own, pick = L.map(x => ({ x, h: wqHash(wk + ':tdef:' + x.id) })).sort((a, b) => a.h - b.h)[0].x;
+    D = state.tdef = { wk, id: pick.id };
+  }
+  return { wk, c: COSMETICS.find(x => x.id === D.id) };
+}
+function tdefPct(r) { return TDEF_PCT + TDEF_STEP * r; }
+function tdefXp(k, r) { return Math.round((WORKOUT_PART + WORKOUT_BONUS) * xpUp(k) * arenaScale(k) * tdefPct(r) / 100); }
+function tdefWornId() { const id = state.cosmEq.tenue; return id && cosmOwned(id) ? id : 'ten_e'; }
+function tdefDone(k) { return (state.bonus || []).find(b => b.tdef && b.date === k); }
+function tdefCount(wk) { return (state.bonus || []).filter(b => b.tdef && b.date >= wk).length; }
+function tdefGrant(k) {
+  const T = tdefWeek(); if (tdefWornId() !== T.c.id || tdefDone(k)) return;
+  const x = tdefXp(k, T.c.r); state.bonus = state.bonus || [];
+  state.bonus.push({ date: k, k: 0, x, why: 'Défi de tenue : ' + T.c.name, tdef: T.c.id }); save();
+  toast(`${icon('target', 'w-4 h-4')}<span>Défi de tenue réussi : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b> <b class="glow">+${x} XP</b></span>`);
+}
+function tdefRevoke(k) { if (!state.bonus) return; const n = state.bonus.length; state.bonus = state.bonus.filter(b => !(b.tdef && b.date === k)); if (state.bonus.length !== n) save(); }
+function tdefLine(k) { const b = tdefDone(k); if (!b) return ''; const c = COSMETICS.find(x => x.id === b.tdef), r = c ? c.r : 0;
+  return `<div class="ses-tdef" style="--rc:${RAR_FX[r].c}">${icon('target', 'w-4 h-4')}<span>Défi de tenue : <b>${esc(c ? c.name : '')}</b></span><b class="glow">+${b.x} XP</b></div>`; }
+function viewTdefLine() {
+  if (!state.profile) return '';
+  const T = tdefWeek(), c = T.c, F = RAR_FX[c.r], worn = tdefWornId() === c.id, n = tdefCount(T.wk), today = !!tdefDone(dk());
+  return `<div class="tdef" style="--rc:${F.c}"><span class="tdef-ic">${icon('target', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><span class="block tdef-h">Défi de tenue · semaine</span>
+    <span class="block text-[12px]">Porte <b style="color:${F.c}">${esc(c.name)}</b> pendant tes séances : <b class="glow">+${tdefXp(dk(), c.r)} XP</b> par séance.</span>
+    <span class="block text-[11px] muted">${n ? `${n} séance${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} avec elle cette semaine` : 'Aucune séance avec elle cette semaine'}${today ? ' · fait aujourd’hui' : ''}.</span></span>
+    ${worn ? `<span class="tdef-ok">${icon('check', 'w-3.5 h-3.5')}Portée</span>` : `<button type="button" class="btn sm u" data-a="tdef-wear">La porter</button>`}</div>`;
+}
+
+/* ---------- Collection de tenues : la vitrine des 41 tenues, celles à gagner en silhouette ---------- */
+function colAll() { return COSMETICS.filter(c => c.cat === 'tenue'); }
+function colOwn(c) { return c.id === 'ten_e' || cosmOwned(c.id); }
+function viewColLine() {
+  if (!state.profile) return '';
+  const all = colAll(), n = all.filter(colOwn).length;
+  return `<button type="button" class="ten-line col-line" data-a="col-open"><span class="tdef-ic">${icon('trophy', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Collection de tenues <span class="f-mono muted">${n} / ${all.length}</span></span><span class="col-bar"><i style="width:${Math.round(n / all.length * 100)}%"></i></span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+}
+function colOpen(sel) {
+  if (document.getElementById('col')) return;
+  HERO.col = sel || tdefWornId(); HERO.colF = HERO.colF || 'all'; HERO.studio = true;
+  document.body.insertAdjacentHTML('beforeend', `<div id="col" class="cc cer col" role="dialog" aria-modal="true" aria-label="Collection de tenues">
+    <div class="cc-stage cer-stage"><div id="col-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div><div class="col-lockb" id="col-lockb"></div></div>
+    <div class="cc-panel"><div class="cc-body" id="col-body"></div></div></div>`);
+  document.body.style.overflow = 'hidden';
+  const root = document.getElementById('col');
+  const show = () => { const v = HERO.view, s = document.getElementById('col-slot'); if (!v || !s || !HERO.colOn) return; const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c);
+    const d = heroDesc(); d.outfit = tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = '';
+    s.classList.toggle('sil', !own); };
+  const paint = () => {
+    const all = colAll(), c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c), F = RAR_FX[c.r], T = tdefWeek(), worn = tdefWornId() === c.id, f = HERO.colF;
+    root.style.setProperty('--rc', F.c);
+    document.getElementById('col-lockb').innerHTML = own ? '' : `${icon('lock', 'w-3.5 h-3.5')}Pas encore gagnée`;
+    const list = all.filter(x => f === 'all' || (f === 'own' ? colOwn(x) : !colOwn(x)));
+    const groups = RARITIES.map((R, r) => ({ r, L: list.filter(x => x.r === r) })).filter(g => g.L.length).reverse();
+    document.getElementById('col-body').innerHTML = `
+      <div class="flex items-center justify-between gap-2"><div><div class="label" style="margin:0">Collection de tenues</div><div class="f-mono text-xs muted">${all.filter(colOwn).length} / ${all.length} gagnées</div></div><button type="button" class="btn sm ghost" data-col="close">${icon('x', 'w-4 h-4')}Fermer</button></div>
+      <div class="sys p-3 col-det" style="border-color:${F.c}88">
+        <div class="flex items-center gap-2"><span class="ten-gem ${c.r === 7 ? 'ult' : ''} ${own ? '' : 'off'}" style="--rc:${F.c}"></span><b class="f-display">${esc(c.name)}</b></div>
+        <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
+        <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
+        ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
+          : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>`}
+      </div>
+      <div class="cc-chips">${[['all', 'Toutes'], ['own', 'Gagnées'], ['lock', 'À gagner']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-col="f" data-v="${k}">${n}</button>`).join('')}</div>
+      ${groups.map(g => `<div class="col-gh">${rarTag(g.r)} <span class="f-mono muted">${all.filter(x => x.r === g.r && colOwn(x)).length}/${all.filter(x => x.r === g.r).length}</span></div>
+        <div class="col-grid">${g.L.map(x => { const o = colOwn(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === c.id ? 'on' : ''}" data-col="sel" data-id="${x.id}" style="--rc:${RAR_FX[x.r].c}"><span class="ten-gem ${x.r === 7 ? 'ult' : ''}"></span><span class="col-n">${esc(x.name)}</span>${o ? (tdefWornId() === x.id ? `<span class="col-tag">portée</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}</div>`).join('') || '<p class="text-sm muted">Aucune tenue ici.</p>'}`;
+  };
+  paint();
+  HERO.colOn = true;
+  heroEnsure().then(v => { const s = document.getElementById('col-slot'); if (!s || !HERO.colOn) return; s.innerHTML = ''; s.appendChild(HERO.cv); v.setZoom('body'); v.setYaw(-0.35); if (v.setSpin) v.setSpin(true); show(); })
+    .catch(() => { const s = document.getElementById('col-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
+  root.addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b) return; const a = b.dataset.col;
+    if (a === 'close') return colClose();
+    if (a === 'f') { HERO.colF = b.dataset.v; paint(); return; }
+    if (a === 'sel') { HERO.col = b.dataset.id; paint(); show(); return; }
+    if (a === 'wear') { const c = COSMETICS.find(x => x.id === HERO.col); if (!c || !colOwn(c)) return; state.cosmEq.tenue = c.id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); paint(); show();
+      toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
+}
+function colClose() {
+  const root = document.getElementById('col'); HERO.colOn = false; HERO.studio = false; HERO.last = '';
+  if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin);
+  if (HERO.cv && HERO.cv.parentNode) { const s = HERO.cv.parentNode; s.classList && s.classList.remove('sil'); s.removeChild(HERO.cv); }
+  if (root) root.remove(); document.body.style.overflow = ''; render();
 }
 function cerClose(photo) {
   const root = document.getElementById('cer'); HERO.cer = null; HERO.studio = false; HERO.last = '';
@@ -10981,6 +11095,8 @@ function heroCreatorClose() {
 }
 Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
+  'col-open': () => colOpen(),
+  'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
   'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
   'rank-photo': () => { closeOverlay(); psOpen({ rank: rankOf(levelInfo(totals().xp).level) }); },

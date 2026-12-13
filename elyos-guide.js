@@ -457,6 +457,9 @@ const GUIDE = [
 "Album photo : chaque photo prise dans le studio se range dans ton album, avec la date, ton niveau, ton rang et ta tenue (les 12 dernières, sur cet appareil). Le bouton « Album » du studio les montre, avec « Avant · Maintenant » pour voir ton évolution ; chaque photo se partage, s’enregistre ou se supprime.",
 "Nouvelle tenue : quand tu gagnes une tenue Légendaire ou plus, ton personnage la présente en plein écran avec l’effet de sa rareté. Tu peux la porter, la porter et la photographier, ou attendre.",
 "Photo de rang : quand tu passes un rang (E → D…), le message de niveau propose « Photo de rang » : le studio s’ouvre avec le fond Sacre doré et le cadre doré du rang. Fond et cadre restent disponibles ensuite dans le studio.",
+"Collection de tenues : dans le cadre Personnage, « Collection de tenues » ouvre la vitrine des 41 tenues, rangées par rareté. Touche une tenue pour la voir sur ton personnage en 3D. Celles que tu n’as pas encore apparaissent en silhouette, avec l’endroit où les gagner. Celles que tu as se portent d’un geste.",
+"Défi de tenue : chaque semaine, une de tes tenues est mise en avant dans le cadre Personnage. Porte-la quand tu termines ta séance : tu gagnes en plus 20 % de l’XP d’une séance complète, plus 5 % par rang de rareté (une fois par jour). Si tu annules la séance, le bonus est retiré.",
+"Pose de victoire : à la fin d’une séance (« Donjon nettoyé ») et quand la quête du jour est accomplie, ton personnage apparaît en pose de victoire, avec l’effet de sa tenue. La pose « Victoire » se choisit aussi comme position d’attente et dans le studio photo.",
 "Studio photo : le bouton « Photo » du cadre Personnage ouvre un studio. Choisis le fond (Donjon, Royaume, Monde ouvert, Système, Aube, Nuit étoilée), le cadrage, la pose, l’expression et l’arme, fais tourner le personnage, puis « Prendre la photo ». L’image (avec ton nom, ton titre et ton rang si tu veux) se partage ou s’enregistre.",
 "Tu peux aussi importer ton propre modèle 3D (fichier .vrm) : il reste sur ton appareil."
 ],
@@ -469,7 +472,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "db7e49ed"
+"h": "1732d1ab"
 },
 {
 "id": "histoire",
