@@ -10526,6 +10526,9 @@ const HERO_STANCES = { neutre: ['Neutre', 'Détendu, pieds un peu écartés, bra
 const HERO_MOVES = { neutre: ['Course', 'Course normale, rapide'], ninja: ['Ninja', 'Buste penché, bras tendus en arrière comme des ailes'], levitation: ['Lévitation', 'Glisse accroupi au ras du sol, genoux pliés, buste penché'] };
 /* options d'affichage : 3D automatique (oui par défaut), rotation automatique (non par défaut) */
 function heroOpt() { const o = (state && state.heroOpt) || {}; return { auto: o.auto !== false, spin: o.spin === true }; }
+/* Qualité des effets : 0 Faible, 1 Normal, 2 Élevé */
+const FXQ = [{ n: 'Faible', d: 'Moins de particules, sans motif ni pièces en orbite, sans halo', pr: 1 }, { n: 'Normal', d: 'Tous les effets, réglage conseillé', pr: 2 }, { n: 'Élevé', d: 'Plus de particules et de traînées, image plus fine', pr: 3 }];
+function fxQ() { const q = state && state.heroOpt && state.heroOpt.q; return q === 0 || q === 2 ? q : 1; }
 function heroWant() { return HERO.on || !!HERO.view || heroOpt().auto; }
 const HERO = { on: false, view: null, cv: null, loading: null, failed: false, last: '', draft: null, zoom: 'body', armed: false };
 
@@ -10561,8 +10564,8 @@ function tenueOutfit(tid, fx, o = {}) {
   const T = TENUES[tid] || TENUES.ten_e, r = tenueRar(tid), F = RAR_FX[r];
   if (!fx) return Object.assign({}, T, { rar: 0 });
   const ev = o.ev != null ? o.ev : tenueEv(tid), di = o.dye != null ? o.dye : tenueDye(tid), D = di ? tenueDyes(r)[di] : null, tint = D ? D.tint : F.tint;
-  if (!r) return Object.assign({}, T, { rar: 0, ev });
-  const out = Object.assign({}, T, { rar: r, ev, c: [hexMix(T.c[0], tint, RAR_MIX[r]), hexMix(T.c[1], tint, RAR_MIX[r] * 0.8), D ? hexMix(T.c[2], D.c, 0.6) : F.trim ? hexMix(T.c[2], F.trim, 0.7) : T.c[2]] });
+  if (!r) return Object.assign({}, T, { rar: 0, ev, q: fxQ() });
+  const out = Object.assign({}, T, { rar: r, ev, q: fxQ(), c: [hexMix(T.c[0], tint, RAR_MIX[r]), hexMix(T.c[1], tint, RAR_MIX[r] * 0.8), D ? hexMix(T.c[2], D.c, 0.6) : F.trim ? hexMix(T.c[2], F.trim, 0.7) : T.c[2]] });
   if (D) out.fxc = D.t ? { c: D.c, c2: D.c2, t: D.t } : { c: D.c, c2: D.c2 };
   return out;
 }
@@ -10574,12 +10577,22 @@ function tenueEv(id) { const n = tenUse(id); return n >= EV_STEPS[2] ? 3 : n >= 
 function evStars(e) { return `<span class="ev-st">${[0, 1, 2].map(i => `<i class="${i < e ? 'on' : ''}">★</i>`).join('')}</span>`; }
 function tenUseAdd(k, d) {
   state.tenUse = state.tenUse || {}; const D = state.tenUseD = state.tenUseD || {};
-  if (d > 0 && !D[k]) { const id = tdefWornId(), e0 = tenueEv(id); state.tenUse[id] = tenUse(id) + 1; D[k] = id; const e1 = tenueEv(id);
+  if (d > 0 && !D[k]) { const id = tdefWornId(), e0 = tenueEv(id); state.tenUse[id] = tenUse(id) + 1; D[k] = id; tenLog()[k] = id; const e1 = tenueEv(id);
     for (const x in D) if (x < addDays(k, -21)) delete D[x];
     save();
     if (e1 > e0) { const c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; toast(`${icon('sparkles', 'w-4 h-4')}<span>Éveil de <b style="color:${F.c}">${esc(c.name)}</b> ${evStars(e1)}<span class="block text-[11px] muted">${esc(EV_TXT[e1])}.</span></span>`); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#fff3c4', '#ffffff']); } }
-  else if (d < 0 && D[k]) { const id = D[k]; state.tenUse[id] = Math.max(0, tenUse(id) - 1); delete D[k]; save(); }
+  else if (d < 0 && D[k]) { const id = D[k]; state.tenUse[id] = Math.max(0, tenUse(id) - 1); delete D[k]; delete tenLog()[k]; save(); }
 }
+/* ---------- Records de tenue : journal permanent date → tenue portée ---------- */
+function tenLog() { if (!state.tenLog) { state.tenLog = {}; const D = state.tenUseD || {}; for (const k in D) state.tenLog[k] = D[k]; } return state.tenLog; }
+function tenRec(id) {
+  const L = tenLog(), ds = Object.keys(L).filter(k => L[k] === id).sort(), n = tenUse(id), off = Math.max(0, n - ds.length);
+  let best = { v: 0, d: null }; for (const k of ds) { const v = dayVolume(k); if (v > best.v) best = { v, d: k }; }
+  const evD = EV_STEPS.map(s => s <= n ? (s - 1 - off >= 0 ? ds[s - 1 - off] : '?') : null);
+  let le = -1; for (let i = 2; i >= 0; i--) if (evD[i]) { le = i; break; }
+  return { n, best, last: ds[ds.length - 1] || null, first: ds[0] || null, evD, lastEv: le >= 0 ? { e: le + 1, d: evD[le] } : null };
+}
+const recD = k => !k ? '—' : k === '?' ? 'avant le journal' : fromKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: fromKey(k).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 /* ---------- Teintures : à partir de Légendaire, débloquées par l'éveil ---------- */
 const TEN_DYES = {
   4: [{ n: 'Or rose', c: '#ff9e8a', c2: '#ffd6c8', tint: '#e8a48c' }, { n: 'Or blanc', c: '#f6f1df', c2: '#ffffff', tint: '#ece6d2' }],
@@ -10598,7 +10611,7 @@ function tenueSwapFx(slot, r) {
 }
 /* ---------- Halo lumineux (bloom) : copie floutée des zones claires, pour Légendaire et plus ---------- */
 function bloomPost(cv) {
-  let B = HERO.bloom; const par = cv.parentNode, on = HERO.curRar >= 4 && !(state.heroOpt && state.heroOpt.bloom === false) && par && !(par.classList && par.classList.contains('sil'));
+  let B = HERO.bloom; const par = cv.parentNode, on = HERO.curRar >= 4 && fxQ() > 0 && !(state.heroOpt && state.heroOpt.bloom === false) && par && !(par.classList && par.classList.contains('sil'));
   if (!on) { if (B && B.style.display !== 'none') B.style.display = 'none'; return; }
   if (!B) { B = HERO.bloom = document.createElement('canvas'); B.className = 'ely-bloom'; }
   if (B.parentNode !== par || cv.nextSibling !== B) par.insertBefore(B, cv.nextSibling);
@@ -10643,7 +10656,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=199';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=200';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10659,7 +10672,7 @@ function heroEnsure() {
       HERO.view = E.avatarView(HERO.cv, heroDesc(), { spin: heroOpt().spin });
       HERO.last = JSON.stringify(heroDesc());
       { const d0 = heroDesc(); HERO.curRar = (d0.outfit && d0.outfit.rar) || 0; const s0 = HERO.view.set.bind(HERO.view); HERO.view.set = d => { HERO.curRar = (d && d.outfit && d.outfit.rar) || 0; return s0(d); }; }
-      HERO.cv.__post = bloomPost;
+      HERO.cv.__post = bloomPost; if (HERO.view.setPR) HERO.view.setPR(FXQ[fxQ()].pr);
     }
     return HERO.view;
   });
@@ -10710,7 +10723,8 @@ function viewHeroCard() {
     <div class="hero-opts">
       <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
       <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
-      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'}><span>Halo lumineux des tenues Légendaires et plus</span></label>
+      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'} ${fxQ() ? '' : 'disabled'}><span>Halo lumineux des tenues Légendaires et plus${fxQ() ? '' : ' (coupé en qualité Faible)'}</span></label>
+      <div class="fxq"><span>Qualité des effets</span><div class="cc-chips">${FXQ.map((Q, i) => `<button type="button" class="${fxQ() === i ? 'on' : ''}" data-a="hero-q" data-q="${i}" aria-pressed="${fxQ() === i}">${Q.n}</button>`).join('')}</div><small>${esc(FXQ[fxQ()].d)}. Baisse-la si l’appli rame ou si le téléphone chauffe.</small></div>
     </div>
     ${heroCredit(L)}
     <div class="hero-tiles">${heroGearTiles()}</div>
@@ -11105,6 +11119,7 @@ function colOpen(sel, tab) {
   const show = () => { const v = HERO.view, s = document.getElementById('col-slot'); if (!v || !s || !HERO.colOn) return;
     if (HERO.colT === 'poses') { const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'sourire' })); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('pose'); if (v.setSpin) v.setSpin(false); v.setYaw(-0.3); s.classList.remove('sil');
       const k = HERO.colAnim = (HERO.colAnim || 0) + 1; vicHeroAnim(v, () => HERO.colAnim === k && HERO.colOn && HERO.colT === 'poses', HERO.colPose); return; }
+    if (HERO.colT === 'vitrine') { if (!HERO.vitBusy) vitShots(v, () => { if (HERO.colOn && HERO.colT === 'vitrine') paint(); }); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), tr = colTrying(c.id), own = colOwn(c) || tr;
     const d = heroDesc(); d.outfit = tr ? tenueOutfit(c.id, true, { ev: 0, dye: 0 }) : tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true);
     s.classList.toggle('sil', !own); };
@@ -11127,9 +11142,11 @@ function colOpen(sel, tab) {
       <div class="col-grid">${VIC_POSES.map(x => { const o = vpOpen(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === HERO.colPose ? 'on' : ''}" data-col="vsel" data-id="${x.id}" style="--rc:#00f0ff"><span class="col-n">${esc(x.n)}<span class="block text-[10px] muted">${o ? (ch === x.id ? 'choisie' : 'débloquée') : x.need + ' séances'}</span></span>${o ? (ch === x.id ? `<span class="col-tag">${icon('check', 'w-3 h-3')}</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}
         <button type="button" class="col-it ${ch === 'hasard' ? 'on' : ''}" data-col="vpick" data-id="hasard" style="--rc:#ffd479"><span class="col-n">Au hasard<span class="block text-[10px] muted">${ch === 'hasard' ? 'choisie' : 'une pose débloquée à chaque victoire'}</span></span></button></div>`; };
   const paint = () => {
-    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Tenues'], ['poses', 'Poses de victoire']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Tenues'], ['records', 'Records'], ['vitrine', 'Vitrine'], ['poses', 'Poses']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
     const head = `<div class="flex items-center justify-between gap-2"><div><div class="label" style="margin:0">Collection</div><div class="f-mono text-xs muted">${all.filter(colOwn).length} / ${all.length} tenues gagnées</div></div><button type="button" class="btn sm ghost" data-col="close">${icon('x', 'w-4 h-4')}Fermer</button></div>`;
     if (HERO.colT === 'poses') { root.style.setProperty('--rc', '#00f0ff'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + posesHTML(); return; }
+    if (HERO.colT === 'records') { root.style.setProperty('--rc', '#ffd479'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + colRecHTML(); return; }
+    if (HERO.colT === 'vitrine') { root.style.setProperty('--rc', '#ffd479'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + vitHTML(); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c), F = RAR_FX[c.r], T = tdefWeek(), worn = tdefWornId() === c.id, f = HERO.colF, nOwn = ownList().length;
     root.style.setProperty('--rc', F.c);
     document.getElementById('col-lockb').innerHTML = own || colTrying(c.id) ? '' : `${icon('lock', 'w-3.5 h-3.5')}Pas encore gagnée`;
@@ -11160,13 +11177,15 @@ function colOpen(sel, tab) {
     .catch(() => { const s = document.getElementById('col-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
   root.addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b) return; const a = b.dataset.col;
     if (a === 'close') return colClose();
-    if (a === 'tab') { stopShow(); HERO.colT = b.dataset.v; paint(); show(); return; }
+    if (a === 'tab') { stopShow(); HERO.colTry = null; HERO.colT = b.dataset.v; paint(); show(); return; }
     if (a === 'f') { HERO.colF = b.dataset.v; paint(); return; }
     if (a === 'sel') { stopShow(); if (HERO.colTry && HERO.colTry.id !== b.dataset.id) HERO.colTry = null; HERO.col = b.dataset.id; paint(); show(); return; }
     if (a === 'dgo') { const L = ownList(); HERO.col = L[0].id; HERO.colShow = setInterval(() => HERO.colStep(), 2800); paint(); show(); return; }
     if (a === 'dstop') { stopShow(); paint(); return; }
     if (a === 'dphoto') { stopShow(); const c = wear(HERO.col); if (!c) return; colClose(true); psOpen(); return; }
     if (a === 'jingle') { const c = COSMETICS.find(x => x.id === HERO.col); if (c) vicJingle(c.r, true); return; }
+    if (a === 'rsel') { HERO.colT = 'tenues'; HERO.col = b.dataset.id; paint(); show(); return; }
+    if (a === 'vshare') { vitShare(); return; }
     if (a === 'vsel') { HERO.colPose = b.dataset.id; paint(); show(); return; }
     if (a === 'vpick') { const id = b.dataset.id, P = VIC_POSES.find(x => x.id === id); if (P && !vpOpen(P)) return; state.vicPose = id; save(); paint();
       toast(`${icon('trophy', 'w-4 h-4')}<span>Pose de victoire : <b class="glow">${esc(P ? P.n : 'au hasard')}</b></span>`); return; }
@@ -11174,6 +11193,58 @@ function colOpen(sel, tab) {
     if (a === 'dye') { const c = COSMETICS.find(x => x.id === HERO.col), i = +b.dataset.i; if (!c || !colOwn(c) || tenueEv(c.id) < i) return; state.tenDye = state.tenDye || {}; state.tenDye[c.id] = i; save(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); return; }
     if (a === 'wear') { const c = wear(HERO.col); if (!c) return; paint(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380);
       toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
+}
+/* Tableau des records de tenue */
+function colRecHTML() {
+  const L = colAll().filter(colOwn).map(c => ({ c, Q: tenRec(c.id) })).sort((a, b) => b.Q.n - a.Q.n || b.c.r - a.c.r);
+  const top = L.reduce((m, x) => x.Q.best.v > m.v ? { v: x.Q.best.v, c: x.c } : m, { v: 0, c: null });
+  return `<p class="text-[11px] muted">Chaque séance terminée est enregistrée avec la tenue portée ce jour-là. Touche une ligne pour voir la tenue.</p>
+    ${top.c ? `<div class="sys p-3 rec-top" style="--rc:${RAR_FX[top.c.r].c}"><small class="label" style="margin:0">Tenue de ton record</small><b class="f-display">${esc(top.c.name)}</b><span class="f-mono kinah">${fmtT(top.v)} en une séance</span></div>` : ''}
+    <div class="rec-tb"><div class="rec-h"><span>Tenue</span><span>Séances</span><span>Meilleur volume</span><span>Dernier éveil</span></div>
+    ${L.map(({ c, Q }) => `<button type="button" class="rec-r" data-col="rsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="min-w-0"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="min-w-0"><b class="block rec-n">${esc(c.name)}</b>${evStars(tenueEv(c.id))}</span></span><span class="f-mono">${Q.n}</span><span class="f-mono">${Q.best.v ? fmtT(Q.best.v) : '—'}${Q.best.d ? `<small>${recD(Q.best.d)}</small>` : ''}</span><span class="f-mono">${Q.lastEv ? recD(Q.lastEv.d) : '—'}</span></button>`).join('')}</div>`;
+}
+/* Vitrine des éveils : cartes animées des tenues éveillées, partageables en image */
+function vitList() { return colAll().filter(c => colOwn(c) && tenueEv(c.id) > 0).sort((a, b) => tenueEv(b.id) - tenueEv(a.id) || b.r - a.r); }
+function vitKey(c) { return c.id + ':' + tenueEv(c.id) + ':' + tenueDye(c.id) + ':' + fxQ(); }
+function vitShots(v, done) {
+  const L = vitList(), C = HERO.vitImg = HERO.vitImg || {}, todo = L.filter(c => !C[vitKey(c)]);
+  if (!todo.length || !v.snapshot) { done(); return; }
+  HERO.vitBusy = true; v.setZoom('body'); if (v.setSpin) v.setSpin(false);
+  const s = document.getElementById('col-slot'); s && s.classList.remove('sil');
+  let i = 0; const step = () => { if (!HERO.colOn || HERO.colT !== 'vitrine') { HERO.vitBusy = false; return; }
+    if (i >= todo.length) { HERO.vitBusy = false; if (v.setSpin) v.setSpin(true); done(); return; }
+    const c = todo[i++], d = heroDesc(); d.outfit = tenueOutfit(c.id, true); d.armed = false; v.set(d); HERO.last = ''; v.setYaw(-0.3);
+    setTimeout(() => { try { C[vitKey(c)] = v.snapshot(); } catch (e) { C[vitKey(c)] = 'x'; } done(); step(); }, 900); };
+  step();
+}
+function vitHTML() {
+  const L = vitList(), C = HERO.vitImg || {};
+  if (!L.length) { const own = colAll().filter(colOwn).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n)[0];
+    return `<div class="sys p-3 text-center"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
+  return `<p class="text-[11px] muted">Tes tenues éveillées, de la plus éveillée à la moins éveillée. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>
+    <div class="vit-grid">${L.map((c, i) => { const e = tenueEv(c.id), im = C[vitKey(c)], D = tenueDyes(c.r)[tenueDye(c.id)]; return `<div class="vit-card ev${e} ${c.r === 7 ? 'ult' : ''}" style="--rc:${RAR_FX[c.r].c};--d:${(i % 4) * -1.3}s"><div class="vit-in">${im && im !== 'x' ? `<img src="${im}" alt="">` : '<span class="vit-wait">…</span>'}<i class="vit-sh"></i></div><div class="vit-cap">${evStars(e)}<b class="truncate">${esc(c.name)}</b><small>${rarTag(c.r)}${D && tenueDye(c.id) ? ' · ' + esc(D.n) : ''} · ${tenUse(c.id)} séances</small></div></div>`; }).join('')}</div>
+    <button type="button" class="btn solid w-full" data-col="vshare" ${HERO.vitBusy ? 'disabled' : ''}>${icon('share-2', 'w-4 h-4')}Partager ma vitrine en image</button>`;
+}
+function vitShare() {
+  const L = vitList().slice(0, 6), C = HERO.vitImg || {}; if (!L.length) return;
+  const W = 1080, cols = L.length === 1 ? 1 : 2, rows = Math.ceil(L.length / cols), cw = cols === 1 ? 620 : 470, ch = cols === 1 ? 820 : 600, gap = 40, top = 210, H = top + rows * (ch + gap) + 110;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#120c20'); bg.addColorStop(1, '#05050a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.fillStyle = '#ffd479'; g.font = '700 30px Oxanium, sans-serif'; g.fillText('VITRINE DES ÉVEILS', W / 2, 90);
+  g.fillStyle = '#fff'; g.font = '700 58px Oxanium, sans-serif'; g.fillText(state.profile.name || 'Chasseur', W / 2, 160);
+  const loads = L.map(c => new Promise(res => { const s = C[vitKey(c)]; if (!s || s === 'x') return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = s; }));
+  Promise.all(loads).then(ims => {
+    L.forEach((c, i) => { const col = RAR_FX[c.r].c, x = cols === 1 ? (W - cw) / 2 : 50 + (i % 2) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), e = tenueEv(c.id);
+      const G = g.createRadialGradient(x + cw / 2, y + ch * .4, 20, x + cw / 2, y + ch * .4, ch * .7); G.addColorStop(0, col + '55'); G.addColorStop(1, '#0a0a12'); g.fillStyle = G; g.fillRect(x, y, cw, ch);
+      g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+      const im = ims[i]; if (im) { const k = Math.min((cw - 20) / im.width, (ch - 150) / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, x + (cw - w) / 2, y + 10, w, h); }
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + 4, y + ch - 136, cw - 8, 132);
+      g.fillStyle = '#ffd479'; g.font = '700 40px sans-serif'; g.fillText('★'.repeat(e) + '☆'.repeat(3 - e), x + cw / 2, y + ch - 88);
+      g.fillStyle = '#fff'; g.font = '700 34px Oxanium, sans-serif'; g.fillText(c.name.length > 22 ? c.name.slice(0, 21) + '…' : c.name, x + cw / 2, y + ch - 46);
+      g.fillStyle = col; g.font = '500 24px sans-serif'; g.fillText(RARITIES[c.r].name + ' · ' + tenUse(c.id) + ' séances', x + cw / 2, y + ch - 14); });
+    g.fillStyle = '#8a8aa0'; g.font = '500 26px sans-serif'; g.fillText('Elyos System', W / 2, H - 45);
+    psShare(cv.toDataURL('image/jpeg', .9), `elyos-vitrine-${(state.profile.name || 'chasseur').replace(/[^\w-]+/g, '_')}.jpg`);
+  });
 }
 function colTrying(id) { return !!(HERO.colTry && HERO.colTry.id === id && HERO.colTry.until > Date.now()); }
 function colTryHTML(c) {
@@ -11185,6 +11256,7 @@ function colEvHTML(c) {
   const n = tenUse(c.id), e = tenueEv(c.id), nx = EV_STEPS[e], dy = tenueDyes(c.r), cur = tenueDye(c.id);
   return `<div class="col-ev mt-2"><div class="flex items-center gap-2 text-xs">${evStars(e)}<b>Éveil ${e} / 3</b><span class="muted">· ${n} séance${n > 1 ? 's' : ''} avec elle</span></div>
     <div class="text-[11px] muted mt-1">${e >= 3 ? 'Éveil complet.' : `Prochain éveil à ${nx} séances : ${esc(EV_TXT[e + 1])}.`}</div>
+    ${(() => { const Q = tenRec(c.id); return `<div class="rec-mini"><span><small>Meilleur volume</small><b>${Q.best.v ? fmtT(Q.best.v) : '—'}</b>${Q.best.d ? `<small>${recD(Q.best.d)}</small>` : ''}</span><span><small>Dernière séance</small><b>${recD(Q.last)}</b></span><span><small>Dernier éveil</small><b>${Q.lastEv ? '★'.repeat(Q.lastEv.e) : '—'}</b>${Q.lastEv ? `<small>${recD(Q.lastEv.d)}</small>` : ''}</span></div>`; })()}
     ${c.r >= 4 ? `<div class="label mt-2 mb-1" style="margin-top:8px">Teinture</div><div class="cc-chips">${dy.map((D, i) => { const ok = e >= i; return `<button type="button" class="${cur === i ? 'on' : ''} ${ok ? '' : 'off'}" data-col="dye" data-i="${i}" ${ok ? '' : 'disabled'} title="${ok ? '' : 'Éveil ' + i}"><span class="pf-dot" style="background:${D.c}"></span> ${esc(D.n)}${ok ? '' : ' · éveil ' + i}</button>`; }).join('')}</div>` : ''}</div>`;
 }
 function colClose(keep) {
@@ -11339,6 +11411,7 @@ Object.assign(handlers, {
   'hero-opt': el => { const k = el.dataset.k, o = state.heroOpt = Object.assign({}, state.heroOpt);
     if (k === 'bloom') o.bloom = !!el.checked; else if (k === 'auto') o.auto = !el.checked; else if (k === 'spin') { o.spin = !!el.checked; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(o.spin); }
     save(); render(); },
+  'hero-q': el => { const q = +el.dataset.q; if (!(q >= 0 && q <= 2)) return; state.heroOpt = Object.assign({}, state.heroOpt, { q }); save(); if (HERO.view && HERO.view.setPR) HERO.view.setPR(FXQ[q].pr); HERO.last = ''; const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('sparkles', 'w-4 h-4')}<span>Qualité des effets : <b class="glow">${FXQ[q].n}</b></span>`); },
   'hero-show': () => { HERO.showPanel = !HERO.showPanel; render(); },
   'hero-vis': el => { const L = heroLook(), v = Object.assign({}, heroVis()); v[el.dataset.k] = !v[el.dataset.k]; L.vis = v; delete L.showArmor; state.profile.look = L; save(); render(); }
 });
