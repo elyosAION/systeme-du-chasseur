@@ -456,6 +456,7 @@ const GUIDE = [
 "Mes looks : dans Créer / Modifier → Profil, enregistre ton apparence sous un nom (Combat, Ville, Fête…), jusqu’à 8. Ensuite, un toucher sur le nom, sous ton personnage dans Statut, change de look.",
 "Album photo : chaque photo prise dans le studio se range dans ton album, avec la date, ton niveau, ton rang et ta tenue (les 12 dernières, sur cet appareil). Le bouton « Album » du studio les montre, avec « Avant · Maintenant » pour voir ton évolution ; chaque photo se partage, s’enregistre ou se supprime.",
 "Nouvelle tenue : quand tu gagnes une tenue Légendaire ou plus, ton personnage la présente en plein écran avec l’effet de sa rareté. Tu peux la porter, la porter et la photographier, ou attendre.",
+"Cérémonie de rang : quand tu passes un rang, ton personnage attend recueilli, les mains jointes, pendant que le Système réévalue ton rang. Quand le nouveau rang tombe, il lève le bras, puis se redresse en pose Souverain dans un éclat de lumière. Un hymne d’orgue et de chœur accompagne la scène : sa tonalité monte et il gagne en ampleur à chaque rang (chœur dès le rang C, basses d’orgue dès le rang A, pluie de clochettes aux rangs Nation et Divin). Touche l’écran pour passer directement à la fin.",
 "Photo de rang : quand tu passes un rang (E → D…), le message de niveau propose « Photo de rang » : le studio s’ouvre avec le fond Sacre doré et le cadre doré du rang. Fond et cadre restent disponibles ensuite dans le studio.",
 "Collection de tenues : dans le cadre Personnage, « Collection de tenues » ouvre la vitrine des 41 tenues, rangées par rareté. Touche une tenue pour la voir sur ton personnage en 3D. Celles que tu n’as pas encore apparaissent en silhouette, avec l’endroit où les gagner. Celles que tu as se portent d’un geste. Le bouton « Défilé » fait passer toutes tes tenues gagnées sur ton personnage, l’une après l’autre ; « Photographier » met la tenue affichée et ouvre le studio photo.",
 "Défi de tenue : chaque semaine, une de tes tenues est mise en avant dans le cadre Personnage. Porte-la quand tu termines ta séance : tu gagnes en plus 20 % de l’XP d’une séance complète, plus 5 % par rang de rareté (une fois par jour). Si tu annules la séance, le bonus est retiré. Trois séances avec elle dans la même semaine ouvrent le coffre du défi : des kinahs, des éthers et, pour une tenue Légendaire ou plus, un cœur de faille. Plus la tenue est rare, plus le coffre est riche.",
@@ -472,7 +473,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "b9b84730"
+"h": "d100009c"
 },
 {
 "id": "histoire",

@@ -3019,6 +3019,39 @@ function rkuSound(kind) {
     }
   } catch (e) { /* audio indisponible */ }
 }
+/* Hymne de rang : orgue et chœur, une cadence solennelle qui gagne en ampleur à chaque rang */
+function rankHymn(ri) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime + 0.03, out = sceneOut(A), F = m => 440 * Math.pow(2, (m - 69) / 12), k = Math.max(0, Math.min(7, ri | 0));
+    const key = [0, 2, 3, 5, 7, 8, 10, 12][k] - 3;   /* la tonalité monte avec le rang */
+    const tone = (m, d, len, v, type, o = {}) => { const os = A.createOscillator(), g = A.createGain(), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp || 1600;
+      os.type = type; os.frequency.value = F(m + key); if (o.det) os.detune.value = o.det; const at = o.at || .25;
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + at); g.gain.setValueAtTime(v, t + d + Math.max(at, len - .5)); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+      os.connect(lp).connect(g).connect(out); os.start(t + d); os.stop(t + d + len + .05); };
+    /* orgue : fondamentale + octave + quinte en sinus et triangle ; chœur : scies désaccordées filtrées */
+    const organ = (ms, d, len, v) => ms.forEach(m => { tone(m, d, len, v, 'triangle', { lp: 1400 }); tone(m + 12, d, len, v * .35, 'sine', { lp: 3000 }); });
+    const choir = (ms, d, len, v) => ms.forEach(m => [-9, 9].forEach(dt => tone(m + 12, d, len, v * .5, 'sawtooth', { lp: 1100 + k * 120, det: dt, at: .6 })));
+    const bell = (m, d, v) => { tone(m, d, 2.2, v, 'sine', { lp: 7000, at: .006 }); tone(m + 19, d, 1.2, v * .3, 'sine', { lp: 9000, at: .006 }); };
+    const v0 = .05 + k * .004;
+    /* drone, puis vi – IV – V, et l'accord de tonique au moment où le rang tombe */
+    tone(33, 0, 6.2, .07 + k * .01, 'sine', { lp: 400, at: .8 });
+    organ([57, 60, 64], 0, 1.0, v0); organ([53, 57, 60], .85, 1.0, v0); organ([55, 59, 62, 65], 1.65, .95, v0 * 1.1);
+    if (k >= 2) { choir([57, 60, 64], 0, 1.0, v0 * .6); choir([53, 57, 60], .85, 1.0, v0 * .6); choir([55, 59, 62], 1.65, .95, v0 * .7); }
+    organ([48, 52, 55, 60], 2.4, 3.6, v0 * 1.4); choir([48, 52, 55, 60, 64], 2.4, 3.8, v0 * (k >= 2 ? 1 : .5));
+    if (k >= 4) organ([36, 43], 2.4, 3.8, v0 * 1.2);
+    const arp = [72, 76, 79, 84, 88, 91, 96].slice(0, 3 + Math.min(4, k));
+    arp.forEach((m, i) => bell(m, 2.55 + i * .16, .045));
+    if (k >= 6) [84, 88, 91, 96, 100].forEach((m, i) => bell(m, 4.0 + i * .12 + Math.random() * .04, .03));
+  } catch (e) { /* audio indisponible */ }
+}
+function rkuRise(v, el) {
+  const a = v && v.avatar; if (a && a.setArmed) a.setArmed(false); if (a && a.setStyle) a.setStyle({ stance: 'souverain' });
+  const h = el.querySelector('.rku-hero'); if (h) { h.classList.remove('burst'); void h.offsetWidth; h.classList.add('burst'); }
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+}
 function showRankUp(rk, then) {
   if (typeof document === 'undefined' || !document.body) { if (then) then(); return; }
   if (document.getElementById('elx')) { setTimeout(() => showRankUp(rk, then), 300); return; }
@@ -3040,29 +3073,32 @@ function showRankUp(rk, then) {
   typeTo('Conditions d’éveil remplies.', 32);
   at(1150, () => typeTo('Réévaluation du rang du joueur…', 26));
   at(2400, () => { gen++; typeEl.textContent = `Nouveau rang attribué : ${badge}`; rkuSound('slam'); if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} });
-  rkuSound('rise');
+  rankHymn(Math.max(0, RANKS.findIndex(x => x.r === rk.r))); const st0 = Date.now();
   let view = null;
   if (!HERO.failed && typeof heroEnsure === 'function' && state.profile) {
     heroEnsure().then(v => {
       if (!el.isConnected) return; view = v;
-      const d = heroDesc(); d.armed = false; v.set(d); HERO.last = '';
-      v.setZoom('body'); if (v.setYaw) v.setYaw(0);
+      /* recueilli pendant l'évaluation, le bras levé quand le rang tombe, puis souverain */
+      const d = heroDesc(Object.assign(heroLook(), { stance: 'recueilli', expr: 'neutre' })); d.armed = false; v.set(d); HERO.last = '';
+      v.setZoom('body'); if (v.setYaw) v.setYaw(0); if (v.setSpin) v.setSpin(false);
       el.querySelector('.rku-hero').appendChild(HERO.cv);
-      at(2300, () => v.play && v.play('castUp', 1.25));
+      const since = Date.now() - st0;
+      at(Math.max(0, 2300 - since), () => v.play && v.play('castUp', 1.25));
+      at(Math.max(600, 3700 - since), () => rkuRise(v, el));
     }).catch(() => {});
   }
   let done = false;
   const finish = () => {
     if (done) return; done = true; T.forEach(clearTimeout); el.remove();
-    HERO.last = ''; if (typeof heroAfterRender === 'function') heroAfterRender();
+    HERO.last = ''; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin); if (typeof heroAfterRender === 'function') heroAfterRender();
     if (then) then();
   };
   const t0 = Date.now();
   el.addEventListener('click', e => {
-    if (e.target.closest('[data-rku="go"]')) { finish(); return; }
-    if (Date.now() - t0 < 3900 && !el.classList.contains('end')) {
+    if (e.target.closest('[data-rku="go"]') && (el.classList.contains('end') || Date.now() - t0 >= 5400)) { finish(); return; }
+    if (Date.now() - t0 < 5400 && !el.classList.contains('end')) {
       el.classList.add('end'); T.forEach(clearTimeout); gen++; typeEl.textContent = `Nouveau rang attribué : ${badge}`;
-      if (view && view.play) view.play('castUp', 1.25);
+      if (view) rkuRise(view, el);
     }
   });
 }
@@ -10561,7 +10597,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=197';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=198';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
