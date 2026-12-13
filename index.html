@@ -911,6 +911,12 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .tdef{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border:1px dashed color-mix(in srgb,var(--rc) 55%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 9%,transparent),transparent 75%)}
 .tdef-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid color-mix(in srgb,var(--rc,#00f0ff) 60%,transparent);color:var(--rc,#00f0ff)}
 .tdef-h{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--rc);margin-bottom:2px}
+.tdef-pips{display:flex;align-items:center;gap:4px;margin-top:4px}.tdef-pips i{width:16px;height:5px;background:rgba(255,255,255,.1);border:1px solid color-mix(in srgb,var(--rc) 40%,transparent)}.tdef-pips i.on{background:var(--rc);box-shadow:0 0 6px var(--rc)}.tdef-pips span{margin-left:4px}
+.tdef-chest{animation:tdpulse 1.6s ease-in-out infinite}@keyframes tdpulse{50%{box-shadow:0 0 16px var(--kinah,#ffd479)}}
+.col-cap{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;pointer-events:none}.col-cap:empty{display:none}
+.col-cap-in{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;background:rgba(5,5,10,.6);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);animation:capin .45s ease both}.col-cap-in b{color:var(--rc);text-shadow:0 0 12px var(--rc);font-size:16px}
+@keyframes capin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.col-tabs{margin:2px 0}
 .tdef-ok{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--rc)}
 .col-line{--rc:#ffd479}.col-bar{display:block;height:4px;margin-top:4px;background:rgba(255,255,255,.08)}.col-bar i{display:block;height:100%;background:linear-gradient(90deg,#9aa3ad,#3ddc84,#3aa0ff,#b46cff,#ffd479,#ff4d5e,#00f0ff,#9ffcff)}
 .col-lockb{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}.col-lockb:empty{display:none}
@@ -944,9 +950,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=195"></script>
-<script src="elyos-guide.js?v=195"></script>
-<script src="elyos-app.js?v=195"></script>
+<script src="elyos-data.js?v=196"></script>
+<script src="elyos-guide.js?v=196"></script>
+<script src="elyos-app.js?v=196"></script>
 
 </body>
 </html>
