@@ -459,7 +459,7 @@ const GUIDE = [
 "Photo de rang : quand tu passes un rang (E → D…), le message de niveau propose « Photo de rang » : le studio s’ouvre avec le fond Sacre doré et le cadre doré du rang. Fond et cadre restent disponibles ensuite dans le studio.",
 "Collection de tenues : dans le cadre Personnage, « Collection de tenues » ouvre la vitrine des 41 tenues, rangées par rareté. Touche une tenue pour la voir sur ton personnage en 3D. Celles que tu n’as pas encore apparaissent en silhouette, avec l’endroit où les gagner. Celles que tu as se portent d’un geste. Le bouton « Défilé » fait passer toutes tes tenues gagnées sur ton personnage, l’une après l’autre ; « Photographier » met la tenue affichée et ouvre le studio photo.",
 "Défi de tenue : chaque semaine, une de tes tenues est mise en avant dans le cadre Personnage. Porte-la quand tu termines ta séance : tu gagnes en plus 20 % de l’XP d’une séance complète, plus 5 % par rang de rareté (une fois par jour). Si tu annules la séance, le bonus est retiré. Trois séances avec elle dans la même semaine ouvrent le coffre du défi : des kinahs, des éthers et, pour une tenue Légendaire ou plus, un cœur de faille. Plus la tenue est rare, plus le coffre est riche.",
-"Pose de victoire : à la fin d’une séance (« Donjon nettoyé ») et quand la quête du jour est accomplie, ton personnage apparaît en pose de victoire, avec l’effet de sa tenue. Choisis ta pose dans Collection → Poses de victoire : Bras levé et Souverain d’emblée, puis Triomphe (5 séances terminées), Bras croisés (10), Vers le ciel (20) et Salut (35), ou « Au hasard ». Ces poses se choisissent aussi comme position d’attente et dans le studio photo.",
+"Pose de victoire : à la fin d’une séance (« Donjon nettoyé ») et quand la quête du jour est accomplie, ton personnage apparaît ramassé, les mains jointes, puis se redresse d’un coup dans sa pose de victoire, avec un éclat de lumière et l’effet de sa tenue. En fin de séance, une musique de victoire joue à ce moment-là : elle change selon la rareté de ta tenue, de quelques notes simples (Commun) à une fanfare (Légendaire), un grondement (Mythique), une rafale électrique (Éternel) et un chœur cosmique (De toute éternité). Dans la Collection, « Écouter sa musique de victoire » te la fait entendre pour chaque tenue. Choisis ta pose dans Collection → Poses de victoire : Bras levé et Souverain d’emblée, puis Triomphe (5 séances terminées), Bras croisés (10), Vers le ciel (20) et Salut (35), ou « Au hasard ». Ces poses se choisissent aussi comme position d’attente et dans le studio photo.",
 "Studio photo : le bouton « Photo » du cadre Personnage ouvre un studio. Choisis le fond (Donjon, Royaume, Monde ouvert, Système, Aube, Nuit étoilée), le cadrage, la pose, l’expression et l’arme, fais tourner le personnage, puis « Prendre la photo ». L’image (avec ton nom, ton titre et ton rang si tu veux) se partage ou s’enregistre.",
 "Tu peux aussi importer ton propre modèle 3D (fichier .vrm) : il reste sur ton appareil."
 ],
@@ -472,7 +472,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "a93cbb6f"
+"h": "b9b84730"
 },
 {
 "id": "histoire",

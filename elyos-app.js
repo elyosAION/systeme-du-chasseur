@@ -1089,8 +1089,8 @@ function showSessionSummary(k, then, view) {
       <p class="ses-msg" style="animation-delay:1s">${view ? '' : S.prs.length ? 'Le Système enregistre ta progression. Tes limites d’hier ne sont plus les tiennes.' : dv != null && dv > 0 ? 'Plus lourd que la dernière fois. C’est ainsi qu’on monte de rang.' : 'Séance accomplie. La régularité forge les Chasseurs.'}</p>
       <button type="button" class="btn solid ses-go" data-ses="go" style="animation-delay:${view ? '.5s' : '1.2s'}">${view ? 'Fermer' : 'Continuer'}</button>
     </div>`;
-  document.body.appendChild(el); refreshIcons(); if (!view) vicHeroOn('ses-hero');
-  if (!view) { sessionSound(); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {} }
+  document.body.appendChild(el); refreshIcons();
+  if (!view) { const r = tenueWorn().r; if (!vicHeroOn('ses-hero', () => vicJingle(r))) vicJingle(r); try { if (navigator.vibrate) navigator.vibrate([60, 50, 120]); } catch (e) {} }
   if (view) el.querySelector('.ses-bg').addEventListener('click', () => el.querySelector('[data-ses="go"]').click());
   const close = () => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => { el.remove(); vicHeroOff(); if (then) then(); }, 350); };
   el.querySelector('[data-ses="go"]').addEventListener('click', close);
@@ -10561,7 +10561,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=196';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=197';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10856,16 +10856,67 @@ function cerOpen(q) {
     if (a === 'wear' || a === 'photo') { state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${F.c}">${esc(c.name)}</b></span>`); }
     cerClose(a === 'photo'); });
 }
+/* ---------- Musique de victoire : un jingle différent selon la rareté de la tenue portée ---------- */
+function vicJingle(r, force) {
+  try {
+    if (!force && state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (A.state === 'suspended') A.resume();
+    const t = A.currentTime + 0.03, out = sceneOut(A), F = m => 440 * Math.pow(2, (m - 69) / 12);
+    const N = (m, d, len, v, type = 'triangle', o = {}) => { const os = A.createOscillator(), g = A.createGain(), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp || 2600;
+      os.type = type; os.frequency.setValueAtTime(typeof m === 'number' && m > 200 ? m : F(m), t + d); if (o.glide) os.frequency.exponentialRampToValueAtTime(F(o.glide), t + d + len * .8); if (o.det) os.detune.value = o.det;
+      const at = o.at || 0.012; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + at); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+      os.connect(lp).connect(g).connect(out); os.start(t + d); os.stop(t + d + len + .05); };
+    const chord = (ms, d, len, v, type, o) => ms.forEach(m => N(m, d, len, v / ms.length * 1.6, type, o));
+    const pad = (ms, d, len, v) => ms.forEach(m => [-7, 7].forEach(dt => N(m, d, len, v / ms.length, 'sawtooth', { lp: 1300, det: dt, at: .35 })));
+    const boom = (d, v = .25, f0 = 110) => { const os = A.createOscillator(), g = A.createGain(); os.type = 'sine'; os.frequency.setValueAtTime(f0, t + d); os.frequency.exponentialRampToValueAtTime(38, t + d + .45);
+      g.gain.setValueAtTime(v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + .7); os.connect(g).connect(out); os.start(t + d); os.stop(t + d + .75); };
+    const noise = (d, len, v, f0, f1) => { const b = A.createBuffer(1, Math.ceil(A.sampleRate * len), A.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+      const src = A.createBufferSource(), bp = A.createBiquadFilter(), g = A.createGain(); src.buffer = b; bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(f0, t + d); bp.frequency.exponentialRampToValueAtTime(f1, t + d + len);
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + len * .3); g.gain.exponentialRampToValueAtTime(0.0001, t + d + len); src.connect(bp).connect(g).connect(out); src.start(t + d); src.stop(t + d + len); };
+    const bell = (m, d, v = .05) => { N(m, d, 1.6, v, 'sine', { lp: 6000 }); N(m + 19, d, .9, v * .35, 'sine', { lp: 8000 }); };
+    switch (Math.max(0, Math.min(7, r | 0))) {
+      case 0: [67, 72, 76].forEach((m, i) => N(m, i * .11, .25, .06)); N(79, .36, .7, .07); break;
+      case 1: [72, 76, 79, 84].forEach((m, i) => N(m, i * .1, .3, .06)); chord([60, 64, 67], .4, 1.1, .08, 'sine'); N(84, .4, 1, .05, 'triangle'); break;
+      case 2: [72, 76, 79, 83, 86, 88].forEach((m, i) => N(m, i * .07, .35, .045, 'sine', { lp: 5000 })); chord([60, 67, 71, 76], .45, 1.4, .09, 'sine'); bell(91, .5); bell(96, .7, .03); break;
+      case 3: chord([57, 60, 64], 0, .22, .09, 'square', { lp: 1500 }); chord([53, 57, 60], .22, .22, .09, 'square', { lp: 1500 }); chord([55, 59, 62], .44, .22, .09, 'square', { lp: 1500 });
+        chord([48, 60, 64, 67, 72], .7, 1.5, .12, 'square', { lp: 1800 }); N(76, .7, 1.3, .05, 'triangle'); bell(84, .75, .04); break;
+      case 4: boom(0, .2, 90); [67, 67, 67].forEach((m, i) => N(m, i * .13, .12, .08, 'sawtooth', { lp: 2000 })); N(72, .42, 1.1, .1, 'sawtooth', { lp: 2200 });
+        chord([60, 64, 67, 72], .42, 1.5, .12, 'sawtooth', { lp: 1700 }); boom(.42, .25, 80); bell(84, .5); bell(88, .62, .04); break;
+      case 5: boom(0, .32, 120); noise(0, .35, .05, 400, 120); chord([38, 45, 50], .05, 1.2, .12, 'sawtooth', { lp: 900 });
+        [62, 65, 69, 74].forEach((m, i) => N(m, .35 + i * .09, .3, .06, 'sawtooth', { lp: 2400 })); boom(.72, .28, 95); chord([50, 57, 62, 65, 69], .72, 1.6, .13, 'sawtooth', { lp: 1600 }); N(81, .8, 1.2, .04, 'triangle'); break;
+      case 6: [64, 67, 71, 76, 79, 83, 88, 91].forEach((m, i) => N(m, i * .055, .14, .045, 'square', { lp: 3600 })); noise(.1, .5, .04, 800, 7000);
+        N(95, .5, .35, .04, 'square', { lp: 4000, glide: 71 }); chord([52, 59, 64, 67, 71], .55, 1.6, .12, 'sawtooth', { lp: 2400, det: 6 }); bell(88, .6, .05); bell(95, .75, .03); break;
+      default: boom(0, .22, 60); pad([48, 55, 64, 71, 74], 0, 2.6, .1); noise(0, 1.1, .025, 300, 5000);
+        [76, 79, 83, 86, 88, 91, 95].forEach((m, i) => bell(m, .45 + i * .08 + Math.random() * .03, .035)); chord([36, 48, 60, 64, 67, 71, 74], 1.05, 2, .14, 'triangle', { lp: 3000 }); boom(1.05, .26, 70); bell(98, 1.2, .04);
+    }
+  } catch (e) { /* audio indisponible */ }
+}
+
 /* ---------- Pose de victoire : le personnage lève le poing sur les écrans de victoire ---------- */
 function vicHeroWant() { return !!(state.profile && state.profile.look) && !HERO.failed && !HERO.draft && !HERO.studio && heroWant() && typeof heroEnsure === 'function'; }
 function vicHeroSlot(id) { if (!vicHeroWant()) return ''; const r = tenueWorn().r; return `<div class="vic-hero" style="--rc:${RAR_FX[r].c}"><div id="${id}" class="vic-hero-slot"></div><div class="vic-hero-floor"></div></div>`; }
-function vicHeroOn(id) {
-  if (!document.getElementById(id) || !vicHeroWant()) return;
+function vicHeroOn(id, onPose) {
+  if (!document.getElementById(id) || !vicHeroWant()) return false;
   HERO.studio = true; HERO.vic = id;
+  const pose = vpNow();
   heroEnsure().then(v => { const s = document.getElementById(id); if (!s || HERO.vic !== id) return;
-    s.innerHTML = ''; s.appendChild(HERO.cv); const d = heroDesc(Object.assign(heroLook(), { stance: vpNow(), expr: 'sourire' })); d.armed = false;
-    v.set(d); HERO.last = ''; v.setZoom('pose'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(false); s.parentNode.classList.add('on'); })
-    .catch(() => { const s = document.getElementById(id); if (s && s.parentNode) s.parentNode.remove(); vicHeroOff(); });
+    /* le personnage apparaît ramassé (pose « humble »), puis se redresse dans sa pose de victoire */
+    s.innerHTML = ''; s.appendChild(HERO.cv); const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'sourire' })); d.armed = false;
+    v.set(d); HERO.last = ''; v.setZoom('pose'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(false); s.parentNode.classList.add('on');
+    vicHeroAnim(v, () => HERO.vic === id, pose, onPose, () => { const el = document.getElementById(id); return el && el.parentNode; }); })
+    .catch(() => { const s = document.getElementById(id); if (s && s.parentNode) s.parentNode.remove(); vicHeroOff(); if (onPose) onPose(); });
+  return true;
+}
+/* Pose animée : on attend que l'avatar soit là depuis un instant, puis on passe à la pose (le moteur lisse le geste) */
+function vicHeroAnim(v, alive, pose, onPose, elf) {
+  const t0 = performance.now(); let fired = false;
+  const fire = (a, el) => { if (a && a.setStyle) a.setStyle({ stance: pose }); if (!fired) { fired = true; if (onPose) onPose(); if (el) { el.classList.remove('burst'); void el.offsetWidth; el.classList.add('burst'); } } };
+  const tick = () => { if (!alive()) return; const a = v.avatar, el = elf && elf(), now = performance.now();
+    if (a && a.setStyle && a.stance === 'humble') { if (!a.__vt) a.__vt = now; else if (now - a.__vt > 650) fire(a, el); }
+    if (now - t0 > 2600 && !fired) fire(a, el);
+    if (now - t0 < 7000) setTimeout(tick, 120); };
+  setTimeout(tick, 120);
 }
 function vicHeroOff() {
   if (!HERO.vic) return; HERO.vic = null; HERO.studio = false; HERO.last = '';
@@ -10966,7 +11017,8 @@ function colOpen(sel, tab) {
   const ownList = () => colAll().filter(colOwn).sort((a, b) => a.r - b.r);
   const stopShow = () => { if (HERO.colShow) { clearInterval(HERO.colShow); HERO.colShow = null; } };
   const show = () => { const v = HERO.view, s = document.getElementById('col-slot'); if (!v || !s || !HERO.colOn) return;
-    if (HERO.colT === 'poses') { const d = heroDesc(Object.assign(heroLook(), { stance: HERO.colPose, expr: 'sourire' })); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('pose'); if (v.setSpin) v.setSpin(false); v.setYaw(-0.3); s.classList.remove('sil'); return; }
+    if (HERO.colT === 'poses') { const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'sourire' })); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('pose'); if (v.setSpin) v.setSpin(false); v.setYaw(-0.3); s.classList.remove('sil');
+      const k = HERO.colAnim = (HERO.colAnim || 0) + 1; vicHeroAnim(v, () => HERO.colAnim === k && HERO.colOn && HERO.colT === 'poses', HERO.colPose); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c);
     const d = heroDesc(); d.outfit = tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true);
     s.classList.toggle('sil', !own); };
@@ -11000,6 +11052,7 @@ function colOpen(sel, tab) {
         <div class="flex items-center gap-2"><span class="ten-gem ${c.r === 7 ? 'ult' : ''} ${own ? '' : 'off'}" style="--rc:${F.c}"></span><b class="f-display">${esc(c.name)}</b></div>
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
         <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
+        <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
           : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>`}
       </div>
@@ -11021,6 +11074,7 @@ function colOpen(sel, tab) {
     if (a === 'dgo') { const L = ownList(); HERO.col = L[0].id; HERO.colShow = setInterval(() => HERO.colStep(), 2800); paint(); show(); return; }
     if (a === 'dstop') { stopShow(); paint(); return; }
     if (a === 'dphoto') { stopShow(); const c = wear(HERO.col); if (!c) return; colClose(true); psOpen(); return; }
+    if (a === 'jingle') { const c = COSMETICS.find(x => x.id === HERO.col); if (c) vicJingle(c.r, true); return; }
     if (a === 'vsel') { HERO.colPose = b.dataset.id; paint(); show(); return; }
     if (a === 'vpick') { const id = b.dataset.id, P = VIC_POSES.find(x => x.id === id); if (P && !vpOpen(P)) return; state.vicPose = id; save(); paint();
       toast(`${icon('trophy', 'w-4 h-4')}<span>Pose de victoire : <b class="glow">${esc(P ? P.n : 'au hasard')}</b></span>`); return; }

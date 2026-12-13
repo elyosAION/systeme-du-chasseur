@@ -903,6 +903,8 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .cer .cc-stage.cer-stage{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--rc) 35%,transparent),transparent 65%),#06060a}
 .cer-head{text-align:center}
 .vic-hero{position:relative;height:190px;margin:-14px -10px 4px;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 62%)}
+.vic-hero.burst::after{content:"";position:absolute;left:50%;top:55%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--rc);box-shadow:0 0 24px var(--rc),inset 0 0 18px var(--rc);animation:vh-burst .9s ease-out both;pointer-events:none}
+@keyframes vh-burst{from{transform:scale(.3);opacity:1}to{transform:scale(7);opacity:0}}
 .vic-hero.on{opacity:1;animation:vh-rise .8s cubic-bezier(.2,1.2,.4,1) both}
 .vic-hero-slot{position:absolute;inset:0}.vic-hero-slot canvas{width:100%!important;height:100%!important}
 .vic-hero-floor{position:absolute;left:22%;right:22%;bottom:8px;height:10px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--rc) 55%,transparent),transparent 70%);pointer-events:none}
@@ -950,9 +952,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=196"></script>
-<script src="elyos-guide.js?v=196"></script>
-<script src="elyos-app.js?v=196"></script>
+<script src="elyos-data.js?v=197"></script>
+<script src="elyos-guide.js?v=197"></script>
+<script src="elyos-app.js?v=197"></script>
 
 </body>
 </html>
