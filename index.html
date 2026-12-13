@@ -920,6 +920,25 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .col-cap-in{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;background:rgba(5,5,10,.6);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);animation:capin .45s ease both}.col-cap-in b{color:var(--rc);text-shadow:0 0 12px var(--rc);font-size:16px}
 @keyframes capin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .col-tabs{margin:2px 0}
+.tswap{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.ts-bar{position:absolute;left:12%;right:12%;height:22%;bottom:-24%;background:linear-gradient(to top,transparent,color-mix(in srgb,var(--rc) 75%,#fff) 50%,transparent);filter:blur(7px);mix-blend-mode:screen;animation:tsBar .95s ease-in-out forwards}
+@keyframes tsBar{to{bottom:108%}}
+.ts-ring{position:absolute;left:50%;bottom:10%;width:90px;height:26px;margin-left:-45px;border-radius:50%;border:2px solid var(--rc);box-shadow:0 0 18px var(--rc),inset 0 0 10px var(--rc);animation:tsRing 1.05s ease-out forwards}.ts-ring.b{animation-delay:.28s;opacity:0}
+@keyframes tsRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.2);opacity:0}}
+.ts-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--rc) 65%,#fff),transparent 62%);mix-blend-mode:screen;opacity:0;animation:tsFl .7s .3s ease-out both}@keyframes tsFl{0%{opacity:0}30%{opacity:.85}100%{opacity:0}}
+.ts-prism{position:absolute;inset:-20%;background:conic-gradient(from 0deg,#ff5ec4,#ffd76a,#7ff6ff,#9d7bff,#ff5ec4);mix-blend-mode:screen;opacity:0;filter:blur(18px);animation:tsPr 1.2s .2s ease-out both}@keyframes tsPr{0%{opacity:0;transform:rotate(0) scale(.6)}35%{opacity:.6}100%{opacity:0;transform:rotate(200deg) scale(1.2)}}
+.ely-bloom{position:absolute;pointer-events:none;filter:brightness(.78) contrast(3.4) saturate(1.8) blur(7px);mix-blend-mode:screen;opacity:.45;z-index:1}
+.hero-card.prest{border-color:color-mix(in srgb,var(--pc) 55%,var(--line));box-shadow:0 0 22px color-mix(in srgb,var(--pc) 20%,transparent),inset 0 0 28px color-mix(in srgb,var(--pc) 8%,transparent)}
+.hero-card.prest .hero-slot{background:radial-gradient(ellipse at 50% 88%,color-mix(in srgb,var(--pc) 30%,transparent),transparent 55%),radial-gradient(ellipse at 50% 35%,#1d1d30 0%,#0c0c14 62%,#07070b 100%)}
+.hero-card.prest .hp-n{color:var(--pc);text-shadow:0 0 10px var(--pc),0 1px 3px #000}
+.hero-card.prest-6,.hero-card.prest-7{animation:prestPulse 4s ease-in-out infinite}
+@keyframes prestPulse{50%{box-shadow:0 0 34px color-mix(in srgb,var(--pc) 35%,transparent),inset 0 0 36px color-mix(in srgb,var(--pc) 12%,transparent)}}
+.hero-card.prest-7{animation:prestPulse 4s ease-in-out infinite,prestHue 9s linear infinite}
+@keyframes prestHue{0%{border-color:#ffd76a}25%{border-color:#7ff6ff}50%{border-color:#c38bff}75%{border-color:#ff7ad9}100%{border-color:#ffd76a}}
+.prest-b{float:right;display:inline-flex;align-items:center;gap:4px;margin:0 0 4px 8px;padding:2px 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 10%,transparent)}
+.ev-st{display:inline-flex;gap:1px;font-size:12px;line-height:1}.ev-st i{font-style:normal;color:#3a3a46}.ev-st i.on{color:#ffd479;text-shadow:0 0 6px #ffd479}
+.col-ev{padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.cc-chips button.off{opacity:.45}
 .tdef-ok{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--rc)}
 .col-line{--rc:#ffd479}.col-bar{display:block;height:4px;margin-top:4px;background:rgba(255,255,255,.08)}.col-bar i{display:block;height:100%;background:linear-gradient(90deg,#9aa3ad,#3ddc84,#3aa0ff,#b46cff,#ffd479,#ff4d5e,#00f0ff,#9ffcff)}
 .col-lockb{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}.col-lockb:empty{display:none}
@@ -953,9 +972,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=198"></script>
-<script src="elyos-guide.js?v=198"></script>
-<script src="elyos-app.js?v=198"></script>
+<script src="elyos-data.js?v=199"></script>
+<script src="elyos-guide.js?v=199"></script>
+<script src="elyos-app.js?v=199"></script>
 
 </body>
 </html>

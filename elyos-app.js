@@ -992,7 +992,7 @@ function act(fn, opts = {}) {
   save();
   const after = totals(), rA = dayResult(today);
   if (after.sessions > before.sessions) vpUnlockCheck(before.sessions, after.sessions);
-  if (!rB.workoutDone && rA.workoutDone) tdefGrant(today); else if (rB.workoutDone && !rA.workoutDone) tdefRevoke(today);
+  if (!rB.workoutDone && rA.workoutDone) { tenUseAdd(today, 1); tdefGrant(today); } else if (rB.workoutDone && !rA.workoutDone) { tdefRevoke(today); tenUseAdd(today, -1); }
   const dxp = after.xp - before.xp;
   const dk_ = after.kinah - before.kinah;
   if (dk_ > 0 && !opts.quietKinah) toast(`${icon('gem', 'w-4 h-4')}<span class="kinah">+${fmtK(dk_)} kinahs</span>`);
@@ -10557,11 +10557,57 @@ const RAR_FX = [
 const RAR_MIX = [0, 0.45, 0.5, 0.5, 0.45, 0.55, 0.6, 0.8];
 function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
 function tenueRar(tid) { const c = COSMETICS.find(x => x.id === tid); return c ? c.r : 0; }
-function tenueOutfit(tid, fx) {
+function tenueOutfit(tid, fx, o = {}) {
   const T = TENUES[tid] || TENUES.ten_e, r = tenueRar(tid), F = RAR_FX[r];
-  if (!fx || !r) return Object.assign({}, T, { rar: 0 });
-  return Object.assign({}, T, { rar: r, c: [hexMix(T.c[0], F.tint, RAR_MIX[r]), hexMix(T.c[1], F.tint, RAR_MIX[r] * 0.8), F.trim ? hexMix(T.c[2], F.trim, 0.7) : T.c[2]] });
+  if (!fx) return Object.assign({}, T, { rar: 0 });
+  const ev = o.ev != null ? o.ev : tenueEv(tid), di = o.dye != null ? o.dye : tenueDye(tid), D = di ? tenueDyes(r)[di] : null, tint = D ? D.tint : F.tint;
+  if (!r) return Object.assign({}, T, { rar: 0, ev });
+  const out = Object.assign({}, T, { rar: r, ev, c: [hexMix(T.c[0], tint, RAR_MIX[r]), hexMix(T.c[1], tint, RAR_MIX[r] * 0.8), D ? hexMix(T.c[2], D.c, 0.6) : F.trim ? hexMix(T.c[2], F.trim, 0.7) : T.c[2]] });
+  if (D) out.fxc = D.t ? { c: D.c, c2: D.c2, t: D.t } : { c: D.c, c2: D.c2 };
+  return out;
 }
+/* ---------- Éveil des tenues : elles se renforcent avec les séances faites en les portant ---------- */
+const EV_STEPS = [10, 25, 50];
+const EV_TXT = ['', 'reflets plus vifs, 2e teinte (Légendaire et plus)', 'lueur et particules renforcées, 3e teinte', 'motif lumineux sur le tissu, traînées de lumière'];
+function tenUse(id) { return ((state.tenUse || {})[id]) || 0; }
+function tenueEv(id) { const n = tenUse(id); return n >= EV_STEPS[2] ? 3 : n >= EV_STEPS[1] ? 2 : n >= EV_STEPS[0] ? 1 : 0; }
+function evStars(e) { return `<span class="ev-st">${[0, 1, 2].map(i => `<i class="${i < e ? 'on' : ''}">★</i>`).join('')}</span>`; }
+function tenUseAdd(k, d) {
+  state.tenUse = state.tenUse || {}; const D = state.tenUseD = state.tenUseD || {};
+  if (d > 0 && !D[k]) { const id = tdefWornId(), e0 = tenueEv(id); state.tenUse[id] = tenUse(id) + 1; D[k] = id; const e1 = tenueEv(id);
+    for (const x in D) if (x < addDays(k, -21)) delete D[x];
+    save();
+    if (e1 > e0) { const c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; toast(`${icon('sparkles', 'w-4 h-4')}<span>Éveil de <b style="color:${F.c}">${esc(c.name)}</b> ${evStars(e1)}<span class="block text-[11px] muted">${esc(EV_TXT[e1])}.</span></span>`); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#fff3c4', '#ffffff']); } }
+  else if (d < 0 && D[k]) { const id = D[k]; state.tenUse[id] = Math.max(0, tenUse(id) - 1); delete D[k]; save(); }
+}
+/* ---------- Teintures : à partir de Légendaire, débloquées par l'éveil ---------- */
+const TEN_DYES = {
+  4: [{ n: 'Or rose', c: '#ff9e8a', c2: '#ffd6c8', tint: '#e8a48c' }, { n: 'Or blanc', c: '#f6f1df', c2: '#ffffff', tint: '#ece6d2' }],
+  5: [{ n: 'Braise bleue', c: '#2e7bff', c2: '#86d6ff', tint: '#1d3f9a' }, { n: 'Sang noir', c: '#b0001e', c2: '#ff3355', tint: '#1a0508' }],
+  6: [{ n: 'Néon violet', c: '#c04bff', c2: '#f0c8ff', tint: '#5a1f8a' }, { n: 'Néon émeraude', c: '#22ff9a', c2: '#c8ffe6', tint: '#0f6b48' }],
+  7: [{ n: 'Aurore', c: '#ff7ad9', c2: '#8affc1', t: '#1a1030', tint: '#2a1838' }, { n: 'Néant', c: '#ffffff', c2: '#b8b8ff', t: '#050508', tint: '#08080c' }]
+};
+function tenueDyes(r) { return [{ n: 'Origine', c: RAR_FX[r].c }].concat(TEN_DYES[r] || []); }
+function tenueDye(id) { const r = tenueRar(id), L = tenueDyes(r), i = ((state.tenDye || {})[id]) | 0; return i > 0 && i < L.length && tenueEv(id) >= i ? i : 0; }
+/* ---------- Effet de transformation quand on change de tenue ---------- */
+function tenueSwapFx(slot, r) {
+  const s = typeof slot === 'string' ? document.querySelector(slot) : slot; if (!s) return;
+  const F = RAR_FX[r] || RAR_FX[0], el = document.createElement('div'); el.className = 'tswap'; el.style.setProperty('--rc', F.c);
+  el.innerHTML = `<i class="ts-bar"></i><i class="ts-ring"></i>${r >= 4 ? '<i class="ts-ring b"></i>' : ''}${r >= 6 ? '<i class="ts-flash"></i>' : ''}${r >= 7 ? '<i class="ts-prism"></i>' : ''}`;
+  s.appendChild(el); setTimeout(() => el.remove(), 1500);
+}
+/* ---------- Halo lumineux (bloom) : copie floutée des zones claires, pour Légendaire et plus ---------- */
+function bloomPost(cv) {
+  let B = HERO.bloom; const par = cv.parentNode, on = HERO.curRar >= 4 && !(state.heroOpt && state.heroOpt.bloom === false) && par && !(par.classList && par.classList.contains('sil'));
+  if (!on) { if (B && B.style.display !== 'none') B.style.display = 'none'; return; }
+  if (!B) { B = HERO.bloom = document.createElement('canvas'); B.className = 'ely-bloom'; }
+  if (B.parentNode !== par || cv.nextSibling !== B) par.insertBefore(B, cv.nextSibling);
+  const w = Math.max(1, cv.width >> 2), h = Math.max(1, cv.height >> 2); if (B.width !== w || B.height !== h) { B.width = w; B.height = h; }
+  B.style.display = ''; B.style.left = cv.offsetLeft + 'px'; B.style.top = cv.offsetTop + 'px'; B.style.width = cv.offsetWidth + 'px'; B.style.height = cv.offsetHeight + 'px';
+  const g = B.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0, w, h);
+}
+/* ---------- Prestige : la plus haute rareté de tenue possédée habille la carte Personnage ---------- */
+function prestR() { let m = 0; for (const c of COSMETICS) if (c.cat === 'tenue' && c.r > m && cosmOwned(c.id)) m = c.r; return m; }
 function rarTag(r) { return `<span class="rar ${r === 7 ? 'rar-ult' : ''}" style="color:${RARITIES[r].color}">${esc(RARITIES[r].name)}</span>`; }
 function tenueWorn() { const V = heroVis(), te = V.tenue ? cosmOf('tenue') : null; return te || COSMETICS.find(x => x.id === 'ten_e'); }
 function viewTenueLine() {
@@ -10597,7 +10643,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=198';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=199';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10612,6 +10658,8 @@ function heroEnsure() {
       HERO.cv = document.createElement('canvas'); HERO.cv.id = 'hero-cv'; HERO.cv.className = 'hero-cv';
       HERO.view = E.avatarView(HERO.cv, heroDesc(), { spin: heroOpt().spin });
       HERO.last = JSON.stringify(heroDesc());
+      { const d0 = heroDesc(); HERO.curRar = (d0.outfit && d0.outfit.rar) || 0; const s0 = HERO.view.set.bind(HERO.view); HERO.view.set = d => { HERO.curRar = (d && d.outfit && d.outfit.rar) || 0; return s0(d); }; }
+      HERO.cv.__post = bloomPost;
     }
     return HERO.view;
   });
@@ -10641,7 +10689,8 @@ function heroGearTiles() {
 function viewHeroCard() {
   if (!state.profile) return '';
   const L = heroLook(), isNew = !(state.profile.look);
-  return `<div class="sys umbra hero-card">
+  const PR = prestR(), PC = RAR_FX[PR].c;
+  return `<div class="sys umbra hero-card ${PR ? `prest prest-${PR}` : ''}" style="--pc:${PC}">${PR ? `<span class="prest-b">${icon('crown', 'w-3 h-3')}Prestige · ${esc(RARITIES[PR].name)}</span>` : ''}
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="sys-title u">Personnage</div>
       <div class="flex gap-2 flex-wrap justify-end min-w-0" style="max-width:100%">
@@ -10661,6 +10710,7 @@ function viewHeroCard() {
     <div class="hero-opts">
       <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
       <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
+      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'}><span>Halo lumineux des tenues Légendaires et plus</span></label>
     </div>
     ${heroCredit(L)}
     <div class="hero-tiles">${heroGearTiles()}</div>
@@ -11055,10 +11105,15 @@ function colOpen(sel, tab) {
   const show = () => { const v = HERO.view, s = document.getElementById('col-slot'); if (!v || !s || !HERO.colOn) return;
     if (HERO.colT === 'poses') { const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'sourire' })); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('pose'); if (v.setSpin) v.setSpin(false); v.setYaw(-0.3); s.classList.remove('sil');
       const k = HERO.colAnim = (HERO.colAnim || 0) + 1; vicHeroAnim(v, () => HERO.colAnim === k && HERO.colOn && HERO.colT === 'poses', HERO.colPose); return; }
-    const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c);
-    const d = heroDesc(); d.outfit = tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true);
+    const c = COSMETICS.find(x => x.id === HERO.col), tr = colTrying(c.id), own = colOwn(c) || tr;
+    const d = heroDesc(); d.outfit = tr ? tenueOutfit(c.id, true, { ev: 0, dye: 0 }) : tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true);
     s.classList.toggle('sil', !own); };
-  const cap = () => { const el = document.getElementById('col-cap'); if (!el) return; if (!HERO.colShow) { el.innerHTML = ''; return; }
+  const tryTick = () => { if (!HERO.colTry || !document.getElementById('col')) return; const left = Math.ceil((HERO.colTry.until - Date.now()) / 1000);
+    if (left <= 0) { HERO.colTry = null; paint(); show(); return; } cap(); setTimeout(tryTick, 250); };
+  const cap = () => { const el = document.getElementById('col-cap'); if (!el) return;
+    if (HERO.colTry && HERO.colT !== 'poses') { const c = COSMETICS.find(x => x.id === HERO.colTry.id), left = Math.max(0, Math.ceil((HERO.colTry.until - Date.now()) / 1000));
+      el.innerHTML = `<div class="col-cap-in" style="--rc:${RAR_FX[c.r].c}"><span class="f-mono text-[10px] muted">ESSAYAGE · 0:${String(left).padStart(2, '0')}</span><b class="f-display">${esc(c.name)}</b>${rarTag(c.r)}</div>`; return; }
+    if (!HERO.colShow) { el.innerHTML = ''; return; }
     const c = COSMETICS.find(x => x.id === HERO.col), L = ownList(), i = L.findIndex(x => x.id === c.id);
     el.innerHTML = `<div class="col-cap-in" style="--rc:${RAR_FX[c.r].c}"><span class="f-mono text-[10px] muted">DÉFILÉ ${i + 1} / ${L.length}</span><b class="f-display">${esc(c.name)}</b>${rarTag(c.r)}</div>`; };
   const posesHTML = () => { const n = vpSessions(), ch = vpChoice(), P = VIC_POSES.find(x => x.id === HERO.colPose) || VIC_POSES[0], open = vpOpen(P);
@@ -11077,7 +11132,7 @@ function colOpen(sel, tab) {
     if (HERO.colT === 'poses') { root.style.setProperty('--rc', '#00f0ff'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + posesHTML(); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c), F = RAR_FX[c.r], T = tdefWeek(), worn = tdefWornId() === c.id, f = HERO.colF, nOwn = ownList().length;
     root.style.setProperty('--rc', F.c);
-    document.getElementById('col-lockb').innerHTML = own ? '' : `${icon('lock', 'w-3.5 h-3.5')}Pas encore gagnée`;
+    document.getElementById('col-lockb').innerHTML = own || colTrying(c.id) ? '' : `${icon('lock', 'w-3.5 h-3.5')}Pas encore gagnée`;
     cap();
     const list = all.filter(x => f === 'all' || (f === 'own' ? colOwn(x) : !colOwn(x)));
     const groups = RARITIES.map((R, r) => ({ r, L: list.filter(x => x.r === r) })).filter(g => g.L.length).reverse();
@@ -11089,8 +11144,9 @@ function colOpen(sel, tab) {
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
         <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
         <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
+        ${own ? colEvHTML(c) : ''}
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
-          : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>`}
+          : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>${colTryHTML(c)}`}
       </div>
       <div class="cc-chips">${[['all', 'Toutes'], ['own', 'Gagnées'], ['lock', 'À gagner']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-col="f" data-v="${k}">${n}</button>`).join('')}</div>
       ${groups.map(g => `<div class="col-gh">${rarTag(g.r)} <span class="f-mono muted">${all.filter(x => x.r === g.r && colOwn(x)).length}/${all.filter(x => x.r === g.r).length}</span></div>
@@ -11106,7 +11162,7 @@ function colOpen(sel, tab) {
     if (a === 'close') return colClose();
     if (a === 'tab') { stopShow(); HERO.colT = b.dataset.v; paint(); show(); return; }
     if (a === 'f') { HERO.colF = b.dataset.v; paint(); return; }
-    if (a === 'sel') { stopShow(); HERO.col = b.dataset.id; paint(); show(); return; }
+    if (a === 'sel') { stopShow(); if (HERO.colTry && HERO.colTry.id !== b.dataset.id) HERO.colTry = null; HERO.col = b.dataset.id; paint(); show(); return; }
     if (a === 'dgo') { const L = ownList(); HERO.col = L[0].id; HERO.colShow = setInterval(() => HERO.colStep(), 2800); paint(); show(); return; }
     if (a === 'dstop') { stopShow(); paint(); return; }
     if (a === 'dphoto') { stopShow(); const c = wear(HERO.col); if (!c) return; colClose(true); psOpen(); return; }
@@ -11114,11 +11170,25 @@ function colOpen(sel, tab) {
     if (a === 'vsel') { HERO.colPose = b.dataset.id; paint(); show(); return; }
     if (a === 'vpick') { const id = b.dataset.id, P = VIC_POSES.find(x => x.id === id); if (P && !vpOpen(P)) return; state.vicPose = id; save(); paint();
       toast(`${icon('trophy', 'w-4 h-4')}<span>Pose de victoire : <b class="glow">${esc(P ? P.n : 'au hasard')}</b></span>`); return; }
-    if (a === 'wear') { const c = wear(HERO.col); if (!c) return; paint(); show();
+    if (a === 'try') { const c = COSMETICS.find(x => x.id === HERO.col); if (!c || colOwn(c) || state.tryWk === weekMonday()) return; stopShow(); state.tryWk = weekMonday(); save(); HERO.colTry = { id: c.id, until: Date.now() + 30000 }; tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); tryTick(); return; }
+    if (a === 'dye') { const c = COSMETICS.find(x => x.id === HERO.col), i = +b.dataset.i; if (!c || !colOwn(c) || tenueEv(c.id) < i) return; state.tenDye = state.tenDye || {}; state.tenDye[c.id] = i; save(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); return; }
+    if (a === 'wear') { const c = wear(HERO.col); if (!c) return; paint(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380);
       toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
 }
+function colTrying(id) { return !!(HERO.colTry && HERO.colTry.id === id && HERO.colTry.until > Date.now()); }
+function colTryHTML(c) {
+  if (colTrying(c.id)) return `<div class="text-xs mt-2 glow">${icon('sparkles', 'w-3.5 h-3.5')} Essayage en cours.</div>`;
+  return state.tryWk === weekMonday() ? `<div class="text-[11px] muted mt-2">Essayage de la semaine déjà utilisé : le prochain lundi.</div>`
+    : `<button type="button" class="btn w-full mt-2" data-col="try">${icon('sparkles', 'w-4 h-4')}L’essayer 30 secondes (1 essayage par semaine)</button>`;
+}
+function colEvHTML(c) {
+  const n = tenUse(c.id), e = tenueEv(c.id), nx = EV_STEPS[e], dy = tenueDyes(c.r), cur = tenueDye(c.id);
+  return `<div class="col-ev mt-2"><div class="flex items-center gap-2 text-xs">${evStars(e)}<b>Éveil ${e} / 3</b><span class="muted">· ${n} séance${n > 1 ? 's' : ''} avec elle</span></div>
+    <div class="text-[11px] muted mt-1">${e >= 3 ? 'Éveil complet.' : `Prochain éveil à ${nx} séances : ${esc(EV_TXT[e + 1])}.`}</div>
+    ${c.r >= 4 ? `<div class="label mt-2 mb-1" style="margin-top:8px">Teinture</div><div class="cc-chips">${dy.map((D, i) => { const ok = e >= i; return `<button type="button" class="${cur === i ? 'on' : ''} ${ok ? '' : 'off'}" data-col="dye" data-i="${i}" ${ok ? '' : 'disabled'} title="${ok ? '' : 'Éveil ' + i}"><span class="pf-dot" style="background:${D.c}"></span> ${esc(D.n)}${ok ? '' : ' · éveil ' + i}</button>`; }).join('')}</div>` : ''}</div>`;
+}
 function colClose(keep) {
-  if (HERO.colShow) { clearInterval(HERO.colShow); HERO.colShow = null; }
+  if (HERO.colShow) { clearInterval(HERO.colShow); HERO.colShow = null; } HERO.colTry = null;
   const root = document.getElementById('col'); HERO.colOn = false; HERO.studio = false; HERO.last = '';
   if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin);
   if (HERO.cv && HERO.cv.parentNode) { const s = HERO.cv.parentNode; s.classList && s.classList.remove('sil'); s.removeChild(HERO.cv); }
@@ -11239,7 +11309,7 @@ function heroCreatorOpen(tab) {
       if (i >= 0) L[i] = item; else if (L.length < LOOKS_MAX) L.push(item); save(); paint(); toast(`${icon('check', 'w-4 h-4')}<span>Look « ${esc(n)} » enregistré.</span>`); return; }
     if (a === 'lookload') { const x = heroLooks()[+b.dataset.i]; if (!x) return; HERO.vrmPicked = true; HERO.draft = Object.assign({}, HERO_DEFAULT, x.L); apply(); paint(); return; }
     if (a === 'lookdel') { const L = heroLooks(), x = L[+b.dataset.i]; if (!x || !confirm(`Supprimer le look « ${x.n} » ?`)) return; L.splice(+b.dataset.i, 1); save(); paint(); return; }
-    if (a === 'teneq') { const id = b.dataset.id; if (!cosmOwned(id)) return; state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); apply(); paint(); const c = COSMETICS.find(x => x.id === id); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b> · ${esc(RARITIES[c.r].name)}</span>`); return; }
+    if (a === 'teneq') { const id = b.dataset.id; if (!cosmOwned(id)) return; state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); tenueSwapFx('#cc-slot', tenueRar(id)); setTimeout(apply, 380); paint(); const c = COSMETICS.find(x => x.id === id); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b> · ${esc(RARITIES[c.r].name)}</span>`); return; }
     if (a === 'walk') { HERO.walk = !HERO.walk; if (HERO.view) HERO.view.setWalk(HERO.walk); paint(); return; }
     if (a === 'body' || a === 'face') { HERO.zoom = a; if (HERO.view) { HERO.view.setZoom(a); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === a)); }
     else if (a === 'random') { const r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), p = l => l[Math.floor(Math.random() * l.length)]; const D = HERO.draft; Object.assign(D, { height: r(0.82, 1.2), build: r(0.88, 1.18), shoulders: r(0.9, 1.15), legs: r(0.94, 1.08), headSize: r(0.95, 1.08), chest: r(0.94, 1.1), waist: r(0.9, 1.1), hips: r(0.94, 1.08), limbs: r(0.9, 1.15), arms: r(0.97, 1.04), eyes: r(0.9, 1.25), eyeGap: r(0.92, 1.1), brows: r(-0.6, 0.6), nose: r(0.8, 1.3), mouth: r(0.85, 1.2), jaw: r(0.88, 1.14), skin: p(HERO_SKINS), hairColor: p(HERO_HAIRS), eyeColor: p(HERO_EYES), lips: p(HERO_LIPS), hair: p(Object.keys(D.gender === 'f' ? HERO_HAIR_F : HERO_HAIR_M)), beard: D.gender === 'm' ? p(['aucune', 'aucune', 'troisjours', 'courte', 'moustache', 'bouc', 'collier', 'pleine']) : 'aucune', eyeShape: p(Object.keys(HERO_EYESHAPES)), browShape: p(Object.keys(HERO_BROWSHAPES)), eyeOpen: r(0.88, 1.1), cheek: r(0.7, 1.4), chin: r(0.8, 1.3), noseBr: r(0.7, 1.35), lipVol: r(0.8, 1.3), browW: r(0.75, 1.35), blush: r(0.6, 1.3) }); apply(); paint(); }
@@ -11258,7 +11328,7 @@ Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
   'col-open': () => colOpen(),
   'tdef-chest': () => tdefChestOpen(),
-  'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
+  'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); tenueSwapFx('#hero-slot', T.c.r); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
   'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
   'rank-photo': () => { closeOverlay(); psOpen({ rank: rankOf(levelInfo(totals().xp).level) }); },
@@ -11267,7 +11337,7 @@ Object.assign(handlers, {
   'hero-armor': () => { const L = heroLook(); L.showArmor = L.showArmor === false; state.profile.look = L; save(); render(); },
   'hero-on': () => { HERO.on = true; render(); },
   'hero-opt': el => { const k = el.dataset.k, o = state.heroOpt = Object.assign({}, state.heroOpt);
-    if (k === 'auto') o.auto = !el.checked; else if (k === 'spin') { o.spin = !!el.checked; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(o.spin); }
+    if (k === 'bloom') o.bloom = !!el.checked; else if (k === 'auto') o.auto = !el.checked; else if (k === 'spin') { o.spin = !!el.checked; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(o.spin); }
     save(); render(); },
   'hero-show': () => { HERO.showPanel = !HERO.showPanel; render(); },
   'hero-vis': el => { const L = heroLook(), v = Object.assign({}, heroVis()); v[el.dataset.k] = !v[el.dataset.k]; L.vis = v; delete L.showArmor; state.profile.look = L; save(); render(); }
