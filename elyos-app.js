@@ -1612,7 +1612,7 @@ function wqChest() {
   fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']); try { vicSound(); } catch (e) {}
 }
 function viewQuest() {
-  if (pauseActive()) { const p = state.pauses.find(x => isPaused(dk()) && dk() >= x.from && (!x.to || dk() <= x.to)); return `<div class="sys umbra"><div class="sys-title u mb-2">${icon('pause', 'w-4 h-4')}Jeu en pause</div><p class="f-display text-sm">Le Système vous accorde du repos${p && p.to ? ` jusqu’au ${esc(fromKey(p.to).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}` : ''}. Aucune pénalité, votre série est préservée.</p><p class="text-xs muted mt-1">Ce que vous faites quand même (séances, repas, eau, sommeil) rapporte toujours XP et kinahs.</p><button type="button" class="btn sm mt-3" data-a="tab" data-tab="settings">Gérer la pause</button></div>`; }
+  if (pauseActive()) { const p = state.pauses.find(x => isPaused(dk()) && dk() >= x.from && (!x.to || dk() <= x.to)); return `<div class="sys umbra"><div class="sys-title u mb-2">${icon('pause', 'w-4 h-4')}Jeu en pause</div><p class="f-display text-sm">Le Système vous accorde du repos${p && p.to ? ` jusqu’au ${esc(fromKey(p.to).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}` : ''}. Aucune pénalité, votre série est préservée.</p><p class="text-xs muted mt-1">Ce que vous faites quand même (séances, repas, eau, sommeil) rapporte toujours XP et kinahs.</p><button type="button" class="btn sm mt-3" data-a="go-det" data-det="pause">Gérer la pause</button></div>`; }
   const r = dayResult(dk());
   const reward = (r.plan.sid && r.n ? fullXP() : 0) + fullXP();
   const line = (done, label, value, tab) => `
@@ -2428,7 +2428,7 @@ function viewNutrition() {
         </div>
       </div>
       <div class="flex flex-col gap-3 mt-4">${MACRO_KEYS.map(k => macroBar(k, nu)).join('')}</div>
-      <button type="button" class="text-[11px] muted mt-3 underline underline-offset-2" data-a="tab" data-tab="settings">Changer d’objectifs ou de phase</button>
+      <button type="button" class="text-[11px] muted mt-3 underline underline-offset-2" data-a="go-nutri">Changer d’objectifs ou de phase</button>
     </div>
 
     <div class="sys">
@@ -2723,22 +2723,25 @@ function viewSettings() {
   const diff = macroKcal - N.kcal;
   return `
   <section class="flex flex-col gap-4">
-    ${isStandalone() ? '' : `<button type="button" class="item w-full text-left" data-a="install">${icon('download', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Installer l’application</span><span class="block text-[11px] muted">${deferredPrompt ? 'Prête à installer sur cet appareil.' : 'Si le navigateur ne propose rien, la marche à suivre s’affiche.'}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`}
-    <button type="button" class="item w-full text-left" data-a="guide-open">${icon('graduation-cap', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Guide du débutant</span><span class="block text-[11px] muted">Musculation, nutrition et tous les outils de l’appli, expliqués simplement.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    <button type="button" class="item w-full text-left" data-a="tour-start">${icon('play', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Revoir la visite guidée</span><span class="block text-[11px] muted">Les onglets de l’appli, une étape à la fois.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    <button type="button" class="item w-full text-left" data-a="mus-open">${icon('music', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Salle de musique</span><span class="block text-[11px] muted">Choisir la musique d’accueil, lecture en boucle, ajouter mes propres musiques.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
+    <div class="set-h">${icon('dumbbell', 'w-4 h-4')}Entraînement et nutrition</div>
     ${viewNutritionSettings(N, macroKcal, diff)}
     ${viewProgramEditor()}
     ${viewProgLog()}
-    <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité, nutrition et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
-    ${viewAudioSettings()}
-    ${viewReminderSettings()}
     ${viewPauseSettings()}
     ${viewSoftSettings()}
-    ${viewInstall()}
+    ${viewReminderSettings()}
+    <div class="set-h">${icon('calendar-days', 'w-4 h-4')}Bilans</div>
+    <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité, nutrition et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <div class="set-h">${icon('circle-help', 'w-4 h-4')}Aide</div>
+    <button type="button" class="item w-full text-left" data-a="guide-open">${icon('graduation-cap', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Guide du débutant</span><span class="block text-[11px] muted">Musculation, nutrition et tous les outils de l’appli, expliqués simplement.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    <button type="button" class="item w-full text-left" data-a="tour-start">${icon('play', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Revoir la visite guidée</span><span class="block text-[11px] muted">Les onglets de l’appli, une étape à la fois.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewChatSettings()}
+    <div class="set-h">${icon('smartphone', 'w-4 h-4')}Application</div>
+    ${viewInstall()}
+    <button type="button" class="item w-full text-left" data-a="mus-open">${icon('music', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Salle de musique</span><span class="block text-[11px] muted">Choisir la musique d’accueil, lecture en boucle, ajouter mes propres musiques.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
+    ${viewAudioSettings()}
+    <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
     ${viewProfileSettings()}
     ${viewBackup()}
   </section>`;
@@ -2761,7 +2764,7 @@ function viewCycSettings(N) {
 }
 function viewNutritionSettings(N, macroKcal, diff) {
   return `
-  <details class="sys umbra" ${ui.openNutri !== false ? 'open' : ''} data-det="nutri">
+  <details class="sys umbra" ${ui.openNutri ? 'open' : ''} data-det="nutri">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title u">Objectifs nutritionnels</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-4">
       <div>
@@ -4529,7 +4532,7 @@ function viewArsenal() {
   return viewForge() + `
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><div class="sys-title">${icon(c.icon, 'w-4 h-4')}${esc(c.name)}</div>
-        <button type="button" class="text-xs underline underline-offset-2 muted" data-a="tab" data-tab="settings">Changer de classe</button></div>
+        <button type="button" class="text-xs underline underline-offset-2 muted" data-a="go-det" data-det="profile">Changer de classe</button></div>
       <p class="text-xs muted">Configurations : ${esc(loadoutText(state.profile.cls))}. Le butin ne contient que des armes utilisables par votre classe.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
         ${slots.map(([s, l]) => {
@@ -5581,6 +5584,8 @@ Object.assign(handlers, {
   'chat-suggest': el => chatSend(el.dataset.id, el.dataset.t),
   'chat-clear': el => { ui.armed = null; if (state.chats) delete state.chats[el.dataset.id]; save(); render(); },
   'ai-forget': () => { const c = aiCfg(); c.key = ''; aiSave(c); render(); },
+  'go-nutri': () => { state.tab = 'settings'; ui.openNutri = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="nutri"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
+  'go-det': el => { const k = el.dataset.det; state.tab = 'settings'; render(); setTimeout(() => { const d = document.querySelector(`details[data-det="${k}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'go-ai': () => { state.tab = 'settings'; ui.openAi = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="ai"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'ai-help': () => { ui.aiHelp = !ui.aiHelp; render(); const d = document.querySelector('details[data-det="ai"]'); if (d) d.open = true; },
   'ai-test': async () => {
@@ -10694,7 +10699,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=207';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=208';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
