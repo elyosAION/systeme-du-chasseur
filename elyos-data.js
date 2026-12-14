@@ -10801,7 +10801,7 @@ const RELICS = [
   ...['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].map((t, i) => ({ id: 'chip_' + t, tome: t, chip: ['savoir', 'fortune', 'critique', 'force', 'vitesse', 'rempart', 'regen', 'soin', 'arcane', 'garde', 'prospect'][i] }))
 ];
 const COSMETIC_PRICE = [300, 800, 2000, 5000, 12000, 30000, 75000];
-const COSMETIC_CATS = { tenue: 'Tenues', accessoire: 'Accessoires', aura: 'Auras', titre: 'Titres', skin: 'Skins d’armes', armeskin: 'Skins par type d’arme', ailes: 'Ailes' };
+const COSMETIC_CATS = { tenue: 'Parures', accessoire: 'Accessoires', aura: 'Auras', titre: 'Titres', skin: 'Skins d’armes', armeskin: 'Skins par type d’arme', ailes: 'Ailes' };
 function C_(id, cat, r, name, how) { return { id, cat, r, name, how }; }
 const COSMETICS = [
   /* Les Éternels, vaincus sans combat automatique */

@@ -1457,7 +1457,7 @@ function viewAwakening() {
       <label for="aw-name" class="label mb-2 block">Nom du Joueur</label>
       <input id="aw-name" class="input f-display" maxlength="24" placeholder="Votre nom" autocomplete="off" value="${esc(ui.draftName)}">
       <div class="label mt-5 mb-1">Ton apparence</div>
-      <p class="text-xs muted mb-2">Choisis un profil de départ. Tu pourras tout modifier ensuite : taille, carrure, visage, cheveux, couleurs, et les tenues et armures gagnées au fil du jeu.</p>
+      <p class="text-xs muted mb-2">Choisis un profil de départ. Tu pourras tout modifier ensuite : taille, carrure, visage, cheveux, couleurs, et les parures et armures gagnées au fil du jeu.</p>
       ${heroGenderSeg(ui.draftGender, 'data-a="pick-gender" data-g')}
       ${ui.draftGender ? heroProfCards(ui.draftLook || '', 'data-a="pick-look" data-id', ui.draftGender) : '<p class="text-xs muted">Choisis Homme ou Femme pour voir les profils.</p>'}
       <div class="label mt-5 mb-2">Classe de base</div>
@@ -4506,9 +4506,9 @@ function viewForge() {
   if (!state.profile) return '';
   const ok = colAll().filter(fusOk), by = {}; for (const c of ok) (by[c.r] = by[c.r] || []).push(c); const pairs = Object.keys(by).filter(r => by[r].length >= 2 && fusPool(+r).length).map(Number);
   const done = Object.keys(state.tfusFrom || {}).length, ready = pairs.length > 0;
-  const line = ready ? `Je sens l’énergie de deux tenues ${rarTag(Math.max(...pairs))} prêtes à fusionner. Apporte-les à l’enclume !`
-    : ok.length ? 'Une tenue est prête. Il m’en faut une deuxième de la même rareté, éveillée au moins ★★.'
-    : 'Reviens quand deux tenues de même rareté auront atteint l’éveil ★★. Je les fondrai en une tenue plus rare.';
+  const line = ready ? `Je sens l’énergie de deux parures ${rarTag(Math.max(...pairs))} prêtes à fusionner. Apporte-les à l’enclume !`
+    : ok.length ? 'Une parure est prête. Il m’en faut une deuxième de la même rareté, éveillée au moins ★★.'
+    : 'Reviens quand deux parures de même rareté auront atteint l’éveil ★★. Je les fondrai en une parure plus rare.';
   return `<div class="sys forge-card ${ready ? 'ready' : ''}"><div class="flex gap-3 items-center">
       <div class="anvil" aria-hidden="true"><svg viewBox="0 -14 80 78" width="80" height="78" style="overflow:visible"><path d="M8 22h52c0 8-6 12-14 13v9h8v8H18v-8h8v-9C16 34 8 30 8 22z" fill="#3a3f4a" stroke="#8f97a6" stroke-width="1.5"/><path d="M60 22h12c-2 4-6 6-12 6z" fill="#3a3f4a" stroke="#8f97a6" stroke-width="1.5"/><rect x="30" y="14" width="16" height="8" rx="1" fill="#ff8a3c"/><g class="hm"><rect x="44" y="-8" width="5" height="22" rx="1" fill="#6b4a2a"/><rect x="38" y="-12" width="17" height="8" rx="1" fill="#9aa3b2"/></g></svg>${Array.from({ length: 6 }, (_, i) => `<i class="sp" style="--x:${(i - 2.5) * 9}px;--dl:${(i * .11).toFixed(2)}s"></i>`).join('')}</div>
       <div class="flex-1 min-w-0"><div class="sys-title" style="color:#ff8a3c">Forge de Maître Hrold</div><p class="text-xs mt-1">« ${line} »</p>${done ? `<p class="text-[10px] muted mt-1">${done} fusion${done > 1 ? 's' : ''} réalisée${done > 1 ? 's' : ''} ici.</p>` : ''}</div></div>
@@ -8601,7 +8601,7 @@ const PR_SHOP = [
   { id: 'pr_ws', name: 'Forge de la discipline : skin d’arme De toute éternité', kind: 'ws', price: 3000, r: 7, lvl: 12, rep: true, desc: 'Pour l’arme que vous tenez en main. D’ordinaire payé en gloire.' },
   { id: 'pr_gear', name: 'Forge de la discipline : armure De toute éternité au choix', kind: 'gear', price: 6000, r: 7, lvl: 20, rep: true, desc: 'Une pièce que la boutique ne vend jamais, du type que vous choisissez (choisi ci-dessous).' },
   { id: 'pr_weap', name: 'Forge de la discipline : arme De toute éternité au choix', kind: 'weap', price: 7000, r: 7, lvl: 20, rep: true, desc: 'Une arme que la boutique ne vend jamais, du type que vous choisissez (choisi ci-dessous).' },
-  { id: 'pr_ten7', name: 'Tenue De toute éternité au choix', kind: 'pick', cat: 'tenue', price: 5000, r: 7, lvl: 15, rep: true, desc: 'Une tenue de la plus haute rareté, sans attendre la fin du récit.' },
+  { id: 'pr_ten7', name: 'Parure De toute éternité au choix', kind: 'pick', cat: 'tenue', price: 5000, r: 7, lvl: 15, rep: true, desc: 'Une parure de la plus haute rareté, sans attendre la fin du récit.' },
   { id: 'pr_ail7', name: 'Ailes De toute éternité au choix', kind: 'pick', cat: 'ailes', price: 7000, r: 7, lvl: 22, rep: true, desc: 'Des ailes de la plus haute rareté, sans vaincre le gardien qui les porte.' },
   { id: 'pr_mnt7', name: 'Monture De toute éternité au choix', kind: 'pick', cat: 'mount', price: 8000, r: 7, lvl: 25, rep: true, desc: 'Une monture de la plus haute rareté.' },
   { id: 'tit_pr3', name: 'Titre « La Parole tenue »', kind: 'cosm', price: 10000, r: 7, lvl: 30, desc: 'Le titre le plus rare de la boutique.' }
@@ -10084,9 +10084,9 @@ if (typeof document !== 'undefined' && document.head) document.head.insertAdjace
 /* ==========================================================================
    ELYOS SYSTEM — Illustrations des objets
    Chaque objet du jeu a son image, dessinée par le code (SVG) : armes et
-   armures (type × rareté), montures, instruments, demeures, tenues,
+   armures (type × rareté), montures, instruments, demeures, parures,
    accessoires, auras, titres, puces et matériaux.
-   Les tenues partagent leur coupe et leurs couleurs avec le personnage 3D.
+   Les parures partagent leur coupe et leurs couleurs avec le personnage 3D.
    ========================================================================== */
 
 /* Métal par rareté : [clair, moyen, sombre] */
@@ -10094,7 +10094,7 @@ const ART_METAL = [
   ['#d3d7df', '#868b96', '#3d4048'], ['#d8eadd', '#86a895', '#39534a'], ['#d9eeff', '#7fa9cf', '#2c4864'],
   ['#ebe2ff', '#a48ae0', '#44337a'], ['#fff3c4', '#e2b443', '#8a5a0c'], ['#7a7085', '#2c2633', '#0d0b10'], ['#ffffff', '#fff1c4', '#d6b45a'], ['#ffffff', '#bff6ff', '#4aa8b8']
 ];
-/* Tenues : coupe + [principale, sombre, liseré] — utilisées aussi par le personnage 3D */
+/* Parures : coupe + [principale, sombre, liseré] — utilisées aussi par le personnage 3D */
 const TENUES = {
   ten_e: { cut: 'uniform', c: ['#3b4452', '#222831', '#19c8d8'] },
   ten_survet: { cut: 'track', c: ['#2f5f8f', '#1b2a3b', '#e9edf2'] },
@@ -10395,7 +10395,7 @@ const ART_HOUSE = {
   h6: c => `<circle cx="32" cy="30" r="27" fill="#fff3c4" opacity=".35" filter="url(#aglow)"/><rect x="0" y="54" width="64" height="10" fill="#3a3626"/><rect x="8" y="26" width="48" height="30" fill="#fffaf0" stroke="#d9c38a" stroke-width=".6"/><path d="M4 28L32 6L60 28Z" fill="#f3e2ad" stroke="#d9b860" stroke-width=".6"/><path d="M27 56V45Q27 39 32 39Q37 39 37 45V56Z" fill="#fff" stroke="#e2b443" stroke-width="1"/><path d="M32 39V56" stroke="#e2b443" stroke-width=".7"/>${[12, 19, 40, 47].map(x => [30, 39, 48].map(y => _win(x, y, 4.4, 5, '#ffe9a8')).join('')).join('')}${_win(26, 30, 4.4, 5, '#ffe9a8')}${_win(33.6, 30, 4.4, 5, '#ffe9a8')}${_win(29.8, 15, 4.4, 6, '#fff')}<path d="M27 56H37" stroke="#fff" stroke-width="3"/>`
 };
 
-/* ---------- Tenues (buste, coupe homme ou femme) ---------- */
+/* ---------- Parures (buste, coupe homme ou femme) ---------- */
 function artTenue(id, female) {
   const T = TENUES[id] || TENUES.ten_e, [a, d, t] = T.c, f = !!female;
   const sh = f ? 17 : 14, wa = f ? 25 : 22.5, hip = f ? 19.5 : 21.5;   /* x de gauche : épaules, taille, hanches */
@@ -10552,17 +10552,17 @@ function plateData() { const V = heroVis(), t = V.titre ? cosmOf('titre') : null
 function titleHTML(name, r) { r = Math.max(0, Math.min(7, r | 0)); return `<span class="ttl ttl-r${r}"><i class="l"></i><b>« ${esc(name)} »</b><i class="r"></i></span>`; }
 function heroPlate() { const P = plateData(); if (!P.title && !P.name) return ''; return `<div class="hero-plate">${P.title ? `<div class="hp-t">${titleHTML(P.title, P.r)}</div>` : ''}${P.name ? `<div class="hp-n">${esc(P.name)}</div>` : ''}</div>`; }
 /* Ce qu'on affiche sur le personnage (les bonus restent actifs même masqués) */
-const HERO_VIS = { tenue: 'Tenue', rarfx: 'Effets de rareté', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bouclier: 'Bouclier', armes: 'Armes', skin: 'Skin d’arme', ailes: 'Ailes', aura: 'Aura', titre: 'Titre', pseudo: 'Pseudo' };
+const HERO_VIS = { tenue: 'Parure', rarfx: 'Effets de rareté', casque: 'Casque', plastron: 'Plastron', jambieres: 'Jambières', bouclier: 'Bouclier', armes: 'Armes', skin: 'Skin d’arme', ailes: 'Ailes', aura: 'Aura', titre: 'Titre', pseudo: 'Pseudo' };
 function heroVis() {
   const L = (state.profile && state.profile.look) || {}, v = Object.assign({}, L.vis || {}), out = {};
   for (const k in HERO_VIS) out[k] = v[k] !== false;
-  if (L.showArmor === false && !L.vis) out.casque = out.plastron = out.jambieres = false;   /* ancien réglage « tenue seule » */
+  if (L.showArmor === false && !L.vis) out.casque = out.plastron = out.jambieres = false;   /* ancien réglage « parure seule » */
   return out;
 }
 function heroLook() { const L = Object.assign({}, HERO_DEFAULT, (state.profile && state.profile.look) || {}); if (L.vrm && /^b:/.test(L.vrm) && !L.vrmMeta) { const m = heroBuiltinMeta(L.vrm); if (m) { L.vrmMeta = m; if (state.profile && state.profile.look) state.profile.look.vrmMeta = m; } } return L; }
-/* ---------- Effets de tenue par rareté (personnage 3D : couleurs, reflets, aura, particules) ---------- */
+/* ---------- Effets de parure par rareté (personnage 3D : couleurs, reflets, aura, particules) ---------- */
 const RAR_FX = [
-  { n: 'Tenue de base, sans effet', c: '#a3a8b4' },
+  { n: 'Parure de base, sans effet', c: '#a3a8b4' },
   { n: 'Teinte émeraude et léger reflet', c: '#34e39a', tint: '#2fbf7f' },
   { n: 'Teinte saphir, reflet cyan et faible lueur bleutée', c: '#2f7bff', tint: '#2f6fe0', trim: '#38e1ff' },
   { n: 'Teinte améthyste et aura violette', c: '#a855f7', tint: '#8b4fe0', trim: '#d08bff' },
@@ -10583,7 +10583,7 @@ function tenueOutfit(tid, fx, o = {}) {
   if (D) out.fxc = D.t ? { c: D.c, c2: D.c2, t: D.t } : { c: D.c, c2: D.c2 };
   return out;
 }
-/* ---------- Éveil des tenues : elles se renforcent avec les séances faites en les portant ---------- */
+/* ---------- Éveil des parures : elles se renforcent avec les séances faites en les portant ---------- */
 const EV_STEPS = [10, 25, 50];
 const EV_TXT = ['', 'reflets plus vifs, 2e teinte (Légendaire et plus)', 'lueur et particules renforcées, 3e teinte', 'motif lumineux sur le tissu, traînées de lumière'];
 function tenUse(id) { return ((state.tenUse || {})[id]) || 0; }
@@ -10597,7 +10597,7 @@ function tenUseAdd(k, d) {
     if (e1 > e0) { const c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; toast(`${icon('sparkles', 'w-4 h-4')}<span>Éveil de <b style="color:${F.c}">${esc(c.name)}</b> ${evStars(e1)}<span class="block text-[11px] muted">${esc(EV_TXT[e1])}.</span></span>`); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#fff3c4', '#ffffff']); } }
   else if (d < 0 && D[k]) { const id = D[k], X = state.tenUseX || {}; state.tenUse[id] = Math.max(0, tenUse(id) - (X[k] || 1)); delete X[k]; delete D[k]; delete tenLog()[k]; save(); }
 }
-/* ---------- Rareté du mois : les séances avec une tenue de cette rareté comptent double pour l'éveil ---------- */
+/* ---------- Rareté du mois : les séances avec une parure de cette rareté comptent double pour l'éveil ---------- */
 function rmois(m) { const cur = !m; m = m || dk().slice(0, 7); if (cur && state.rmoisS && state.rmoisS.m === m) return state.rmoisS.r; const r = rmoisCalc(m); if (cur) state.rmoisS = { m, r }; return r; }
 function rmoisCalc(m) { const own = [...new Set(COSMETICS.filter(c => c.cat === 'tenue' && (c.id === 'ten_e' || cosmOwned(c.id))).map(c => c.r))].sort((a, b) => a - b), L = own.filter(r => r > 0).length ? own.filter(r => r > 0) : own;
   let h = 0; for (const ch of 'rm' + m) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return L[h % L.length]; }
@@ -10605,9 +10605,9 @@ function rmoisW(id) { const c = COSMETICS.find(x => x.id === id); return c && c.
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function viewRmoisLine() {
   if (!state.profile) return ''; const r = rmois(), F = RAR_FX[r], worn = COSMETICS.find(x => x.id === tdefWornId()), on = worn && worn.r === r, m = MOIS_FR[+dk().slice(5, 7) - 1];
-  return `<button type="button" class="ten-line rm-line ${on ? 'on' : ''}" data-a="col-open" style="--rc:${F.c}"><span class="tdef-ic">${icon('calendar', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Rareté de ${m}</span><span class="block mt-0.5">${rarTag(r)}</span><span class="block text-[11px] mt-0.5 ${on ? '' : 'muted'}" style="${on ? `color:${F.c}` : ''}">${on ? 'Ta tenue en est : tes séances comptent double pour l’éveil.' : 'Porte une tenue de cette rareté : séances ×2 pour l’éveil.'}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+  return `<button type="button" class="ten-line rm-line ${on ? 'on' : ''}" data-a="col-open" style="--rc:${F.c}"><span class="tdef-ic">${icon('calendar', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Rareté de ${m}</span><span class="block mt-0.5">${rarTag(r)}</span><span class="block text-[11px] mt-0.5 ${on ? '' : 'muted'}" style="${on ? `color:${F.c}` : ''}">${on ? 'Ta parure en est : tes séances comptent double pour l’éveil.' : 'Porte une parure de cette rareté : séances ×2 pour l’éveil.'}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
 }
-/* ---------- Records de tenue : journal permanent date → tenue portée ---------- */
+/* ---------- Records de parure : journal permanent date → parure portée ---------- */
 function tenLog() { if (!state.tenLog) { state.tenLog = {}; const D = state.tenUseD || {}; for (const k in D) state.tenLog[k] = D[k]; } return state.tenLog; }
 function tenRec(id) {
   const L = tenLog(), X = state.tenUseX || {}, ds = Object.keys(L).filter(k => L[k] === id).sort(), n = tenUse(id), wsum = ds.reduce((a, k) => a + (X[k] || 1), 0), off = Math.max(0, n - wsum);
@@ -10626,7 +10626,7 @@ const TEN_DYES = {
 };
 function tenueDyes(r) { return [{ n: 'Origine', c: RAR_FX[r].c }].concat(TEN_DYES[r] || []); }
 function tenueDye(id) { const r = tenueRar(id), L = tenueDyes(r), i = ((state.tenDye || {})[id]) | 0; return i > 0 && i < L.length && tenueEv(id) >= i ? i : 0; }
-/* ---------- Effet de transformation quand on change de tenue ---------- */
+/* ---------- Effet de transformation quand on change de parure ---------- */
 function tenueSwapFx(slot, r) {
   const s = typeof slot === 'string' ? document.querySelector(slot) : slot; if (!s) return;
   const F = RAR_FX[r] || RAR_FX[0], el = document.createElement('div'); el.className = 'tswap'; el.style.setProperty('--rc', F.c);
@@ -10643,24 +10643,24 @@ function bloomPost(cv) {
   B.style.display = ''; B.style.left = cv.offsetLeft + 'px'; B.style.top = cv.offsetTop + 'px'; B.style.width = cv.offsetWidth + 'px'; B.style.height = cv.offsetHeight + 'px';
   const g = B.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(cv, 0, 0, w, h);
 }
-/* ---------- Prestige : la plus haute rareté de tenue possédée habille la carte Personnage ---------- */
+/* ---------- Prestige : la plus haute rareté de parure possédée habille la carte Personnage ---------- */
 function prestR() { let m = 0; for (const c of COSMETICS) if (c.cat === 'tenue' && c.r > m && cosmOwned(c.id)) m = c.r; return m; }
 function rarTag(r) { return `<span class="rar ${r === 7 ? 'rar-ult' : ''}" style="color:${RARITIES[r].color}">${esc(RARITIES[r].name)}</span>`; }
 function tenueWorn() { const V = heroVis(), te = V.tenue ? cosmOf('tenue') : null; return te || COSMETICS.find(x => x.id === 'ten_e'); }
 function viewTenueLine() {
   const c = tenueWorn(), r = c.r, fx = heroVis().rarfx;
-  return `<button type="button" class="ten-line" data-a="ten-open" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0 text-left"><span class="block truncate f-display text-sm">Tenue : ${esc(c.name)}</span><span class="block text-[11px] muted truncate">${rarTag(r)} · ${esc(fx ? RAR_FX[r].n : 'effets de rareté masqués')}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+  return `<button type="button" class="ten-line" data-a="ten-open" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0 text-left"><span class="block truncate f-display text-sm">Parure : ${esc(c.name)}</span><span class="block text-[11px] muted truncate">${rarTag(r)} · ${esc(fx ? RAR_FX[r].n : 'effets de rareté masqués')}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
 }
 function heroRarPanel() {
   const cur = tenueWorn(), on = state.cosmEq.tenue, own = COSMETICS.filter(c => c.cat === 'tenue' && cosmOwned(c.id)).sort((a, b) => b.r - a.r), all = COSMETICS.filter(c => c.cat === 'tenue');
   return `<div class="sys p-3 mb-3" style="border-color:${RAR_FX[cur.r].c}88">
-      <div class="label mb-1">Tenue portée</div>
+      <div class="label mb-1">Parure portée</div>
       <div class="flex items-center gap-2"><span class="ten-gem ${cur.r === 7 ? 'ult' : ''}" style="--rc:${RAR_FX[cur.r].c}"></span><b class="f-display">${esc(cur.name)}</b></div>
       <div class="text-xs mt-1">${rarTag(cur.r)} · ${esc(RAR_FX[cur.r].n)}</div>
       ${heroVis().rarfx ? '' : '<p class="text-[11px] mt-1" style="color:var(--kinah)">Effets de rareté masqués : réactive-les dans « Affichage ».</p>'}
     </div>
-    <div class="label mb-1">Mes tenues (${own.length} / ${all.length})</div>
-    <p class="text-[11px] muted mb-2">Touche une tenue pour la porter tout de suite. Les autres se gagnent au fil du jeu : boutique, donjons, Monarques, récit.</p>
+    <div class="label mb-1">Mes parures (${own.length} / ${all.length})</div>
+    <p class="text-[11px] muted mb-2">Touche une parure pour la porter tout de suite. Les autres se gagnent au fil du jeu : boutique, donjons, Monarques, récit.</p>
     <div class="ten-list">${own.map(c => `<button type="button" class="ten-pick ${on === c.id || (!on && c.id === 'ten_e') ? 'on' : ''}" data-ccact="teneq" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="min-w-0 text-left"><span class="block truncate text-[13px]">${esc(c.name)}</span><span class="block text-[10px]">${rarTag(c.r)}</span></span></button>`).join('')}</div>
     <div class="label mt-3 mb-1">Effets selon la rareté</div>
     <div class="ten-tiers">${RARITIES.map((R, r) => { const n = all.filter(c => c.r === r).length, k = own.filter(c => c.r === r).length; return `<div class="ten-tier ${k ? '' : 'off'}" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0"><span class="block text-[12px]">${rarTag(r)} <span class="muted f-mono">${k}/${n}</span></span><span class="block text-[11px] muted">${esc(RAR_FX[r].n)}</span></span></div>`; }).join('')}</div>`;
@@ -10680,7 +10680,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=203';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=204';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10737,7 +10737,7 @@ function viewHeroCard() {
         <button type="button" class="btn sm u" data-a="hero-create">${icon('user-pen', 'w-3.5 h-3.5')}${isNew ? 'Créer' : 'Modifier'}</button>
       </div>
     </div>
-    ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Tenue masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
+    ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Parure masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
     ${viewLooksRow()}
     ${viewTenueLine()}
     ${viewTdefLine()}
@@ -10748,7 +10748,7 @@ function viewHeroCard() {
     <div class="hero-opts">
       <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
       <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
-      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'} ${fxQ() ? '' : 'disabled'}><span>Halo lumineux des tenues Légendaires et plus${fxQ() ? '' : ' (coupé en qualité Faible)'}</span></label>
+      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'} ${fxQ() ? '' : 'disabled'}><span>Halo lumineux des parures Légendaires et plus${fxQ() ? '' : ' (coupé en qualité Faible)'}</span></label>
       <div class="fxq"><span>Qualité des effets</span><div class="cc-chips">${FXQ.map((Q, i) => `<button type="button" class="${fxQ() === i ? 'on' : ''}" data-a="hero-q" data-q="${i}" aria-pressed="${fxQ() === i}">${Q.n}</button>`).join('')}</div><small>${esc(FXQ[fxQ()].d)}. Baisse-la si l’appli rame ou si le téléphone chauffe.</small></div>
     </div>
     ${heroCredit(L)}
@@ -10766,7 +10766,7 @@ function heroSwatches(k, list) { return `<div class="cc-sw">${list.map(c => `<bu
 function heroCreatorPanel() {
   const D = HERO.draft, tab = HERO.tab || 'corps', f = D.gender === 'f';
   const vm = D.vrm && D.vrmMeta, lock = vm && !vm.modif, vx = vm && !lock;
-  const tabs = [['modele', 'Profil'], ['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs']].concat([['tenue', 'Tenue']]).concat([['allure', 'Allure']]);
+  const tabs = [['modele', 'Profil'], ['corps', 'Corps'], ['visage', 'Visage'], ['cheveux', 'Cheveux'], ['couleurs', 'Couleurs']].concat([['tenue', 'Parure']]).concat([['allure', 'Allure']]);
   let body = '';
   if (tab === 'corps') body = `${lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">Modèle importé « ${esc(vm.title)} » : sa licence interdit les modifications. Les réglages ci-dessous ne s’appliquent qu’au personnage du jeu.</p>` : vm ? `<p class="text-xs muted mb-2">Tous les réglages ci-dessous s’appliquent à « ${esc(vm.title)} » : taille, carrure, épaules, torse, taille, hanches, membres et tête.</p>` : ''}
     <div class="cc-seg"><button type="button" class="${!f ? 'on' : ''}" data-ccset="gender" data-v="m">Homme</button><button type="button" class="${f ? 'on' : ''}" data-ccset="gender" data-v="f">Femme</button></div>
@@ -10795,10 +10795,10 @@ function heroCreatorPanel() {
     <p class="text-xs muted mt-1">${HERO_MOVES[D.move] ? HERO_MOVES[D.move][1] : ''}.</p>
     <button type="button" class="btn sm ghost mt-3" data-ccact="walk" aria-pressed="${!!HERO.walk}">${HERO.walk ? 'Arrêter' : 'Voir en mouvement'}</button>`;
   else if (tab === 'modele') body = heroVrmPanel();
-  else if (tab === 'tenue') body = !vm ? heroRarPanel() + `<p class="text-xs muted mt-3">Le personnage du jeu porte la coupe et les couleurs de ta tenue, avec l’effet de sa rareté. Par-dessus s’ajoutent pièces d’armure, armes, ailes et aura.</p>` : lock ? heroRarPanel() + `<p class="text-xs mt-3" style="color:var(--kinah)">La licence de ce modèle interdit de modifier ses vêtements : seuls l’aura et les particules de rareté s’affichent. Les pièces d’armure, armes, ailes et auras s’affichent quand même par-dessus.</p>` : heroRarPanel() + heroTenuePanel();
+  else if (tab === 'tenue') body = !vm ? heroRarPanel() + `<p class="text-xs muted mt-3">Le personnage du jeu porte la coupe et les couleurs de ta parure, avec l’effet de sa rareté. Par-dessus s’ajoutent pièces d’armure, armes, ailes et aura.</p>` : lock ? heroRarPanel() + `<p class="text-xs mt-3" style="color:var(--kinah)">La licence de ce modèle interdit de modifier ses vêtements : seuls l’aura et les particules de rareté s’affichent. Les pièces d’armure, armes, ailes et auras s’affichent quand même par-dessus.</p>` : heroRarPanel() + heroTenuePanel();
   else if (tab === 'couleurs' && vx) body = `<div class="label mb-1">Peau</div>${heroChips('vrmSkinCol', { modele: 'Teint d’origine', perso: 'Mon teint' })}${heroSwatches('skin', HERO_SKINS)}
     <div class="label mt-3 mb-1">Yeux</div>${heroChips('vrmEyeCol', { modele: 'Yeux d’origine', perso: 'Ma couleur' })}${heroSwatches('eyeColor', HERO_EYES)}
-    <p class="text-xs muted mt-2">Toucher une couleur l’applique tout de suite. La couleur des cheveux se règle dans l’onglet Cheveux, celle des vêtements dans l’onglet Tenue.</p>`;
+    <p class="text-xs muted mt-2">Toucher une couleur l’applique tout de suite. La couleur des cheveux se règle dans l’onglet Cheveux, celle des vêtements dans l’onglet Parure.</p>`;
   else body = `<div class="label mb-1">Peau</div>${heroSwatches('skin', HERO_SKINS)}<div class="label mt-3 mb-1">Yeux</div>${heroSwatches('eyeColor', HERO_EYES)}<div class="label mt-3 mb-1">Lèvres</div>${heroSwatches('lips', HERO_LIPS)}`;
   return `<div class="cc-tabs">${tabs.map(([id, n]) => `<button type="button" class="${tab === id ? 'on' : ''}" data-cctab="${id}">${n}</button>`).join('')}</div><div class="cc-body">${body}</div>`;
 }
@@ -10811,7 +10811,7 @@ function viewLooksRow() { const L = heroLooks(); if (!L.length) return ''; const
   return `<div class="lk-row mt-2"><span class="label text-[10px]">Looks</span>${L.map((x, i) => `<button type="button" class="lk-chip${a === i ? ' on' : ''}" data-a="look-use" data-i="${i}" aria-pressed="${a === i}">${esc(x.n)}</button>`).join('')}</div>`; }
 function heroLooksPanel() { const L = heroLooks(), k = lookKey(HERO.draft);
   return `<div class="label mt-4 mb-1">Mes looks</div>
-    <p class="text-xs muted mb-2">Enregistre l’apparence actuelle (profil, corps, visage, couleurs, tenue) sous un nom, puis passe d’un look à l’autre d’un toucher, ici ou dans Statut.</p>
+    <p class="text-xs muted mb-2">Enregistre l’apparence actuelle (profil, corps, visage, couleurs, parure) sous un nom, puis passe d’un look à l’autre d’un toucher, ici ou dans Statut.</p>
     ${L.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${L.map((x, i) => `<span class="lk-item${lookKey(x.L) === k ? ' on' : ''}"><button type="button" data-ccact="lookload" data-i="${i}">${esc(x.n)}</button><button type="button" data-ccact="lookdel" data-i="${i}" aria-label="Supprimer le look ${esc(x.n)}">${icon('x', 'w-3 h-3')}</button></span>`).join('')}</div>` : ''}
     ${L.length < LOOKS_MAX ? `<div class="flex gap-1.5"><input id="lk-name" type="text" maxlength="20" autocomplete="off" class="input flex-1" placeholder="Nom : Combat, Ville, Fête…" style="padding:8px 10px;font-size:14px"><button type="button" class="btn sm u" data-ccact="looksave">${icon('save', 'w-3.5 h-3.5')}Enregistrer</button></div>`
       : `<p class="text-xs muted">${LOOKS_MAX} looks au maximum : supprimes-en un pour en ajouter.</p>`}`; }
@@ -10964,17 +10964,17 @@ function albumPanel() {
   const head = `<div class="flex items-center gap-2 mb-2"><button type="button" class="btn sm ghost" data-psact="aback">${icon('arrow-left', 'w-3.5 h-3.5')}${V ? 'Album' : 'Studio'}</button><div class="label flex-1 text-right">Album · ${L ? L.length : '…'} / ${ALBUM_MAX}</div></div>`;
   if (!L) return head + '<p class="text-sm muted">Chargement…</p>';
   if (V) return head + `<div class="ps-shot"><img src="${V.img}" alt="Photo du ${esc(prettyDate(V.d))}"></div>
-    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : V.why === 'sceau' ? ' · <b style="color:#ffd479">Sceau d’honneur</b>' : ''}</p><p class="text-xs muted">Tenue : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
+    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : V.why === 'sceau' ? ' · <b style="color:#ffd479">Sceau d’honneur</b>' : ''}</p><p class="text-xs muted">Parure : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
     <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="ashare">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="adl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
     <button type="button" class="btn sm ghost w-full mt-2" data-psact="adel" data-id="${V.id}" style="color:#ff8a9a">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer de l’album</button>`;
-  if (!L.length) return head + '<p class="text-sm muted">Ton album est vide. Prends une photo dans le studio : elle s’y range toute seule, avec la date, ton niveau, ton rang et ta tenue.</p>';
+  if (!L.length) return head + '<p class="text-sm muted">Ton album est vide. Prends une photo dans le studio : elle s’y range toute seule, avec la date, ton niveau, ton rang et ta parure.</p>';
   const a = L[L.length - 1], z = L[0];
   return head + `${L.length > 1 ? `<div class="label mb-1">Ton évolution</div><div class="al-cmp"><button type="button" data-psact="aview" data-id="${a.id}"><img src="${a.th}" alt=""><span>Avant · niv. ${a.lv}</span></button><span class="al-arrow">${icon('arrow-right', 'w-5 h-5')}</span><button type="button" data-psact="aview" data-id="${z.id}"><img src="${z.th}" alt=""><span>Maintenant · niv. ${z.lv}</span></button></div>` : ''}
     <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : x.why === 'sceau' ? ' ✦' : ''}</span></button>`).join('')}</div>
     <p class="text-[11px] muted mt-2">Les ${ALBUM_MAX} dernières photos restent sur cet appareil ; la plus ancienne part quand une nouvelle arrive.</p>`;
 }
 
-/* ---------- Cérémonie : nouvelle tenue Légendaire ou plus ---------- */
+/* ---------- Cérémonie : nouvelle parure Légendaire ou plus ---------- */
 const CER_MIN = 4;
 function cerOwnedHigh() { return COSMETICS.filter(c => c.cat === 'tenue' && c.r >= CER_MIN && cosmOwned(c.id)).sort((a, b) => b.r - a.r).map(c => c.id); }
 function cerQueue() {
@@ -10987,12 +10987,12 @@ function cerCheck() { if (HERO.cerT) return; HERO.cerT = setTimeout(() => { HERO
 function cerOpen(q) {
   const id = q[0], c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; state.tenSeen.push(id); save();
   HERO.studio = true; HERO.cer = id;
-  document.body.insertAdjacentHTML('beforeend', `<div id="cer" class="cc cer" role="dialog" aria-modal="true" aria-label="Nouvelle tenue" style="--rc:${F.c}">
+  document.body.insertAdjacentHTML('beforeend', `<div id="cer" class="cc cer" role="dialog" aria-modal="true" aria-label="Nouvelle parure" style="--rc:${F.c}">
     <div class="cc-stage cer-stage"><div id="cer-slot" class="cc-slot"><div class="hero-load">Chargement du personnage…</div></div>
 </div>
     <div class="cc-panel"><div class="cc-body">
-      <div class="cer-head"><div class="label">Nouvelle tenue</div><div class="cer-name f-display">${esc(c.name)}</div><div class="mt-1">${rarTag(c.r)}</div></div>
-      <p class="text-sm mt-3">${esc(F.n)}.</p><p class="text-xs muted mt-1">${esc(cosmSource(c))}${q.length > 1 ? ` · encore ${q.length - 1} nouvelle${q.length > 2 ? 's' : ''} tenue${q.length > 2 ? 's' : ''} après celle-ci` : ''}</p>
+      <div class="cer-head"><div class="label">Nouvelle parure</div><div class="cer-name f-display">${esc(c.name)}</div><div class="mt-1">${rarTag(c.r)}</div></div>
+      <p class="text-sm mt-3">${esc(F.n)}.</p><p class="text-xs muted mt-1">${esc(cosmSource(c))}${q.length > 1 ? ` · encore ${q.length - 1} nouvelle${q.length > 2 ? 's' : ''} parure${q.length > 2 ? 's' : ''} après celle-ci` : ''}</p>
       <div class="flex gap-2 mt-4">${state.cosmEq.tenue === id ? '' : `<button type="button" class="btn solid flex-1" data-cer="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`}<button type="button" class="btn flex-1" data-cer="photo">${icon('camera', 'w-4 h-4')}La porter et la photographier</button></div>
       <button type="button" class="btn ghost w-full mt-2" data-cer="close">Plus tard</button></div></div></div>`);
   document.body.style.overflow = 'hidden'; refreshIcons();
@@ -11000,10 +11000,10 @@ function cerOpen(q) {
   heroEnsure().then(v => { const s = document.getElementById('cer-slot'); if (!s || HERO.cer !== id) return; s.innerHTML = ''; s.appendChild(HERO.cv); const d = heroDesc(); d.outfit = tenueOutfit(id, true); d.aura = null; v.set(d); HERO.last = ''; v.setZoom('body'); v.setYaw(-0.35); if (v.setSpin) v.setSpin(true); })
     .catch(() => { const s = document.getElementById('cer-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
   document.getElementById('cer').addEventListener('click', e => { const b = e.target.closest('[data-cer]'); if (!b) return; const a = b.dataset.cer;
-    if (a === 'wear' || a === 'photo') { state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${F.c}">${esc(c.name)}</b></span>`); }
+    if (a === 'wear' || a === 'photo') { state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); toast(`${icon('shirt', 'w-4 h-4')}<span>Parure portée : <b style="color:${F.c}">${esc(c.name)}</b></span>`); }
     cerClose(a === 'photo'); });
 }
-/* ---------- Musique de victoire : un jingle différent selon la rareté de la tenue portée ---------- */
+/* ---------- Musique de victoire : un jingle différent selon la rareté de la parure portée ---------- */
 function vicJingle(r, force) {
   try {
     if (!force && state.world && state.world.prefs && state.world.prefs.sound === false) return;
@@ -11072,7 +11072,7 @@ function vicHeroOff() {
   heroAfterRender();
 }
 
-/* ---------- Défi de tenue de la semaine : une tenue possédée, mise en avant, rapporte de l'XP par séance ---------- */
+/* ---------- Défi de parure de la semaine : une parure possédée, mise en avant, rapporte de l'XP par séance ---------- */
 const TDEF_PCT = 20, TDEF_STEP = 5;   /* % de l'XP d'une séance complète : 20 % + 5 % par rang de rareté */
 function tdefWeek() {
   const wk = weekMonday(), own = COSMETICS.filter(c => c.cat === 'tenue' && (c.id === 'ten_e' || cosmOwned(c.id)));
@@ -11092,16 +11092,16 @@ function tdefCount(wk) { return (state.bonus || []).filter(b => b.tdef && b.date
 function tdefGrant(k) {
   const T = tdefWeek(); if (tdefWornId() !== T.c.id || tdefDone(k)) return;
   const x = tdefXp(k, T.c.r); state.bonus = state.bonus || [];
-  state.bonus.push({ date: k, k: 0, x, why: 'Défi de tenue : ' + T.c.name, tdef: T.c.id }); save();
-  toast(`${icon('target', 'w-4 h-4')}<span>Défi de tenue réussi : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b> <b class="glow">+${x} XP</b>${tdefChestState().ready ? '<span class="block text-[11px]" style="color:var(--kinah)">Coffre du défi prêt : ouvre-le dans le cadre Personnage.</span>' : ''}</span>`);
+  state.bonus.push({ date: k, k: 0, x, why: 'Défi de parure : ' + T.c.name, tdef: T.c.id }); save();
+  toast(`${icon('target', 'w-4 h-4')}<span>Défi de parure réussi : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b> <b class="glow">+${x} XP</b>${tdefChestState().ready ? '<span class="block text-[11px]" style="color:var(--kinah)">Coffre du défi prêt : ouvre-le dans le cadre Personnage.</span>' : ''}</span>`);
 }
 function tdefRevoke(k) { if (!state.bonus) return; const n = state.bonus.length; state.bonus = state.bonus.filter(b => !(b.tdef && b.date === k)); if (state.bonus.length !== n) save(); }
 function tdefLine(k) { const b = tdefDone(k); if (!b) return ''; const c = COSMETICS.find(x => x.id === b.tdef), r = c ? c.r : 0;
-  return `<div class="ses-tdef" style="--rc:${RAR_FX[r].c}">${icon('target', 'w-4 h-4')}<span>Défi de tenue : <b>${esc(c ? c.name : '')}</b></span><b class="glow">+${b.x} XP</b></div>`; }
+  return `<div class="ses-tdef" style="--rc:${RAR_FX[r].c}">${icon('target', 'w-4 h-4')}<span>Défi de parure : <b>${esc(c ? c.name : '')}</b></span><b class="glow">+${b.x} XP</b></div>`; }
 function viewTdefLine() {
   if (!state.profile) return '';
   const T = tdefWeek(), c = T.c, F = RAR_FX[c.r], worn = tdefWornId() === c.id, n = tdefCount(T.wk), today = !!tdefDone(dk()), C = tdefChestState();
-  return `<div class="tdef" style="--rc:${F.c}"><span class="tdef-ic">${icon('target', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><span class="block tdef-h">Défi de tenue · semaine</span>
+  return `<div class="tdef" style="--rc:${F.c}"><span class="tdef-ic">${icon('target', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><span class="block tdef-h">Défi de parure · semaine</span>
     <span class="block text-[12px]">Porte <b style="color:${F.c}">${esc(c.name)}</b> pendant tes séances : <b class="glow">+${tdefXp(dk(), c.r)} XP</b> par séance.</span>
     <span class="block text-[11px] muted">${n ? `${n} séance${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} avec elle cette semaine` : 'Aucune séance avec elle cette semaine'}${today ? ' · fait aujourd’hui' : ''}.</span>
     <span class="tdef-pips">${Array.from({ length: TDEF_CHEST_N }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span class="text-[10px] muted">${C.got ? 'coffre ouvert' : `coffre à ${TDEF_CHEST_N} séances`}</span></span>
@@ -11109,13 +11109,13 @@ function viewTdefLine() {
     ${worn ? `<span class="tdef-ok">${icon('check', 'w-3.5 h-3.5')}Portée</span>` : `<button type="button" class="btn sm u" data-a="tdef-wear">La porter</button>`}</div>`;
 }
 
-/* ---------- Collection de tenues : la vitrine des 41 tenues, celles à gagner en silhouette ---------- */
+/* ---------- Collection de parures : la vitrine des 41 parures, celles à gagner en silhouette ---------- */
 function colAll() { return COSMETICS.filter(c => c.cat === 'tenue'); }
 function colOwn(c) { return c.id === 'ten_e' || cosmOwned(c.id); }
 function viewColLine() {
   if (!state.profile) return '';
   const all = colAll(), n = all.filter(colOwn).length;
-  return `<button type="button" class="ten-line col-line" data-a="col-open"><span class="tdef-ic">${icon('trophy', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Collection de tenues <span class="f-mono muted">${n} / ${all.length}</span></span><span class="col-bar"><i style="width:${Math.round(n / all.length * 100)}%"></i></span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+  return `<button type="button" class="ten-line col-line" data-a="col-open"><span class="tdef-ic">${icon('trophy', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Collection de parures <span class="f-mono muted">${n} / ${all.length}</span></span><span class="col-bar"><i style="width:${Math.round(n / all.length * 100)}%"></i></span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
 }
 /* Poses de victoire : débloquées au fil des séances terminées */
 const VIC_POSES = [
@@ -11134,7 +11134,7 @@ function vpNow() { const c = vpChoice(), L = VIC_POSES.filter(vpOpen);
   const P = VIC_POSES.find(x => x.id === c); return P && vpOpen(P) ? P.id : 'victoire'; }
 function vpUnlockCheck(a, b) { for (const P of VIC_POSES) if (P.need && a < P.need && b >= P.need) toast(`${icon('trophy', 'w-4 h-4')}<span>Nouvelle pose de victoire : <b class="glow">${esc(P.n)}</b><span class="block text-[11px] muted">À choisir dans Collection → Poses de victoire.</span></span>`); }
 
-/* Coffre du défi de tenue : 3 séances avec la tenue de la semaine */
+/* Coffre du défi de parure : 3 séances avec la parure de la semaine */
 const TDEF_CHEST_N = 3;
 function tdefChestReward(r) { return { k: 2000 + 1000 * r, ether: 2 + r, coeur: r >= 4 ? 1 : 0 }; }
 function tdefChestState() { const T = tdefWeek(), n = tdefCount(T.wk), got = ((state.tdefChest || {})[T.wk]); return { T, n, got, ready: n >= TDEF_CHEST_N && !got }; }
@@ -11142,7 +11142,7 @@ function tdefChestOpen() {
   const C = tdefChestState(); if (!C.ready) return;
   const R = tdefChestReward(C.T.c.r); state.tdefChest = state.tdefChest || {}; state.tdefChest[C.T.wk] = dk();
   for (const k in state.tdefChest) if (k < weekMonday(-8)) delete state.tdefChest[k];
-  act(() => { state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: R.k, x: 0, why: 'Coffre du défi de tenue : ' + C.T.c.name }); state.mats.ether = (state.mats.ether || 0) + R.ether; if (R.coeur) state.mats.coeur = (state.mats.coeur || 0) + R.coeur; }, { noVictory: true });
+  act(() => { state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: R.k, x: 0, why: 'Coffre du défi de parure : ' + C.T.c.name }); state.mats.ether = (state.mats.ether || 0) + R.ether; if (R.coeur) state.mats.coeur = (state.mats.coeur || 0) + R.coeur; }, { noVictory: true });
   const F = RAR_FX[C.T.c.r];
   showOverlay(`<div class="sys pop w-full max-w-sm text-center" style="padding:22px 18px;border-color:${F.c}">
     <div class="sys-title mb-3" style="justify-content:center"><span class="bang">!</span>Coffre du défi</div>
@@ -11190,8 +11190,8 @@ function colOpen(sel, tab) {
       <div class="col-grid">${VIC_POSES.map(x => { const o = vpOpen(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === HERO.colPose ? 'on' : ''}" data-col="vsel" data-id="${x.id}" style="--rc:#00f0ff"><span class="col-n">${esc(x.n)}<span class="block text-[10px] muted">${o ? (ch === x.id ? 'choisie' : 'débloquée') : x.need + ' séances'}</span></span>${o ? (ch === x.id ? `<span class="col-tag">${icon('check', 'w-3 h-3')}</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}
         <button type="button" class="col-it ${ch === 'hasard' ? 'on' : ''}" data-col="vpick" data-id="hasard" style="--rc:#ffd479"><span class="col-n">Au hasard<span class="block text-[10px] muted">${ch === 'hasard' ? 'choisie' : 'une pose débloquée à chaque victoire'}</span></span></button></div>`; };
   const paint = () => {
-    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Tenues'], ['records', 'Records'], ['vitrine', 'Vitrine'], ['fusion', 'Fusion'], ['poses', 'Poses']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
-    const head = `<div class="flex items-center justify-between gap-2"><div><div class="label" style="margin:0">Collection</div><div class="f-mono text-xs muted">${all.filter(colOwn).length} / ${all.length} tenues gagnées</div></div><button type="button" class="btn sm ghost" data-col="close">${icon('x', 'w-4 h-4')}Fermer</button></div>`;
+    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Parures'], ['records', 'Records'], ['vitrine', 'Vitrine'], ['fusion', 'Fusion'], ['poses', 'Poses']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+    const head = `<div class="flex items-center justify-between gap-2"><div><div class="label" style="margin:0">Collection</div><div class="f-mono text-xs muted">${all.filter(colOwn).length} / ${all.length} parures gagnées</div></div><button type="button" class="btn sm ghost" data-col="close">${icon('x', 'w-4 h-4')}Fermer</button></div>`;
     if (HERO.colT === 'poses') { root.style.setProperty('--rc', '#00f0ff'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + posesHTML(); return; }
     if (HERO.colT === 'records') { root.style.setProperty('--rc', '#ffd479'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + colRecHTML(); return; }
     if (HERO.colT === 'fusion') { root.style.setProperty('--rc', '#ff8a3c'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + fusHTML(); return; }
@@ -11203,12 +11203,12 @@ function colOpen(sel, tab) {
     const list = all.filter(x => f === 'all' || (f === 'own' ? colOwn(x) : !colOwn(x)));
     const groups = RARITIES.map((R, r) => ({ r, L: list.filter(x => x.r === r) })).filter(g => g.L.length).reverse();
     const defile = nOwn < 2 ? '' : HERO.colShow ? `<div class="flex gap-2"><button type="button" class="btn flex-1" data-col="dstop">${icon('square', 'w-4 h-4')}Arrêter le défilé</button><button type="button" class="btn solid flex-1" data-col="dphoto">${icon('camera', 'w-4 h-4')}Photographier</button></div>`
-      : `<button type="button" class="btn w-full" data-col="dgo">${icon('play', 'w-4 h-4')}Défilé de mes ${nOwn} tenues</button>`;
-    document.getElementById('col-body').innerHTML = head + tabs + defile + `
+      : `<button type="button" class="btn w-full" data-col="dgo">${icon('play', 'w-4 h-4')}Défilé de mes ${nOwn} parures</button>`;
+    document.getElementById('col-body').innerHTML = head + tabs + `<p class="text-[11px] muted">Une parure habille ton personnage d’effets : teinte et motif du vêtement, aura, pièces en orbite, traînées de lumière. Plus elle est rare, plus elle brille.</p>` + defile + `
       <div class="sys p-3 col-det" style="border-color:${F.c}88">
         <div class="flex items-center gap-2"><span class="ten-gem ${c.r === 7 ? 'ult' : ''} ${own ? '' : 'off'}" style="--rc:${F.c}"></span><b class="f-display">${esc(c.name)}</b></div>
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
-        <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
+        <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">parure du défi de la semaine</b>` : ''}</div>
         <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
         ${own ? colEvHTML(c) + tobjHTML(c) + tenJournal(c) : ''}
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
@@ -11216,7 +11216,7 @@ function colOpen(sel, tab) {
       </div>
       <div class="cc-chips">${[['all', 'Toutes'], ['own', 'Gagnées'], ['lock', 'À gagner']].map(([k, n]) => `<button type="button" class="${f === k ? 'on' : ''}" data-col="f" data-v="${k}">${n}</button>`).join('')}</div>
       ${groups.map(g => `<div class="col-gh">${rarTag(g.r)} <span class="f-mono muted">${all.filter(x => x.r === g.r && colOwn(x)).length}/${all.filter(x => x.r === g.r).length}</span></div>
-        <div class="col-grid">${g.L.map(x => { const o = colOwn(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === c.id ? 'on' : ''}" data-col="sel" data-id="${x.id}" style="--rc:${RAR_FX[x.r].c}"><span class="ten-gem ${x.r === 7 ? 'ult' : ''}"></span><span class="col-n">${esc(x.name)}</span>${o ? (tdefWornId() === x.id ? `<span class="col-tag">portée</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}</div>`).join('') || '<p class="text-sm muted">Aucune tenue ici.</p>'}`;
+        <div class="col-grid">${g.L.map(x => { const o = colOwn(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === c.id ? 'on' : ''}" data-col="sel" data-id="${x.id}" style="--rc:${RAR_FX[x.r].c}"><span class="ten-gem ${x.r === 7 ? 'ult' : ''}"></span><span class="col-n">${esc(x.name)}</span>${o ? (tdefWornId() === x.id ? `<span class="col-tag">portée</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}</div>`).join('') || '<p class="text-sm muted">Aucune parure ici.</p>'}`;
   };
   const wear = id => { const c = COSMETICS.find(x => x.id === id); if (!c || !colOwn(c)) return null; state.cosmEq.tenue = c.id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); return c; };
   HERO.colStep = () => { const L = ownList(); if (!L.length || !document.getElementById('col')) return stopShow(); const i = L.findIndex(x => x.id === HERO.col); HERO.col = L[(i + 1) % L.length].id; paint(); show(); };
@@ -11251,9 +11251,9 @@ function colOpen(sel, tab) {
     if (a === 'try') { const c = COSMETICS.find(x => x.id === HERO.col); if (!c || colOwn(c) || state.tryWk === weekMonday()) return; stopShow(); state.tryWk = weekMonday(); save(); HERO.colTry = { id: c.id, until: Date.now() + 30000 }; tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); tryTick(); return; }
     if (a === 'dye') { const c = COSMETICS.find(x => x.id === HERO.col), i = +b.dataset.i; if (!c || !colOwn(c) || tenueEv(c.id) < i) return; state.tenDye = state.tenDye || {}; state.tenDye[c.id] = i; save(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); return; }
     if (a === 'wear') { const c = wear(HERO.col); if (!c) return; paint(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380);
-      toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
+      toast(`${icon('shirt', 'w-4 h-4')}<span>Parure portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
 }
-/* ---------- Objectifs de tenue : 3 défis par tenue, le dernier donne le Sceau d'honneur ---------- */
+/* ---------- Objectifs de parure : 3 défis par parure, le dernier donne le Sceau d'honneur ---------- */
 const TOBJ = [
   { t: o => `Une séance d’au moins ${fmtT(o.t)} avec elle`, rw: { k: 2000 }, rwT: '2 000 kinahs' },
   { t: () => '2 séances la même semaine avec elle', rw: { ether: 4 }, rwT: '4 éthers' },
@@ -11275,24 +11275,24 @@ function tobjCheck(id) {
   if (!id || !cosmOwned(id) && id !== 'ten_e') return; const c = COSMETICS.find(x => x.id === id); if (!c) return;
   let P = tobjProg(id), n = 0;
   while (!P.done && P.ok && n < 3) { const o = P.o, D = TOBJ[o.s], rw = D.rw; n++;
-    state.bonus = state.bonus || []; if (rw.k) state.bonus.push({ date: dk(), k: rw.k, x: 0, why: 'Objectif de tenue : ' + c.name });
+    state.bonus = state.bonus || []; if (rw.k) state.bonus.push({ date: dk(), k: rw.k, x: 0, why: 'Objectif de parure : ' + c.name });
     if (rw.ether) state.mats.ether = (state.mats.ether || 0) + rw.ether; if (rw.coeur) state.mats.coeur = (state.mats.coeur || 0) + rw.coeur;
     state.tobjD = state.tobjD || {}; (state.tobjD[id] = state.tobjD[id] || [])[o.s] = dk();
     if (rw.seal) { state.tseal = state.tseal || {}; state.tseal[id] = dk(); state.sealQ = (state.sealQ || []).filter(x => x !== id).concat(id); }
     const F = RAR_FX[c.r];
-    toast(`${icon('target', 'w-4 h-4')}<span>Objectif de tenue ${o.s + 1}/3 réussi : <b style="color:${F.c}">${esc(c.name)}</b><span class="block text-[11px]" style="color:var(--kinah)">${esc(D.rwT)}</span></span>`);
+    toast(`${icon('target', 'w-4 h-4')}<span>Objectif de parure ${o.s + 1}/3 réussi : <b style="color:${F.c}">${esc(c.name)}</b><span class="block text-[11px]" style="color:var(--kinah)">${esc(D.rwT)}</span></span>`);
     if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ffd479', '#ffffff']);
     o.s++; o.d = dk(); o.t = tobjTarget(o.s); save(); P = tobjProg(id); }
 }
 function tobjHTML(c) {
   const P = tobjProg(c.id), o = P.o, pips = [0, 1, 2].map(i => `<i class="${i < o.s ? 'on' : ''}"></i>`).join('');
-  if (P.done) return `<div class="tobj done"><div class="flex items-center gap-2"><span class="tobj-pips">${pips}</span><b class="text-xs">Objectifs de tenue accomplis</b></div><div class="text-[11px] mt-1" style="color:#ffd479">${icon('award', 'w-3.5 h-3.5 inline -mt-0.5')} Sceau d’honneur : sa carte de vitrine porte un cadre doré.</div></div>`;
+  if (P.done) return `<div class="tobj done"><div class="flex items-center gap-2"><span class="tobj-pips">${pips}</span><b class="text-xs">Objectifs de parure accomplis</b></div><div class="text-[11px] mt-1" style="color:#ffd479">${icon('award', 'w-3.5 h-3.5 inline -mt-0.5')} Sceau d’honneur : sa carte de vitrine porte un cadre doré.</div></div>`;
   const D = TOBJ[o.s];
   return `<div class="tobj"><div class="flex items-center gap-2"><span class="tobj-pips">${pips}</span><b class="text-xs">Objectif ${o.s + 1} / 3</b></div>
     <div class="text-[12px] mt-1">${esc(D.t(o))}</div><div class="tobj-bar"><i style="width:${Math.round(P.pct * 100)}%"></i></div>
     <div class="flex justify-between text-[10px] muted mt-1"><span>${esc(P.txt)} · depuis le ${recD(o.d)}</span><span style="color:var(--kinah)">${esc(D.rwT)}</span></div></div>`;
 }
-/* ---------- Fusion : 2 tenues de même rareté éveillées ★★ donnent une tenue de rareté supérieure ---------- */
+/* ---------- Fusion : 2 parures de même rareté éveillées ★★ donnent une parure de rareté supérieure ---------- */
 const FUS_EV = 2;
 function fusOk(c) { return colOwn(c) && c.r < 7 && tenueEv(c.id) >= FUS_EV && !((state.tfus || {})[c.id]); }
 function fusCost(r) { return { ether: 3 * (r + 1), coeur: r >= 4 ? r - 3 : 0 }; }
@@ -11302,17 +11302,17 @@ function fusHTML() {
   const ok = all.filter(fusOk).sort((a, b) => b.r - a.r), r = sel.length ? sel[0].r : null, C = r != null ? fusCost(r) : null, pool = r != null ? fusPool(r) : [];
   const have = C && (state.mats.ether || 0) >= C.ether && (state.mats.coeur || 0) >= C.coeur;
   const near = all.filter(c => !used[c.id] && tenueEv(c.id) < FUS_EV).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n).slice(0, 3);
-  return `<p class="text-[11px] muted">Choisis 2 tenues de même rareté éveillées au moins ${evStars(FUS_EV)} : leur énergie forge une tenue de rareté supérieure que tu n’as pas encore. Tu gardes les 2 tenues, mais chacune ne peut servir qu’à une seule fusion.</p>
+  return `<p class="text-[11px] muted">Choisis 2 parures de même rareté éveillées au moins ${evStars(FUS_EV)} : leur énergie forge une parure de rareté supérieure que tu n’as pas encore. Tu gardes les 2 parures, mais chacune ne peut servir qu’à une seule fusion.</p>
     <div class="sys p-3 fus-box">
-      <div class="fus-slots">${[0, 1].map(i => { const c = sel[i]; return c ? `<button type="button" class="fus-slot on" data-col="fsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="truncate">${esc(c.name)}</span></button>` : `<span class="fus-slot">Tenue ${i + 1}</span>`; }).join('<span class="fus-plus">+</span>')}</div>
-      ${r != null ? `<div class="text-xs mt-2 text-center">Résultat : une tenue ${pool.length ? rarTag(pool[0].r) : '—'} au hasard${pool.length ? ` parmi ${pool.length}` : ''}</div>
+      <div class="fus-slots">${[0, 1].map(i => { const c = sel[i]; return c ? `<button type="button" class="fus-slot on" data-col="fsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="truncate">${esc(c.name)}</span></button>` : `<span class="fus-slot">Parure ${i + 1}</span>`; }).join('<span class="fus-plus">+</span>')}</div>
+      ${r != null ? `<div class="text-xs mt-2 text-center">Résultat : une parure ${pool.length ? rarTag(pool[0].r) : '—'} au hasard${pool.length ? ` parmi ${pool.length}` : ''}</div>
       <div class="text-[11px] mt-1 text-center f-mono ${have ? 'muted' : ''}" style="${have ? '' : 'color:#ff6b6b'}">Coût : ${C.ether} éthers${C.coeur ? ` · ${C.coeur} cœur${C.coeur > 1 ? 's' : ''} de faille` : ''} · tu as ${state.mats.ether || 0} éthers${C.coeur ? `, ${state.mats.coeur || 0} cœurs` : ''}</div>` : ''}
       <button type="button" class="btn solid w-full mt-2" data-col="fgo" ${sel.length === 2 && pool.length && have ? '' : 'disabled'}>${icon('flame', 'w-4 h-4')}Fusionner</button>
-      ${r != null && !pool.length ? '<p class="text-[11px] mt-1 muted text-center">Tu as déjà toutes les tenues de rareté supérieure.</p>' : ''}
+      ${r != null && !pool.length ? '<p class="text-[11px] mt-1 muted text-center">Tu as déjà toutes les parures de rareté supérieure.</p>' : ''}
     </div>
-    <div class="label mt-1 mb-1">Tenues prêtes (${ok.length})</div>
+    <div class="label mt-1 mb-1">Parures prêtes (${ok.length})</div>
     ${ok.length ? `<div class="col-grid">${ok.map(c => `<button type="button" class="col-it ${sel.some(x => x.id === c.id) ? 'on' : ''} ${r != null && c.r !== r ? 'lock' : ''}" data-col="fsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="col-n">${esc(c.name)}<span class="block text-[10px]">${rarTag(c.r)}</span></span></button>`).join('')}</div>`
-      : `<p class="text-[12px] muted">Aucune tenue prête. Une tenue est prête quand elle atteint l’éveil ${FUS_EV} (${EV_STEPS[FUS_EV - 1]} séances en la portant).${near.length ? ' Les plus proches : ' + near.map(x => `<b style="color:${RAR_FX[x.c.r].c}">${esc(x.c.name)}</b> ${x.n} / ${EV_STEPS[FUS_EV - 1]}`).join(', ') + '.' : ''}</p>`}
+      : `<p class="text-[12px] muted">Aucune parure prête. Une parure est prête quand elle atteint l’éveil ${FUS_EV} (${EV_STEPS[FUS_EV - 1]} séances en la portant).${near.length ? ' Les plus proches : ' + near.map(x => `<b style="color:${RAR_FX[x.c.r].c}">${esc(x.c.name)}</b> ${x.n} / ${EV_STEPS[FUS_EV - 1]}`).join(', ') + '.' : ''}</p>`}
     ${Object.keys(used).length ? `<p class="text-[11px] muted mt-2">Déjà utilisées en fusion : ${Object.keys(used).map(id => { const c = COSMETICS.find(x => x.id === id); return c ? esc(c.name) : ''; }).filter(Boolean).join(', ')}.</p>` : ''}`;
 }
 function fusDo() {
@@ -11324,7 +11324,7 @@ function fusDo() {
   state.cosm[n.id] = dk(); state.tfusFrom = state.tfusFrom || {}; state.tfusFrom[n.id] = { d: dk(), a: sel[0].id, b: sel[1].id };
   if (Array.isArray(state.tenSeen) && !state.tenSeen.includes(n.id)) state.tenSeen.push(n.id); HERO.fusSel = []; save(); return n;
 }
-/* ---------- Journal de tenue : les grands moments, du plus récent au plus ancien ---------- */
+/* ---------- Journal de parure : les grands moments, du plus récent au plus ancien ---------- */
 function tenJournal(c) {
   const id = c.id, E = [], isD = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d), F = RAR_FX[c.r].c, name = x => { const y = COSMETICS.find(z => z.id === x); return y ? y.name : ''; };
   const fr = (state.tfusFrom || {})[id], own = (state.cosm || {})[id];
@@ -11338,7 +11338,7 @@ function tenJournal(c) {
   const sl = (state.tseal || {})[id]; if (isD(sl)) E.push({ d: sl, ic: 'award', t: 'Sceau d’honneur', c: '#ffd479', big: 1 });
   const fu = (state.tfus || {})[id]; if (isD(fu)) { const to = Object.keys(state.tfusFrom || {}).find(k => { const f = state.tfusFrom[k]; return f.a === id || f.b === id; }); E.push({ d: fu, ic: 'flame', t: to ? `A servi à forger ${name(to)}` : 'A servi à une fusion', c: '#ff8a3c' }); }
   E.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
-  return `<details class="tj mt-2" ${HERO.tjOpen ? 'open' : ''}><summary>${icon('book-open', 'w-3.5 h-3.5')}Journal de la tenue <span class="muted f-mono">${E.length}</span></summary>
+  return `<details class="tj mt-2" ${HERO.tjOpen ? 'open' : ''}><summary>${icon('book-open', 'w-3.5 h-3.5')}Journal de la parure <span class="muted f-mono">${E.length}</span></summary>
     ${E.length ? `<ol class="tj-l">${E.map(e => `<li class="${e.big ? 'big' : ''}" style="--ec:${e.c}"><span class="tj-ic">${icon(e.ic, 'w-3 h-3')}</span><span class="min-w-0"><span class="tj-d">${recD(e.d)}</span><span class="tj-t">${esc(e.t)}</span></span></li>`).join('')}</ol>`
       : '<p class="text-[11px] muted mt-1">Rien encore : ses moments s’inscriront ici au fil de tes séances avec elle.</p>'}</details>`;
 }
@@ -11372,7 +11372,7 @@ function sealPhotoPut(id, img) { return sealDB().then(db => new Promise((res, re
 function sealPhotoGet(id) { return sealDB().then(db => new Promise(res => { const q = db.transaction('s', 'readonly').objectStore('s').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); })).catch(() => null); }
 function sealHallHTML() {
   const S = state.tseal || {}, L = colAll().filter(c => S[c.id] && colOwn(c)).sort((a, b) => S[a.id] < S[b.id] ? -1 : 1);
-  if (!L.length) return `<div class="sl-hall empty"><div class="label" style="margin:0">Salle des Sceaux</div><p class="text-[11px] muted mt-1">Aucune médaille encore. Remplis les 3 objectifs d’une tenue pour y accrocher son Sceau d’honneur.</p></div>`;
+  if (!L.length) return `<div class="sl-hall empty"><div class="label" style="margin:0">Salle des Sceaux</div><p class="text-[11px] muted mt-1">Aucune médaille encore. Remplis les 3 objectifs d’une parure pour y accrocher son Sceau d’honneur.</p></div>`;
   const V = HERO.sealView && L.find(c => c.id === HERO.sealView), P = V && HERO.sealPh && HERO.sealPh.id === V.id ? HERO.sealPh : null;
   return `<div class="sl-hall"><div class="flex items-center justify-between"><div class="label" style="margin:0">Salle des Sceaux</div><span class="f-mono text-[11px] muted">${L.length} / ${colAll().length}</span></div>
     <div class="sl-wall">${L.map(c => `<button type="button" class="sl-m ${V && V.id === c.id ? 'on' : ''}" data-col="seal" data-id="${c.id}" title="${esc(c.name)}" style="--rc:${RAR_FX[c.r].c}">${sealSVG(RAR_FX[c.r].c, 40)}<span>${recD(S[c.id])}</span></button>`).join('')}</div>
@@ -11400,13 +11400,13 @@ function sealOpen(id) {
     <div class="rku-hero rku-a"></div>${parts}
     <div class="rku-sys rku-a"><span class="bang">!</span><span class="rku-type"></span></div>
     <div class="rku-rank"><div class="rku-ring rku-a"></div><div class="rku-ring2 rku-a"></div><div class="rku-letter sce-medal rku-a">${sealSVG(F.c, 104)}</div></div>
-    <div class="rku-txt"><div class="rku-title rku-a">SCEAU D’HONNEUR</div><div class="rku-sub rku-a" style="color:${F.c}">${esc(c.name)}</div><div class="rku-msg rku-a" id="sce-msg">Les 3 objectifs de cette tenue sont accomplis.</div></div>
+    <div class="rku-txt"><div class="rku-title rku-a">SCEAU D’HONNEUR</div><div class="rku-sub rku-a" style="color:${F.c}">${esc(c.name)}</div><div class="rku-msg rku-a" id="sce-msg">Les 3 objectifs de cette parure sont accomplis.</div></div>
     <div class="rku-go rku-a sce-go"><button type="button" class="btn solid flex-1" data-sce="go">Continuer</button><button type="button" class="btn flex-1" data-sce="share" disabled>${icon('share-2', 'w-4 h-4')}Partager</button></div><div class="rku-skip rku-a">Toucher pour passer</div>
     <div class="rku-flash rku-a"></div>`;
   document.body.appendChild(el); refreshIcons();
   const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)), typeEl = el.querySelector('.rku-type');
   let gen = 0; const typeTo = (txt, sp) => { let i = 0; const g0 = ++gen; const step = () => { if (!el.isConnected || g0 !== gen) return; typeEl.textContent = txt.slice(0, ++i); if (i < txt.length) T.push(setTimeout(step, sp)); }; step(); };
-  typeTo('Objectifs de tenue accomplis.', 32); at(1150, () => typeTo('Le Système grave ton nom…', 28));
+  typeTo('Objectifs de parure accomplis.', 32); at(1150, () => typeTo('Le Système grave ton nom…', 28));
   at(2400, () => { gen++; typeEl.textContent = 'Sceau d’honneur décerné'; if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} });
   sealFanfare(c.r); const st0 = Date.now(); let view = null, photo = null, done = false;
   const snap = () => { if (photo !== null || !view || !view.snapshot) return; photo = '';
@@ -11428,7 +11428,7 @@ function sealOpen(id) {
       if (view) { const a = view.avatar; if (a && a.setArmed) a.setArmed(false); if (a && a.setStyle) a.setStyle({ stance: 'salut', expr: 'sourire' }); setTimeout(snap, 900); } }
   });
 }
-/* ---------- Scène de forge : les 2 tenues tournent, se fondent, et la nouvelle apparaît ---------- */
+/* ---------- Scène de forge : les 2 parures tournent, se fondent, et la nouvelle apparaît ---------- */
 function forgeSound(kind) {
   try {
     if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
@@ -11447,15 +11447,15 @@ function forgeOpen(src, n, onDone) {
   const F = RAR_FX[n.r], el = document.createElement('div'); el.id = 'forge'; el.className = 'forge'; el.style.setProperty('--cn', F.c);
   const card = (c, k) => `<div class="fg-card ${k}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><b>${esc(c.name)}</b>${rarTag(c.r)}</div>`;
   const sparks = Array.from({ length: 22 }, (_, i) => `<i class="fg-s" style="--a:${(i * 16.4).toFixed(0)}deg;--d:${(.9 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
-  el.innerHTML = `<div class="fg-bg"></div><div class="rku-sys"><span class="bang">!</span><span class="fg-type">Fusion des tenues…</span></div>
+  el.innerHTML = `<div class="fg-bg"></div><div class="rku-sys"><span class="bang">!</span><span class="fg-type">Fusion des parures…</span></div>
     <div class="fg-stage"><div class="fg-orbit">${card(src[0], 'a')}${card(src[1], 'b')}</div><div class="fg-core"></div>${sparks}<div class="fg-hero" id="forge-slot"></div></div>
     <div class="fg-flash"></div>
     <div class="fg-txt"><div class="fg-title">FUSION RÉUSSIE</div><div class="fg-name">${esc(n.name)}</div><div class="mt-1">${rarTag(n.r)}</div></div>
-    <button type="button" class="btn solid fg-go" data-fg="go">Voir la tenue</button><div class="fg-skip">Toucher pour passer</div>`;
+    <button type="button" class="btn solid fg-go" data-fg="go">Voir la parure</button><div class="fg-skip">Toucher pour passer</div>`;
   document.body.appendChild(el);
   const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)); let shown = false, done = false;
   forgeSound('charge'); at(1300, () => { const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Les énergies se mêlent…'; });
-  let tRv = 0; const reveal = () => { if (shown) return; shown = true; tRv = Date.now(); el.classList.add('rv'); forgeSound('boom'); const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Nouvelle tenue forgée : ' + RARITIES[n.r].name;
+  let tRv = 0; const reveal = () => { if (shown) return; shown = true; tRv = Date.now(); el.classList.add('rv'); forgeSound('boom'); const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Nouvelle parure forgée : ' + RARITIES[n.r].name;
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 160]); } catch (e) {}
     const v = HERO.view, s = document.getElementById('forge-slot');
     if (v && s && HERO.cv) { s.appendChild(HERO.cv); const d = heroDesc(); d.outfit = tenueOutfit(n.id, true); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(true); tenueSwapFx('#forge-slot', n.r); }
@@ -11467,16 +11467,16 @@ function forgeOpen(src, n, onDone) {
     if (!shown) { el.classList.add('end'); T.forEach(clearTimeout); reveal(); }
   });
 }
-/* Tableau des records de tenue */
+/* Tableau des records de parure */
 function colRecHTML() {
   const L = colAll().filter(colOwn).map(c => ({ c, Q: tenRec(c.id) })).sort((a, b) => b.Q.n - a.Q.n || b.c.r - a.c.r);
   const top = L.reduce((m, x) => x.Q.best.v > m.v ? { v: x.Q.best.v, c: x.c } : m, { v: 0, c: null });
-  return `<p class="text-[11px] muted">Chaque séance terminée est enregistrée avec la tenue portée ce jour-là. Touche une ligne pour voir la tenue.</p>
-    ${top.c ? `<div class="sys p-3 rec-top" style="--rc:${RAR_FX[top.c.r].c}"><small class="label" style="margin:0">Tenue de ton record</small><b class="f-display">${esc(top.c.name)}</b><span class="f-mono kinah">${fmtT(top.v)} en une séance</span></div>` : ''}
-    <div class="rec-tb"><div class="rec-h"><span>Tenue</span><span>Séances</span><span>Meilleur volume</span><span>Dernier éveil</span></div>
+  return `<p class="text-[11px] muted">Chaque séance terminée est enregistrée avec la parure portée ce jour-là. Touche une ligne pour voir la parure.</p>
+    ${top.c ? `<div class="sys p-3 rec-top" style="--rc:${RAR_FX[top.c.r].c}"><small class="label" style="margin:0">Parure de ton record</small><b class="f-display">${esc(top.c.name)}</b><span class="f-mono kinah">${fmtT(top.v)} en une séance</span></div>` : ''}
+    <div class="rec-tb"><div class="rec-h"><span>Parure</span><span>Séances</span><span>Meilleur volume</span><span>Dernier éveil</span></div>
     ${L.map(({ c, Q }) => `<button type="button" class="rec-r" data-col="rsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="min-w-0"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="min-w-0"><b class="block rec-n">${esc(c.name)}</b>${evStars(tenueEv(c.id))}</span></span><span class="f-mono">${Q.n}</span><span class="f-mono">${Q.best.v ? fmtT(Q.best.v) : '—'}${Q.best.d ? `<small>${recD(Q.best.d)}</small>` : ''}</span><span class="f-mono">${Q.lastEv ? recD(Q.lastEv.d) : '—'}</span></button>`).join('')}</div>`;
 }
-/* Vitrine des éveils : cartes animées des tenues éveillées, partageables en image */
+/* Vitrine des éveils : cartes animées des parures éveillées, partageables en image */
 function vitList() { return colAll().filter(c => colOwn(c) && tenueEv(c.id) > 0).sort((a, b) => tenueEv(b.id) - tenueEv(a.id) || b.r - a.r); }
 function vitKey(c) { return c.id + ':' + tenueEv(c.id) + ':' + tenueDye(c.id) + ':' + fxQ(); }
 function vitShots(v, done) {
@@ -11496,9 +11496,9 @@ function vitBgChips() { const cur = vitBg(); return `<div class="label mb-1" sty
 function vitHTML() {
   const L = vitList(), C = HERO.vitImg || {};
   if (!L.length) { const own = colAll().filter(colOwn).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n)[0];
-    return sealHallHTML() + vitBgChips() + `<div class="sys p-3 text-center mt-2"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
+    return sealHallHTML() + vitBgChips() + `<div class="sys p-3 text-center mt-2"><div class="vit-empty">★</div><p class="text-sm">Aucune parure éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une parure s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
   const bgu = vitBgUrl(vitBg());
-  return sealHallHTML() + `<p class="text-[11px] muted mt-2">Tes tenues éveillées, de la plus éveillée à la moins éveillée. Un cadre doré marque les tenues au Sceau d’honneur. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>${vitBgChips()}
+  return sealHallHTML() + `<p class="text-[11px] muted mt-2">Tes parures éveillées, de la plus éveillée à la moins éveillée. Un cadre doré marque les parures au Sceau d’honneur. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>${vitBgChips()}
     <div class="vit-grid">${L.map((c, i) => { const e = tenueEv(c.id), im = C[vitKey(c)], D = tenueDyes(c.r)[tenueDye(c.id)], sl = tobjSeal(c.id); return `<div class="vit-card ev${e} ${c.r === 7 ? 'ult' : ''} ${sl ? 'seal' : ''}" style="--rc:${RAR_FX[c.r].c};--d:${(i % 4) * -1.3}s">${sl ? `<span class="vit-seal">${icon('award', 'w-3 h-3')}Sceau</span>` : ''}<div class="vit-in" style="background-image:url(${bgu})">${im && im !== 'x' ? `<img src="${im}" alt="">` : '<span class="vit-wait">…</span>'}<i class="vit-sh"></i></div><div class="vit-cap">${evStars(e)}<b class="truncate">${esc(c.name)}</b><small>${rarTag(c.r)}${D && tenueDye(c.id) ? ' · ' + esc(D.n) : ''} · ${tenUse(c.id)} séances</small></div></div>`; }).join('')}</div>
     <button type="button" class="btn solid w-full" data-col="vshare" ${HERO.vitBusy ? 'disabled' : ''}>${icon('share-2', 'w-4 h-4')}Partager ma vitrine en image</button>`;
 }
@@ -11555,9 +11555,9 @@ function psClose() { const root = document.getElementById('ps'); HERO.studio = f
 const HERO_CLOTH = ['#f4f4f2', '#c9cbd1', '#6b6f78', '#1d1d22', '#3b4452', '#2f5f8f', '#1f6f6a', '#3a7d3a', '#6b7a3a', '#7a1f2b', '#b0412e', '#d9a441', '#5d3f80', '#c46aa0', '#7a5a3a', '#e8d9a0'];
 function heroTenuePanel() {
   const D = HERO.draft, te = cosmOf('tenue'), T = TENUES[(te && te.id) || 'ten_e'] || TENUES.ten_e, m = D.vrmCloth || 'modele';
-  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { modele: 'Couleurs d’origine', tenue: 'Couleurs de ma tenue', perso: 'Mes couleurs' })}<p class="text-[11px] muted mt-1">${m === 'modele' ? 'Les vêtements d’origine prennent la teinte de la rareté de ta tenue.' : m === 'tenue' ? 'Les couleurs de ta tenue, mêlées à la teinte de sa rareté.' : 'Tes couleurs, avec les reflets de la rareté de ta tenue.'}</p>
+  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { modele: 'Couleurs d’origine', tenue: 'Couleurs de ma parure', perso: 'Mes couleurs' })}<p class="text-[11px] muted mt-1">${m === 'modele' ? 'Les vêtements d’origine prennent la teinte de la rareté de ta parure.' : m === 'tenue' ? 'Les couleurs de ta parure, mêlées à la teinte de sa rareté.' : 'Tes couleurs, avec les reflets de la rareté de ta parure.'}</p>
     ${m === 'tenue' ? `<div class="sys mt-2 p-3 text-xs" style="line-height:1.5"><div class="flex items-center gap-2"><b>${esc(te ? te.name : 'Uniforme de Chasseur E')}</b><span class="flex gap-1">${T.c.map(c => `<span class="pf-dot" style="background:${c}"></span>`).join('')}</span></div>
-      <div class="muted mt-1">Chaque tenue gagnée au fil du jeu habille ton modèle de ses couleurs : haut, bas et chaussures, détails et accessoires. Change de tenue dans ta collection, le modèle suit.</div></div>`
+      <div class="muted mt-1">Chaque parure gagnée au fil du jeu habille ton modèle de ses couleurs : haut, bas et chaussures, détails et accessoires. Change de parure dans ta collection, le modèle suit.</div></div>`
     : m === 'perso' ? `<div class="label mt-3 mb-1">Haut et robe</div>${heroSwatches('vrmTop', HERO_CLOTH)}<div class="label mt-3 mb-1">Bas</div>${heroSwatches('vrmBot', HERO_CLOTH)}<div class="label mt-3 mb-1">Chaussures</div>${heroSwatches('vrmShoe', HERO_CLOTH)}<div class="label mt-3 mb-1">Accessoires</div>${heroSwatches('vrmAccC', HERO_CLOTH)}` : ''}
     <div class="label mt-3 mb-1">Accessoires du modèle</div>${heroChips('vrmAccs', { on: 'Portés', off: 'Retirés' })}<p class="text-xs muted mt-1">Casquette, lunettes, cravate, queue… selon le modèle.</p>
     <p class="text-xs muted mt-3">Par-dessus, le jeu ajoute ce que tu gagnes : pièces d’armure (casque, plastron, jambières), armes, bouclier, ailes et aura. Tu peux masquer chacun dans « Affichage ».</p>`;
@@ -11570,7 +11570,7 @@ function heroVrmPanel() {
   const BI = window.Elyos3D.vrm.builtin ? window.Elyos3D.vrm.builtin() : [], all = BI.concat(L), m = D.vrm && all.find(x => x.id === D.vrm), mm = m && m.meta;
   const chip = x => `<button type="button" class="${D.vrm === x.id ? 'on' : ''}" data-ccact="vrmsel" data-id="${x.id}">${esc(x.meta.title)}</button>`;
   return `<div class="label mb-1">Choisis ton profil</div>
-    <p class="text-xs muted mb-2">Chaque profil se modifie ensuite entièrement : corps, visage, cheveux, couleurs et tenue.</p>
+    <p class="text-xs muted mb-2">Chaque profil se modifie ensuite entièrement : corps, visage, cheveux, couleurs et parure.</p>
     ${heroGenderSeg(D.gender === 'f' ? 'f' : 'm', 'data-ccgen')}
     ${heroProfCards(heroProfSel(D), 'data-ccprof', D.gender === 'f' ? 'f' : 'm')}
     ${heroLooksPanel()}
@@ -11586,7 +11586,7 @@ function heroVrmPanel() {
       <div>Redistribution : ${mm.redist ? 'autorisée' : 'interdite (ne partagez pas le fichier)'}</div>
       ${mm.url && /^https:\/\//.test(mm.url) ? `<div><a href="${esc(mm.url)}" target="_blank" rel="noopener">Conditions complètes</a></div>` : ''}
       ${m.builtin ? '<div class="muted">Modèle fourni avec le jeu (licence VRM : utilisation, modification et redistribution autorisées).</div>' : `<button type="button" class="btn sm ghost mt-2" data-ccact="vrmdel" data-id="${m.id}">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer ce modèle de l’appareil</button>`}</div>` : ''}
-    <p class="text-xs muted mt-3">Armes, bouclier, pièces d’armure, aura, postures et déplacements du jeu s’appliquent au modèle. Les tenues du jeu changent les couleurs de ses vêtements (onglet Tenue) ; l’armure peut flotter un peu selon sa silhouette.</p>
+    <p class="text-xs muted mt-3">Armes, bouclier, pièces d’armure, aura, postures et déplacements du jeu s’appliquent au modèle. Les parures du jeu changent les couleurs de ses vêtements (onglet Parure) ; l’armure peut flotter un peu selon sa silhouette.</p>
     <details class="mt-3 text-xs muted"><summary>Crédits des modèles fournis</summary><p class="mt-1" style="line-height:1.6">${BI.map(x => `« ${esc(x.meta.title)} » par ${esc(x.meta.author || '?')}`).join(' · ')}. Modèles VRoid partagés par leurs auteurs avec une licence qui autorise leur utilisation et leur modification.</p></details>`;
 }
 /* Profils proposés à la création : modèles fournis avec le jeu (portraits pré-rendus) et personnage du jeu */
@@ -11658,7 +11658,7 @@ function heroCreatorOpen(tab) {
       if (i >= 0) L[i] = item; else if (L.length < LOOKS_MAX) L.push(item); save(); paint(); toast(`${icon('check', 'w-4 h-4')}<span>Look « ${esc(n)} » enregistré.</span>`); return; }
     if (a === 'lookload') { const x = heroLooks()[+b.dataset.i]; if (!x) return; HERO.vrmPicked = true; HERO.draft = Object.assign({}, HERO_DEFAULT, x.L); apply(); paint(); return; }
     if (a === 'lookdel') { const L = heroLooks(), x = L[+b.dataset.i]; if (!x || !confirm(`Supprimer le look « ${x.n} » ?`)) return; L.splice(+b.dataset.i, 1); save(); paint(); return; }
-    if (a === 'teneq') { const id = b.dataset.id; if (!cosmOwned(id)) return; state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); tenueSwapFx('#cc-slot', tenueRar(id)); setTimeout(apply, 380); paint(); const c = COSMETICS.find(x => x.id === id); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b> · ${esc(RARITIES[c.r].name)}</span>`); return; }
+    if (a === 'teneq') { const id = b.dataset.id; if (!cosmOwned(id)) return; state.cosmEq.tenue = id; const L = state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); tenueSwapFx('#cc-slot', tenueRar(id)); setTimeout(apply, 380); paint(); const c = COSMETICS.find(x => x.id === id); toast(`${icon('shirt', 'w-4 h-4')}<span>Parure portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b> · ${esc(RARITIES[c.r].name)}</span>`); return; }
     if (a === 'walk') { HERO.walk = !HERO.walk; if (HERO.view) HERO.view.setWalk(HERO.walk); paint(); return; }
     if (a === 'body' || a === 'face') { HERO.zoom = a; if (HERO.view) { HERO.view.setZoom(a); HERO.view.setYaw(-0.3); } root.querySelectorAll('.cc-view button').forEach(x => x.classList.toggle('on', x.dataset.ccact === a)); }
     else if (a === 'random') { const r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), p = l => l[Math.floor(Math.random() * l.length)]; const D = HERO.draft; Object.assign(D, { height: r(0.82, 1.2), build: r(0.88, 1.18), shoulders: r(0.9, 1.15), legs: r(0.94, 1.08), headSize: r(0.95, 1.08), chest: r(0.94, 1.1), waist: r(0.9, 1.1), hips: r(0.94, 1.08), limbs: r(0.9, 1.15), arms: r(0.97, 1.04), eyes: r(0.9, 1.25), eyeGap: r(0.92, 1.1), brows: r(-0.6, 0.6), nose: r(0.8, 1.3), mouth: r(0.85, 1.2), jaw: r(0.88, 1.14), skin: p(HERO_SKINS), hairColor: p(HERO_HAIRS), eyeColor: p(HERO_EYES), lips: p(HERO_LIPS), hair: p(Object.keys(D.gender === 'f' ? HERO_HAIR_F : HERO_HAIR_M)), beard: D.gender === 'm' ? p(['aucune', 'aucune', 'troisjours', 'courte', 'moustache', 'bouc', 'collier', 'pleine']) : 'aucune', eyeShape: p(Object.keys(HERO_EYESHAPES)), browShape: p(Object.keys(HERO_BROWSHAPES)), eyeOpen: r(0.88, 1.1), cheek: r(0.7, 1.4), chin: r(0.8, 1.3), noseBr: r(0.7, 1.35), lipVol: r(0.8, 1.3), browW: r(0.75, 1.35), blush: r(0.6, 1.3) }); apply(); paint(); }
@@ -11677,7 +11677,7 @@ Object.assign(handlers, {
   'hero-create': () => heroCreatorOpen(),
   'col-open': () => colOpen(),
   'tdef-chest': () => tdefChestOpen(),
-  'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); tenueSwapFx('#hero-slot', T.c.r); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
+  'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); tenueSwapFx('#hero-slot', T.c.r); toast(`${icon('shirt', 'w-4 h-4')}<span>Parure portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
   'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
   'forge-open': () => colOpen(null, 'fusion'),
@@ -12724,7 +12724,7 @@ Object.assign(handlers, { 'tip-next': () => { ui.tipN = (ui.tipN || 0) + 1; cons
 const TOUR = [
   { tab: 'status', t: 'Bienvenue, Chasseur', b: 'Elyos transforme ton sport et ton alimentation en jeu vidéo. Cette visite te montre l’essentiel en quelques étapes. Tu pourras la revoir dans les Réglages.' },
   { tab: 'status', sel: '.hdr-lv', t: 'Ton niveau et ton rang', b: 'Ton niveau monte avec l’XP, et l’XP ne vient que de tes vrais efforts : une séance complète = 375 XP, tes 4 objectifs de nourriture = 375 XP. Le rang (E, D, C…) suit ton niveau.' },
-  { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, tenues, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
+  { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, parures, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
   { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ta fiche de héros : la quête du jour, les quêtes de la semaine, le quiz, tes statistiques, ton personnage en 3D et l’entrée du monde ouvert.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
   { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte.' },
