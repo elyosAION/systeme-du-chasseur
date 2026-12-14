@@ -955,7 +955,7 @@ function toast(html, kind = '') {
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2600);
   while (box.children.length > 4) box.firstChild.remove();
 }
-function showOverlay(html) { $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
+function showOverlay(html) { if (typeof VIT !== 'undefined' && VIT.id && !html.includes('id="vit-cv"')) vitDispose(); $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
 function closeOverlay() { if (typeof VIT !== 'undefined' && (VIT.view || VIT.eng || VIT.id)) vitDispose(); $('#overlay').innerHTML = ''; }
 
 /* ---------- Effets de récompense (purement visuels) ---------- */
