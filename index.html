@@ -935,6 +935,15 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 @keyframes vitSh{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
 .vit-cap{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px 8px;background:rgba(0,0,0,.55);text-align:center;min-width:0}.vit-cap b{font:600 12px var(--font-display);max-width:100%}.vit-cap small{font-size:10px;color:var(--muted)}.vit-cap .ev-st{font-size:11px}
 .vit-empty{font-size:38px;color:#ffd47966;margin-bottom:4px}
+.rm-line.on{border-color:var(--rc);box-shadow:0 0 12px -6px var(--rc)}
+.sl-hall{border:1px solid #ffd47955;padding:8px;background:linear-gradient(180deg,rgba(255,212,121,.07),transparent)}.sl-hall.empty{border-style:dashed}
+.sl-wall{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sl-m{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 3px;border:1px solid transparent;background:rgba(0,0,0,.25);cursor:pointer}.sl-m svg{filter:drop-shadow(0 0 5px #ffd47988)}.sl-m span{font-size:9px;color:var(--muted)}.sl-m.on{border-color:#ffd479;box-shadow:0 0 10px -3px #ffd479}
+.sl-det{margin-top:8px;border:1px solid var(--rc);padding:6px}.sl-det img{width:100%;display:block}.sl-big{display:grid;place-items:center;padding:8px}.sl-cap{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:6px}
+.forge-card{border-color:#ff8a3c66}.forge-card.ready{border-color:#ff8a3c;box-shadow:0 0 20px -8px #ff8a3c}
+.anvil{position:relative;flex:none;width:80px;height:78px}.anvil .hm{transform-origin:46px 12px;animation:hmr 1.4s ease-in infinite}.anvil .sp{position:absolute;left:38px;top:26px;width:3px;height:3px;border-radius:50%;background:#ffcf8a;box-shadow:0 0 6px #ff8a3c;opacity:0;animation:fsp 1.4s ease-out infinite;animation-delay:calc(.62s + var(--dl))}
+@keyframes hmr{0%,100%{transform:rotate(-38deg)}40%{transform:rotate(-38deg)}48%{transform:rotate(4deg)}60%{transform:rotate(-10deg)}}
+@keyframes fsp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),-26px)}}
+@media (prefers-reduced-motion:reduce){.anvil .hm,.anvil .sp{animation:none}}
 .tj{border:1px solid var(--line);padding:6px 8px;background:rgba(255,255,255,.02)}.tj>summary{cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;list-style:none}.tj>summary::-webkit-details-marker{display:none}.tj>summary::after{content:"▾";margin-left:auto;color:var(--muted)}.tj[open]>summary::after{content:"▴"}
 .tj-l{list-style:none;margin:8px 0 2px;padding:0 0 0 4px;position:relative}.tj-l::before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--line),transparent)}
 .tj-l li{position:relative;display:flex;gap:8px;align-items:flex-start;padding:3px 0}.tj-ic{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--ec);color:var(--ec);background:#0b0b12;z-index:1}
@@ -1027,9 +1036,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=202"></script>
-<script src="elyos-guide.js?v=202"></script>
-<script src="elyos-app.js?v=202"></script>
+<script src="elyos-data.js?v=203"></script>
+<script src="elyos-guide.js?v=203"></script>
+<script src="elyos-app.js?v=203"></script>
 
 </body>
 </html>

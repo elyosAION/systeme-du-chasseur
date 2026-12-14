@@ -4502,6 +4502,18 @@ function itemActions(it) {
   if (!slot) acts.push(`<button type="button" class="btn sm ghost" data-a="recycle" data-uid="${it.uid}" title="Recycler en matériaux">${icon('recycle', 'w-3.5 h-3.5')}</button>`);
   return acts.join('');
 }
+function viewForge() {
+  if (!state.profile) return '';
+  const ok = colAll().filter(fusOk), by = {}; for (const c of ok) (by[c.r] = by[c.r] || []).push(c); const pairs = Object.keys(by).filter(r => by[r].length >= 2 && fusPool(+r).length).map(Number);
+  const done = Object.keys(state.tfusFrom || {}).length, ready = pairs.length > 0;
+  const line = ready ? `Je sens l’énergie de deux tenues ${rarTag(Math.max(...pairs))} prêtes à fusionner. Apporte-les à l’enclume !`
+    : ok.length ? 'Une tenue est prête. Il m’en faut une deuxième de la même rareté, éveillée au moins ★★.'
+    : 'Reviens quand deux tenues de même rareté auront atteint l’éveil ★★. Je les fondrai en une tenue plus rare.';
+  return `<div class="sys forge-card ${ready ? 'ready' : ''}"><div class="flex gap-3 items-center">
+      <div class="anvil" aria-hidden="true"><svg viewBox="0 -14 80 78" width="80" height="78" style="overflow:visible"><path d="M8 22h52c0 8-6 12-14 13v9h8v8H18v-8h8v-9C16 34 8 30 8 22z" fill="#3a3f4a" stroke="#8f97a6" stroke-width="1.5"/><path d="M60 22h12c-2 4-6 6-12 6z" fill="#3a3f4a" stroke="#8f97a6" stroke-width="1.5"/><rect x="30" y="14" width="16" height="8" rx="1" fill="#ff8a3c"/><g class="hm"><rect x="44" y="-8" width="5" height="22" rx="1" fill="#6b4a2a"/><rect x="38" y="-12" width="17" height="8" rx="1" fill="#9aa3b2"/></g></svg>${Array.from({ length: 6 }, (_, i) => `<i class="sp" style="--x:${(i - 2.5) * 9}px;--dl:${(i * .11).toFixed(2)}s"></i>`).join('')}</div>
+      <div class="flex-1 min-w-0"><div class="sys-title" style="color:#ff8a3c">Forge de Maître Hrold</div><p class="text-xs mt-1">« ${line} »</p>${done ? `<p class="text-[10px] muted mt-1">${done} fusion${done > 1 ? 's' : ''} réalisée${done > 1 ? 's' : ''} ici.</p>` : ''}</div></div>
+    <button type="button" class="btn ${ready ? 'solid' : ''} w-full mt-3" data-a="forge-open">${icon('flame', 'w-4 h-4')}Entrer dans la forge</button></div>`;
+}
 function viewArsenal() {
   const c = curClass(), b = boosts();
   const slots = [['main', 'Main droite'], ['off', 'Main gauche'], ['casque', 'Casque'], ['plastron', 'Plastron'], ['jambieres', 'Jambières'], ['bottes', 'Bottes'], ['bijou', 'Bijou'], ['ceinture', 'Ceinture']];
@@ -4509,7 +4521,7 @@ function viewArsenal() {
   const usable = it => (WEAPON_TYPES[it.type] ? canMain(it.type) || classOffs().includes(it.type) : it.type !== 'bouclier' || classOffs().includes('bouclier'));
   const inv = state.inv.filter(it => filter === 'all' || usable(it)).sort((a, x) => x.r - a.r || (x.up || 0) - (a.up || 0));
   const eqChips = state.chipEq;
-  return `
+  return viewForge() + `
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><div class="sys-title">${icon(c.icon, 'w-4 h-4')}${esc(c.name)}</div>
         <button type="button" class="text-xs underline underline-offset-2 muted" data-a="tab" data-tab="settings">Changer de classe</button></div>
@@ -10579,18 +10591,28 @@ function tenueEv(id) { const n = tenUse(id); return n >= EV_STEPS[2] ? 3 : n >= 
 function evStars(e) { return `<span class="ev-st">${[0, 1, 2].map(i => `<i class="${i < e ? 'on' : ''}">★</i>`).join('')}</span>`; }
 function tenUseAdd(k, d) {
   state.tenUse = state.tenUse || {}; const D = state.tenUseD = state.tenUseD || {};
-  if (d > 0 && !D[k]) { const id = tdefWornId(), e0 = tenueEv(id); state.tenUse[id] = tenUse(id) + 1; D[k] = id; tenLog()[k] = id; const e1 = tenueEv(id);
+  if (d > 0 && !D[k]) { const id = tdefWornId(), e0 = tenueEv(id), w = rmoisW(id); state.tenUse[id] = tenUse(id) + w; D[k] = id; tenLog()[k] = id; if (w > 1) { (state.tenUseX = state.tenUseX || {})[k] = w; toast(`${icon('calendar', 'w-4 h-4')}<span>Rareté du mois : cette séance compte <b class="glow">double</b> pour l’éveil.</span>`); } const e1 = tenueEv(id);
     for (const x in D) if (x < addDays(k, -21)) delete D[x];
     save();
     if (e1 > e0) { const c = COSMETICS.find(x => x.id === id), F = RAR_FX[c.r]; toast(`${icon('sparkles', 'w-4 h-4')}<span>Éveil de <b style="color:${F.c}">${esc(c.name)}</b> ${evStars(e1)}<span class="block text-[11px] muted">${esc(EV_TXT[e1])}.</span></span>`); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#fff3c4', '#ffffff']); } }
-  else if (d < 0 && D[k]) { const id = D[k]; state.tenUse[id] = Math.max(0, tenUse(id) - 1); delete D[k]; delete tenLog()[k]; save(); }
+  else if (d < 0 && D[k]) { const id = D[k], X = state.tenUseX || {}; state.tenUse[id] = Math.max(0, tenUse(id) - (X[k] || 1)); delete X[k]; delete D[k]; delete tenLog()[k]; save(); }
+}
+/* ---------- Rareté du mois : les séances avec une tenue de cette rareté comptent double pour l'éveil ---------- */
+function rmois(m) { const cur = !m; m = m || dk().slice(0, 7); if (cur && state.rmoisS && state.rmoisS.m === m) return state.rmoisS.r; const r = rmoisCalc(m); if (cur) state.rmoisS = { m, r }; return r; }
+function rmoisCalc(m) { const own = [...new Set(COSMETICS.filter(c => c.cat === 'tenue' && (c.id === 'ten_e' || cosmOwned(c.id))).map(c => c.r))].sort((a, b) => a - b), L = own.filter(r => r > 0).length ? own.filter(r => r > 0) : own;
+  let h = 0; for (const ch of 'rm' + m) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return L[h % L.length]; }
+function rmoisW(id) { const c = COSMETICS.find(x => x.id === id); return c && c.r === rmois() ? 2 : 1; }
+const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+function viewRmoisLine() {
+  if (!state.profile) return ''; const r = rmois(), F = RAR_FX[r], worn = COSMETICS.find(x => x.id === tdefWornId()), on = worn && worn.r === r, m = MOIS_FR[+dk().slice(5, 7) - 1];
+  return `<button type="button" class="ten-line rm-line ${on ? 'on' : ''}" data-a="col-open" style="--rc:${F.c}"><span class="tdef-ic">${icon('calendar', 'w-4 h-4')}</span><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">Rareté de ${m}</span><span class="block mt-0.5">${rarTag(r)}</span><span class="block text-[11px] mt-0.5 ${on ? '' : 'muted'}" style="${on ? `color:${F.c}` : ''}">${on ? 'Ta tenue en est : tes séances comptent double pour l’éveil.' : 'Porte une tenue de cette rareté : séances ×2 pour l’éveil.'}</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
 }
 /* ---------- Records de tenue : journal permanent date → tenue portée ---------- */
 function tenLog() { if (!state.tenLog) { state.tenLog = {}; const D = state.tenUseD || {}; for (const k in D) state.tenLog[k] = D[k]; } return state.tenLog; }
 function tenRec(id) {
-  const L = tenLog(), ds = Object.keys(L).filter(k => L[k] === id).sort(), n = tenUse(id), off = Math.max(0, n - ds.length);
+  const L = tenLog(), X = state.tenUseX || {}, ds = Object.keys(L).filter(k => L[k] === id).sort(), n = tenUse(id), wsum = ds.reduce((a, k) => a + (X[k] || 1), 0), off = Math.max(0, n - wsum);
   let best = { v: 0, d: null }; for (const k of ds) { const v = dayVolume(k); if (v > best.v) best = { v, d: k }; }
-  const evD = EV_STEPS.map(s => s <= n ? (s - 1 - off >= 0 ? ds[s - 1 - off] : '?') : null);
+  const evD = EV_STEPS.map(s => { if (s > n) return null; if (s <= off) return '?'; let c = off; for (const k of ds) { c += X[k] || 1; if (c >= s) return k; } return '?'; });
   let le = -1; for (let i = 2; i >= 0; i--) if (evD[i]) { le = i; break; }
   return { n, best, last: ds[ds.length - 1] || null, first: ds[0] || null, evD, lastEv: le >= 0 ? { e: le + 1, d: evD[le] } : null };
 }
@@ -10658,7 +10680,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=202';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=203';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10719,6 +10741,7 @@ function viewHeroCard() {
     ${viewLooksRow()}
     ${viewTenueLine()}
     ${viewTdefLine()}
+    ${viewRmoisLine()}
     ${viewColLine()}
     ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
     <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
@@ -11212,6 +11235,8 @@ function colOpen(sel, tab) {
     if (a === 'jingle') { const c = COSMETICS.find(x => x.id === HERO.col); if (c) vicJingle(c.r, true); return; }
     if (a === 'rsel') { HERO.colT = 'tenues'; HERO.col = b.dataset.id; paint(); show(); return; }
     if (a === 'vshare') { vitShare(); return; }
+    if (a === 'seal') { const id = b.dataset.id; if (HERO.sealView === id) { HERO.sealView = null; paint(); return; } HERO.sealView = id; HERO.sealPh = { id }; paint(); sealPhotoGet(id).then(r => { if (HERO.sealView !== id) return; HERO.sealPh = Object.assign({ id }, r || { img: '' }); if (HERO.colOn && HERO.colT === 'vitrine') paint(); }); return; }
+    if (a === 'sealshare') { const P = HERO.sealPh; if (P && P.img) psShare(P.img, `elyos-sceau-${P.id}.jpg`); return; }
     if (a === 'vbg') { if (!bgOpen(b.dataset.v)) return; state.vitBg = b.dataset.v; save(); paint(); return; }
     if (a === 'fsel') { const c = COSMETICS.find(x => x.id === b.dataset.id); if (!c || !fusOk(c)) return; let S = HERO.fusSel || [];
       if (S.includes(c.id)) S = S.filter(x => x !== c.id); else { const c0 = S.length && COSMETICS.find(x => x.id === S[0]); if (c0 && c0.r !== c.r) S = []; S = S.concat(c.id).slice(-2); }
@@ -11342,6 +11367,19 @@ function sealFanfare(r) {
     [79, 84, 88, 91].forEach((m, i) => tone(m, 2.55 + i * .14, 1.6, .03, 'sine', 8000, .005));
   } catch (e) { /* audio indisponible */ }
 }
+function sealDB() { return HERO.sdb || (HERO.sdb = new Promise((res, rej) => { if (!window.indexedDB) { rej(new Error('stockage indisponible')); return; } const q = indexedDB.open('elyos-seals', 1); q.onupgradeneeded = () => q.result.createObjectStore('s', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => { HERO.sdb = null; rej(q.error); }; })); }
+function sealPhotoPut(id, img) { return sealDB().then(db => new Promise((res, rej) => { const t = db.transaction('s', 'readwrite'); t.objectStore('s').put({ id, d: dk(), img }); t.oncomplete = res; t.onerror = () => rej(t.error); })); }
+function sealPhotoGet(id) { return sealDB().then(db => new Promise(res => { const q = db.transaction('s', 'readonly').objectStore('s').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); })).catch(() => null); }
+function sealHallHTML() {
+  const S = state.tseal || {}, L = colAll().filter(c => S[c.id] && colOwn(c)).sort((a, b) => S[a.id] < S[b.id] ? -1 : 1);
+  if (!L.length) return `<div class="sl-hall empty"><div class="label" style="margin:0">Salle des Sceaux</div><p class="text-[11px] muted mt-1">Aucune médaille encore. Remplis les 3 objectifs d’une tenue pour y accrocher son Sceau d’honneur.</p></div>`;
+  const V = HERO.sealView && L.find(c => c.id === HERO.sealView), P = V && HERO.sealPh && HERO.sealPh.id === V.id ? HERO.sealPh : null;
+  return `<div class="sl-hall"><div class="flex items-center justify-between"><div class="label" style="margin:0">Salle des Sceaux</div><span class="f-mono text-[11px] muted">${L.length} / ${colAll().length}</span></div>
+    <div class="sl-wall">${L.map(c => `<button type="button" class="sl-m ${V && V.id === c.id ? 'on' : ''}" data-col="seal" data-id="${c.id}" title="${esc(c.name)}" style="--rc:${RAR_FX[c.r].c}">${sealSVG(RAR_FX[c.r].c, 40)}<span>${recD(S[c.id])}</span></button>`).join('')}</div>
+    ${V ? `<div class="sl-det" style="--rc:${RAR_FX[V.r].c}">${P && P.img ? `<img src="${P.img}" alt="Photo du Sceau d’honneur">` : P === null && HERO.sealPh && HERO.sealPh.id === V.id ? '' : `<div class="sl-big">${sealSVG(RAR_FX[V.r].c, 90)}</div>`}
+      <div class="sl-cap"><b class="f-display" style="color:${RAR_FX[V.r].c}">${esc(V.name)}</b><span class="text-[11px] muted">Sceau d’honneur du ${recD(S[V.id])}${P && P.img ? '' : ' · pas de photo souvenir'}</span></div>
+      ${P && P.img ? `<button type="button" class="btn sm w-full mt-2" data-col="sealshare">${icon('share-2', 'w-3.5 h-3.5')}Partager la photo</button>` : ''}</div>` : `<p class="text-[11px] muted mt-1">Touche une médaille pour revoir sa photo souvenir.</p>`}</div>`;
+}
 function sealCheck() { if (HERO.sealT) return; HERO.sealT = setTimeout(() => { HERO.sealT = null; const q = state.sealQ || []; if (q.length && cerFree() && !(typeof cerQueue === 'function' && cerQueue().length)) sealOpen(q[0]); }, 1200); }
 function sealCompose(src, c) { return new Promise(res => { const im = new Image(); im.onload = () => {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); psDrawBg(g, W, H, 'sacre');
@@ -11373,7 +11411,7 @@ function sealOpen(id) {
   sealFanfare(c.r); const st0 = Date.now(); let view = null, photo = null, done = false;
   const snap = () => { if (photo !== null || !view || !view.snapshot) return; photo = '';
     let src; try { src = view.snapshot(); } catch (e) { return; }
-    sealCompose(src, c).then(img => { if (!img) return; photo = img; albumAdd(img, 'sceau').catch(() => {}); const m = document.getElementById('sce-msg'); if (m) m.innerHTML = `${icon('camera', 'w-3.5 h-3.5 inline -mt-0.5')} Photo ajoutée à ton album.`; refreshIcons(); const b = el.querySelector('[data-sce="share"]'); if (b) b.disabled = false; }); };
+    sealCompose(src, c).then(img => { if (!img) return; photo = img; albumAdd(img, 'sceau').catch(() => {}); sealPhotoPut(id, img).catch(() => {}); const m = document.getElementById('sce-msg'); if (m) m.innerHTML = `${icon('camera', 'w-3.5 h-3.5 inline -mt-0.5')} Photo ajoutée à ton album.`; refreshIcons(); const b = el.querySelector('[data-sce="share"]'); if (b) b.disabled = false; }); };
   if (!HERO.failed && state.profile) heroEnsure().then(v => {
     if (!el.isConnected) return; view = v; const d = heroDesc(Object.assign(heroLook(), { stance: 'recueilli', expr: 'neutre' })); d.outfit = tenueOutfit(id, true); d.armed = false; v.set(d); HERO.last = '';
     v.setZoom('body'); if (v.setYaw) v.setYaw(0); if (v.setSpin) v.setSpin(false); el.querySelector('.rku-hero').appendChild(HERO.cv);
@@ -11458,9 +11496,9 @@ function vitBgChips() { const cur = vitBg(); return `<div class="label mb-1" sty
 function vitHTML() {
   const L = vitList(), C = HERO.vitImg || {};
   if (!L.length) { const own = colAll().filter(colOwn).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n)[0];
-    return vitBgChips() + `<div class="sys p-3 text-center mt-2"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
+    return sealHallHTML() + vitBgChips() + `<div class="sys p-3 text-center mt-2"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
   const bgu = vitBgUrl(vitBg());
-  return `<p class="text-[11px] muted">Tes tenues éveillées, de la plus éveillée à la moins éveillée. Un cadre doré marque les tenues au Sceau d’honneur. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>${vitBgChips()}
+  return sealHallHTML() + `<p class="text-[11px] muted mt-2">Tes tenues éveillées, de la plus éveillée à la moins éveillée. Un cadre doré marque les tenues au Sceau d’honneur. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>${vitBgChips()}
     <div class="vit-grid">${L.map((c, i) => { const e = tenueEv(c.id), im = C[vitKey(c)], D = tenueDyes(c.r)[tenueDye(c.id)], sl = tobjSeal(c.id); return `<div class="vit-card ev${e} ${c.r === 7 ? 'ult' : ''} ${sl ? 'seal' : ''}" style="--rc:${RAR_FX[c.r].c};--d:${(i % 4) * -1.3}s">${sl ? `<span class="vit-seal">${icon('award', 'w-3 h-3')}Sceau</span>` : ''}<div class="vit-in" style="background-image:url(${bgu})">${im && im !== 'x' ? `<img src="${im}" alt="">` : '<span class="vit-wait">…</span>'}<i class="vit-sh"></i></div><div class="vit-cap">${evStars(e)}<b class="truncate">${esc(c.name)}</b><small>${rarTag(c.r)}${D && tenueDye(c.id) ? ' · ' + esc(D.n) : ''} · ${tenUse(c.id)} séances</small></div></div>`; }).join('')}</div>
     <button type="button" class="btn solid w-full" data-col="vshare" ${HERO.vitBusy ? 'disabled' : ''}>${icon('share-2', 'w-4 h-4')}Partager ma vitrine en image</button>`;
 }
@@ -11493,7 +11531,7 @@ function colTryHTML(c) {
 }
 function colEvHTML(c) {
   const n = tenUse(c.id), e = tenueEv(c.id), nx = EV_STEPS[e], dy = tenueDyes(c.r), cur = tenueDye(c.id);
-  return `<div class="col-ev mt-2"><div class="flex items-center gap-2 text-xs">${evStars(e)}<b>Éveil ${e} / 3</b><span class="muted">· ${n} séance${n > 1 ? 's' : ''} avec elle</span></div>
+  return `<div class="col-ev mt-2"><div class="flex items-center gap-2 text-xs">${evStars(e)}<b>Éveil ${e} / 3</b><span class="muted">· ${n} séance${n > 1 ? 's' : ''} avec elle</span></div>${c.r === rmois() ? `<div class="text-[11px] mt-1" style="color:${RAR_FX[c.r].c}">${icon('calendar', 'w-3 h-3 inline -mt-0.5')} Rareté du mois : ses séances comptent double pour l’éveil.</div>` : ''}
     <div class="text-[11px] muted mt-1">${e >= 3 ? 'Éveil complet.' : `Prochain éveil à ${nx} séances : ${esc(EV_TXT[e + 1])}.`}</div>
     ${(() => { const Q = tenRec(c.id); return `<div class="rec-mini"><span><small>Meilleur volume</small><b>${Q.best.v ? fmtT(Q.best.v) : '—'}</b>${Q.best.d ? `<small>${recD(Q.best.d)}</small>` : ''}</span><span><small>Dernière séance</small><b>${recD(Q.last)}</b></span><span><small>Dernier éveil</small><b>${Q.lastEv ? '★'.repeat(Q.lastEv.e) : '—'}</b>${Q.lastEv ? `<small>${recD(Q.lastEv.d)}</small>` : ''}</span></div>`; })()}
     ${c.r >= 4 ? `<div class="label mt-2 mb-1" style="margin-top:8px">Teinture</div><div class="cc-chips">${dy.map((D, i) => { const ok = e >= i; return `<button type="button" class="${cur === i ? 'on' : ''} ${ok ? '' : 'off'}" data-col="dye" data-i="${i}" ${ok ? '' : 'disabled'} title="${ok ? '' : 'Éveil ' + i}"><span class="pf-dot" style="background:${D.c}"></span> ${esc(D.n)}${ok ? '' : ' · éveil ' + i}</button>`; }).join('')}</div>` : ''}</div>`;
@@ -11642,6 +11680,7 @@ Object.assign(handlers, {
   'tdef-wear': () => { const T = tdefWeek(); if (!cosmOwned(T.c.id)) return; state.cosmEq.tenue = T.c.id; const L = state.profile && state.profile.look; if (L && L.vis && L.vis.tenue === false) L.vis.tenue = true; save(); render(); tenueSwapFx('#hero-slot', T.c.r); toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[T.c.r].c}">${esc(T.c.name)}</b></span>`); },
   'ten-open': () => heroCreatorOpen(state.profile && state.profile.look ? 'tenue' : 'modele'),
   'ps-open': () => psOpen(),
+  'forge-open': () => colOpen(null, 'fusion'),
   'rank-photo': () => { closeOverlay(); psOpen({ rank: rankOf(levelInfo(totals().xp).level) }); },
   'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
   'hero-draw': () => { HERO.armed = !HERO.armed; render(); },
