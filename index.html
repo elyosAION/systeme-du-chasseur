@@ -935,6 +935,17 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 @keyframes vitSh{0%{transform:translateX(-60%)}55%,100%{transform:translateX(60%)}}
 .vit-cap{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px 8px;background:rgba(0,0,0,.55);text-align:center;min-width:0}.vit-cap b{font:600 12px var(--font-display);max-width:100%}.vit-cap small{font-size:10px;color:var(--muted)}.vit-cap .ev-st{font-size:11px}
 .vit-empty{font-size:38px;color:#ffd47966;margin-bottom:4px}
+.prs{position:fixed;inset:0;z-index:10040;overflow:hidden;color:#fff;-webkit-user-select:none;user-select:none}
+.prs-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--rc) 28%,#06060c) 0%,#040408 65%,#000 100%);animation:rku-fade .5s ease both}
+.prs-slot{position:absolute;left:0;right:0;top:9%;bottom:16%}.prs-slot canvas{width:100%;height:100%;display:block}
+.prs-bar{position:absolute;left:0;right:0;height:9%;background:#000;z-index:2;transition:height .8s ease}.prs-bar.t{top:0}.prs-bar.b{bottom:0;height:16%}
+.prs-cap{position:absolute;left:0;right:0;bottom:17%;text-align:center;z-index:3;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;padding:0 14px;text-shadow:0 2px 10px #000}
+.prs.cap .prs-cap{opacity:1;transform:none}.prs-st{color:#ffd479;font-size:18px;letter-spacing:.2em;min-height:1em}.prs-n{font:700 24px var(--font-display);text-shadow:0 0 18px var(--rc),0 2px 8px #000}.prs-r{margin-top:4px}
+.prs-seal{display:inline-block;margin-left:4px;padding:0 6px;font:700 10px var(--font-display);letter-spacing:.08em;color:#1a1004;background:linear-gradient(90deg,#fff0b8,#e2b443);vertical-align:middle}
+.prs-end{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:min(88vw,380px);transform:translateX(-50%);z-index:4;opacity:0;pointer-events:none;transition:opacity .4s ease .6s}.prs.end .prs-end{opacity:1;pointer-events:auto}
+.prs-msg{text-align:center;font-size:12px;color:#c8c8d8;min-height:1.2em;margin-bottom:8px}
+.prs-skip{position:absolute;right:12px;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;font-size:11px;letter-spacing:.12em;color:#77778a}.prs.end .prs-skip{display:none}
+.prs.end .prs-cap{bottom:calc(16% + 64px)}
 .rm-line.on{border-color:var(--rc);box-shadow:0 0 12px -6px var(--rc)}
 .sl-hall{border:1px solid #ffd47955;padding:8px;background:linear-gradient(180deg,rgba(255,212,121,.07),transparent)}.sl-hall.empty{border-style:dashed}
 .sl-wall{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sl-m{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 3px;border:1px solid transparent;background:rgba(0,0,0,.25);cursor:pointer}.sl-m svg{filter:drop-shadow(0 0 5px #ffd47988)}.sl-m span{font-size:9px;color:var(--muted)}.sl-m.on{border-color:#ffd479;box-shadow:0 0 10px -3px #ffd479}
@@ -1036,9 +1047,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=204"></script>
-<script src="elyos-guide.js?v=204"></script>
-<script src="elyos-app.js?v=204"></script>
+<script src="elyos-data.js?v=205"></script>
+<script src="elyos-guide.js?v=205"></script>
+<script src="elyos-app.js?v=205"></script>
 
 </body>
 </html>

@@ -10680,7 +10680,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=204';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=205';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10964,13 +10964,13 @@ function albumPanel() {
   const head = `<div class="flex items-center gap-2 mb-2"><button type="button" class="btn sm ghost" data-psact="aback">${icon('arrow-left', 'w-3.5 h-3.5')}${V ? 'Album' : 'Studio'}</button><div class="label flex-1 text-right">Album · ${L ? L.length : '…'} / ${ALBUM_MAX}</div></div>`;
   if (!L) return head + '<p class="text-sm muted">Chargement…</p>';
   if (V) return head + `<div class="ps-shot"><img src="${V.img}" alt="Photo du ${esc(prettyDate(V.d))}"></div>
-    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : V.why === 'sceau' ? ' · <b style="color:#ffd479">Sceau d’honneur</b>' : ''}</p><p class="text-xs muted">Parure : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
+    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : V.why === 'sceau' ? ' · <b style="color:#ffd479">Sceau d’honneur</b>' : V.why === 'presentation' ? ' · <b style="color:#c4a8ff">présentation de parure</b>' : ''}</p><p class="text-xs muted">Parure : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
     <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="ashare">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="adl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
     <button type="button" class="btn sm ghost w-full mt-2" data-psact="adel" data-id="${V.id}" style="color:#ff8a9a">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer de l’album</button>`;
   if (!L.length) return head + '<p class="text-sm muted">Ton album est vide. Prends une photo dans le studio : elle s’y range toute seule, avec la date, ton niveau, ton rang et ta parure.</p>';
   const a = L[L.length - 1], z = L[0];
   return head + `${L.length > 1 ? `<div class="label mb-1">Ton évolution</div><div class="al-cmp"><button type="button" data-psact="aview" data-id="${a.id}"><img src="${a.th}" alt=""><span>Avant · niv. ${a.lv}</span></button><span class="al-arrow">${icon('arrow-right', 'w-5 h-5')}</span><button type="button" data-psact="aview" data-id="${z.id}"><img src="${z.th}" alt=""><span>Maintenant · niv. ${z.lv}</span></button></div>` : ''}
-    <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : x.why === 'sceau' ? ' ✦' : ''}</span></button>`).join('')}</div>
+    <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : x.why === 'sceau' ? ' ✦' : x.why === 'presentation' ? ' ✧' : ''}</span></button>`).join('')}</div>
     <p class="text-[11px] muted mt-2">Les ${ALBUM_MAX} dernières photos restent sur cet appareil ; la plus ancienne part quand une nouvelle arrive.</p>`;
 }
 
@@ -11209,7 +11209,7 @@ function colOpen(sel, tab) {
         <div class="flex items-center gap-2"><span class="ten-gem ${c.r === 7 ? 'ult' : ''} ${own ? '' : 'off'}" style="--rc:${F.c}"></span><b class="f-display">${esc(c.name)}</b></div>
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
         <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">parure du défi de la semaine</b>` : ''}</div>
-        <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
+        <div class="flex gap-2 flex-wrap mt-2"><button type="button" class="btn sm ghost" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Sa musique</button>${own ? `<button type="button" class="btn sm" data-col="present">${icon('star', 'w-3.5 h-3.5')}Présenter</button>` : ''}</div>
         ${own ? colEvHTML(c) + tobjHTML(c) + tenJournal(c) : ''}
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
           : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>${colTryHTML(c)}`}
@@ -11233,6 +11233,8 @@ function colOpen(sel, tab) {
     if (a === 'dstop') { stopShow(); paint(); return; }
     if (a === 'dphoto') { stopShow(); const c = wear(HERO.col); if (!c) return; colClose(true); psOpen(); return; }
     if (a === 'jingle') { const c = COSMETICS.find(x => x.id === HERO.col); if (c) vicJingle(c.r, true); return; }
+    if (a === 'present') { const c = COSMETICS.find(x => x.id === HERO.col); if (!c || !colOwn(c)) return; stopShow(); HERO.colOn = false;
+      presentOpen(c, () => { HERO.colOn = true; const s = document.getElementById('col-slot'); if (s && HERO.cv && HERO.cv.parentNode !== s) { s.innerHTML = ''; s.appendChild(HERO.cv); } paint(); show(); }); return; }
     if (a === 'rsel') { HERO.colT = 'tenues'; HERO.col = b.dataset.id; paint(); show(); return; }
     if (a === 'vshare') { vitShare(); return; }
     if (a === 'seal') { const id = b.dataset.id; if (HERO.sealView === id) { HERO.sealView = null; paint(); return; } HERO.sealView = id; HERO.sealPh = { id }; paint(); sealPhotoGet(id).then(r => { if (HERO.sealView !== id) return; HERO.sealPh = Object.assign({ id }, r || { img: '' }); if (HERO.colOn && HERO.colT === 'vitrine') paint(); }); return; }
@@ -11466,6 +11468,42 @@ function forgeOpen(src, n, onDone) {
     if (e.target.closest('[data-fg="go"]') && shown && Date.now() - tRv >= 700) { finish(); return; }
     if (!shown) { el.classList.add('end'); T.forEach(clearTimeout); reveal(); }
   });
+}
+/* ---------- Présentation de parure : défilé filmé, musique de la rareté, photo pour l'album ---------- */
+function presentCompose(src, c) { return new Promise(res => { const im = new Image(); im.onload = () => {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); psDrawBg(g, W, H, vitBg());
+  const F = RAR_FX[c.r], G0 = g.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, H * .6); G0.addColorStop(0, F.c + '55'); G0.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G0; g.fillRect(0, 0, W, H);
+  const k = Math.max(W / im.width, H / im.height) * .9, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, H * .03, w, h);
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, 70); g.fillRect(0, H - 70, W, 70);
+  const G = g.createLinearGradient(0, H * .7, 0, H - 70); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = G; g.fillRect(0, H * .7, W, H * .3 - 70);
+  const e = tenueEv(c.id); g.textAlign = 'center';
+  if (e) { g.fillStyle = '#ffd479'; g.font = '700 40px sans-serif'; g.fillText('★'.repeat(e), W / 2, H - 230); }
+  g.fillStyle = '#fff'; g.font = '700 58px Oxanium, sans-serif'; g.fillText(c.name.length > 28 ? c.name.slice(0, 27) + '…' : c.name, W / 2, H - 165);
+  g.fillStyle = F.c; g.font = '600 32px Oxanium, sans-serif'; g.fillText(RARITIES[c.r].name.toUpperCase() + (tobjSeal(c.id) ? ' · SCEAU D’HONNEUR' : ''), W / 2, H - 115);
+  g.fillStyle = '#8a8aa0'; g.font = '500 24px sans-serif'; g.fillText(`${state.profile.name || 'Chasseur'} · Elyos System`, W / 2, H - 25);
+  res(cv.toDataURL('image/jpeg', .9)); }; im.onerror = () => res(null); im.src = src; }); }
+function presentOpen(c, onDone) {
+  const F = RAR_FX[c.r], el = document.createElement('div'); el.id = 'prs'; el.className = 'prs'; el.style.setProperty('--rc', F.c);
+  el.innerHTML = `<div class="prs-bg"></div><div class="prs-slot" id="prs-slot"></div><div class="prs-bar t"></div><div class="prs-bar b"></div>
+    <div class="prs-cap"><div class="prs-st">${tenueEv(c.id) ? '★'.repeat(tenueEv(c.id)) : ''}</div><div class="prs-n">${esc(c.name)}</div><div class="prs-r">${rarTag(c.r)}${tobjSeal(c.id) ? ' <span class="prs-seal">Sceau d’honneur</span>' : ''}</div></div>
+    <div class="prs-end"><p class="prs-msg" id="prs-msg"></p><div class="flex gap-2"><button type="button" class="btn solid flex-1" data-prs="close">Fermer</button><button type="button" class="btn flex-1" data-prs="share" disabled>${icon('share-2', 'w-4 h-4')}Partager</button></div></div>
+    <div class="prs-skip">Toucher pour passer</div>`;
+  document.body.appendChild(el); refreshIcons();
+  const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)); let done = false, photo = null, ended = false;
+  const v = HERO.view, s = document.getElementById('prs-slot'), pose = vpNow();
+  const toPose = () => { if (!v || !v.avatar) return; const a = v.avatar; a.setArmed && a.setArmed(false); a.setStyle && a.setStyle({ stance: pose, expr: 'sourire' }); };
+  const end = () => { if (ended) return; ended = true; T.forEach(clearTimeout); el.classList.add('end'); toPose(); if (v) { v.setZoom('pose'); v.setSpin && v.setSpin(false); v.setYaw(-0.25); }
+    setTimeout(() => { if (!el.isConnected || !v || !v.snapshot) return; let src; try { src = v.snapshot(); } catch (e) { return; }
+      presentCompose(src, c).then(img => { if (!img || !el.isConnected) return; photo = img; albumAdd(img, 'presentation').catch(() => {}); const m = document.getElementById('prs-msg'); if (m) m.innerHTML = `${icon('camera', 'w-3.5 h-3.5 inline -mt-0.5')} Photo ajoutée à ton album.`; refreshIcons(); const b = el.querySelector('[data-prs="share"]'); if (b) b.disabled = false; }); }, 900); };
+  if (v && s && HERO.cv) { s.appendChild(HERO.cv); const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'neutre' })); d.outfit = tenueOutfit(c.id, true); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('face'); v.setYaw(0.5); v.setSpin && v.setSpin(true); }
+  tenueSwapFx('#prs-slot', c.r);
+  at(1500, () => { if (v) v.setZoom('body'); vicJingle(c.r, true); el.classList.add('cap'); });
+  at(3400, () => { toPose(); if (v) { v.setZoom('pose'); v.setSpin && v.setSpin(false); v.setYaw(-0.25); } });
+  at(5200, end);
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); if (v && v.setSpin) v.setSpin(true); onDone && onDone(); };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-prs]');
+    if (b && ended) { if (b.dataset.prs === 'share') { if (photo) psShare(photo, `elyos-parure-${c.id}.jpg`); return; } finish(); return; }
+    if (!ended) { el.classList.add('cap'); end(); } });
 }
 /* Tableau des records de parure */
 function colRecHTML() {
