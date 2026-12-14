@@ -1,12 +1,11 @@
 /* Service worker : appli disponible hors connexion */
-const CACHE = 'elyos-system-v209';
-const CORE = ['./', './index.html', './elyos3d.js?v=209', './elyos-app.js?v=209', './elyos-data.js?v=209', './elyos-guide.js?v=209', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const CACHE = 'elyos-system-v210';
+const CORE = ['./', './index.html', './elyos3d.js?v=210', './elyos-app.js?v=210', './elyos-data.js?v=210', './elyos-guide.js?v=210', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 /* Modèles 3D fournis (.vrm, plusieurs Mo) : cache à part, gardé d'une version à l'autre */
 const VRM_CACHE = 'elyos-vrm-1';
+/* Polices Google : même adresse que dans index.html (Tailwind et les icônes sont intégrés à la page) */
 const CDN = [
-  'https://cdn.tailwindcss.com/3.4.17',
-  'https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js',
-  'https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Special+Elite&family=Caveat:wght@400;600&family=IM+Fell+English:ital@0;1&family=M+PLUS+1p:wght@300;400&display=swap'
+  'https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Spectral:ital,wght@0,400;0,500;1,400&family=Special+Elite&family=Caveat:wght@400;600&family=IM+Fell+English:ital@0;1&family=M+PLUS+1p:wght@300;400&family=Zen+Kaku+Gothic+New:wght@400;500&family=IM+Fell+DW+Pica:ital@0;1&family=Cormorant+Garamond:wght@500;600&display=swap'
 ];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

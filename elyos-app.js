@@ -3354,6 +3354,10 @@ function csvProgLog() {
 function restoreFrom(text) {
   const parsed = JSON.parse(text);
   if (!parsed || !parsed.profile || !parsed.days) throw new Error('format');
+  /* la restauration remplace tout : on le dit avant, avec le contenu des deux côtés */
+  const nd = o => Object.keys(o.days || {}).length;
+  if (state.profile && nd(state) > 0 && typeof confirm === 'function'
+    && !confirm(`Remplacer ta progression actuelle (${state.profile.name || 'sans nom'} · ${nd(state)} jour${nd(state) > 1 ? 's' : ''} enregistré${nd(state) > 1 ? 's' : ''}) par cette sauvegarde (${parsed.profile.name || 'sans nom'} · ${nd(parsed)} jour${nd(parsed) > 1 ? 's' : ''}) ?\n\nLa progression actuelle sera effacée de cet appareil.`)) return;
   state = parsed.v === 2 ? normalize(parsed) : migrateV1(parsed);
   save(); render();
   toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Sauvegarde restaurée.</span>`);
@@ -3709,6 +3713,7 @@ document.addEventListener('change', ev => {
     const reader = new FileReader();
     reader.onload = () => { try { restoreFrom(String(reader.result)); } catch (e) { toast(`${icon('triangle-alert', 'w-4 h-4')}<span>Fichier de sauvegarde illisible.</span>`, 'redt'); } };
     reader.readAsText(t.files[0]);
+    t.value = ''; /* pour pouvoir choisir à nouveau le même fichier */
     return;
   }
   /* Objectifs nutritionnels */
@@ -9183,6 +9188,7 @@ function musFade(to, ms, done) {
 }
 function musStart(t, fadeMs = 1200) {
   const a = musAudio(); if (!a) return;
+  if (t[2] !== 'mine' && typeof navigator !== 'undefined' && navigator.onLine === false) { musRT.cur = null; musRefresh('Hors connexion : la musique en ligne attend le réseau. Tes morceaux de « Mes musiques » restent lisibles.'); return; }
   musRT.cur = t;
   a.src = musSrc(t);
   a.loop = MUS.repeat === 'one' && !musRT.intro;
@@ -10699,7 +10705,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=209';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=210';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

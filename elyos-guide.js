@@ -386,10 +386,12 @@ const GUIDE = [
 "p": [
 "Tout est enregistré dans ton navigateur, sur ton appareil. Pense à exporter une sauvegarde de temps en temps dans « Réglages → Sauvegarde » (bouton « Fichier .json »), surtout avant de changer de téléphone.",
 "Tu peux installer l’appli comme une vraie application : sur Android ou un ordinateur, avec le bouton « Installer » ; sur iPhone, avec Safari → Partager → « Sur l’écran d’accueil ».",
-"Tes données restent sur ton appareil : rien n’est envoyé ailleurs (sauf les messages que tu écris aux personnages du Conseil, envoyés à l’intelligence artificielle)."
+"Tes données restent sur ton appareil : rien n’est envoyé ailleurs (sauf les messages que tu écris aux personnages du Conseil, envoyés à l’intelligence artificielle).",
+"Restaurer une sauvegarde remplace toute ta progression sur cet appareil : l’appli te montre d’abord les deux côtés (nom et nombre de jours) et te demande de confirmer.",
+"Hors connexion : l’appli, ton personnage 3D et le monde marchent sans réseau une fois ouverts une première fois. Seules la musique en ligne et la discussion IA attendent le retour du réseau ; tes morceaux de « Mes musiques » restent lisibles."
 ],
 "x": [],
-"h": "cf8e1e84"
+"h": "361d98f3"
 },
 {
 "id": "stats",
