@@ -941,7 +941,7 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .tj-l li.big .tj-ic{box-shadow:0 0 10px var(--ec);background:color-mix(in srgb,var(--ec) 25%,#0b0b12)}.tj-d{display:block;font:500 10px var(--font-mono,monospace);color:var(--muted)}.tj-t{display:block;font-size:12px;line-height:1.3}.tj-l li.big .tj-t{color:var(--ec);font-weight:600}
 .sce .sce-medal{font-size:0;filter:drop-shadow(0 0 14px #ffd479) drop-shadow(0 0 30px #ffb347)}.sce .rku-rank{top:64%;width:150px;height:150px;margin:-75px 0 0 -75px}
 .sce-go{display:flex;gap:8px}.sce-go .btn{min-width:0}
-.forge{position:fixed;inset:0;z-index:10050;overflow:hidden;color:#fff;--c:#ff8a3c;-webkit-user-select:none;user-select:none;animation:fg-shake .5s linear 2.25s 1}
+.forge{position:fixed;inset:0;z-index:10050;overflow:hidden;color:#fff;--c:#ff8a3c;-webkit-user-select:none;user-select:none}.forge.rv{animation:fg-shake .45s linear 1}
 .fg-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#2a1206 0%,#0b0503 55%,#000 100%);animation:rku-fade .4s ease both}
 .forge .rku-sys{border-color:#ff8a3c99}.forge .rku-sys .bang{border-color:#ff8a3c;color:#ff8a3c}
 .fg-stage{position:absolute;left:50%;top:44%;width:min(92vw,440px);height:min(62vh,520px);transform:translate(-50%,-50%)}
@@ -950,13 +950,13 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .fg-card b{font-size:11px;line-height:1.2}.fg-card.a{animation:fg-ina 2.6s ease-in forwards}.fg-card.b{animation:fg-inb 2.6s ease-in forwards}
 .fg-core{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffcf8a 30%,#ff8a3c 55%,transparent 72%);opacity:0;transform:scale(.1);animation:fg-core 2.9s ease-in forwards}
 .fg-s{position:absolute;left:50%;top:50%;width:3px;height:14px;margin:-7px -1.5px;border-radius:2px;background:linear-gradient(#fff,#ff8a3c);opacity:0;transform:rotate(var(--a)) translateY(-150px);animation:fg-suck var(--d) ease-in .4s infinite}
-.fg-hero{position:absolute;inset:0;opacity:0;animation:fg-hero .9s ease 2.8s forwards}.fg-hero canvas{width:100%;height:100%;display:block}
-.fg-flash{position:absolute;inset:0;background:var(--cn);opacity:0;pointer-events:none;animation:fg-flash 1s ease-out 2.75s}
-.fg-txt{position:absolute;left:0;right:0;top:79%;text-align:center;padding:0 16px;opacity:0;animation:rku-up .6s ease 3.3s forwards}
+.fg-hero{position:absolute;inset:0;opacity:0}.rv .fg-hero{animation:fg-hero .9s ease forwards}.fg-hero canvas{width:100%;height:100%;display:block;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+.fg-flash{position:absolute;inset:0;background:var(--cn);opacity:0;pointer-events:none}.rv .fg-flash{animation:fg-flash 1s ease-out}
+.fg-txt{position:absolute;left:0;right:0;top:79%;text-align:center;padding:0 16px;opacity:0}.rv .fg-txt{animation:rku-up .6s ease .5s forwards}
 .fg-title{font-size:13px;letter-spacing:.3em;color:#ff8a3c;font-weight:800}.fg-name{margin-top:4px;font:700 22px var(--font-display);color:var(--cn);text-shadow:0 0 16px var(--cn)}
-.fg-go{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:min(86vw,360px);transform:translateX(-50%);opacity:0;animation:rku-up2 .5s ease 3.9s forwards}
-.fg-skip{position:absolute;right:12px;bottom:max(22px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.12em;color:#8a6f5a;animation:rku-out .3s ease 3.8s forwards}
-.forge.end,.forge.end *{animation-delay:0s!important}.forge.end .fg-orbit,.forge.end .fg-card,.forge.end .fg-core,.forge.end .fg-s{display:none}.forge.end .fg-hero,.forge.end .fg-txt,.forge.end .fg-go{animation-duration:.25s!important}.forge.end .fg-skip{display:none}
+.fg-go{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:min(86vw,360px);transform:translateX(-50%);opacity:0;pointer-events:none}.rv .fg-go{animation:rku-up2 .5s ease 1s forwards;pointer-events:auto}
+.fg-skip{position:absolute;right:12px;bottom:max(22px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.12em;color:#8a6f5a}.rv .fg-skip{display:none}
+.rv .fg-orbit,.rv .fg-card,.rv .fg-core{display:none}.rv .fg-s{animation:fg-out 1.2s ease-out forwards}.forge.end .fg-txt,.forge.end .fg-go{animation-delay:.2s}@keyframes fg-out{from{opacity:1;transform:rotate(var(--a)) translateY(-10px)}to{opacity:0;transform:rotate(var(--a)) translateY(-220px)}}
 @keyframes fg-spin{to{transform:rotate(1080deg)}}
 @keyframes fg-ina{0%{transform:translateX(-120px)}55%{transform:translateX(-100px) scale(.95);opacity:1}100%{transform:translateX(0) scale(.1);opacity:0}}
 @keyframes fg-inb{0%{transform:translateX(120px)}55%{transform:translateX(100px) scale(.95);opacity:1}100%{transform:translateX(0) scale(.1);opacity:0}}

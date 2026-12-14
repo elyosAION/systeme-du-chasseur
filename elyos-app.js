@@ -11417,16 +11417,16 @@ function forgeOpen(src, n, onDone) {
   document.body.appendChild(el);
   const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)); let shown = false, done = false;
   forgeSound('charge'); at(1300, () => { const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Les énergies se mêlent…'; });
-  const reveal = () => { if (shown) return; shown = true; forgeSound('boom'); const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Nouvelle tenue forgée : ' + RARITIES[n.r].name;
+  let tRv = 0; const reveal = () => { if (shown) return; shown = true; tRv = Date.now(); el.classList.add('rv'); forgeSound('boom'); const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Nouvelle tenue forgée : ' + RARITIES[n.r].name;
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 160]); } catch (e) {}
     const v = HERO.view, s = document.getElementById('forge-slot');
     if (v && s && HERO.cv) { s.appendChild(HERO.cv); const d = heroDesc(); d.outfit = tenueOutfit(n.id, true); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(true); tenueSwapFx('#forge-slot', n.r); }
     if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ff8a3c', '#ffffff']); at(500, () => vicJingle(n.r, true)); };
   at(2800, reveal);
-  const t0 = Date.now(), finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); onDone && onDone(); };
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); onDone && onDone(); };
   el.addEventListener('click', e => {
-    if (e.target.closest('[data-fg="go"]') && (el.classList.contains('end') || Date.now() - t0 >= 3900)) { finish(); return; }
-    if (!el.classList.contains('end') && Date.now() - t0 < 3900) { el.classList.add('end'); T.forEach(clearTimeout); reveal(); }
+    if (e.target.closest('[data-fg="go"]') && shown && Date.now() - tRv >= 700) { finish(); return; }
+    if (!shown) { el.classList.add('end'); T.forEach(clearTimeout); reveal(); }
   });
 }
 /* Tableau des records de tenue */
