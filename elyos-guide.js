@@ -725,6 +725,9 @@ const GUIDE = [
 "Le garage compte 24 motos : sportives (ZX-6R, ZX-10R, R6, R1, GSX-R600, GSX-R1000, S 1000 RR, CBR600RR, Fireblade SP), roadsters (MT-09, Z900, Speed Triple), une Harley Fat Boy, des trails (R 1300 GS, 1290 Super Adventure, Africa Twin), une Gold Wing, une cross électrique et les six motos du récit. Le pilote se couche sur une sportive, se tient droit sur un trail, pieds en avant sur la Harley.",
 "Boutique → Montures → Vitrine : la monture tourne en 3D sur un podium (glisse pour la faire pivoter, flèches pour passer à la suivante). Pour une moto, tu peux choisir un coloris d’origine ou tes propres couleurs (carénage, bas, filets, jantes, cadre ; « Full black » en un geste), démarrer le moteur, donner des gaz ou lancer une pleine accélération.",
 "Échappements (Akrapovič, SC-Project, Arrow, Termignoni, Yoshimura, Vance & Hines pour la Harley) : touche-en un pour l’entendre et le voir sur la moto avant de l’acheter. Un silencieux seul coûte entre 1 500 et 1 900 kinahs, une ligne complète entre 4 600 et 5 200 ; elle remplace aussi les collecteurs. Le son est fabriqué par le jeu à partir de l’architecture du moteur (4 cylindres, crossplane, V2, boxer, 3 cylindres, 6 cylindres à plat, électrique) : ce ne sont pas des enregistrements. En selle dans le monde, la moto passe ses vitesses et pétarade quand tu relâches.",
+"Accessoires de moto, dans la Vitrine : bulle fumée, claire, iridium ou haute (300 à 450 kinahs), grip de réservoir (250) et numéro de course (300), que tu choisis de 0 à 99. Touche un accessoire pour l’essayer sur la moto, puis « Acheter » pour le garder. Les bulles ne vont pas sur la cross, la bulle haute pas sur un roadster.",
+"En selle, la monture s’incline dans les virages, d’autant plus que tu vas vite : franchement sur une moto, à peine sur un animal. Le pilote suit le mouvement.",
+"Circuit d’Ocre : dans le désert, une piste asphaltée de 1,1 km avec vibreurs, portique et tribune. Menu → « Course chronométrée » : tu es placé sur la grille, en selle si tu as une monture, puis 3 secondes de décompte. Passe les 12 portes lumineuses dans l’ordre, pendant 2 tours. Ton meilleur temps est gardé pour chaque monture. Médailles, une seule fois par monture et par médaille : bronze 400 kinahs, argent 800, or 1 500. Le temps à battre dépend de la vitesse de la monture. Tu abandonnes si tu t’éloignes trop du circuit, ou en touchant de nouveau le bouton.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
 ],
@@ -740,7 +743,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "df42a4ab"
+"h": "d37f70ee"
 },
 {
 "id": "combat-monde",

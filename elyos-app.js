@@ -4229,6 +4229,26 @@ Object.assign(handlers, {
   }
 });
 
+/* Circuit d’Ocre : chronos, records par monture, médailles (une fois par monture et par médaille) */
+function raceDone(r) {
+  if (!r || !(r.ms > 0)) return null;
+  const R = state.race || (state.race = { best: {}, medals: {}, runs: 0 }); R.best = R.best || {}; R.medals = R.medals || {};
+  /* temps de référence : le tour à la vitesse de pointe de la monture, avec une marge pour les virages */
+  const ref = r.len / Math.max(1, r.vmax) * 1000;
+  /* plus rapide que la vitesse de pointe de bout en bout : raccourci ou téléportation, rien n'est enregistré */
+  if (r.ms < ref * .9) return { msg: 'Chrono non homologué', bad: true };
+  const id = r.mount || 'pied', prev = R.best[id], rec = !prev || r.ms < prev; if (rec) R.best[id] = r.ms; R.runs = (R.runs || 0) + 1;
+  const tiers = [['or', 1.6, 1500], ['argent', 2.1, 800], ['bronze', 3, 400]];
+  const got = tiers.find(([, k]) => r.ms <= ref * k), out = [];
+  if (rec) out.push(prev ? 'Nouveau record' : 'Premier chrono');
+  if (got) { const key = id + ':' + got[0]; out.push('Médaille ' + (got[0] === 'or' ? 'd’or' : got[0] === 'argent' ? 'd’argent' : 'de bronze'));
+    if (!R.medals[key]) { R.medals[key] = dk(); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: got[2], x: 0, why: 'Circuit d’Ocre : médaille ' + got[0] }); _memo = null; out.push('+' + fmtK(got[2]) + ' kinahs'); } }
+  else out.push('Or sous ' + raceFmt(ref * 1.6));
+  save();
+  return { msg: out.join(' · ') };
+}
+function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
+
 /* ==========================================================================
    Vitrine des montures et garage des motos : aperçu 3D qui tourne, coloris,
    couleurs personnalisées, échappements (à écouter avant d'acheter), moteur.
@@ -4300,12 +4320,25 @@ function vitPanel() {
         return `<div class="vit-x ${sel ? 'on' : ''}"><button type="button" class="vit-xb" data-a="vit-xtry" data-x="${x.id}" aria-pressed="${sel}">${icon(sel ? 'volume-2' : 'ear', 'w-3.5 h-3.5')}<span>${esc(x.name)}${x.full ? '' : ''}</span></button>${right}</div>`;
       }).join('')}</div><p class="text-[11px] muted mt-1">Touchez un échappement pour l’essayer (son et look) avant de l’acheter.${own ? '' : ' Achetez la moto pour monter des pièces.'} Les lignes complètes remplacent aussi les collecteurs.</p>`;
     }
+    const AL = ElyMoto.accFor(M);
+    if (AL.length) {
+      const A = g.a || {}, PA = g.pa || {}, grps = [['scr', 'Bulle'], ['pad', 'Réservoir'], ['num', 'Numéros']].filter(([gr]) => AL.some(x => x.grp === gr));
+      html += `<div class="sys-title mt-3 text-sm">Accessoires</div>${grps.map(([gr, lab]) => {
+        const L2 = AL.filter(x => x.grp === gr), cur = PA[gr] !== undefined ? PA[gr] : A[gr] || null;
+        const chips = (gr === 'scr' ? [{ id: '', name: 'D’origine' }] : [{ id: '', name: 'Sans' }]).concat(L2).map(x => { const on = (cur || '') === x.id;
+          return `<button type="button" class="chip ${on ? 'on' : ''}" data-a="vit-atry" data-g="${gr}" data-x="${x.id}" aria-pressed="${on}">${esc(x.name)}${x.id && !(g.ao || {})[x.id] ? ` · ${fmtK(x.price)}` : ''}</button>`; }).join('');
+        const pv = PA[gr] && !(g.ao || {})[PA[gr]] ? ElyMoto.ACC_BY[PA[gr]] : null;
+        return `<div class="text-[11px] muted mt-2">${lab}</div><div class="flex flex-wrap gap-1.5 mt-1">${chips}</div>${pv ? `<div class="flex items-center gap-2 mt-1.5 text-xs"><span class="muted">Essai : ${esc(pv.name)}</span>${own ? `<button type="button" class="btn sm" data-a="vit-abuy" data-x="${pv.id}" ${k < pv.price ? 'disabled' : ''}>${icon('gem', 'w-3 h-3')}Acheter · ${fmtK(pv.price)}</button>` : ''}</div>` : ''}${gr === 'num' && cur ? `<label class="flex items-center gap-2 mt-1.5 text-xs"><span class="muted">Numéro</span><input id="vit-num" class="inp" style="width:70px" inputmode="numeric" maxlength="3" value="${esc(String(g.num || '46'))}" aria-label="Numéro de course"></label>` : ''}`;
+      }).join('')}<p class="text-[11px] muted mt-1">Touchez un accessoire pour le voir sur la moto ; il ne s’achète qu’une fois par moto, puis se pose ou s’enlève librement.</p>`;
+    }
   }
   p.innerHTML = html; refreshIcons();
   p.querySelectorAll('input[type=color]').forEach(inp => inp.addEventListener('input', () => {
     const g = garageOf(VIT.id), C = ElyMoto.cfg(VIT.id); g.c = g.c || { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr };
     g.c[inp.dataset.vc] = inp.value; clearTimeout(VIT.ct); VIT.ct = setTimeout(() => { save(); garageSync(); if (VIT.view) VIT.view.set(VIT.id); }, 120);
   }));
+  const ni = document.getElementById('vit-num');
+  if (ni) ni.addEventListener('input', () => { const v = ni.value.replace(/[^0-9]/g, '').slice(0, 3); ni.value = v; if (!v) return; garageOf(VIT.id).num = v; clearTimeout(VIT.ct); VIT.ct = setTimeout(() => { save(); garageSync(); if (VIT.view) VIT.view.set(VIT.id); }, 250); });
   const gas = document.getElementById('vit-gas');
   if (gas) { const dn = e => { e.preventDefault(); VIT.hold = true; VIT.demo = null; }, up = () => { VIT.hold = false; };
     gas.addEventListener('pointerdown', dn); gas.addEventListener('pointerup', up); gas.addEventListener('pointerleave', up); gas.addEventListener('pointercancel', up);
@@ -4335,7 +4368,7 @@ function vitDispose() {
   vitEngStop();
   if (VIT.view) { try { VIT.view.dispose(); } catch (e) {} VIT.view = null; }
   /* les essais d'échappement non achetés sont oubliés */
-  if (state && state.garage) for (const g of Object.values(state.garage)) if (g && g.px) delete g.px;
+  if (state && state.garage) for (const g of Object.values(state.garage)) if (g) { delete g.px; delete g.pa; }
   VIT.id = null;
 }
 Object.assign(handlers, {
@@ -4356,6 +4389,12 @@ Object.assign(handlers, {
     g.xo = g.xo || {}; g.xo[X.id] = dk(); g.x = X.id; delete g.px; state.buys.push({ id: 'exh:' + id + ':' + X.id, price: X.price, date: dk() }); save(); render(); vitRebuild();
     toast(`${icon('cog', 'w-4 h-4')}<span>${esc(X.name)} monté sur la ${esc(SHOP.find(x => x.id === id).name)}</span>`);
   },
+  'vit-atry': el => { const g = garageOf(VIT.id), gr = el.dataset.g, x = el.dataset.x || null; g.a = g.a || {}; g.pa = g.pa || {};
+    if (!x || (g.ao || {})[x]) { g.a[gr] = x; delete g.pa[gr]; save(); } else if (g.pa[gr] === x) delete g.pa[gr]; else g.pa[gr] = x; vitRebuild(); },
+  'vit-abuy': el => { const id = VIT.id, g = garageOf(id), X = ElyMoto.ACC_BY[el.dataset.x]; if (!X || !state.owned[id] || (g.ao || {})[X.id]) return;
+    if (kinahs() < X.price) { toast('Pas assez de kinahs.'); return; }
+    g.ao = g.ao || {}; g.ao[X.id] = dk(); g.a = g.a || {}; g.a[X.grp] = X.id; if (g.pa) delete g.pa[X.grp]; state.buys.push({ id: 'acc:' + id + ':' + X.id, price: X.price, date: dk() }); save(); render(); vitRebuild();
+    toast(`${icon('cog', 'w-4 h-4')}<span>${esc(X.name)} posé${X.grp === 'num' ? 's' : 'e'}</span>`); },
   'mount-f': el => { ui.mountF = el.dataset.f; render(); }
 });
 
@@ -10842,7 +10881,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=212';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=213';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11995,6 +12034,7 @@ function worldData(mode) {
     mode, hero: heroDesc(), plate: plateData(), pos: W.pos || null, prefs: W.prefs || {}, disc: state.world ? (state.world.disc || (state.world.disc = {})) : {}, jumps: state.world ? (state.world.jumps || (state.world.jumps = {})) : {}, mastery: state.world ? (state.world.mastery || (state.world.mastery = {})) : {},
     combat: playerCombat(), regen: boosts().regen || 0, level: lvl, cls: { id: cid, name: (CLASSES[cid] || {}).name || '' }, arenaBest: W.arenaBest || 0,
     skills: classSkills().map(s => Object.assign({}, s, { locked: lvl < s.lvl })),
+    race: { best: Object.assign({}, (state.race || {}).best || {}) },
     mounts: (garageSync(), SHOP).filter(i => i.cat === 'mount' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, speed: MOUNT_SPEED[i.r] * (i.spdK || 1) })), boots: bootSpeed(invItem((state.gear || {}).bottes)), wb: wbState(), power: combatPower().power, mount: state.equip.mount,
     houses: SHOP.filter(i => i.cat === 'house' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, cap: HOUSE_CAP[i.r] })),
     ev: evBoss(), evDone: evState().day === dk() ? dk() : '',
@@ -12066,6 +12106,7 @@ function worldStart(mode) {
       onBoss: (i, lvl, name, o) => i === 16 ? evKill(lvl, name, o) : wbKill(i, lvl, name, o),
       onStyle: o => { state.profile.look = Object.assign(heroLook(), o); HERO.last = ''; save(); },
       onSocial: () => save(),
+      onRace: r => raceDone(r),
       onSpend: (price, what) => { _memo = null; if (kinahs() < price) return false; state.buys.push({ id: 'gift:' + what, price, date: dk() }); _memo = null; save(); return true; },
       kinahs: () => kinahs(), today: () => dk(), gender: () => heroLook().gender || 'm',
       onRift: pos => { done(pos); state.tab = 'realm'; state.realmTab = 'exp'; save(); render(); window.scrollTo({ top: 0 }); }

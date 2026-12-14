@@ -74,6 +74,17 @@
     { id: 'vh', name: 'Vance & Hines Hi-Output', price: 1900, look: 'vh', only: ['cruiser'], s: { vol: 1.6, bass: 7, rasp: .45, bright: 1, crack: .5 } }
   ];
   const EXH_BY = Object.fromEntries(EXH.map(e => [e.id, e]));
+  /* Accessoires : bulles, protection de réservoir, numéros de course */
+  const ACC = [
+    { id: 'scr_dark', grp: 'scr', name: 'Bulle fumée foncée', price: 350, types: ['sport', 'naked', 'adv', 'tour'] },
+    { id: 'scr_clear', grp: 'scr', name: 'Bulle claire', price: 300, types: ['sport', 'naked', 'adv', 'tour'] },
+    { id: 'scr_iri', grp: 'scr', name: 'Bulle iridium', price: 450, types: ['sport', 'naked', 'adv', 'tour'] },
+    { id: 'scr_high', grp: 'scr', name: 'Bulle haute double courbure', price: 400, types: ['sport', 'adv', 'tour'] },
+    { id: 'pad', grp: 'pad', name: 'Protection de réservoir carbone', price: 250, types: ['sport', 'naked', 'adv'] },
+    { id: 'num', grp: 'num', name: 'Numéros de course', price: 300, types: ['sport', 'naked', 'adv', 'cross'] }
+  ];
+  const ACC_BY = Object.fromEntries(ACC.map(e => [e.id, e]));
+  const accFor = M => ACC.filter(a => a.types.includes(M.type));
   const TYPES = { sport: 'Sportive', naked: 'Roadster', cruiser: 'Custom', adv: 'Trail', tour: 'Grand tourisme', cross: 'Cross électrique' };
   const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const num = s => typeof s === 'number' ? s : parseInt(String(s).replace('#', ''), 16) || 0;
@@ -87,7 +98,10 @@
     let c = { a: lv.c[0], b: lv.c[1], c: lv.c[2], rim: lv.rim, fr: lv.fr };
     if (g.l === -1 && g.c) for (const k of ['a', 'b', 'c', 'rim', 'fr']) if (g.c[k] != null) c[k] = num(g.c[k]);
     const xs = exhFor(M), x = xs.find(e => e.id === (g.px || g.x)) || xs[0] || null;
-    return { id, M, col: c, exh: x };
+    const A = Object.assign({}, g.a || {}, g.pa || {}), acc = {};
+    for (const a of accFor(M)) if (A[a.grp] === a.id) acc[a.grp] = a.id;
+    acc.n = String(g.num || '46').slice(0, 3);
+    return { id, M, col: c, exh: x, acc };
   }
   function svg(id, sz, inner) {
     const C = cfg(id); if (!C) return '';
@@ -226,7 +240,7 @@
   setInterval(() => { if (RIDE && performance.now() - rideLast > 700) { RIDE.e.stop(); RIDE = null; } }, 500);
 
   window.ElyMoto = {
-    MODELS, BY_ID, EXH, EXH_BY, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
+    MODELS, BY_ID, EXH, EXH_BY, ACC, ACC_BY, accFor, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
     isMoto: id => !!BY_ID[id],
     setGarage(g) { garage = g || {}; },
     get garage() { return garage; },
