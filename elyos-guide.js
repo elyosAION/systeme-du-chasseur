@@ -713,6 +713,7 @@ const GUIDE = [
 "p": [
 "Dans « Statut », le bouton « Entrer dans le monde ouvert » t’emmène à Vespérane, la ville de l’histoire, en 3D.",
 "Mode mobile : joystick à gauche, caméra avec le doigt, boutons à droite. Mode PC : ZQSD ou flèches pour bouger, souris pour la caméra, Espace pour sauter, E pour agir, K pour la carte.",
+"Le monde se joue aussi téléphone couché (paysage) : le choix du mode défile si l’écran est bas, et les barres de vie restent visibles au-dessus des boutons de combat.",
 "Tu peux marcher, courir, sprinter, sauter deux fois, escalader n’importe quel mur, marcher sur les toits et voler (bouton Vol ou B) aussi haut que tu veux.",
 "Tes montures te font aller beaucoup plus vite (M pour monter, C pour changer). Plus elles sont rares, plus elles sont rapides.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
@@ -730,7 +731,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "9f36b3f1"
+"h": "faba6491"
 },
 {
 "id": "combat-monde",

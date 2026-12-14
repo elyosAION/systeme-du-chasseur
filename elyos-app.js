@@ -10699,7 +10699,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=208';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=209';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10747,9 +10747,9 @@ function viewHeroCard() {
   const L = heroLook(), isNew = !(state.profile.look);
   const PR = prestR(), PC = RAR_FX[PR].c;
   return `<div class="sys umbra hero-card ${PR ? `prest prest-${PR}` : ''}" style="--pc:${PC}">${PR ? `<span class="prest-b">${icon('crown', 'w-3 h-3')}Prestige · ${esc(RARITIES[PR].name)}</span>` : ''}
-    <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div>
       <div class="sys-title u">Personnage</div>
-      <div class="flex gap-2 flex-wrap justify-end min-w-0" style="max-width:100%">
+      <div class="hero-btns${state.gear && state.gear.main ? ' n4' : ''}">
         ${state.gear && state.gear.main ? `<button type="button" class="btn sm ghost" data-a="hero-draw" aria-pressed="${!!HERO.armed}">${icon('sword', 'w-3.5 h-3.5')}${HERO.armed ? 'Rengainer' : 'Dégainer'}</button>` : ''}
         <button type="button" class="btn sm ghost" data-a="ps-open">${icon('camera', 'w-3.5 h-3.5')}Photo</button>
         <button type="button" class="btn sm ghost" data-a="hero-show" aria-pressed="${!!HERO.showPanel}">${icon('eye', 'w-3.5 h-3.5')}Affichage</button>
@@ -11751,7 +11751,7 @@ Object.assign(handlers, {
 });
 
 if (typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>
-.hero-load.hero-on{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:var(--neon);font:600 14px var(--font-display);cursor:pointer}.hero-load.hero-on small{color:var(--muted);font:400 11px var(--font-body)}.hero-opts{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}.hero-opts label{display:flex;align-items:center;gap:8px;cursor:pointer}.hero-opts input{accent-color:var(--neon);width:16px;height:16px;flex:none}.hero-slot{position:relative;height:min(52vh,420px);margin-top:10px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 35%,#1d1d30 0%,#0c0c14 62%,#07070b 100%);overflow:hidden}
+.hero-load.hero-on{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:var(--neon);font:600 14px var(--font-display);cursor:pointer}.hero-load.hero-on small{color:var(--muted);font:400 11px var(--font-body)}.hero-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:10px}.hero-btns.n4{grid-template-columns:1fr 1fr}.hero-btns .btn{justify-content:center;min-width:0}.hero-btns .btn svg{flex:none}.hero-opts{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}.hero-opts label{display:flex;align-items:center;gap:8px;cursor:pointer}.hero-opts input{accent-color:var(--neon);width:16px;height:16px;flex:none}.hero-slot{position:relative;height:min(52vh,420px);margin-top:10px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 35%,#1d1d30 0%,#0c0c14 62%,#07070b 100%);overflow:hidden}
 .hero-cv{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .hero-plate{position:relative;z-index:2;text-align:center;pointer-events:none;line-height:1.25;padding:4px 0 8px}
 .ttl{display:inline-flex;align-items:center;justify-content:center;gap:.4em;position:relative;isolation:isolate;overflow:hidden;max-width:100%;border-radius:3px;font:700 13px/1.25 'Oxanium','Barlow',sans-serif;letter-spacing:.05em;white-space:normal;text-align:center;padding:2px 8px;vertical-align:middle}
@@ -11955,8 +11955,9 @@ Object.assign(handlers, {
   'world-cancel': () => { const w = document.getElementById('wm'); if (w) w.remove(); }
 });
 if (typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>
-.wm{position:fixed;inset:0;z-index:135;background:rgba(4,4,10,.86);display:grid;place-items:center;padding:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.wm-box{width:100%;max-width:520px}
+.wm{position:fixed;inset:0;z-index:135;background:rgba(4,4,10,.86);display:grid;place-items:center;padding:16px;overflow-y:auto;overscroll-behavior:contain;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.wm-box{width:100%;max-width:520px;margin:auto 0}
+@media (max-height:520px){.wm{place-items:start center}}
 .wm-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .wm-mode{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 10px;border:1px solid var(--line);background:#12121a;color:var(--text);cursor:pointer}
 .wm-mode b{font-family:var(--font-display);letter-spacing:.08em}
