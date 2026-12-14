@@ -993,6 +993,7 @@ function act(fn, opts = {}) {
   const after = totals(), rA = dayResult(today);
   if (after.sessions > before.sessions) vpUnlockCheck(before.sessions, after.sessions);
   if (!rB.workoutDone && rA.workoutDone) { tenUseAdd(today, 1); tdefGrant(today); } else if (rB.workoutDone && !rA.workoutDone) { tdefRevoke(today); tenUseAdd(today, -1); }
+  if (rA.workoutDone) tobjCheck(tdefWornId());
   const dxp = after.xp - before.xp;
   const dk_ = after.kinah - before.kinah;
   if (dk_ > 0 && !opts.quietKinah) toast(`${icon('gem', 'w-4 h-4')}<span class="kinah">+${fmtK(dk_)} kinahs</span>`);
@@ -10656,7 +10657,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=200';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=201';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10792,7 +10793,11 @@ function heroLooksPanel() { const L = heroLooks(), k = lookKey(HERO.draft);
       : `<p class="text-xs muted">${LOOKS_MAX} looks au maximum : supprimes-en un pour en ajouter.</p>`}`; }
 
 /* ---------- Studio photo : pose, cadrage et fond, puis une image à garder ou partager ---------- */
-const PS_BG = { donjon: 'Donjon', royaume: 'Royaume', monde: 'Monde ouvert', systeme: 'Système', aube: 'Aube', nuit: 'Nuit étoilée', sacre: 'Sacre doré' };
+const PS_BG = { donjon: 'Donjon', royaume: 'Royaume', monde: 'Monde ouvert', systeme: 'Système', aube: 'Aube', nuit: 'Nuit étoilée', sacre: 'Sacre doré', temple: 'Temple', faille: 'Faille', galaxie: 'Galaxie', trone: 'Trône', divin: 'Ciel divin' };
+/* Fonds à gagner selon le rang (indice dans RANKS) */
+const BG_RANK = { temple: 2, faille: 3, galaxie: 4, trone: 5, divin: 7 };
+function bgOpen(id) { return !BG_RANK[id] || RANKS.indexOf(rankOf(levelInfo(totals().xp).level)) >= BG_RANK[id]; }
+function bgNeed(id) { const R = RANKS[BG_RANK[id]]; return 'rang ' + (R.s || R.r); }
 function psDrawBg(g, W, H, id) {
   const lin = (cs) => { const G = g.createLinearGradient(0, 0, 0, H); cs.forEach(([o, c]) => G.addColorStop(o, c)); g.fillStyle = G; g.fillRect(0, 0, W, H); };
   const rad = (x, y, r, c0, c1) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c0); G.addColorStop(1, c1); g.fillStyle = G; g.fillRect(0, 0, W, H); };
@@ -10815,6 +10820,23 @@ function psDrawBg(g, W, H, id) {
     g.save(); g.translate(W / 2, H * .42); for (let i = 0; i < 28; i++) { g.rotate(Math.PI * 2 / 28); g.fillStyle = i % 2 ? 'rgba(255,214,110,.10)' : 'rgba(255,240,200,.05)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .05, -H); g.lineTo(W * .05, -H); g.fill(); } g.restore();
     rad(W / 2, H * .42, W * .45, rc + '55', 'rgba(0,0,0,0)');
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,${200 + rnd() * 55 | 0},120,${.2 + rnd() * .7})`; g.beginPath(); g.arc(rnd() * W, rnd() * H, W * (.002 + rnd() * .004), 0, 6.3); g.fill(); } }
+  else if (id === 'temple') { lin([[0, '#0d1424'], [.55, '#2a2436'], [1, '#6a5332']]); rad(W / 2, H * .18, H * .7, 'rgba(255,226,160,.45)', 'rgba(0,0,0,0)');
+    for (const x of [.12, .3, .7, .88]) { const G = g.createLinearGradient(W * (x - .05), 0, W * (x + .05), 0); G.addColorStop(0, 'rgba(120,105,90,.55)'); G.addColorStop(.5, 'rgba(235,222,196,.62)'); G.addColorStop(1, 'rgba(90,78,66,.55)'); g.fillStyle = G; g.fillRect(W * (x - .05), H * .12, W * .1, H * .78); g.fillStyle = 'rgba(240,228,200,.55)'; g.fillRect(W * (x - .065), H * .1, W * .13, H * .03); g.fillRect(W * (x - .065), H * .88, W * .13, H * .03); }
+    g.fillStyle = 'rgba(255,230,170,.07)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(W * (.38 + i * .06), 0); g.lineTo(W * (.2 + i * .15), H); g.lineTo(W * (.28 + i * .15), H); g.lineTo(W * (.42 + i * .06), 0); g.fill(); } }
+  else if (id === 'faille') { lin([[0, '#07030f'], [1, '#14051f']]); rad(W / 2, H * .45, H * .55, 'rgba(170,60,255,.35)', 'rgba(0,0,0,0)');
+    g.save(); g.shadowColor = '#c77dff'; g.shadowBlur = W * .06; g.strokeStyle = 'rgba(235,200,255,.95)'; g.lineWidth = W * .012; g.beginPath(); let x = W * .5; g.moveTo(x, H * .04); for (let y = H * .04; y < H * .96; y += H * .045) { x = W * .5 + (rnd() - .5) * W * .16; g.lineTo(x, y); } g.stroke(); g.lineWidth = W * .004; g.strokeStyle = '#ffffff'; g.stroke(); g.restore();
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${180 + rnd() * 75 | 0},120,255,${.2 + rnd() * .6})`; g.beginPath(); g.arc(W * (.5 + (rnd() - .5) * .7), rnd() * H, W * (.002 + rnd() * .005), 0, 6.3); g.fill(); } }
+  else if (id === 'galaxie') { lin([[0, '#03020a'], [1, '#0a0616']]); rad(W / 2, H * .42, W * .55, 'rgba(255,190,240,.3)', 'rgba(0,0,0,0)');
+    for (let i = 0; i < 520; i++) { const arm = i % 3, t = rnd() * 5.2, a = t + arm * 2.094, r = W * .03 * Math.exp(t * .42) * (0.9 + rnd() * .25), hue = 200 + t * 30 + rnd() * 30;
+      g.fillStyle = `hsla(${hue},90%,${65 + rnd() * 25}%,${.25 + rnd() * .7})`; g.fillRect(W / 2 + Math.cos(a) * r, H * .42 + Math.sin(a) * r * .55, W * .003 * (1 + rnd() * 1.4), W * .003 * (1 + rnd() * 1.4)); }
+    for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .7})`; g.fillRect(rnd() * W, rnd() * H, W * .0025, W * .0025); } }
+  else if (id === 'trone') { lin([[0, '#120406'], [.6, '#2a0a0c'], [1, '#0a0203']]); rad(W / 2, H * .38, H * .45, 'rgba(255,170,60,.45)', 'rgba(0,0,0,0)');
+    g.strokeStyle = 'rgba(255,200,110,.35)'; g.lineWidth = W * .006; for (const k of [.22, .3]) { g.beginPath(); g.arc(W / 2, H * .38, W * k, 0, 6.3); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const y = H * (.78 + i * .04), w = W * (.36 + i * .1); g.fillStyle = `rgba(${60 + i * 12},${16 + i * 4},${18 + i * 3},.95)`; g.fillRect(W / 2 - w / 2, y, w, H * .04); g.fillStyle = 'rgba(255,200,110,.35)'; g.fillRect(W / 2 - w / 2, y, w, H * .004); }
+    g.fillStyle = 'rgba(150,20,30,.55)'; g.fillRect(W * .44, H * .78, W * .12, H * .22); }
+  else if (id === 'divin') { lin([[0, '#eaffff'], [.4, '#8fe6ff'], [1, '#0b1a33']]); rad(W / 2, H * .35, H * .55, 'rgba(255,255,255,.85)', 'rgba(255,255,255,0)');
+    g.save(); g.translate(W / 2, H * .35); for (let i = 0; i < 36; i++) { g.rotate(Math.PI * 2 / 36); g.fillStyle = i % 2 ? 'rgba(255,255,255,.18)' : 'rgba(160,240,255,.12)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-W * .04, -H); g.lineTo(W * .04, -H); g.fill(); } g.restore();
+    g.strokeStyle = 'rgba(255,240,190,.75)'; g.lineWidth = W * .005; for (const k of [.18, .24]) { g.beginPath(); g.ellipse(W / 2, H * .35, W * k, W * k * .32, 0, 0, 6.3); g.stroke(); } }
   else if (id === 'aube') { lin([[0, '#30264f'], [.45, '#e0789a'], [.75, '#f8b878'], [1, '#2b2138']]); rad(W / 2, H * .72, W * .35, 'rgba(255,230,170,.95)', 'rgba(255,200,140,0)'); }
   else { lin([[0, '#02030a'], [1, '#121836']]); for (let i = 0; i < 220; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .8})`; g.fillRect(rnd() * W, rnd() * H * .85, W * .002 * (1 + rnd() * 1.5), W * .002 * (1 + rnd() * 1.5)); }
     rad(W * .25, H * .22, W * .5, 'rgba(120,90,220,.25)', 'rgba(0,0,0,0)'); }
@@ -10827,7 +10849,7 @@ function psPanel() { const P = HERO.ps, chips = (k, o) => `<div class="cc-chips"
   if (P.shot) return `${P.saved ? `<p class="text-xs glow mb-2">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Ajoutée à ton album.</p>` : ''}<div class="ps-shot"><img src="${P.shot}" alt="Photo du personnage"></div>
     <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="share">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="dl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
     <div class="flex gap-2 mt-2"><button type="button" class="btn sm ghost flex-1" data-psact="again">${icon('rotate-ccw', 'w-3.5 h-3.5')}Reprendre une photo</button><button type="button" class="btn sm ghost flex-1" data-psact="album">${icon('image', 'w-3.5 h-3.5')}Album${HERO.albumN != null ? ` (${HERO.albumN})` : ''}</button></div>`;
-  return top + `<div class="label mb-1">Fond</div>${chips('bg', PS_BG)}
+  return top + `<div class="label mb-1">Fond</div><div class="cc-chips">${Object.entries(PS_BG).map(([id, n]) => { const o = bgOpen(id); return `<button type="button" class="${(P.bg || '') === id ? 'on' : ''} ${o ? '' : 'off'}" ${o ? `data-psset="bg" data-v="${id}"` : 'disabled'}>${o ? '' : icon('lock', 'w-3 h-3')} ${n}${o ? '' : ' · ' + bgNeed(id)}</button>`; }).join('')}</div>
     <div class="label mt-3 mb-1">Cadrage</div>${chips('zoom', { body: 'En pied', face: 'Portrait' })}
     <div class="label mt-3 mb-1">Pose</div>${chips('stance', Object.fromEntries(Object.entries(HERO_STANCES).map(([k, v]) => [k, v[0]])))}
     <div class="label mt-3 mb-1">Expression</div>${chips('expr', HERO_EXPRS)}
@@ -10850,6 +10872,7 @@ function psCompose(src) { return new Promise(res => { const im = new Image(); im
 function psOpen(opt) {
   opt = opt || {};
   HERO.ps = Object.assign({ bg: 'systeme', zoom: 'body', stance: heroLook().stance || 'neutre', expr: heroLook().expr || 'neutre', armed: '', txt: '1', frame: '', shot: '' }, HERO.psLast || {}, { shot: '', album: !!opt.album, rankNew: '', rkc: '' }); HERO.studio = true;
+  if (!bgOpen(HERO.ps.bg)) HERO.ps.bg = 'systeme';
   if (opt.rank) Object.assign(HERO.ps, { bg: 'sacre', frame: 'rang', txt: '1', zoom: 'body', stance: 'souverain', expr: 'sourire', rankNew: opt.rank.title, rkc: opt.rank.color });
   albumList().then(l => { HERO.albumN = l.length; HERO.albumL = l; if (HERO.ps) HERO.paint && HERO.paint(); }).catch(() => { HERO.albumN = 0; HERO.albumL = []; });
   document.body.insertAdjacentHTML('beforeend', `<div id="ps" class="cc" role="dialog" aria-modal="true" aria-label="Studio photo">
@@ -11119,6 +11142,7 @@ function colOpen(sel, tab) {
   const show = () => { const v = HERO.view, s = document.getElementById('col-slot'); if (!v || !s || !HERO.colOn) return;
     if (HERO.colT === 'poses') { const d = heroDesc(Object.assign(heroLook(), { stance: 'humble', expr: 'sourire' })); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('pose'); if (v.setSpin) v.setSpin(false); v.setYaw(-0.3); s.classList.remove('sil');
       const k = HERO.colAnim = (HERO.colAnim || 0) + 1; vicHeroAnim(v, () => HERO.colAnim === k && HERO.colOn && HERO.colT === 'poses', HERO.colPose); return; }
+    if (HERO.colT === 'fusion') { const id = (HERO.fusSel || [])[0] || tdefWornId(), d = heroDesc(); d.outfit = tenueOutfit(id, true); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true); s.classList.remove('sil'); return; }
     if (HERO.colT === 'vitrine') { if (!HERO.vitBusy) vitShots(v, () => { if (HERO.colOn && HERO.colT === 'vitrine') paint(); }); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), tr = colTrying(c.id), own = colOwn(c) || tr;
     const d = heroDesc(); d.outfit = tr ? tenueOutfit(c.id, true, { ev: 0, dye: 0 }) : tenueOutfit(c.id, own); if (!own) d.aura = null; d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); if (v.setSpin) v.setSpin(true);
@@ -11142,10 +11166,11 @@ function colOpen(sel, tab) {
       <div class="col-grid">${VIC_POSES.map(x => { const o = vpOpen(x); return `<button type="button" class="col-it ${o ? '' : 'lock'} ${x.id === HERO.colPose ? 'on' : ''}" data-col="vsel" data-id="${x.id}" style="--rc:#00f0ff"><span class="col-n">${esc(x.n)}<span class="block text-[10px] muted">${o ? (ch === x.id ? 'choisie' : 'débloquée') : x.need + ' séances'}</span></span>${o ? (ch === x.id ? `<span class="col-tag">${icon('check', 'w-3 h-3')}</span>` : '') : `<span class="col-tag">${icon('lock', 'w-3 h-3')}</span>`}</button>`; }).join('')}
         <button type="button" class="col-it ${ch === 'hasard' ? 'on' : ''}" data-col="vpick" data-id="hasard" style="--rc:#ffd479"><span class="col-n">Au hasard<span class="block text-[10px] muted">${ch === 'hasard' ? 'choisie' : 'une pose débloquée à chaque victoire'}</span></span></button></div>`; };
   const paint = () => {
-    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Tenues'], ['records', 'Records'], ['vitrine', 'Vitrine'], ['poses', 'Poses']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+    const all = colAll(), tabs = `<div class="cc-chips col-tabs">${[['tenues', 'Tenues'], ['records', 'Records'], ['vitrine', 'Vitrine'], ['fusion', 'Fusion'], ['poses', 'Poses']].map(([k, n]) => `<button type="button" class="${HERO.colT === k ? 'on' : ''}" data-col="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
     const head = `<div class="flex items-center justify-between gap-2"><div><div class="label" style="margin:0">Collection</div><div class="f-mono text-xs muted">${all.filter(colOwn).length} / ${all.length} tenues gagnées</div></div><button type="button" class="btn sm ghost" data-col="close">${icon('x', 'w-4 h-4')}Fermer</button></div>`;
     if (HERO.colT === 'poses') { root.style.setProperty('--rc', '#00f0ff'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + posesHTML(); return; }
     if (HERO.colT === 'records') { root.style.setProperty('--rc', '#ffd479'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + colRecHTML(); return; }
+    if (HERO.colT === 'fusion') { root.style.setProperty('--rc', '#ff8a3c'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + fusHTML(); return; }
     if (HERO.colT === 'vitrine') { root.style.setProperty('--rc', '#ffd479'); document.getElementById('col-lockb').innerHTML = ''; cap(); document.getElementById('col-body').innerHTML = head + tabs + vitHTML(); return; }
     const c = COSMETICS.find(x => x.id === HERO.col), own = colOwn(c), F = RAR_FX[c.r], T = tdefWeek(), worn = tdefWornId() === c.id, f = HERO.colF, nOwn = ownList().length;
     root.style.setProperty('--rc', F.c);
@@ -11161,7 +11186,7 @@ function colOpen(sel, tab) {
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
         <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
         <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
-        ${own ? colEvHTML(c) : ''}
+        ${own ? colEvHTML(c) + tobjHTML(c) : ''}
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
           : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>${colTryHTML(c)}`}
       </div>
@@ -11186,6 +11211,14 @@ function colOpen(sel, tab) {
     if (a === 'jingle') { const c = COSMETICS.find(x => x.id === HERO.col); if (c) vicJingle(c.r, true); return; }
     if (a === 'rsel') { HERO.colT = 'tenues'; HERO.col = b.dataset.id; paint(); show(); return; }
     if (a === 'vshare') { vitShare(); return; }
+    if (a === 'vbg') { if (!bgOpen(b.dataset.v)) return; state.vitBg = b.dataset.v; save(); paint(); return; }
+    if (a === 'fsel') { const c = COSMETICS.find(x => x.id === b.dataset.id); if (!c || !fusOk(c)) return; let S = HERO.fusSel || [];
+      if (S.includes(c.id)) S = S.filter(x => x !== c.id); else { const c0 = S.length && COSMETICS.find(x => x.id === S[0]); if (c0 && c0.r !== c.r) S = []; S = S.concat(c.id).slice(-2); }
+      HERO.fusSel = S; paint(); show(); return; }
+    if (a === 'fgo') { const n = fusDo(); if (!n) return; const F = RAR_FX[n.r];
+      tenueSwapFx('#col-slot', Math.max(4, n.r)); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ff8a3c', '#ffffff']);
+      setTimeout(() => { if (!HERO.colOn) return; HERO.colT = 'tenues'; HERO.col = n.id; paint(); show(); vicJingle(n.r, true);
+        toast(`${icon('flame', 'w-4 h-4')}<span>Fusion réussie : <b style="color:${F.c}">${esc(n.name)}</b><span class="block text-[11px]">${esc(RARITIES[n.r].name)} · tu peux la porter tout de suite.</span></span>`); }, 700); return; }
     if (a === 'vsel') { HERO.colPose = b.dataset.id; paint(); show(); return; }
     if (a === 'vpick') { const id = b.dataset.id, P = VIC_POSES.find(x => x.id === id); if (P && !vpOpen(P)) return; state.vicPose = id; save(); paint();
       toast(`${icon('trophy', 'w-4 h-4')}<span>Pose de victoire : <b class="glow">${esc(P ? P.n : 'au hasard')}</b></span>`); return; }
@@ -11193,6 +11226,75 @@ function colOpen(sel, tab) {
     if (a === 'dye') { const c = COSMETICS.find(x => x.id === HERO.col), i = +b.dataset.i; if (!c || !colOwn(c) || tenueEv(c.id) < i) return; state.tenDye = state.tenDye || {}; state.tenDye[c.id] = i; save(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380); paint(); return; }
     if (a === 'wear') { const c = wear(HERO.col); if (!c) return; paint(); tenueSwapFx('#col-slot', c.r); setTimeout(show, 380);
       toast(`${icon('shirt', 'w-4 h-4')}<span>Tenue portée : <b style="color:${RAR_FX[c.r].c}">${esc(c.name)}</b></span>`); } });
+}
+/* ---------- Objectifs de tenue : 3 défis par tenue, le dernier donne le Sceau d'honneur ---------- */
+const TOBJ = [
+  { t: o => `Une séance d’au moins ${fmtT(o.t)} avec elle`, rw: { k: 2000 }, rwT: '2 000 kinahs' },
+  { t: () => '2 séances la même semaine avec elle', rw: { ether: 4 }, rwT: '4 éthers' },
+  { t: o => `Battre ton record de volume (${fmtT(o.t)}) avec elle`, rw: { coeur: 1, seal: 1 }, rwT: 'Sceau d’honneur et 1 cœur de faille' }
+];
+function bestVolAll() { let m = 0; for (const k in state.days) { const v = dayVolume(k); if (v > m) m = v; } return m; }
+function tobjTarget(st) { return st === 0 ? Math.max(1000, Math.round(bestVolAll() * 0.8 / 100) * 100) : st === 2 ? Math.max(1000, bestVolAll()) : 0; }
+function tobjGet(id) { const T = state.tobj = state.tobj || {}; if (!T[id]) T[id] = { s: 0, d: dk(), t: tobjTarget(0) }; return T[id]; }
+function tobjSeal(id) { return !!((state.tseal || {})[id]); }
+const monOf = k => addDays(k, -((fromKey(k).getDay() + 6) % 7));
+function tobjProg(id) {
+  const o = tobjGet(id); if (o.s >= 3) return { done: true, o };
+  const L = tenLog(), ds = Object.keys(L).filter(k => L[k] === id && k >= o.d);
+  if (o.s === 1) { const W = {}; let m = 0; for (const k of ds) { const w = monOf(k); W[w] = (W[w] || 0) + 1; if (W[w] > m) m = W[w]; } return { o, ok: m >= 2, txt: `${Math.min(2, m)} / 2 cette semaine-là`, pct: Math.min(1, m / 2) }; }
+  let b = 0; for (const k of ds) { const v = dayVolume(k); if (v > b) b = v; }
+  return { o, ok: o.s === 0 ? b >= o.t : b > o.t, txt: `meilleure séance : ${b ? fmtT(b) : '—'}`, pct: Math.min(1, b / (o.t || 1)) };
+}
+function tobjCheck(id) {
+  if (!id || !cosmOwned(id) && id !== 'ten_e') return; const c = COSMETICS.find(x => x.id === id); if (!c) return;
+  let P = tobjProg(id), n = 0;
+  while (!P.done && P.ok && n < 3) { const o = P.o, D = TOBJ[o.s], rw = D.rw; n++;
+    state.bonus = state.bonus || []; if (rw.k) state.bonus.push({ date: dk(), k: rw.k, x: 0, why: 'Objectif de tenue : ' + c.name });
+    if (rw.ether) state.mats.ether = (state.mats.ether || 0) + rw.ether; if (rw.coeur) state.mats.coeur = (state.mats.coeur || 0) + rw.coeur;
+    if (rw.seal) { state.tseal = state.tseal || {}; state.tseal[id] = dk(); }
+    const F = RAR_FX[c.r];
+    toast(`${icon('target', 'w-4 h-4')}<span>Objectif de tenue ${o.s + 1}/3 réussi : <b style="color:${F.c}">${esc(c.name)}</b><span class="block text-[11px]" style="color:var(--kinah)">${esc(D.rwT)}</span></span>`);
+    if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ffd479', '#ffffff']);
+    o.s++; o.d = dk(); o.t = tobjTarget(o.s); save(); P = tobjProg(id); }
+}
+function tobjHTML(c) {
+  const P = tobjProg(c.id), o = P.o, pips = [0, 1, 2].map(i => `<i class="${i < o.s ? 'on' : ''}"></i>`).join('');
+  if (P.done) return `<div class="tobj done"><div class="flex items-center gap-2"><span class="tobj-pips">${pips}</span><b class="text-xs">Objectifs de tenue accomplis</b></div><div class="text-[11px] mt-1" style="color:#ffd479">${icon('award', 'w-3.5 h-3.5 inline -mt-0.5')} Sceau d’honneur : sa carte de vitrine porte un cadre doré.</div></div>`;
+  const D = TOBJ[o.s];
+  return `<div class="tobj"><div class="flex items-center gap-2"><span class="tobj-pips">${pips}</span><b class="text-xs">Objectif ${o.s + 1} / 3</b></div>
+    <div class="text-[12px] mt-1">${esc(D.t(o))}</div><div class="tobj-bar"><i style="width:${Math.round(P.pct * 100)}%"></i></div>
+    <div class="flex justify-between text-[10px] muted mt-1"><span>${esc(P.txt)} · depuis le ${recD(o.d)}</span><span style="color:var(--kinah)">${esc(D.rwT)}</span></div></div>`;
+}
+/* ---------- Fusion : 2 tenues de même rareté éveillées ★★ donnent une tenue de rareté supérieure ---------- */
+const FUS_EV = 2;
+function fusOk(c) { return colOwn(c) && c.r < 7 && tenueEv(c.id) >= FUS_EV && !((state.tfus || {})[c.id]); }
+function fusCost(r) { return { ether: 3 * (r + 1), coeur: r >= 4 ? r - 3 : 0 }; }
+function fusPool(r) { for (let q = r + 1; q <= 7; q++) { const L = colAll().filter(c => c.r === q && !colOwn(c) && c.how.type !== 'free'); if (L.length) return L; } return []; }
+function fusHTML() {
+  const sel = (HERO.fusSel || []).map(id => COSMETICS.find(x => x.id === id)).filter(Boolean), all = colAll().filter(colOwn).filter(c => c.r < 7), used = state.tfus || {};
+  const ok = all.filter(fusOk).sort((a, b) => b.r - a.r), r = sel.length ? sel[0].r : null, C = r != null ? fusCost(r) : null, pool = r != null ? fusPool(r) : [];
+  const have = C && (state.mats.ether || 0) >= C.ether && (state.mats.coeur || 0) >= C.coeur;
+  const near = all.filter(c => !used[c.id] && tenueEv(c.id) < FUS_EV).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n).slice(0, 3);
+  return `<p class="text-[11px] muted">Choisis 2 tenues de même rareté éveillées au moins ${evStars(FUS_EV)} : leur énergie forge une tenue de rareté supérieure que tu n’as pas encore. Tu gardes les 2 tenues, mais chacune ne peut servir qu’à une seule fusion.</p>
+    <div class="sys p-3 fus-box">
+      <div class="fus-slots">${[0, 1].map(i => { const c = sel[i]; return c ? `<button type="button" class="fus-slot on" data-col="fsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="truncate">${esc(c.name)}</span></button>` : `<span class="fus-slot">Tenue ${i + 1}</span>`; }).join('<span class="fus-plus">+</span>')}</div>
+      ${r != null ? `<div class="text-xs mt-2 text-center">Résultat : une tenue ${pool.length ? rarTag(pool[0].r) : '—'} au hasard${pool.length ? ` parmi ${pool.length}` : ''}</div>
+      <div class="text-[11px] mt-1 text-center f-mono ${have ? 'muted' : ''}" style="${have ? '' : 'color:#ff6b6b'}">Coût : ${C.ether} éthers${C.coeur ? ` · ${C.coeur} cœur${C.coeur > 1 ? 's' : ''} de faille` : ''} · tu as ${state.mats.ether || 0} éthers${C.coeur ? `, ${state.mats.coeur || 0} cœurs` : ''}</div>` : ''}
+      <button type="button" class="btn solid w-full mt-2" data-col="fgo" ${sel.length === 2 && pool.length && have ? '' : 'disabled'}>${icon('flame', 'w-4 h-4')}Fusionner</button>
+      ${r != null && !pool.length ? '<p class="text-[11px] mt-1 muted text-center">Tu as déjà toutes les tenues de rareté supérieure.</p>' : ''}
+    </div>
+    <div class="label mt-1 mb-1">Tenues prêtes (${ok.length})</div>
+    ${ok.length ? `<div class="col-grid">${ok.map(c => `<button type="button" class="col-it ${sel.some(x => x.id === c.id) ? 'on' : ''} ${r != null && c.r !== r ? 'lock' : ''}" data-col="fsel" data-id="${c.id}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="col-n">${esc(c.name)}<span class="block text-[10px]">${rarTag(c.r)}</span></span></button>`).join('')}</div>`
+      : `<p class="text-[12px] muted">Aucune tenue prête. Une tenue est prête quand elle atteint l’éveil ${FUS_EV} (${EV_STEPS[FUS_EV - 1]} séances en la portant).${near.length ? ' Les plus proches : ' + near.map(x => `<b style="color:${RAR_FX[x.c.r].c}">${esc(x.c.name)}</b> ${x.n} / ${EV_STEPS[FUS_EV - 1]}`).join(', ') + '.' : ''}</p>`}
+    ${Object.keys(used).length ? `<p class="text-[11px] muted mt-2">Déjà utilisées en fusion : ${Object.keys(used).map(id => { const c = COSMETICS.find(x => x.id === id); return c ? esc(c.name) : ''; }).filter(Boolean).join(', ')}.</p>` : ''}`;
+}
+function fusDo() {
+  const sel = (HERO.fusSel || []).map(id => COSMETICS.find(x => x.id === id)).filter(Boolean); if (sel.length !== 2 || sel[0].r !== sel[1].r || !sel.every(fusOk)) return null;
+  const r = sel[0].r, C = fusCost(r), pool = fusPool(r); if (!pool.length || (state.mats.ether || 0) < C.ether || (state.mats.coeur || 0) < C.coeur) return null;
+  const n = pool[Math.floor(Math.random() * pool.length)];
+  state.mats.ether -= C.ether; if (C.coeur) state.mats.coeur -= C.coeur;
+  state.tfus = state.tfus || {}; for (const c of sel) state.tfus[c.id] = dk();
+  state.cosm[n.id] = dk(); HERO.fusSel = []; save(); return n;
 }
 /* Tableau des records de tenue */
 function colRecHTML() {
@@ -11217,12 +11319,16 @@ function vitShots(v, done) {
     setTimeout(() => { try { C[vitKey(c)] = v.snapshot(); } catch (e) { C[vitKey(c)] = 'x'; } done(); step(); }, 900); };
   step();
 }
+function vitBg() { const b = state.vitBg; return b && PS_BG[b] && bgOpen(b) ? b : 'nuit'; }
+function vitBgUrl(id) { const U = HERO.vitBgU = HERO.vitBgU || {}; if (!U[id]) { const c = document.createElement('canvas'); c.width = 240; c.height = 320; psDrawBg(c.getContext('2d'), 240, 320, id); U[id] = c.toDataURL('image/jpeg', .85); } return U[id]; }
+function vitBgChips() { const cur = vitBg(); return `<div class="label mb-1" style="margin-top:2px">Fond des cartes</div><div class="cc-chips">${Object.entries(PS_BG).map(([id, n]) => { const o = bgOpen(id); return `<button type="button" class="${cur === id ? 'on' : ''} ${o ? '' : 'off'}" data-col="vbg" data-v="${id}" ${o ? '' : 'disabled'}>${o ? '' : icon('lock', 'w-3 h-3')} ${n}${o ? '' : ' · ' + bgNeed(id)}</button>`; }).join('')}</div>`; }
 function vitHTML() {
   const L = vitList(), C = HERO.vitImg || {};
   if (!L.length) { const own = colAll().filter(colOwn).map(c => ({ c, n: tenUse(c.id) })).sort((a, b) => b.n - a.n)[0];
-    return `<div class="sys p-3 text-center"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
-  return `<p class="text-[11px] muted">Tes tenues éveillées, de la plus éveillée à la moins éveillée. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>
-    <div class="vit-grid">${L.map((c, i) => { const e = tenueEv(c.id), im = C[vitKey(c)], D = tenueDyes(c.r)[tenueDye(c.id)]; return `<div class="vit-card ev${e} ${c.r === 7 ? 'ult' : ''}" style="--rc:${RAR_FX[c.r].c};--d:${(i % 4) * -1.3}s"><div class="vit-in">${im && im !== 'x' ? `<img src="${im}" alt="">` : '<span class="vit-wait">…</span>'}<i class="vit-sh"></i></div><div class="vit-cap">${evStars(e)}<b class="truncate">${esc(c.name)}</b><small>${rarTag(c.r)}${D && tenueDye(c.id) ? ' · ' + esc(D.n) : ''} · ${tenUse(c.id)} séances</small></div></div>`; }).join('')}</div>
+    return vitBgChips() + `<div class="sys p-3 text-center mt-2"><div class="vit-empty">★</div><p class="text-sm">Aucune tenue éveillée pour l’instant.</p><p class="text-[11px] muted mt-1">Une tenue s’éveille après ${EV_STEPS[0]} séances terminées en la portant.${own ? ` La plus proche : <b style="color:${RAR_FX[own.c.r].c}">${esc(own.c.name)}</b>, ${own.n} / ${EV_STEPS[0]}.` : ''}</p></div>`; }
+  const bgu = vitBgUrl(vitBg());
+  return `<p class="text-[11px] muted">Tes tenues éveillées, de la plus éveillée à la moins éveillée. Un cadre doré marque les tenues au Sceau d’honneur. ${HERO.vitBusy ? 'Préparation des cartes…' : ''}</p>${vitBgChips()}
+    <div class="vit-grid">${L.map((c, i) => { const e = tenueEv(c.id), im = C[vitKey(c)], D = tenueDyes(c.r)[tenueDye(c.id)], sl = tobjSeal(c.id); return `<div class="vit-card ev${e} ${c.r === 7 ? 'ult' : ''} ${sl ? 'seal' : ''}" style="--rc:${RAR_FX[c.r].c};--d:${(i % 4) * -1.3}s">${sl ? `<span class="vit-seal">${icon('award', 'w-3 h-3')}Sceau</span>` : ''}<div class="vit-in" style="background-image:url(${bgu})">${im && im !== 'x' ? `<img src="${im}" alt="">` : '<span class="vit-wait">…</span>'}<i class="vit-sh"></i></div><div class="vit-cap">${evStars(e)}<b class="truncate">${esc(c.name)}</b><small>${rarTag(c.r)}${D && tenueDye(c.id) ? ' · ' + esc(D.n) : ''} · ${tenUse(c.id)} séances</small></div></div>`; }).join('')}</div>
     <button type="button" class="btn solid w-full" data-col="vshare" ${HERO.vitBusy ? 'disabled' : ''}>${icon('share-2', 'w-4 h-4')}Partager ma vitrine en image</button>`;
 }
 function vitShare() {
@@ -11235,8 +11341,8 @@ function vitShare() {
   const loads = L.map(c => new Promise(res => { const s = C[vitKey(c)]; if (!s || s === 'x') return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = s; }));
   Promise.all(loads).then(ims => {
     L.forEach((c, i) => { const col = RAR_FX[c.r].c, x = cols === 1 ? (W - cw) / 2 : 50 + (i % 2) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), e = tenueEv(c.id);
-      const G = g.createRadialGradient(x + cw / 2, y + ch * .4, 20, x + cw / 2, y + ch * .4, ch * .7); G.addColorStop(0, col + '55'); G.addColorStop(1, '#0a0a12'); g.fillStyle = G; g.fillRect(x, y, cw, ch);
-      g.strokeStyle = col; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+      g.save(); g.beginPath(); g.rect(x, y, cw, ch); g.clip(); g.translate(x, y); psDrawBg(g, cw, ch, vitBg()); const G = g.createRadialGradient(cw / 2, ch * .4, 20, cw / 2, ch * .4, ch * .7); G.addColorStop(0, col + '40'); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(0, 0, cw, ch); g.restore();
+      const sl = tobjSeal(c.id); g.strokeStyle = sl ? '#ffd479' : col; g.lineWidth = sl ? 8 : 4; g.strokeRect(x + 2, y + 2, cw - 4, ch - 4); if (sl) { g.strokeStyle = '#8a5a0c'; g.lineWidth = 2; g.strokeRect(x + 12, y + 12, cw - 24, ch - 24); g.fillStyle = '#ffd479'; g.font = '700 22px Oxanium, sans-serif'; g.textAlign = 'left'; g.fillText('SCEAU D’HONNEUR', x + 24, y + 44); g.textAlign = 'center'; }
       const im = ims[i]; if (im) { const k = Math.min((cw - 20) / im.width, (ch - 150) / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, x + (cw - w) / 2, y + 10, w, h); }
       g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + 4, y + ch - 136, cw - 8, 132);
       g.fillStyle = '#ffd479'; g.font = '700 40px sans-serif'; g.fillText('★'.repeat(e) + '☆'.repeat(3 - e), x + cw / 2, y + ch - 88);
