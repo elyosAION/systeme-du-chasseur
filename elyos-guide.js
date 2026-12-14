@@ -452,7 +452,9 @@ const GUIDE = [
 "Affichage : montre ou cache chaque élément (parure, casque, armes, ailes, aura, titre). Un élément caché garde ses bonus.",
 "Allure : choisis ta position d’attente (16 au choix : ninja, souverain, timide…) et ta façon de te déplacer (course, ninja, lévitation).",
 "Profils de départ : à ton arrivée, choisis Homme ou Femme, puis un profil. Homme : Silas, Eden, Nuro. Femme : Moongirl, Neko Witch, Emi, Renarde, Kimi, Fish. Tu peux en changer à tout moment dans Créer / Modifier → Profil.",
-"Avec un profil 3D, tout se règle : taille, carrure, épaules, torse, taille, hanches, épaisseur des membres, tête ; yeux, bouche, sourcils, expression, crocs ; couleur de peau, des yeux et des cheveux (ou une coiffure du jeu à la place).",
+"Avec un profil 3D, tout se règle : taille, carrure, épaules, torse, taille, hanches, épaisseur des membres, tête ; yeux, bouche, sourcils, expression, crocs ; couleur de peau, des yeux et des cheveux. Chaque modèle garde sa propre coiffure, faite pour lui.",
+"Ta parure habille ton modèle : ses couleurs recouvrent les vêtements, et plus elle est rare, plus elle brille (reflets, lueur, aura, particules). L’uniforme de base garde les couleurs d’origine. Tu peux revenir aux couleurs d’origine ou choisir les tiennes dans l’onglet Parure.",
+"Position d’attente et déplacement sont séparés : la position choisie s’affiche dès que ton personnage s’arrête, même si tu te déplaces en ninja ou en lévitation.",
 "Onglet Parure : garde les couleurs d’origine des vêtements, prends les couleurs de la parure que tu as équipée (chaque parure gagnée change ton look), ou choisis tes propres couleurs pour le haut, le bas, les chaussures et les accessoires. Tu peux aussi retirer les accessoires du modèle (casquette, lunettes, cravate…). Les armures, armes, ailes et auras gagnées s’affichent par-dessus.",
 "Rareté de la parure : la parure portée donne son effet au personnage 3D selon sa rareté. Commun : aucun effet. Raffiné : teinte émeraude et léger reflet. Rare : saphir, reflet cyan et lueur bleutée. Épique : améthyste et aura violette. Légendaire : reflets d’or, aura dorée et étincelles. Mythique : cramoisi et braise, aura rouge et braises. Éternel : armure d’énergie cyan, aura électrique et éclairs. De toute éternité : noir et or céleste, reflets prismatiques, anneaux et poussière d’étoiles. La parure portée et sa rareté s’affichent sous le personnage ; un toucher ouvre l’onglet Parure pour en changer. « Affichage » → « Effets de rareté » les masque.",
 "Mes looks : dans Créer / Modifier → Profil, enregistre ton apparence sous un nom (Combat, Ville, Fête…), jusqu’à 8. Ensuite, un toucher sur le nom, sous ton personnage dans Statut, change de look.",
@@ -503,7 +505,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "af9b3a6e"
+"h": "3538f920"
 },
 {
 "id": "histoire",
@@ -718,6 +720,7 @@ const GUIDE = [
 "Le monde se joue aussi téléphone couché (paysage) : le choix du mode défile si l’écran est bas, et les barres de vie restent visibles au-dessus des boutons de combat.",
 "Tu peux marcher, courir, sprinter, sauter deux fois, escalader n’importe quel mur, marcher sur les toits et voler (bouton Vol ou B) aussi haut que tu veux.",
 "Tes montures te font aller beaucoup plus vite (M pour monter, C pour changer). Plus elles sont rares, plus elles sont rapides.",
+"Chaque monture porte une selle et un tapis aux couleurs de sa rareté. À partir de Légendaire, elle reçoit une armure dorée, une lumière et une aura au sol ; plus haut, des braises, un halo au-dessus de la tête, puis une couronne de lumière et de la poussière d’étoiles pour les plus rares.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
 ],
@@ -733,7 +736,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "faba6491"
+"h": "3d096c97"
 },
 {
 "id": "combat-monde",

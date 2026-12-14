@@ -10550,7 +10550,7 @@ function artChipTile(type, r, size = 40) { return artWrap(artChip(type, r, RARIT
    Le moteur 3D (elyos3d.js) est chargé à la demande. Une seule toile WebGL est
    créée ; elle est déplacée là où l'écran en a besoin.
    ========================================================================== */
-const HERO_DEFAULT = { vrm: '', vrmHair: 'modele', vrmSkinCol: 'modele', vrmHairCol: 'modele', vrmEyeCol: 'modele', vrmCloth: 'modele', vrmTop: '#3b4452', vrmBot: '#222831', vrmShoe: '#1d1d22', vrmAccC: '#19c8d8', vrmAccs: 'on', vrmFang: 'non', gender: 'm', height: 1, build: 1, shoulders: 1, legs: 1, headSize: 1, eyes: 1, eyeGap: 1, jaw: 1, nose: 1, brows: 0, mouth: 1, arms: 1, limbs: 1, waist: 1, chest: 1, hips: 1, stance: 'neutre', move: 'neutre', skin: '#e2b594', hair: 'court', hairColor: '#2b2019', eyeColor: '#4a6b8a', beard: 'aucune', lips: '#b9695f', expr: 'neutre', eyeShape: 'amande', eyeOpen: 1, lashes: 1, browW: 1, browShape: 'naturel', cheek: 1, chin: 1, noseBr: 1, lipVol: 1, blush: 1, freckles: 0, makeup: 'auto', faceStyle: 'manga', hairColor2: '#c9a36a', hairMix: 'aucun', hairShine: 1, showArmor: true };
+const HERO_DEFAULT = { vrm: '', vrmHair: 'modele', vrmSkinCol: 'modele', vrmHairCol: 'modele', vrmEyeCol: 'modele', vrmCloth: 'tenue', vrmTop: '#3b4452', vrmBot: '#222831', vrmShoe: '#1d1d22', vrmAccC: '#19c8d8', vrmAccs: 'on', vrmFang: 'non', gender: 'm', height: 1, build: 1, shoulders: 1, legs: 1, headSize: 1, eyes: 1, eyeGap: 1, jaw: 1, nose: 1, brows: 0, mouth: 1, arms: 1, limbs: 1, waist: 1, chest: 1, hips: 1, stance: 'neutre', move: 'neutre', skin: '#e2b594', hair: 'court', hairColor: '#2b2019', eyeColor: '#4a6b8a', beard: 'aucune', lips: '#b9695f', expr: 'neutre', eyeShape: 'amande', eyeOpen: 1, lashes: 1, browW: 1, browShape: 'naturel', cheek: 1, chin: 1, noseBr: 1, lipVol: 1, blush: 1, freckles: 0, makeup: 'auto', faceStyle: 'manga', hairColor2: '#c9a36a', hairMix: 'aucun', hairShine: 1, showArmor: true };
 const HERO_BEARDS = { aucune: 'Aucune', troisjours: 'Trois jours', courte: 'Courte', moustache: 'Moustache', bouc: 'Bouc', collier: 'Collier', pleine: 'Pleine' }, HERO_EXPRS = { neutre: 'Neutre', leger: 'Léger sourire', sourire: 'Sourire', serieux: 'Sérieux', triste: 'Mélancolique', narquois: 'Narquois' };
 const HERO_EYESHAPES = { amande: 'Amande', ronde: 'Ronde', tombante: 'Tombante', relevee: 'Relevée', fine: 'Fine' }, HERO_BROWSHAPES = { naturel: 'Naturel', arque: 'Arqué', droit: 'Droit', anguleux: 'Anguleux', fin: 'Fin' }, HERO_MAKEUPS = { auto: 'Par défaut', aucun: 'Aucun', naturel: 'Naturel', charbon: 'Charbon', dore: 'Doré', carmin: 'Carmin' };
 const heroChips = (k, obj) => `<div class="cc-chips">${Object.entries(obj).map(([id, n]) => `<button type="button" class="${(HERO.draft[k] ?? HERO_DEFAULT[k]) === id ? 'on' : ''}" data-ccset="${k}" data-v="${id}">${n}</button>`).join('')}</div>`;
@@ -10584,7 +10584,8 @@ function heroVis() {
   if (L.showArmor === false && !L.vis) out.casque = out.plastron = out.jambieres = false;   /* ancien réglage « parure seule » */
   return out;
 }
-function heroLook() { const L = Object.assign({}, HERO_DEFAULT, (state.profile && state.profile.look) || {}); if (L.vrm && /^b:/.test(L.vrm) && !L.vrmMeta) { const m = heroBuiltinMeta(L.vrm); if (m) { L.vrmMeta = m; if (state.profile && state.profile.look) state.profile.look.vrmMeta = m; } } return L; }
+function heroLook() { const PL = state.profile && state.profile.look; if (PL && !PL.clothV) { if (!PL.vrmCloth || PL.vrmCloth === 'modele') PL.vrmCloth = 'tenue'; PL.clothV = 1; } /* une fois : la parure habille le modèle */
+  const L = Object.assign({}, HERO_DEFAULT, (state.profile && state.profile.look) || {}); L.vrmHair = 'modele'; /* les coiffures du jeu ne vont pas aux modèles VRM : retirées */ if (L.vrm && /^b:/.test(L.vrm) && !L.vrmMeta) { const m = heroBuiltinMeta(L.vrm); if (m) { L.vrmMeta = m; if (state.profile && state.profile.look) state.profile.look.vrmMeta = m; } } return L; }
 /* ---------- Effets de parure par rareté (personnage 3D : couleurs, reflets, aura, particules) ---------- */
 const RAR_FX = [
   { n: 'Parure de base, sans effet', c: '#a3a8b4' },
@@ -10600,7 +10601,7 @@ const RAR_MIX = [0, 0.45, 0.5, 0.5, 0.45, 0.55, 0.6, 0.8];
 function hexMix(a, b, k) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
 function tenueRar(tid) { const c = COSMETICS.find(x => x.id === tid); return c ? c.r : 0; }
 function tenueOutfit(tid, fx, o = {}) {
-  const T = TENUES[tid] || TENUES.ten_e, r = tenueRar(tid), F = RAR_FX[r];
+  const T = Object.assign({ base: !TENUES[tid] || tid === 'ten_e' }, TENUES[tid] || TENUES.ten_e), r = tenueRar(tid), F = RAR_FX[r];
   if (!fx) return Object.assign({}, T, { rar: 0 });
   const ev = o.ev != null ? o.ev : tenueEv(tid), di = o.dye != null ? o.dye : tenueDye(tid), D = di ? tenueDyes(r)[di] : null, tint = D ? D.tint : F.tint;
   if (!r) return Object.assign({}, T, { rar: 0, ev, q: fxQ() });
@@ -10705,7 +10706,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=210';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=211';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10805,10 +10806,10 @@ function heroCreatorPanel() {
     <div class="label mt-3 mb-1">Détails · sourcils</div>${heroChips('browShape', HERO_BROWSHAPES)}${heroSlider('browW', 'Épaisseur des sourcils', 0.5, 1.7)}
     <div class="label mt-3 mb-1">Détails · traits</div>${heroSlider('cheek', 'Pommettes', 0.4, 1.7)}${heroSlider('chin', 'Menton', 0.6, 1.5)}${heroSlider('noseBr', 'Arête du nez', 0.5, 1.6)}${heroSlider('lipVol', 'Volume des lèvres', 0.6, 1.5)}
     <div class="label mt-3 mb-1">Détails · teint et maquillage</div>${heroSlider('blush', 'Teint rosé', 0, 1.6)}${heroSlider('freckles', 'Taches de rousseur', 0, 1)}${heroChips('makeup', HERO_MAKEUPS)}` : ''}`;
-  else if (tab === 'cheveux') body = `${vm ? (lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">La licence de ce modèle interdit de changer sa coiffure.</p>` : `<div class="label mb-1">Modèle importé</div>${heroChips('vrmHair', { modele: 'Cheveux du modèle', jeu: 'Coiffure du jeu' })}<p class="text-xs muted mt-1 mb-2">« Coiffure du jeu » remplace ses cheveux par la coiffure choisie ci-dessous (si le jeu reconnaît les cheveux du modèle).</p>
+  else if (tab === 'cheveux') body = `${vm ? (lock ? `<p class="text-xs mb-2" style="color:var(--kinah)">La licence de ce modèle interdit de changer sa coiffure.</p>` : `<p class="text-xs muted mb-2">« ${esc(vm.title)} » garde sa propre coiffure, faite pour lui. Tu peux changer sa couleur.</p>
       <div class="label mb-1">Couleur des cheveux du modèle</div>${heroChips('vrmHairCol', { modele: 'Couleur d’origine', perso: 'Ma couleur (ci-dessous)' })}<p class="text-xs muted mt-1 mb-2">Toucher une couleur plus bas la lui applique (cheveux et sourcils).</p>`) : ''}
-    <div class="label mb-1">Coiffure · ${f ? '40 coiffures de femme, dont 26 très longues' : '40 coiffures d’homme'}</div><div class="cc-chips">${Object.entries(f ? HERO_HAIR_F : HERO_HAIR_M).map(([id, n]) => `<button type="button" class="${D.hair === id ? 'on' : ''}" data-ccset="hair" data-v="${id}">${n}</button>`).join('')}</div>
-    <div class="label mt-3 mb-1">Couleur</div>${heroSwatches('hairColor', HERO_HAIRS)}
+    ${vm ? '' : `<div class="label mb-1">Coiffure · ${f ? '40 coiffures de femme, dont 26 très longues' : '40 coiffures d’homme'}</div><div class="cc-chips">${Object.entries(f ? HERO_HAIR_F : HERO_HAIR_M).map(([id, n]) => `<button type="button" class="${D.hair === id ? 'on' : ''}" data-ccset="hair" data-v="${id}">${n}</button>`).join('')}</div>`}
+    <div class="label ${vm ? '' : 'mt-3 '}mb-1">Couleur</div>${heroSwatches('hairColor', HERO_HAIRS)}
     <div class="label mt-3 mb-1">Deuxième couleur</div>${heroChips('hairMix', { aucun: 'Unie', meches: 'Mèches', ombre: 'Ombré' })}${(HERO.draft.hairMix || 'aucun') !== 'aucun' ? heroSwatches('hairColor2', HERO_HAIRS) : ''}
     ${heroSlider('hairShine', 'Reflets', 0, 2)}
     ${!f ? `<div class="label mt-3 mb-1">Barbe</div><div class="cc-chips">${Object.entries(HERO_BEARDS).map(([b, n]) => `<button type="button" class="${D.beard === b ? 'on' : ''}" data-ccset="beard" data-v="${b}">${n}</button>`).join('')}</div>` : ''}`;
@@ -11617,7 +11618,7 @@ function psClose() { const root = document.getElementById('ps'); HERO.studio = f
 const HERO_CLOTH = ['#f4f4f2', '#c9cbd1', '#6b6f78', '#1d1d22', '#3b4452', '#2f5f8f', '#1f6f6a', '#3a7d3a', '#6b7a3a', '#7a1f2b', '#b0412e', '#d9a441', '#5d3f80', '#c46aa0', '#7a5a3a', '#e8d9a0'];
 function heroTenuePanel() {
   const D = HERO.draft, te = cosmOf('tenue'), T = TENUES[(te && te.id) || 'ten_e'] || TENUES.ten_e, m = D.vrmCloth || 'modele';
-  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { modele: 'Couleurs d’origine', tenue: 'Couleurs de ma parure', perso: 'Mes couleurs' })}<p class="text-[11px] muted mt-1">${m === 'modele' ? 'Les vêtements d’origine prennent la teinte de la rareté de ta parure.' : m === 'tenue' ? 'Les couleurs de ta parure, mêlées à la teinte de sa rareté.' : 'Tes couleurs, avec les reflets de la rareté de ta parure.'}</p>
+  return `<div class="label mb-1">Vêtements du modèle</div>${heroChips('vrmCloth', { tenue: 'Couleurs de ma parure', modele: 'Couleurs d’origine', perso: 'Mes couleurs' })}<p class="text-[11px] muted mt-1">${m === 'modele' ? 'Les vêtements d’origine prennent la teinte de la rareté de ta parure.' : m === 'tenue' ? 'Ta parure habille le modèle : ses couleurs recouvrent les vêtements, avec les reflets et la lueur de sa rareté. L’uniforme de base garde les couleurs d’origine.' : 'Tes couleurs, avec les reflets de la rareté de ta parure.'}</p>
     ${m === 'tenue' ? `<div class="sys mt-2 p-3 text-xs" style="line-height:1.5"><div class="flex items-center gap-2"><b>${esc(te ? te.name : 'Uniforme de Chasseur E')}</b><span class="flex gap-1">${T.c.map(c => `<span class="pf-dot" style="background:${c}"></span>`).join('')}</span></div>
       <div class="muted mt-1">Chaque parure gagnée au fil du jeu habille ton modèle de ses couleurs : haut, bas et chaussures, détails et accessoires. Change de parure dans ta collection, le modèle suit.</div></div>`
     : m === 'perso' ? `<div class="label mt-3 mb-1">Haut et robe</div>${heroSwatches('vrmTop', HERO_CLOTH)}<div class="label mt-3 mb-1">Bas</div>${heroSwatches('vrmBot', HERO_CLOTH)}<div class="label mt-3 mb-1">Chaussures</div>${heroSwatches('vrmShoe', HERO_CLOTH)}<div class="label mt-3 mb-1">Accessoires</div>${heroSwatches('vrmAccC', HERO_CLOTH)}` : ''}
@@ -11643,7 +11644,7 @@ function heroVrmPanel() {
     ${HERO.vrmBusy ? `<p class="text-xs mt-2">${esc(HERO.vrmBusy)}</p>` : ''}
     ${mm ? `<div class="sys mt-3 p-3 text-xs" style="line-height:1.5">
       <div><b>${esc(mm.title)}</b>${mm.author ? ` · auteur : ${esc(mm.author)}` : ''}</div>
-      <div>Modifications : ${mm.modif ? 'autorisées (taille, tête, jambes, bras, coiffure)' : '<span style="color:var(--kinah)">interdites par l’auteur : le modèle reste tel quel</span>'}</div>
+      <div>Modifications : ${mm.modif ? 'autorisées (taille, tête, jambes, bras, couleurs)' : '<span style="color:var(--kinah)">interdites par l’auteur : le modèle reste tel quel</span>'}</div>
       <div>Crédit de l’auteur : ${mm.credit ? 'obligatoire (affiché sous votre personnage)' : 'facultatif'}</div>
       <div>Redistribution : ${mm.redist ? 'autorisée' : 'interdite (ne partagez pas le fichier)'}</div>
       ${mm.url && /^https:\/\//.test(mm.url) ? `<div><a href="${esc(mm.url)}" target="_blank" rel="noopener">Conditions complètes</a></div>` : ''}
