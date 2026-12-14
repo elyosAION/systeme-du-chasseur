@@ -13,16 +13,16 @@ const GUIDE = [
 "p": [
 "Elyos System transforme ta vraie vie en jeu vidéo. Dans le jeu, tu es un Chasseur. Dans la vraie vie, tu fais du sport et tu manges bien. Les deux sont liés : plus tu progresses pour de vrai, plus ton héros devient fort.",
 "Chaque jour, le Système te donne une quête : faire ta séance de sport (si c’est un jour d’entraînement) et atteindre tes 4 objectifs de nourriture (calories, protéines, glucides, lipides).",
-"Une séance complète rapporte 375 XP. Une nutrition complète (4 objectifs sur 4) rapporte aussi 375 XP. Le sport et l’assiette comptent autant : c’est voulu.",
+"Une séance complète rapporte 375 XP de base. Une nutrition complète (4 objectifs sur 4) rapporte aussi 375 XP de base. Tes bonus d’XP (Intelligence, puces, trophées) s’ajoutent : c’est pourquoi l’appli affiche souvent un chiffre plus haut. Le sport et l’assiette comptent autant : c’est voulu.",
 "L’XP fait monter ton niveau. Les niveaux donnent des points pour rendre ton héros plus fort. Tu gagnes aussi des kinahs (la monnaie du jeu) pour acheter des armes, des parures, des montures, des maisons…",
 "La règle la plus importante : l’XP ne vient QUE de tes vrais efforts. Les combats du jeu donnent des kinahs et des objets, jamais d’XP. Pour devenir fort dans le jeu, il faut devenir fort pour de vrai."
 ],
 "x": [
-"Quand tu fais ta séance en entier, tu gagnes 375 XP. Quand tu atteins tes 4 objectifs de nourriture (calories, protéines, glucides, lipides), tu gagnes 375 XP aussi. Le sport et l’assiette comptent autant : c’est fait exprès.",
+"Quand tu fais ta séance en entier, tu gagnes 375 XP de base. Quand tu atteins tes 4 objectifs de nourriture (calories, protéines, glucides, lipides), tu gagnes 375 XP de base aussi. Tes bonus d’XP s’ajoutent par-dessus. Le sport et l’assiette comptent autant : c’est fait exprès.",
 "L’XP te fait monter de niveau. Chaque niveau te donne des points de statistiques : 3 au rang E, puis 3 de plus à chaque nouveau rang (6 au rang D, 9 au C, 12 au B, 15 au A, 18 au S). Tu gagnes aussi des kinahs, la monnaie du jeu, pour acheter des choses dans la boutique.",
 "Le plus important : l’XP ne vient que de tes vrais efforts. Les combats du jeu donnent des kinahs et des objets, jamais d’XP. Pour devenir fort dans le jeu, il faut devenir fort pour de vrai."
 ],
-"h": "9cb93c9a"
+"h": "d6a978f4"
 },
 {
 "id": "jour1",
@@ -483,6 +483,8 @@ const GUIDE = [
 "Présentation de parure : sur la fiche d’une parure gagnée, dans la Collection, « Présenter » lance une courte scène filmée. La caméra part du visage et recule pendant que la musique de la rareté joue, puis ton personnage prend sa pose de victoire. Une photo est prise à la fin et rangée dans ton album. Touche l’écran pour aller directement à la pose.",
 "Réglages de la 3D : le bouton « Affichage » de la fiche Personnage regroupe tout ce qui touche à l’apparence à l’écran : éléments visibles (arme, parure, aura…), affichage automatique de la 3D, rotation, halo lumineux et qualité des effets.",
 "Studio photo et arme : arme en main, le personnage garde sa posture de combat. Choisir une pose dans le studio range automatiquement l’arme pour que la pose s’applique.",
+"Postures dans le monde ouvert : Menu → « Position d’attente » ouvre la liste des postures en bas de l’écran, personnage visible au-dessus. Chaque appui change la posture tout de suite ; « OK » referme la liste. Même chose pour « Déplacement ».",
+"Premiers pas dans le monde (mode mobile) : un cercle montre où poser le doigt pour te déplacer. Il disparaît dès ton premier geste.",
 "Collection de parures : dans le cadre Personnage, « Collection de parures » ouvre la vitrine des 41 parures, rangées par rareté. Touche une parure pour la voir sur ton personnage en 3D. Celles que tu n’as pas encore apparaissent en silhouette, avec l’endroit où les gagner. Celles que tu as se portent d’un geste. Le bouton « Défilé » fait passer toutes tes parures gagnées sur ton personnage, l’une après l’autre ; « Photographier » met la parure affichée et ouvre le studio photo.",
 "Défi de parure : chaque semaine, une de tes parures est mise en avant dans le cadre Personnage. Porte-la quand tu termines ta séance : tu gagnes en plus 20 % de l’XP d’une séance complète, plus 5 % par rang de rareté (une fois par jour). Si tu annules la séance, le bonus est retiré. Trois séances avec elle dans la même semaine ouvrent le coffre du défi : des kinahs, des éthers et, pour une parure Légendaire ou plus, un cœur de faille. Plus la parure est rare, plus le coffre est riche.",
 "Pose de victoire : à la fin d’une séance (« Donjon nettoyé ») et quand la quête du jour est accomplie, ton personnage apparaît ramassé, les mains jointes, puis se redresse d’un coup dans sa pose de victoire, avec un éclat de lumière et l’effet de sa parure. En fin de séance, une musique de victoire joue à ce moment-là : elle change selon la rareté de ta parure, de quelques notes simples (Commun) à une fanfare (Légendaire), un grondement (Mythique), une rafale électrique (Éternel) et un chœur cosmique (De toute éternité). Dans la Collection, « Écouter sa musique de victoire » te la fait entendre pour chaque parure. Choisis ta pose dans Collection → Poses de victoire : Bras levé et Souverain d’emblée, puis Triomphe (5 séances terminées), Bras croisés (10), Vers le ciel (20) et Salut (35), ou « Au hasard ». Ces poses se choisissent aussi comme position d’attente et dans le studio photo.",
@@ -498,7 +500,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "60f8258a"
+"h": "49f93141"
 },
 {
 "id": "histoire",

@@ -1534,7 +1534,7 @@ function viewStatus() {
         <div class="sys-title u">Statistiques</div>
         <div class="flex items-center gap-2">${pts > 0 ? `<div class="text-xs f-display glow">${pts} point${pts > 1 ? 's' : ''} à répartir</div>` : `<div class="text-xs muted">les points arrivent avec l’XP</div>`}${Object.values(state.alloc).some(Boolean) ? (ui.armed === 'respec' ? `<button type="button" class="btn sm danger" data-a="respec">Confirmer</button>` : `<button type="button" class="ibtn" data-a="arm" data-k="respec" title="Réinitialiser les points" aria-label="Réinitialiser les points">${icon('rotate-ccw', 'w-4 h-4')}</button>`) : ''}</div>
       </div>
-      ${typeof viewOptimizer === 'function' ? viewOptimizer() : ''}
+      <button type="button" class="btn sm ghost w-full mb-2" data-a="realm-go" data-t="arsenal">${icon('wand-2', 'w-3.5 h-3.5')}Optimisation automatique de l’équipement → Arsenal</button>
       ${pts > 0 ? `<div class="flex items-center gap-2 mb-2 flex-wrap"><button type="button" class="btn sm u" data-a="alloc-best">${icon('swords', 'w-3.5 h-3.5')}Répartir pour le plus de dégâts</button><span class="text-[11px] muted">Calcule le meilleur partage Force / Agilité pour vos ${pts} points (arme, puces, cosmétiques et montures compris).</span></div>` : ''}
       ${Object.entries(STATS).map(([id, s]) => `
         <div class="flex items-center gap-3 py-2 border-b border-[#24242c] last:border-0">
@@ -3652,6 +3652,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'install') ui.openInstall = t.open;
   if (t.dataset.det === 'pow') ui.openPow = t.open;
   if (t.dataset.det === 'opt') ui.openOpt = t.open;
+  if (t.dataset.det === 'hcl') ui.openHcl = t.open;
   if (t.dataset.det === 'ai') ui.openAi = t.open;
 }, true);
 
@@ -4595,8 +4596,8 @@ ${viewCombatSummary()}
 
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><div class="sys-title">Inventaire</div>
-        <div class="flex gap-1.5"><button type="button" class="chip ${filter === 'usable' ? 'on' : ''}" data-a="inv-filter" data-f="usable">Utilisables</button><button type="button" class="chip ${filter === 'all' ? 'on' : ''}" data-a="inv-filter" data-f="all">Tout (${state.inv.length})</button></div></div>
-      ${viewInvControls(inv)}
+        ${state.inv.length ? `<div class="flex gap-1.5"><button type="button" class="chip ${filter === 'usable' ? 'on' : ''}" data-a="inv-filter" data-f="usable">Utilisables</button><button type="button" class="chip ${filter === 'all' ? 'on' : ''}" data-a="inv-filter" data-f="all">Tout (${state.inv.length})</button></div></div>` : ''}
+      ${state.inv.length ? viewInvControls(inv) : ''}
     </div>
     ${viewInvList(inv)}`;
 }
@@ -4806,16 +4807,19 @@ function viewShop() {
   } else if (cat === 'armurerie') {
     const { weapons, armors } = lootTypes(), mine = new Set([...weapons, ...armors]);
     const all = [...Object.keys(WEAPON_TYPES), ...Object.keys(ARMOR_TYPES)].sort((x, y) => (mine.has(y) ? 1 : 0) - (mine.has(x) ? 1 : 0));
-    body = all.map((t, i) => {
+    const card = t => {
       const ti = WEAPON_TYPES[t] || ARMOR_TYPES[t];
-      const head = i === 0 ? `<div class="sys-title px-1">Pour votre classe</div>` : !mine.has(t) && mine.has(all[i - 1]) ? `<div class="sys-title px-1 mt-2">Autres armes et armures (hors classe)</div>` : '';
-      return head + `<div class="card">
+      return `<div class="card">
         <div class="flex items-center gap-2"><span class="glow">${icon(ti.icon, 'w-4 h-4')}</span><span class="f-display font-semibold">${esc(ti.name)}</span><span class="text-[11px] muted">${WEAPON_TYPES[t] ? (WEAPON_TYPES[t].hands === 2 ? 'deux mains' : 'une main') : 'armure'} · ${STATS[ti.stat].name}</span></div>
         <div class="flex flex-wrap gap-1.5 mt-2">
           ${[0, 1, 2, 3, 4, 5, 6].map(r => { const p = gearPrice(r);
             return `<button type="button" class="gearbuy" style="color:${RARITIES[r].color}" data-a="buy-gear" data-t="${t}" data-r="${r}" ${k < p ? 'disabled' : ''}>${artGear(t, r, 46)}<span>${RARITIES[r].name}</span><span class="f-mono">${fmtK(p)}</span></button>`; }).join('')}
         </div></div>`;
-    }).join('') + `<p class="text-[11px] muted px-1">Toutes les armes et armures se vendent, du Commun à l’Éternel. Une arme hors de votre classe se range dans l’inventaire mais ne peut pas être équipée. La rareté « De toute éternité » ne se vend pas : elle se reçoit à la fin des tomes du récit.</p>`;
+    };
+    const oth = all.filter(x => !mine.has(x));
+    body = `<div class="sys-title px-1">Pour votre classe</div>` + all.filter(x => mine.has(x)).map(card).join('')
+      + (oth.length ? `<details data-det="hcl" ${ui.openHcl ? 'open' : ''}><summary class="card flex items-center justify-between gap-2"><span class="sys-title">Autres armes et armures (hors classe)</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${oth.length} types</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="flex flex-col gap-3 mt-3">${oth.map(card).join('')}</div></details>` : '')
+      + `<p class="text-[11px] muted px-1">Toutes les armes et armures se vendent, du Commun à l’Éternel. Une arme hors de votre classe se range dans l’inventaire mais ne peut pas être équipée. La rareté « De toute éternité » ne se vend pas : elle se reçoit à la fin des tomes du récit.</p>`;
   } else if (cat === 'puces') {
     body = Object.entries(CHIP_TYPES).map(([t, ct]) => `<div class="card">
       <div class="flex items-center gap-2">${artChipTile(t, 2, 36)}<span class="min-w-0"><span class="f-display font-semibold block">${esc(ct.name)}</span><span class="text-[11px] muted block">+x % ${esc(ct.desc)}</span></span></div>${(state.chips[chipKey(t, 7)] || 0) ? `<div class="text-[11px] mt-1" style="color:${RARITIES[7].color}">De toute éternité +${CHIP_VALUES[7]} % : ×${state.chips[chipKey(t, 7)]} (récit)</div>` : ''}
@@ -5202,7 +5206,7 @@ function viewCombatSummary() {
   const c = playerCombat();
   const cell = (ic, label, val, sub) => `<div class="border border-[#26262f] py-2 px-1 min-w-0 text-center"><div class="glow flex justify-center">${icon(ic, 'w-4 h-4')}</div><div class="f-mono text-base mt-0.5">${val}</div><div class="text-[10px] muted truncate">${label}</div>${sub ? `<div class="text-[10px] muted truncate">${sub}</div>` : ''}</div>`;
   const b = boosts();
-  return viewPowerCard(c) + `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+  return `<details data-det="pow" ${ui.openPow ? 'open' : ''}><summary class="flex items-center justify-between gap-2 border border-[#26262f] px-3 py-2"><span class="label">Puissance de combat</span><span class="flex items-center gap-2"><b class="f-mono glow">${fmtK(combatPower(c).power)}</b><span class="text-[11px] muted">détail</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-2">${viewPowerCard(c)}</div></details>` + `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
       ${cell('swords', 'Attaque (Force)', c.atk, `Force ${c.F}`)}
       ${cell('heart-pulse', 'PV (Endurance)', c.hp, `défense ${c.def} · ténacité ×${String(c.tough).replace('.', ',')}`)}
       ${cell('zap', 'Critique (Agilité)', Math.round(c.crit * 100) + ' %', `×${c.critDmg.toFixed(2)} · esquive ${Math.round(c.dodge * 100)} %`)}
@@ -5293,7 +5297,7 @@ function chatContext(id) {
 }
 function chatLoreDigest() {
   const G = state.story, L = ['\n=== SAVOIR DE DAMINU ==='];
-  L.push(`Règles : l’XP vient seulement des efforts réels (séance complète 375 XP, macros 4/4 375 XP). Kinahs = XP du jour, +100 si quête accomplie, +${WATER_K} eau, +${SLEEP_K} sommeil, +${ELITE_K} repas d’élite (densité protéique ≥ ${ELITE_RATIO} g/100 kcal avec ≥ ${Math.round(ELITE_KCAL * 100)} % des calories), plus combats et expéditions ; tous les bonus de kinahs en % (Maison, équipement, puces, Odile) s’appliquent sur tout, primes comprises. Pénalité d’une quête échouée : seulement −${PR_PEN_PTS} points de prestige et −${PR_PEN_XP} XP de prestige ; l’XP normale et les kinahs ne baissent jamais (réduite d’un tiers par Ysolde et par la Garde, annulée par un sceau d’Ysolde, aucune pénalité en pause ou en mode souple). Points de statistiques par niveau : 3 au rang E, +3 à chaque rang (6 au D, 9 au C, 12 au B, 15 au A, 18 au S). Les bonus d’XP en % s’appliquent à toute l’XP du jour. Rangs : E niv. 1, D 10, C 20, B 35, A 50, S 70. Clés de Faille : +3 par quête accomplie, +1 séance complète, +1 macros 4/4.`);
+  L.push(`Règles : l’XP vient seulement des efforts réels (séance complète 375 XP de base, macros 4/4 375 XP de base, plus les bonus d’XP). Kinahs = XP du jour, +100 si quête accomplie, +${WATER_K} eau, +${SLEEP_K} sommeil, +${ELITE_K} repas d’élite (densité protéique ≥ ${ELITE_RATIO} g/100 kcal avec ≥ ${Math.round(ELITE_KCAL * 100)} % des calories), plus combats et expéditions ; tous les bonus de kinahs en % (Maison, équipement, puces, Odile) s’appliquent sur tout, primes comprises. Pénalité d’une quête échouée : seulement −${PR_PEN_PTS} points de prestige et −${PR_PEN_XP} XP de prestige ; l’XP normale et les kinahs ne baissent jamais (réduite d’un tiers par Ysolde et par la Garde, annulée par un sceau d’Ysolde, aucune pénalité en pause ou en mode souple). Points de statistiques par niveau : 3 au rang E, +3 à chaque rang (6 au D, 9 au C, 12 au B, 15 au A, 18 au S). Les bonus d’XP en % s’appliquent à toute l’XP du jour. Rangs : E niv. 1, D 10, C 20, B 35, A 50, S 70. Clés de Faille : +3 par quête accomplie, +1 séance complète, +1 macros 4/4.`);
   L.push(`Classes : ${Object.values(CLASSES).map(c => `${c.name} (${c.loadouts.map(l => l.join('+')).join(' / ')})`).join(' ; ')}.`);
   L.push(`Raretés : ${RARITIES.map(x => `${x.name} niv. ${x.lvl}`).join(', ')}. Amélioration jusqu’à +4 avec ferraille, éther, cœur de Faille, cendre de Monarque. Puces : ${Object.values(CHIP_TYPES).map(c => c.name).join(', ')} ; 12 emplacements ; fusion 2 Communes → 1 Raffinée, 3 → Rare, … 7 Mythiques → 1 Éternelle.`);
   L.push(`Zones d’expédition : ${ZONES.map(z => `rang ${z.rank} niv. ${z.level} (${z.name})`).join(' ; ')}. Monarques (3 clés, dans l’ordre) : ${MONARCHS.map(m => `${m.short} niv. ${m.level}`).join(', ')}. Être absolu : niv. 70 et les neuf Monarques vaincus.`);
@@ -10690,7 +10694,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=206';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=207';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11873,6 +11877,18 @@ function kinahCheat() {
   (state.bonus || (state.bonus = [])).push({ date: dk(), k: 10000, x: 0, why: 'Trésor caché du Système' }); save();
   toast('<b>+10 000 kinahs</b> · Trésor caché du Système'); if (typeof render === 'function') render();
 }
+/* Monde ouvert, mode mobile : aux premières visites, montre où poser le doigt pour se déplacer (disparaît au premier geste) */
+function worldJoyHint() {
+  const n = state.world.joyHint || 0; if (n >= 3) return;
+  const t0 = Date.now(), wait = () => { const root = document.querySelector('.ew'); if (Date.now() - t0 > 60000) return; if (!root || root.querySelector('.ew-load')) { setTimeout(wait, 400); return; } show(root); };
+  setTimeout(wait, 600);
+  const show = root => { if (root.querySelector('.ew-jh')) return;
+    root.insertAdjacentHTML('beforeend', `<div class="ew-jh" aria-hidden="true"><i></i><b>Pose le doigt ici<br>et glisse pour te déplacer</b></div>`);
+    const h = root.querySelector('.ew-jh'), off = () => { if (!h.isConnected) return; h.classList.add('out'); setTimeout(() => h.remove(), 500); root.removeEventListener('pointerdown', down, true); };
+    const down = e => { if (e.clientX < root.clientWidth * .46 && e.clientY > root.clientHeight * (root.clientWidth > root.clientHeight ? .26 : .4)) { state.world.joyHint = 3; save(); off(); } };
+    root.addEventListener('pointerdown', down, true); setTimeout(off, 20000);
+    state.world.joyHint = n + 1; save(); };
+}
 function worldStart(mode) {
   state.world = Object.assign({}, state.world, { mode });
   if (!state.world.giftRegen) { state.world.giftRegen = 1; addChip('regen', 0); if (state.chipEq.length < CHIP_SLOTS) state.chipEq.push(chipKey('regen', 0)); }
@@ -11906,6 +11922,7 @@ function worldStart(mode) {
       kinahs: () => kinahs(), today: () => dk(), gender: () => heroLook().gender || 'm',
       onRift: pos => { done(pos); state.tab = 'realm'; state.realmTab = 'exp'; save(); render(); window.scrollTo({ top: 0 }); }
     });
+    if (mode === 'mobile') worldJoyHint();
   }).catch(() => { const w = document.getElementById('wm'); if (w) w.innerHTML = `<div class="wm-box"><p class="text-sm">Le monde ouvert n’a pas pu se charger. Vérifiez la connexion, puis réessayez.</p><button type="button" class="btn mt-3" data-a="world-cancel">Fermer</button></div>`; });
 }
 function worldOpen() {
@@ -12770,7 +12787,7 @@ Object.assign(handlers, { 'tip-next': () => { ui.tipN = (ui.tipN || 0) + 1; cons
 /* ---------- Visite guidée : au premier lancement, une bulle par étape ---------- */
 const TOUR = [
   { tab: 'status', t: 'Bienvenue, Chasseur', b: 'Elyos transforme ton sport et ton alimentation en jeu vidéo. Cette visite te montre l’essentiel en quelques étapes. Tu pourras la revoir dans les Réglages.' },
-  { tab: 'status', sel: '.hdr-lv', t: 'Ton niveau et ton rang', b: 'Ton niveau monte avec l’XP, et l’XP ne vient que de tes vrais efforts : une séance complète = 375 XP, tes 4 objectifs de nourriture = 375 XP. Le rang (E, D, C…) suit ton niveau.' },
+  { tab: 'status', sel: '.hdr-lv', t: 'Ton niveau et ton rang', b: 'Ton niveau monte avec l’XP, et l’XP ne vient que de tes vrais efforts : une séance complète = 375 XP de base, tes 4 objectifs de nourriture aussi, plus tes bonus d’XP (Intelligence, puces…). Le rang (E, D, C…) suit ton niveau.' },
   { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, parures, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
   { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ta fiche de héros : la quête du jour, les quêtes de la semaine, le quiz, tes statistiques, ton personnage en 3D et l’entrée du monde ouvert.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },

@@ -923,6 +923,11 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .col-cap-in{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;background:rgba(5,5,10,.6);border:1px solid color-mix(in srgb,var(--rc) 60%,transparent);animation:capin .45s ease both}.col-cap-in b{color:var(--rc);text-shadow:0 0 12px var(--rc);font-size:16px}
 @keyframes capin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .col-tabs{margin:2px 0}
+.ew-jh{position:absolute;left:4%;bottom:7%;width:38%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:ewjh-in .5s ease-out;transition:opacity .45s}.ew-jh.out{opacity:0}
+.ew-jh i{width:96px;height:96px;border-radius:50%;border:2px dashed rgba(0,240,255,.7);background:radial-gradient(circle,rgba(0,240,255,.18),rgba(0,240,255,0) 70%);position:relative;animation:ewjh-p 1.6s ease-in-out infinite}
+.ew-jh i::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(0,240,255,.55);box-shadow:0 0 14px rgba(0,240,255,.8);animation:ewjh-d 2.4s ease-in-out infinite}
+.ew-jh b{font:600 12px/1.35 var(--font-display,sans-serif);color:#e9fdff;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.8);letter-spacing:.03em}
+@keyframes ewjh-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes ewjh-p{50%{transform:scale(1.06)}}@keyframes ewjh-d{0%,100%{transform:none}25%{transform:translate(18px,-14px)}75%{transform:translate(-16px,10px)}}
 .fxq{display:flex;flex-direction:column;gap:4px;margin-top:2px}.fxq>span{color:var(--text)}.fxq small{font-size:11px}.fxq .cc-chips{margin:0}
 .rec-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.rec-mini>span{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px;border:1px solid var(--line);background:rgba(255,255,255,.03)}.rec-mini small{font-size:10px;color:var(--muted)}.rec-mini b{font:600 13px var(--font-mono,monospace);color:var(--rc,#fff)}
 .rec-top{display:flex;flex-direction:column;gap:2px;border-color:var(--rc)!important;box-shadow:0 0 18px -6px var(--rc)}.rec-top b{color:var(--rc)}
@@ -1050,9 +1055,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=206"></script>
-<script src="elyos-guide.js?v=206"></script>
-<script src="elyos-app.js?v=206"></script>
+<script src="elyos-data.js?v=207"></script>
+<script src="elyos-guide.js?v=207"></script>
+<script src="elyos-app.js?v=207"></script>
 
 </body>
 </html>
