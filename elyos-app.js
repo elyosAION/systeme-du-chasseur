@@ -471,7 +471,7 @@ function defaultNutrition() {
     phases: { cut: 2400, maint: 2600, bulk: 2800 },
     p: { g: 150, mode: 'min', tol: 0 },
     c: { g: 300, mode: 'target', tol: 10 },
-    f: { g: 61, mode: 'target', tol: 15 }
+    f: { g: 89, mode: 'target', tol: 15 }
   };
 }
 const PHASES = { cut: 'Sèche', maint: 'Maintien', bulk: 'Prise de masse' };
@@ -1491,7 +1491,6 @@ function viewStatus() {
   };
   return `
   <section class="flex flex-col gap-4">
-    ${viewTip()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
@@ -1521,12 +1520,13 @@ function viewStatus() {
         <div class="text-xs muted mt-1.5"><span class="f-mono" style="color:${PR.pts < 0 ? '#ff4d6d' : '#ffd56a'}">${fmtK(PR.pts)}</span> points de prestige · gagnés seulement au Donjon et en Nutrition, perdus à chaque pénalité</div>
       </div>
     </div>
-    ${typeof viewHeroCard === 'function' ? viewHeroCard() : ''}
-    ${typeof viewSocialCard === 'function' ? viewSocialCard() : ''}
-    ${typeof viewPowerCard === 'function' ? `<div class="sys" style="padding-top:4px">${viewPowerCard()}</div>` : ''}
     ${viewQuest()}
     ${viewWanderer(true)}
     ${viewWeekQuests()}
+    ${typeof viewHeroCard === 'function' ? viewHeroCard() : ''}
+    ${typeof viewPowerCard === 'function' ? viewPowerFold() : ''}
+    ${typeof viewSocialCard === 'function' ? viewSocialCard() : ''}
+    ${viewTip()}
     ${viewQuizCard()}
     ${viewDqCard()}
     <div class="sys umbra">
@@ -2367,7 +2367,7 @@ function viewFoodAdder() {
   return `
     <div class="sys umbra">
       <div class="sys-title u mb-3">Ajouter</div>
-      <div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">${modes.map(([id, l]) => `<button type="button" class="chip u ${ui.foodMode === id ? 'on' : ''}" data-a="food-mode" data-mode="${id}">${l}</button>`).join('')}</div>
+      <div class="grid grid-cols-2 gap-2">${modes.map(([id, l]) => `<button type="button" class="chip u ${ui.foodMode === id ? 'on' : ''}" style="text-align:center;justify-content:center" data-a="food-mode" data-mode="${id}">${l}</button>`).join('')}</div>
       <div class="mt-3">${inner}</div>
     </div>`;
 }
@@ -2431,27 +2431,6 @@ function viewNutrition() {
       <button type="button" class="text-[11px] muted mt-3 underline underline-offset-2" data-a="tab" data-tab="settings">Changer d’objectifs ou de phase</button>
     </div>
 
-    ${viewWaterSleep()}
-
-    <div class="sys">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="sys-title"><span class="bang">!</span>Le Système recommande</div>
-      </div>
-      ${sg.done ? `<p class="text-sm f-display">${nu.done ? 'Tous les objectifs sont atteints. Ne dépasse pas les zones.' : 'Il ne manque plus rien en dessous des cibles. Vérifie les zones ci-dessus.'}</p>`
-        : sg.list.length ? `
-          <p class="text-xs muted mb-1">Pour combler ce qui reste sans dépasser tes plafonds, une seule de ces options suffit à avancer :</p>
-          ${sg.list.map(s => `
-            <div class="res" style="cursor:default">
-              <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${s.food.u ? `${s.g / s.food.u} ${esc(s.food.un)}${s.g / s.food.u > 1 && !/\./.test(s.food.un) ? 's' : ''} (${s.g} g)` : `${s.g} g`} · ${esc(s.food.name)}</span>
-              <span class="text-[11px] muted f-mono">${selPreview(s.food, s.g)}</span>${pqBadge(s.food)}</span>
-              <button type="button" class="btn sm" data-a="sugg-add" data-f="${s.food.id}" data-g="${s.g}">${icon('plus', 'w-3 h-3')}Ajouter</button>
-            </div>`).join('')}`
-        : `<p class="text-sm muted">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond. Ajuste à la main.</p>`}
-    </div>
-
-    ${viewFoodPrefs()}
-    ${viewFoodAdder()}
-
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="sys-title">Journal du jour</div>
@@ -2473,6 +2452,27 @@ function viewNutrition() {
         </div>`;
       }).join('') : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
+
+    <div class="sys">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="sys-title"><span class="bang">!</span>Le Système recommande</div>
+      </div>
+      ${sg.done ? `<p class="text-sm f-display">${nu.done ? 'Tous les objectifs sont atteints. Ne dépasse pas les zones.' : 'Il ne manque plus rien en dessous des cibles. Vérifie les zones ci-dessus.'}</p>`
+        : sg.list.length ? `
+          <p class="text-xs muted mb-1">Pour combler ce qui reste sans dépasser tes plafonds, une seule de ces options suffit à avancer :</p>
+          ${sg.list.map(s => `
+            <div class="res" style="cursor:default">
+              <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${s.food.u ? `${s.g / s.food.u} ${esc(s.food.un)}${s.g / s.food.u > 1 && !/\./.test(s.food.un) ? 's' : ''} (${s.g} g)` : `${s.g} g`} · ${esc(s.food.name)}</span>
+              <span class="text-[11px] muted f-mono">${selPreview(s.food, s.g)}</span>${pqBadge(s.food)}</span>
+              <button type="button" class="btn sm" data-a="sugg-add" data-f="${s.food.id}" data-g="${s.g}">${icon('plus', 'w-3 h-3')}Ajouter</button>
+            </div>`).join('')}`
+        : `<p class="text-sm muted">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond. Ajuste à la main.</p>`}
+    </div>
+
+    ${viewFoodPrefs()}
+    ${viewFoodAdder()}
+
+    ${viewWaterSleep()}
     ${viewFoodWeek()}
     ${viewCourses()}
   </section>`;
@@ -2603,8 +2603,9 @@ function progChart(pts, o) {
   else if (o.kind === 'line' && o.min == null) { const pad = (hi - lo) * .12; lo -= pad; hi += pad; }
   const n = pts.length, step = iw / Math.max(1, n), X = i => pts[i].pos != null ? L + 6 + (iw - 12) * pts[i].pos : L + step * (i + .5), Y = v => T + ih - (v - lo) / (hi - lo) * ih;
   let g = '';
-  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v).toFixed(1);
-    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="pg-grid"/><text x="${L - 5}" y="${(+y + 3).toFixed(1)}" text-anchor="end" class="pg-ax">${o.fmt(v)}</text>`; }
+  const seen = new Set();
+  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v).toFixed(1), t = o.fmt(v), dup = seen.has(t); seen.add(t);
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="pg-grid"/>${dup ? '' : `<text x="${L - 5}" y="${(+y + 3).toFixed(1)}" text-anchor="end" class="pg-ax">${t}</text>`}`; }
   let lbl = '', lastX = 1e9;
   for (let i = n - 1; i >= 0; i--) { const x = X(i); if (lastX - x < 36 || x < L + 6) continue; lastX = x; lbl += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" class="pg-ax ${pts[i].hi ? 'hi' : ''}">${pts[i].x}</text>`; }
   let body = '';
@@ -3649,6 +3650,9 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'shopprix') ui.openShopPrix = t.open;
   if (/^shopd\d$/.test(t.dataset.det || '')) ui['openShopD' + t.dataset.det.slice(5)] = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
+  if (t.dataset.det === 'pow') ui.openPow = t.open;
+  if (t.dataset.det === 'opt') ui.openOpt = t.open;
+  if (t.dataset.det === 'ai') ui.openAi = t.open;
 }, true);
 
 /* Saisie en direct : recherche d'aliments et aperçu des grammes */
@@ -3917,7 +3921,7 @@ function viewRealm() {
   const views = { story: viewStory, conseil: viewConseil, exp: viewExpeditions, house: viewHouse, arsenal: viewArsenal, shop: viewShop, arene: viewArena, codex: viewCodex };
   return `
   <section class="flex flex-col gap-4">
-    <div class="subtabs">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${state.realmTab === id ? 'on' : ''} flex items-center gap-1.5" data-a="realm-tab" data-t="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}${id === 'house' && unread ? `<span class="badge">${unread}</span>` : ''}</button>`).join('')}</div>
+    <div class="subtabs rt">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${state.realmTab === id ? 'on' : ''} flex items-center gap-1.5" data-a="realm-tab" data-t="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}${id === 'house' && unread ? `<span class="badge">${unread}</span>` : ''}</button>`).join('')}</div>
     ${(views[state.realmTab] || viewStory)()}
   </section>`;
 }
@@ -5173,6 +5177,11 @@ function viewPowerLog() {
   return `<details class="mt-2 pw-log"><summary class="label" style="cursor:pointer">Pourquoi ma puissance a changé ${icon('chevron-down', 'w-3.5 h-3.5 inline -mt-0.5')}</summary>${L.slice(0, 3).map(x => { const d = x.to - x.from, up = d > 0; return `<div class="text-[11px] mt-1" style="border-left:2px solid ${up ? '#4ade80' : '#ff4d6d'};padding-left:6px"><b class="f-mono" style="color:${up ? '#4ade80' : '#ff8a9a'}">${fmt(x.from)} → ${fmt(x.to)} (${up ? '+' : ''}${Math.round(d / Math.max(1, x.from) * 100)} %)</b> · ${x.why.map(esc).join(' · ')}${x.comp.length ? `<div class="muted">${x.comp.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('')}</details>`;
 }
 /* carte « Puissance de combat » (Statut et Royaume) */
+/* Statut : la puissance de combat repliée (le détail complet reste dans Royaume → Maison) */
+function viewPowerFold() { const cp = combatPower(playerCombat());
+  return `<details class="sys" data-det="pow" ${ui.openPow ? 'open' : ''} style="padding-top:10px;padding-bottom:10px">
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('swords', 'w-4 h-4')}Puissance de combat</span><span class="flex items-center gap-2"><b class="f-mono glow">${fmtK(cp.power)}</b><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+    <div class="mt-2">${viewPowerCard()}</div></details>`; }
 function viewPowerCard(c) {
   c = c || playerCombat();
   { const cp0 = combatPower(c); powerTrack(cp0); }
@@ -5487,7 +5496,7 @@ function viewConseil() {
       <div class="sys-title u mb-2">${icon('messages-square', 'w-4 h-4')}Conseil de la Maison</div>
       <p class="text-xs muted">Discutez avec votre mentor, le gardien du lore et les membres recrutés. Chacun connaît vos vraies données du jour.</p>
     </div>
-    ${aiCfg().key ? '' : `<div class="sys" style="border-color:rgba(0,240,255,.45)"><div class="sys-title mb-2">${icon('key-round', 'w-4 h-4')}Activer la discussion</div>${viewAiOnboarding(true)}<button type="button" class="btn sm solid mt-3" data-a="tab" data-tab="settings">${icon('settings', 'w-3.5 h-3.5')}Ouvrir Réglages → Discussion IA</button></div>`}
+    ${aiCfg().key ? '' : `<div class="sys" style="border-color:rgba(0,240,255,.45)"><div class="sys-title mb-2">${icon('key-round', 'w-4 h-4')}Activer la discussion</div>${viewAiOnboarding(true)}<button type="button" class="btn sm solid mt-3" data-a="go-ai">${icon('settings', 'w-3.5 h-3.5')}Ouvrir Réglages → Discussion IA</button></div>`}
     <div class="label px-1">Guides</div>
     ${card('pernos')}${card('daminu')}
     <div class="label px-1">Maison de l’Ombre — par rang de puissance</div>
@@ -5541,7 +5550,7 @@ function viewAiOnboarding(compact) {
 function viewChatSettings() {
   const cfg = aiCfg();
   return `
-  <details class="sys" data-det="ai" ${cfg.key ? '' : 'open'}>
+  <details class="sys" data-det="ai" ${ui.openAi ? 'open' : ''}>
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('messages-square', 'w-4 h-4')}Discussion IA</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-3 text-sm">
       <p class="muted">Le Conseil (Royaume → Conseil) vous fait parler avec Pernos, Daminu et votre Maison grâce à l’IA Claude d’Anthropic, directement depuis cet appareil.</p>
@@ -5568,6 +5577,7 @@ Object.assign(handlers, {
   'chat-suggest': el => chatSend(el.dataset.id, el.dataset.t),
   'chat-clear': el => { ui.armed = null; if (state.chats) delete state.chats[el.dataset.id]; save(); render(); },
   'ai-forget': () => { const c = aiCfg(); c.key = ''; aiSave(c); render(); },
+  'go-ai': () => { state.tab = 'settings'; ui.openAi = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="ai"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'ai-help': () => { ui.aiHelp = !ui.aiHelp; render(); const d = document.querySelector('details[data-det="ai"]'); if (d) d.open = true; },
   'ai-test': async () => {
     const cfg = aiCfg();
@@ -7478,8 +7488,8 @@ function viewOptimizer() {
   const row = 'display:flex;align-items:center;gap:8px', tot = P ? optSum(P.missing) : { kin: 0, glory: 0 };
   const ok = P && kinahs() >= tot.kin && optGlory() >= tot.glory;
   const chip = (on, a, extra, label, style) => `<button type="button" class="btn sm ${on ? 'u' : ''}" style="padding:4px 8px;${style || ''}" data-a="${a}" ${extra}>${label}</button>`;
-  return `<div class="card mb-3" style="padding:10px 12px;border-color:rgba(159,123,255,.45)">
-    <div style="${row};margin-bottom:4px">${icon('wand-2', 'w-4 h-4 glow-umbra')}<span class="f-display text-sm uppercase tracking-wide">Optimisation automatique</span></div>
+  return `<details class="card mb-3 optf" data-det="opt" ${ui.openOpt || P ? 'open' : ''} style="padding:10px 12px;border-color:rgba(159,123,255,.45)">
+    <summary style="${row};margin-bottom:4px;cursor:pointer;list-style:none">${icon('wand-2', 'w-4 h-4 glow-umbra')}<span class="f-display text-sm uppercase tracking-wide flex-1">Optimisation automatique</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <p class="text-[11px] muted" style="margin-bottom:8px">Choisissez un objectif : <b>tout</b> s’équipe tout seul avec ce que vous possédez (points, arme, armures, puces, runes, cosmétiques, skins, monture). Ce qui manque pour aller plus loin est calculé selon votre budget ci-dessous : vous pouvez tout acheter d’un coup (après confirmation) ou l’enregistrer comme panier.</p>
     <div class="label" style="margin-bottom:4px">Budget d’achat</div>
     <div style="${row};flex-wrap:wrap;margin-bottom:6px">${chip(cfg.cur === 'kin', 'opt-cur', 'data-v="kin"', `${icon('coins', 'w-3 h-3')}Kinahs seulement`)}${chip(cfg.cur === 'glory', 'opt-cur', 'data-v="glory"', `${icon('crown', 'w-3 h-3')}Kinahs + gloire`)}</div>
@@ -7493,7 +7503,7 @@ function viewOptimizer() {
         : `<div style="${row};flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm u" data-a="opt-buy-all" ${ok ? '' : 'disabled'}>${icon('shopping-cart', 'w-3.5 h-3.5')}Tout acheter et équiper · ${optPrice(tot)}</button><button type="button" class="btn sm" data-a="opt-cart">${icon('shopping-basket', 'w-3.5 h-3.5')}${state.optCart ? 'Remplacer le panier' : 'Enregistrer comme panier'}</button>${ok ? '' : `<span class="text-[10px] muted">${optMissText(tot)}</span>`}</div>`}</div>`
       : `<div class="text-[11px] muted" style="margin-top:4px">Objectif ${esc(RARITIES[cfg.r].name)} atteint : rien à acheter à cette rareté.</div>`}` : ''}
     ${viewOptCart()}
-  </div>`;
+  </details>`;
 }
 /* recalcule seulement la liste d'achats (changement de budget), sans rééquiper */
 function optRefreshIdeal() {
@@ -10680,7 +10690,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=205';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=206';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10737,21 +10747,20 @@ function viewHeroCard() {
         <button type="button" class="btn sm u" data-a="hero-create">${icon('user-pen', 'w-3.5 h-3.5')}${isNew ? 'Créer' : 'Modifier'}</button>
       </div>
     </div>
-    ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Parure masquée : l’uniforme de Chasseur s’affiche.</p>` : ''}
+    ${HERO.showPanel ? `<div class="flex flex-wrap gap-1.5 mt-2">${Object.entries(HERO_VIS).map(([k, n]) => { const on = heroVis()[k]; return `<button type="button" class="btn sm ${on ? 'u' : 'ghost'}" data-a="hero-vis" data-k="${k}" aria-pressed="${on}">${on ? '✓' : '✕'} ${n}</button>`; }).join('')}</div><p class="text-[11px] muted mt-1">Masquer un élément ne retire pas ses bonus. Parure masquée : l’uniforme de Chasseur s’affiche.</p>    <div class="hero-opts">
+      <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
+      <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
+      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'} ${fxQ() ? '' : 'disabled'}><span>Halo lumineux des parures Légendaires et plus${fxQ() ? '' : ' (coupé en qualité Faible)'}</span></label>
+      <div class="fxq"><span>Qualité des effets</span><div class="cc-chips">${FXQ.map((Q, i) => `<button type="button" class="${fxQ() === i ? 'on' : ''}" data-a="hero-q" data-q="${i}" aria-pressed="${fxQ() === i}">${Q.n}</button>`).join('')}</div><small>${esc(FXQ[fxQ()].d)}. Baisse-la si l’appli rame ou si le téléphone chauffe.</small></div>
+    </div>` : ''}
+    ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
+    <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
+    ${heroCredit(L)}
     ${viewLooksRow()}
     ${viewTenueLine()}
     ${viewTdefLine()}
     ${viewRmoisLine()}
     ${viewColLine()}
-    ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
-    <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
-    <div class="hero-opts">
-      <label><input type="checkbox" data-a="hero-opt" data-k="auto" ${heroOpt().auto ? '' : 'checked'}><span>Ne plus afficher la 3D automatiquement</span></label>
-      <label><input type="checkbox" data-a="hero-opt" data-k="spin" ${heroOpt().spin ? 'checked' : ''}><span>Rotation automatique du personnage</span></label>
-      <label><input type="checkbox" data-a="hero-opt" data-k="bloom" ${state.heroOpt && state.heroOpt.bloom === false ? '' : 'checked'} ${fxQ() ? '' : 'disabled'}><span>Halo lumineux des parures Légendaires et plus${fxQ() ? '' : ' (coupé en qualité Faible)'}</span></label>
-      <div class="fxq"><span>Qualité des effets</span><div class="cc-chips">${FXQ.map((Q, i) => `<button type="button" class="${fxQ() === i ? 'on' : ''}" data-a="hero-q" data-q="${i}" aria-pressed="${fxQ() === i}">${Q.n}</button>`).join('')}</div><small>${esc(FXQ[fxQ()].d)}. Baisse-la si l’appli rame ou si le téléphone chauffe.</small></div>
-    </div>
-    ${heroCredit(L)}
     <div class="hero-tiles">${heroGearTiles()}</div>
     <button type="button" class="btn solid w-full mt-3" data-a="world-open">${icon('globe', 'w-4 h-4')}Entrer dans le monde ouvert</button>
   </div>`;
@@ -10875,9 +10884,9 @@ function psPanel() { const P = HERO.ps, chips = (k, o) => `<div class="cc-chips"
     <div class="flex gap-2 mt-2"><button type="button" class="btn sm ghost flex-1" data-psact="again">${icon('rotate-ccw', 'w-3.5 h-3.5')}Reprendre une photo</button><button type="button" class="btn sm ghost flex-1" data-psact="album">${icon('image', 'w-3.5 h-3.5')}Album${HERO.albumN != null ? ` (${HERO.albumN})` : ''}</button></div>`;
   return top + `<div class="label mb-1">Fond</div><div class="cc-chips">${Object.entries(PS_BG).map(([id, n]) => { const o = bgOpen(id); return `<button type="button" class="${(P.bg || '') === id ? 'on' : ''} ${o ? '' : 'off'}" ${o ? `data-psset="bg" data-v="${id}"` : 'disabled'}>${o ? '' : icon('lock', 'w-3 h-3')} ${n}${o ? '' : ' · ' + bgNeed(id)}</button>`; }).join('')}</div>
     <div class="label mt-3 mb-1">Cadrage</div>${chips('zoom', { body: 'En pied', face: 'Portrait' })}
-    <div class="label mt-3 mb-1">Pose</div>${chips('stance', Object.fromEntries(Object.entries(HERO_STANCES).map(([k, v]) => [k, v[0]])))}
+    <div class="label mt-3 mb-1">Pose</div>${P.armed ? `<p class="text-[11px] mb-1" style="color:#ffd56a">Arme en main : le personnage reste en garde de combat. Choisir une pose range l’arme.</p>` : ''}${chips('stance', Object.fromEntries(Object.entries(HERO_STANCES).map(([k, v]) => [k, v[0]])))}
     <div class="label mt-3 mb-1">Expression</div>${chips('expr', HERO_EXPRS)}
-    ${state.gear && state.gear.main ? `<div class="label mt-3 mb-1">Arme</div>${chips('armed', { '': 'Au fourreau', '1': 'En main' })}` : ''}
+    ${state.gear && state.gear.main ? `<div class="label mt-3 mb-1">Arme</div>${chips('armed', { '': 'Au fourreau', '1': 'En main (garde de combat)' })}` : ''}
     <div class="label mt-3 mb-1">Texte</div>${chips('txt', { '1': 'Nom, titre et rang', '': 'Sans texte' })}
     <div class="label mt-3 mb-1">Cadre</div>${chips('frame', { '': 'Sans cadre', rang: 'Cadre doré du rang' })}
     <p class="text-xs muted mt-2">Fais tourner le personnage avec le doigt avant la photo. Chaque photo prise va dans ton album (${ALBUM_MAX} dernières).</p>`; }
@@ -10912,7 +10921,7 @@ function psOpen(opt) {
   heroEnsure().then(v => { const s = document.getElementById('ps-slot'); if (!s) return; s.innerHTML = ''; s.appendChild(HERO.cv); apply(); v.setYaw(-0.35); })
     .catch(() => { const s = document.getElementById('ps-slot'); if (s) s.innerHTML = '<p class="text-sm muted p-6 text-center">Aperçu 3D indisponible sur cet appareil.</p>'; });
   root.addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.psset) { HERO.ps[b.dataset.psset] = b.dataset.v; HERO.psLast = Object.assign({}, HERO.ps, { shot: '', album: false, rankNew: '', rkc: '' }); apply(); paint(); return; }
+    if (b.dataset.psset) { HERO.ps[b.dataset.psset] = b.dataset.v; if (b.dataset.psset === 'stance') HERO.ps.armed = ''; HERO.psLast = Object.assign({}, HERO.ps, { shot: '', album: false, rankNew: '', rkc: '' }); apply(); paint(); return; }
     const a = b.dataset.psact; if (!a) return;
     if (a === 'close') { psClose(); return; }
     if (a === 'snap') { if (!HERO.view || !HERO.view.snapshot) return; b.disabled = true; HERO.ps.saved = false; try { HERO.ps.shot = await psCompose(HERO.view.snapshot()); } catch (err) { toast(`${icon('x', 'w-4 h-4')}<span>Photo impossible sur cet appareil.</span>`); } b.disabled = false; paint();
@@ -12428,7 +12437,7 @@ function viewDqCard() {
     <button type="button" class="btn sm ${D.done ? 'ghost' : 'solid'} mt-2" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}${D.done ? 'Reprendre la discussion' : 'Répondre à Daminu'}</button>
     ${viewDqAnn()}
     ${(quizSt().dqLog || []).length ? `<button type="button" class="btn sm ghost mt-2 ml-1" data-a="dq-log">${icon('list-checks', 'w-3.5 h-3.5')}Mes réflexions (${quizSt().dqLog.length})</button>` : ''}
-    ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : Réglages → Discussion IA.</p>`}</div>`;
+    ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : <button type="button" class="underline underline-offset-2" data-a="go-ai">Réglages → Discussion IA</button>.</p>`}</div>`;
 }
 
 /* Journal des réponses à Daminu (Codex → Réflexions) */

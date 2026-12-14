@@ -224,7 +224,7 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .hdr-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hdr-r { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .hdr-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
-  .hdr-cur { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+  .hdr-cur { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; min-height: 32px; min-width: 32px; justify-content: flex-end; }
   .hdr-lv { font-size: 15px; }
   /* l'application défile dans son propre conteneur : la barre d'onglets reste en bas, qu'on monte ou qu'on descende */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -318,7 +318,10 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .choice:hover { border-color: var(--neon); box-shadow: 0 0 14px rgba(0,240,255,.18) inset; }
   .choice.sealed { border-style: dashed; color: var(--muted); cursor: not-allowed; }
   .choice .seen { width: 6px; height: 6px; background: var(--umbra); box-shadow: 0 0 6px var(--umbra); flex: none; }
-  .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 2px; }
+  .subtabs.rt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .subtabs.rt .chip { letter-spacing: .03em; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px; font-size: 10.5px; position: relative; min-width: 0; white-space: nowrap; }
+  .subtabs.rt .chip .badge { position: absolute; top: 2px; right: 4px; }
   .rar { font-family: var(--font-display); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; padding: 2px 6px; border: 1px solid currentColor; white-space: nowrap; }
   .item { border: 1px solid var(--line); background: var(--panel-2); padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
   .item .ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 1px solid currentColor; box-shadow: 0 0 14px -4px currentColor inset; }
@@ -1047,9 +1050,9 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-data.js?v=205"></script>
-<script src="elyos-guide.js?v=205"></script>
-<script src="elyos-app.js?v=205"></script>
+<script src="elyos-data.js?v=206"></script>
+<script src="elyos-guide.js?v=206"></script>
+<script src="elyos-app.js?v=206"></script>
 
 </body>
 </html>
