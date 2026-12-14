@@ -596,7 +596,7 @@ function normalize(parsed) {
   st.mats = { ...base.mats, ...(parsed.mats || {}) };
   st.cosmEq = { ...base.cosmEq, ...(parsed.cosmEq || {}) };
   st.counters = { ...base.counters, ...(parsed.counters || {}) };
-  for (const k of ['chips', 'cosm', 'codex', 'chats']) st[k] = { ...(parsed[k] || {}) };
+  for (const k of ['chips', 'cosm', 'codex', 'chats', 'garage']) st[k] = { ...(parsed[k] || {}) };
   st.keysSpent = parsed.keysSpent || 0;
   st.pauses = Array.isArray(parsed.pauses) ? parsed.pauses : [];
   st.reader = { ...base.reader, ...(parsed.reader || {}) };
@@ -956,7 +956,7 @@ function toast(html, kind = '') {
   while (box.children.length > 4) box.firstChild.remove();
 }
 function showOverlay(html) { $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
-function closeOverlay() { $('#overlay').innerHTML = ''; }
+function closeOverlay() { if (typeof VIT !== 'undefined' && (VIT.view || VIT.eng || VIT.id)) vitDispose(); $('#overlay').innerHTML = ''; }
 
 /* ---------- Effets de récompense (purement visuels) ---------- */
 const fx = { tap: null };
@@ -4230,6 +4230,137 @@ Object.assign(handlers, {
 });
 
 /* ==========================================================================
+   Vitrine des montures et garage des motos : aperçu 3D qui tourne, coloris,
+   couleurs personnalisées, échappements (à écouter avant d'acheter), moteur.
+   ========================================================================== */
+const VIT = { id: null, view: null, eng: null, raf: 0, hold: false, r: 0, demo: null, list: [] };
+function garageSync() { if (!state.garage || typeof state.garage !== 'object') state.garage = {}; if (window.ElyMoto) ElyMoto.setGarage(state.garage); }
+function isMoto(id) { return !!(window.ElyMoto && ElyMoto.isMoto(id)); }
+function garageOf(id) { garageSync(); return state.garage[id] || (state.garage[id] = { l: 0, x: 'stock', xo: {} }); }
+function mountList(f) { return SHOP.filter(i => i.cat === 'mount' && (f === 'moto' ? isMoto(i.id) : f === 'bete' ? !isMoto(i.id) : true)); }
+function motoSpecs(id) {
+  const M = window.ElyMoto && ElyMoto.modelOf(id); if (!M) return '';
+  return [M.brand, ElyMoto.TYPES[M.type], M.cc ? `${fmtK(M.cc)} cm³` : 'électrique', `${M.hp} ch`].filter(Boolean).join(' · ');
+}
+function openVitrine(id) {
+  const it = SHOP.find(x => x.id === id && x.cat === 'mount'); if (!it) return;
+  vitDispose(); garageSync();
+  VIT.id = id; VIT.list = mountList(ui.mountF || 'all');
+  if (!VIT.list.some(x => x.id === id)) VIT.list = mountList('all');
+  showOverlay(`<div class="sys pop w-full max-w-lg vit" style="padding:12px 12px 14px">
+    <div class="flex items-center gap-2"><button type="button" class="btn sm ghost" data-a="vit-nav" data-d="-1" aria-label="Monture précédente">${icon('chevron-left', 'w-4 h-4')}</button>
+      <div id="vit-head" class="flex-1 min-w-0 text-center"></div>
+      <button type="button" class="btn sm ghost" data-a="vit-nav" data-d="1" aria-label="Monture suivante">${icon('chevron-right', 'w-4 h-4')}</button>
+      <button type="button" class="btn sm ghost" data-a="close-overlay" aria-label="Fermer la vitrine">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="vit-stage"><canvas id="vit-cv" aria-label="Aperçu 3D de la monture : glissez pour la faire tourner"></canvas><div id="vit-load" class="vit-load muted text-xs">Chargement du modèle 3D…</div><div id="vit-rpm" class="vit-rpm f-mono" hidden></div></div>
+    <div id="vit-panel"></div></div>`);
+  vitPanel();
+  load3D().then(E => {
+    if (VIT.id == null || !E.mountView) return;
+    const cv = document.getElementById('vit-cv'); if (!cv) return;
+    const l = document.getElementById('vit-load'); if (l) l.remove();
+    VIT.view = E.mountView(cv, VIT.id, { color: parseInt(RARITIES[it.r].color.slice(1), 16) });
+  }).catch(() => { const l = document.getElementById('vit-load'); if (l) l.textContent = 'Aperçu 3D indisponible sur cet appareil.'; });
+}
+function vitRebuild() { garageSync(); if (VIT.view) VIT.view.set(VIT.id); if (VIT.eng) { const on = VIT.eng.on; vitEngStop(); if (on) vitEngStart(); } vitPanel(); }
+function vitPanel() {
+  const id = VIT.id, it = SHOP.find(x => x.id === id), p = document.getElementById('vit-panel'), h = document.getElementById('vit-head'); if (!it || !p) return;
+  const R = RARITIES[it.r], own = !!state.owned[id], moto = isMoto(id), k = kinahs(), price = itemPrice(it), equipped = state.equip.mount === id;
+  const lvlLock = curLevel() < R.lvl;
+  if (h) h.innerHTML = `<div class="f-display font-semibold truncate" style="color:${R.color}">${esc(it.name)}</div><div class="text-[11px] muted truncate">${R.name}${moto ? ' · ' + esc(motoSpecs(id)) : ''} · ${Math.round(9.5 * MOUNT_SPEED[it.r] * (it.spdK || 1) * 3.6)} km/h</div>`;
+  if (VIT.view && VIT.view.setColor) VIT.view.setColor(parseInt(R.color.slice(1), 16));
+  let act;
+  if (own) act = equipped ? `<span class="rar glow" style="color:var(--neon)">Montée</span>` : `<button type="button" class="btn sm solid" data-a="vit-equip">Monter</button>`;
+  else if (it.story || it.eternal || it.merchant) act = `<span class="text-xs muted">${it.story ? `Récit : fin du tome ${it.story}` : it.eternal ? `Éternel ${it.eternal} vaincu` : 'Chez le marchand louche'}</span>`;
+  else if (lvlLock) act = `<span class="text-xs muted">${icon('lock', 'w-3.5 h-3.5 inline -mt-0.5')} Niveau ${R.lvl}</span>`;
+  else act = `<button type="button" class="btn sm solid" data-a="vit-buy" ${k < price ? 'disabled' : ''}>${icon('gem', 'w-3.5 h-3.5')}Acheter · ${fmtK(price)}</button>`;
+  let html = `<p class="text-xs mt-2" style="font-family:var(--font-prose);font-style:italic;color:#b9bdc8;font-size:13.5px">${esc(it.lore)}</p>
+    <div class="flex items-center justify-between gap-2 mt-2 flex-wrap"><span class="text-[11px] muted">Glissez la ${moto ? 'moto' : 'monture'} pour la faire tourner.</span>${act}</div>`;
+  if (moto) {
+    const C = ElyMoto.cfg(id), M = C.M, g = garageOf(id), hx = ElyMoto.hex;
+    html += `<div class="sys-title mt-3 text-sm">Moteur</div>
+      <div class="flex flex-wrap gap-1.5 mt-1"><button type="button" class="btn sm ${VIT.eng && VIT.eng.on ? 'solid' : ''}" data-a="vit-eng" aria-pressed="${!!(VIT.eng && VIT.eng.on)}">${icon('zap', 'w-3.5 h-3.5')}${VIT.eng && VIT.eng.on ? 'Couper' : 'Démarrer'}</button>
+      <button type="button" class="btn sm" id="vit-gas" ${VIT.eng && VIT.eng.on ? '' : 'disabled'}>${icon('flame', 'w-3.5 h-3.5')}Gaz (maintenir)</button>
+      <button type="button" class="btn sm" data-a="vit-demo" ${VIT.eng && VIT.eng.on ? '' : 'disabled'}>${icon('play', 'w-3.5 h-3.5')}Pleine accélération</button></div>
+      <p class="text-[11px] muted mt-1">${M.eng === 'elec' ? 'Moteur électrique : sifflement du moteur et de la transmission.' : M.eng === 'ombre' || M.eng === 'ether' ? 'Un moteur qui n’appartient pas à ce monde.' : `Son synthétisé d’après l’architecture du moteur (${{ i4: '4 cylindres en ligne', cp4: '4 cylindres crossplane', i3: '3 cylindres', v2_45: 'V2 à 45°', v2_75: 'V2 à 75°', t270: 'bicylindre calé à 270°', box2: 'flat-twin boxer', f6: '6 cylindres à plat' }[M.eng] || ''}, ${fmtK(M.red)} tr/min maxi). Le silencieux change le son.`}</p>
+      <div class="sys-title mt-3 text-sm">Coloris</div>
+      <div class="flex flex-wrap gap-1.5 mt-1">${M.liv.map((L, i) => `<button type="button" class="chip ${g.l === i ? 'on' : ''}" data-a="vit-liv" data-l="${i}" aria-pressed="${g.l === i}"><span class="vit-sw" style="background:linear-gradient(135deg,${hx(L.c[0])} 55%,${hx(L.c[1])} 55% 80%,${hx(L.c[2])} 80%)"></span>${esc(L.t)}</button>`).join('')}
+        <button type="button" class="chip ${g.l === -1 ? 'on' : ''}" data-a="vit-liv" data-l="-1" aria-pressed="${g.l === -1}">${icon('palette', 'w-3.5 h-3.5')}Personnalisé</button></div>`;
+    if (g.l === -1) {
+      const col = C.col;
+      html += `<div class="vit-cols mt-2">${[['a', 'Carénage'], ['b', 'Bas de carénage'], ['c', 'Filets et logo'], ['rim', 'Jantes'], ['fr', 'Cadre']].map(([kk, lab]) => `<label class="vit-col"><input type="color" data-vc="${kk}" value="${hx(col[kk])}"><span>${lab}</span></label>`).join('')}</div>
+        <div class="flex flex-wrap gap-1.5 mt-1.5">${[['Full black', [0x111214, 0x0b0b0c, 0x2a2c31, 0x0b0b0c, 0x0b0b0c]], ['Blanc et or', [0xf0f1f3, 0x1a1a1a, 0xd9a520, 0xd9a520, 0x1a1a1a]], ['Gris nardo', [0x7d8086, 0x1a1a1a, 0xd8202a, 0x111214, 0x111214]], ['Rouge et noir', [0xc8102e, 0x111214, 0xf0f1f3, 0x111214, 0x111214]]].map(([n, c]) => `<button type="button" class="btn sm ghost" data-a="vit-preset" data-c="${c.join(',')}">${n}</button>`).join('')}</div>`;
+    }
+    const xs = ElyMoto.exhFor(M);
+    if (xs.length) {
+      const cur = g.px || g.x || 'stock';
+      html += `<div class="sys-title mt-3 text-sm">Échappement</div><div class="vit-exh mt-1">${xs.map(x => {
+        const has = x.id === 'stock' || (g.xo || {})[x.id], mounted = (g.x || 'stock') === x.id, sel = cur === x.id;
+        const right = mounted ? `<span class="rar" style="color:var(--ok)">Monté</span>` : has ? `<button type="button" class="btn sm" data-a="vit-xmount" data-x="${x.id}">Monter</button>` : !own ? `<span class="text-[11px] muted">${fmtK(x.price)}</span>` : `<button type="button" class="btn sm" data-a="vit-xbuy" data-x="${x.id}" ${k < x.price ? 'disabled' : ''}>${icon('gem', 'w-3 h-3')}${fmtK(x.price)}</button>`;
+        return `<div class="vit-x ${sel ? 'on' : ''}"><button type="button" class="vit-xb" data-a="vit-xtry" data-x="${x.id}" aria-pressed="${sel}">${icon(sel ? 'volume-2' : 'ear', 'w-3.5 h-3.5')}<span>${esc(x.name)}${x.full ? '' : ''}</span></button>${right}</div>`;
+      }).join('')}</div><p class="text-[11px] muted mt-1">Touchez un échappement pour l’essayer (son et look) avant de l’acheter.${own ? '' : ' Achetez la moto pour monter des pièces.'} Les lignes complètes remplacent aussi les collecteurs.</p>`;
+    }
+  }
+  p.innerHTML = html; refreshIcons();
+  p.querySelectorAll('input[type=color]').forEach(inp => inp.addEventListener('input', () => {
+    const g = garageOf(VIT.id), C = ElyMoto.cfg(VIT.id); g.c = g.c || { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr };
+    g.c[inp.dataset.vc] = inp.value; clearTimeout(VIT.ct); VIT.ct = setTimeout(() => { save(); garageSync(); if (VIT.view) VIT.view.set(VIT.id); }, 120);
+  }));
+  const gas = document.getElementById('vit-gas');
+  if (gas) { const dn = e => { e.preventDefault(); VIT.hold = true; VIT.demo = null; }, up = () => { VIT.hold = false; };
+    gas.addEventListener('pointerdown', dn); gas.addEventListener('pointerup', up); gas.addEventListener('pointerleave', up); gas.addEventListener('pointercancel', up);
+    gas.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); VIT.hold = true; } }); gas.addEventListener('keyup', up); }
+}
+function vitEngStart() {
+  if (!isMoto(VIT.id)) return; vitEngStop(); garageSync();
+  VIT.eng = ElyMoto.Engine(VIT.id); if (!VIT.eng) { toast('Son indisponible sur cet appareil.'); return; }
+  VIT.eng.start(); VIT.r = 0; VIT.hold = false; VIT.demo = null;
+  let last = performance.now();
+  const loop = () => {
+    if (!VIT.eng || !VIT.eng.on) return; VIT.raf = requestAnimationFrame(loop);
+    const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; let r, l;
+    if (VIT.demo) { const D = VIT.demo; D.t += dt; const prev = D.u;
+      D.u = D.t < 7 ? Math.min(1, D.u + dt * (D.t < 1 ? .12 : .16 * (1.15 - D.u))) : Math.max(0, D.u - dt * .3);
+      [r, l] = ElyMoto.gearSim(D, D.u, (D.u - prev) / dt); if (VIT.view) VIT.view.setSpeed(D.u * 2.4);
+      if (D.t > 7 && D.u <= 0) { VIT.demo = null; if (VIT.view) VIT.view.setSpeed(0); } }
+    else { VIT.r += VIT.hold ? dt * (VIT.r > .95 ? 0 : 1.25) : -dt * .85; if (VIT.hold && VIT.r >= .99) VIT.r = .96 + Math.random() * .03; VIT.r = Math.max(0, Math.min(1, VIT.r)); r = VIT.r; l = VIT.hold ? 1 : 0; }
+    VIT.eng.set(r, l);
+    const el = document.getElementById('vit-rpm'), M = VIT.eng.M;
+    if (el) { el.hidden = false; el.textContent = M.red && M.idle ? `${fmtK(Math.round((M.idle + (M.red - M.idle) * r) / 50) * 50)} tr/min${VIT.demo ? ' · ' + VIT.demo.gear + 'ᵉ' : ''}` : `${Math.round(r * 100)} %`; }
+  };
+  VIT.raf = requestAnimationFrame(loop);
+}
+function vitEngStop() { if (VIT.raf) cancelAnimationFrame(VIT.raf); VIT.raf = 0; if (VIT.eng) VIT.eng.stop(); VIT.eng = null; VIT.demo = null; const el = document.getElementById('vit-rpm'); if (el) el.hidden = true; if (VIT.view) VIT.view.setSpeed(0); }
+function vitDispose() {
+  vitEngStop();
+  if (VIT.view) { try { VIT.view.dispose(); } catch (e) {} VIT.view = null; }
+  /* les essais d'échappement non achetés sont oubliés */
+  if (state && state.garage) for (const g of Object.values(state.garage)) if (g && g.px) delete g.px;
+  VIT.id = null;
+}
+Object.assign(handlers, {
+  'vit-open': el => openVitrine(el.dataset.id),
+  'vit-nav': el => { const L = VIT.list, i = L.findIndex(x => x.id === VIT.id), n = L[(i + (+el.dataset.d) + L.length) % L.length]; if (!n) return;
+    vitEngStop(); const g = state.garage && state.garage[VIT.id]; if (g) delete g.px; VIT.id = n.id; garageSync(); if (VIT.view) VIT.view.set(n.id); vitPanel(); },
+  'vit-equip': () => { if (!state.owned[VIT.id]) return; state.equip.mount = VIT.id; save(); render(); vitPanel(); },
+  'vit-buy': () => { handlers.buy({ dataset: { id: VIT.id } }); vitPanel(); },
+  'vit-eng': () => { if (VIT.eng && VIT.eng.on) vitEngStop(); else vitEngStart(); vitPanel(); },
+  'vit-demo': () => { if (!VIT.eng || !VIT.eng.on) return; VIT.demo = { t: 0, u: 0, gear: 1 }; },
+  'vit-liv': el => { const g = garageOf(VIT.id), l = +el.dataset.l; if (l === -1 && !g.c) { const C = ElyMoto.cfg(VIT.id); g.c = { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr }; } g.l = l; save(); vitRebuild(); },
+  'vit-preset': el => { const c = el.dataset.c.split(',').map(Number), g = garageOf(VIT.id); g.l = -1; g.c = { a: c[0], b: c[1], c: c[2], rim: c[3], fr: c[4] }; save(); vitRebuild(); },
+  'vit-xtry': el => { const g = garageOf(VIT.id), x = el.dataset.x; if (x === (g.x || 'stock')) delete g.px; else g.px = x; const on = VIT.eng && VIT.eng.on; vitRebuild(); if (!on) { vitEngStart(); vitPanel(); } },
+  'vit-xmount': el => { const g = garageOf(VIT.id), x = el.dataset.x; if (x !== 'stock' && !(g.xo || {})[x]) return; g.x = x; delete g.px; save(); vitRebuild(); },
+  'vit-xbuy': el => {
+    const id = VIT.id, g = garageOf(id), X = ElyMoto.EXH_BY[el.dataset.x]; if (!X || !state.owned[id] || (g.xo || {})[X.id]) return;
+    if (kinahs() < X.price) { toast('Pas assez de kinahs.'); return; }
+    g.xo = g.xo || {}; g.xo[X.id] = dk(); g.x = X.id; delete g.px; state.buys.push({ id: 'exh:' + id + ':' + X.id, price: X.price, date: dk() }); save(); render(); vitRebuild();
+    toast(`${icon('cog', 'w-4 h-4')}<span>${esc(X.name)} monté sur la ${esc(SHOP.find(x => x.id === id).name)}</span>`);
+  },
+  'mount-f': el => { ui.mountF = el.dataset.f; render(); }
+});
+
+
+/* ==========================================================================
    ARSENAL — classes et configurations d'armes, butin, amélioration (+4),
    puces et fusion, expéditions, Monarques, codex, cosmétiques, trophées
    ========================================================================== */
@@ -4843,7 +4974,9 @@ function viewShop() {
         <span class="flex-1 min-w-0">${c.cat === 'titre' ? `<span class="block">${titleHTML(c.name, c.r)}</span>` : `<span class="block f-display" style="color:${c.color}">${esc(c.name)}</span>`}<span class="text-[11px] muted">${RARITIES[c.r].name} · porté : +${COSMETIC_PCT[c.r]} % XP et kinahs, +${COSMETIC_STAT[c.r]} % statistiques</span></span>
         ${own ? `<span class="rar" style="color:var(--ok)">Possédé</span>` : `<button type="button" class="btn sm" data-a="buy-cosm" data-id="${c.id}" ${k < c.price ? 'disabled' : ''}>${fmtK(c.price)}</button>`}</div>`; }).join('')).join('') + `<p class="text-[11px] muted px-1">Les autres cosmétiques se trouvent en expédition, sur les Monarques, avec les trophées et les fins. Tout se porte dans Codex → Cosmétiques.</p>`;
   } else {
-    body = SHOP.filter(it => it.cat === cat).map(it => {
+    const MF = ui.mountF || 'all';
+    if (cat === 'mount') body = `<div class="flex flex-wrap gap-1.5 px-1" role="group" aria-label="Filtrer les montures">${[['all', 'Toutes'], ['moto', 'Motos'], ['bete', 'Créatures']].map(([f, n]) => `<button type="button" class="chip ${MF === f ? 'on' : ''}" data-a="mount-f" data-f="${f}" aria-pressed="${MF === f}">${n}</button>`).join('')}</div><p class="text-[11px] muted px-1">Touchez « Vitrine » pour voir une monture en 3D. Au garage, chaque moto se personnalise : coloris d’origine ou couleurs au choix, échappement (son et look).</p>`;
+    body += SHOP.filter(it => it.cat === cat && (cat !== 'mount' || MF === 'all' || (MF === 'moto') === isMoto(it.id))).map(it => {
       const R = RARITIES[it.r], own = !!state.owned[it.id], price = itemPrice(it);
       const lvlLock = L < R.lvl, reqLock = it.req === 'trueEnd' && !trueEnd(), equipped = state.equip[cat] === it.id;
       const effect = cat === 'house' ? (HOUSE_CAP[it.r] >= 99 ? 'Places illimitées' : `${HOUSE_CAP[it.r]} membres`) : cat === 'instrument' ? '+1 lien avec chaque membre' : `Montée : +${COSMETIC_PCT[it.r]} % XP et kinahs, +${COSMETIC_STAT[it.r]} % toutes les statistiques`;
@@ -4861,7 +4994,8 @@ function viewShop() {
         <div class="flex-1 min-w-0" style="color:var(--text)">
           <div class="flex items-center gap-2 flex-wrap"><span class="f-display font-semibold" style="color:${R.color}">${esc(it.name)}</span><span class="rar" style="color:${R.color}">${R.name}</span></div>
           <p class="text-xs mt-1" style="font-family:var(--font-prose);font-style:italic;color:#b9bdc8;font-size:13.5px">${esc(it.lore)}</p>
-          <div class="flex items-center justify-between gap-2 mt-2 flex-wrap"><span class="text-xs f-mono muted">${effect}</span>${action}</div>
+          ${cat === 'mount' && isMoto(it.id) ? `<div class="text-[11px] muted mt-1">${esc(motoSpecs(it.id))}</div>` : ''}
+          <div class="flex items-center justify-between gap-2 mt-2 flex-wrap"><span class="text-xs f-mono muted">${effect}</span><span class="flex gap-1.5 items-center">${cat === 'mount' ? `<button type="button" class="btn sm ghost" data-a="vit-open" data-id="${it.id}" aria-label="Vitrine 3D : ${esc(it.name)}">${icon('eye', 'w-3.5 h-3.5')}Vitrine</button>` : ''}${action}</span></div>
         </div></div>`;
     }).join('');
   }
@@ -10508,6 +10642,7 @@ function artGear(type, r, size = 52, extra) {
 }
 function artShop(it, size = 56, extra) {
   const c = RARITIES[it.r].color, f = ART_MOUNT[it.id] || ART_INSTR[it.id] || ART_HOUSE[it.id];
+  if (it.cat === 'mount' && isMoto(it.id)) { garageSync(); return artWrap(ElyMoto.svg(it.id, 64, true), it.r, size, extra); }
   return artWrap(f ? f(c) : '', it.r, size, extra);
 }
 /* Skin d'arme : une lame de l'élément, entourée de son effet */
@@ -10692,6 +10827,7 @@ function heroRarPanel() {
     <div class="ten-tiers">${RARITIES.map((R, r) => { const n = all.filter(c => c.r === r).length, k = own.filter(c => c.r === r).length; return `<div class="ten-tier ${k ? '' : 'off'}" style="--rc:${RAR_FX[r].c}"><span class="ten-gem ${r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0"><span class="block text-[12px]">${rarTag(r)} <span class="muted f-mono">${k}/${n}</span></span><span class="block text-[11px] muted">${esc(RAR_FX[r].n)}</span></span></div>`; }).join('')}</div>`;
 }
 function heroDesc(look) {
+  garageSync();
   const L = look || heroLook();
   const V = heroVis(), tid = V.tenue && state.cosmEq.tenue && cosmOwned(state.cosmEq.tenue) && TENUES[state.cosmEq.tenue] ? state.cosmEq.tenue : 'ten_e';
   const g = s => { const it = invItem(state.gear[s]); if (!it) return null; const w = V.skin && wskinOf(it.type), T = w && WSKIN_THEME[w.r]; return w ? { type: it.type, r: w.r, wskin: { fx: T.fx, c: T.c, r: w.r, ws: 1 } } : { type: it.type, r: it.r }; };
@@ -10706,7 +10842,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=211';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=212';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11859,7 +11995,7 @@ function worldData(mode) {
     mode, hero: heroDesc(), plate: plateData(), pos: W.pos || null, prefs: W.prefs || {}, disc: state.world ? (state.world.disc || (state.world.disc = {})) : {}, jumps: state.world ? (state.world.jumps || (state.world.jumps = {})) : {}, mastery: state.world ? (state.world.mastery || (state.world.mastery = {})) : {},
     combat: playerCombat(), regen: boosts().regen || 0, level: lvl, cls: { id: cid, name: (CLASSES[cid] || {}).name || '' }, arenaBest: W.arenaBest || 0,
     skills: classSkills().map(s => Object.assign({}, s, { locked: lvl < s.lvl })),
-    mounts: SHOP.filter(i => i.cat === 'mount' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, speed: MOUNT_SPEED[i.r] * (i.spdK || 1) })), boots: bootSpeed(invItem((state.gear || {}).bottes)), wb: wbState(), power: combatPower().power, mount: state.equip.mount,
+    mounts: (garageSync(), SHOP).filter(i => i.cat === 'mount' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, speed: MOUNT_SPEED[i.r] * (i.spdK || 1) })), boots: bootSpeed(invItem((state.gear || {}).bottes)), wb: wbState(), power: combatPower().power, mount: state.equip.mount,
     houses: SHOP.filter(i => i.cat === 'house' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, cap: HOUSE_CAP[i.r] })),
     ev: evBoss(), evDone: evState().day === dk() ? dk() : '',
     instruments: SHOP.filter(i => i.cat === 'instrument' && state.owned[i.id]).map(i => i.id), npcs, explore: exWorldData(), compass: !!(state.merchant && state.merchant.compass),

@@ -721,6 +721,10 @@ const GUIDE = [
 "Tu peux marcher, courir, sprinter, sauter deux fois, escalader n’importe quel mur, marcher sur les toits et voler (bouton Vol ou B) aussi haut que tu veux.",
 "Tes montures te font aller beaucoup plus vite (M pour monter, C pour changer). Plus elles sont rares, plus elles sont rapides.",
 "Chaque monture porte une selle et un tapis aux couleurs de sa rareté. À partir de Légendaire, elle reçoit une armure dorée, une lumière et une aura au sol ; plus haut, des braises, un halo au-dessus de la tête, puis une couronne de lumière et de la poussière d’étoiles pour les plus rares.",
+"Les animaux changent d’allure selon la vitesse : pas, trot, puis galop (les félins avancent par bonds). Les montures ailées battent des ailes plus vite quand elles accélèrent.",
+"Le garage compte 24 motos : sportives (ZX-6R, ZX-10R, R6, R1, GSX-R600, GSX-R1000, S 1000 RR, CBR600RR, Fireblade SP), roadsters (MT-09, Z900, Speed Triple), une Harley Fat Boy, des trails (R 1300 GS, 1290 Super Adventure, Africa Twin), une Gold Wing, une cross électrique et les six motos du récit. Le pilote se couche sur une sportive, se tient droit sur un trail, pieds en avant sur la Harley.",
+"Boutique → Montures → Vitrine : la monture tourne en 3D sur un podium (glisse pour la faire pivoter, flèches pour passer à la suivante). Pour une moto, tu peux choisir un coloris d’origine ou tes propres couleurs (carénage, bas, filets, jantes, cadre ; « Full black » en un geste), démarrer le moteur, donner des gaz ou lancer une pleine accélération.",
+"Échappements (Akrapovič, SC-Project, Arrow, Termignoni, Yoshimura, Vance & Hines pour la Harley) : touche-en un pour l’entendre et le voir sur la moto avant de l’acheter. Un silencieux seul coûte entre 1 500 et 1 900 kinahs, une ligne complète entre 4 600 et 5 200 ; elle remplace aussi les collecteurs. Le son est fabriqué par le jeu à partir de l’architecture du moteur (4 cylindres, crossplane, V2, boxer, 3 cylindres, 6 cylindres à plat, électrique) : ce ne sont pas des enregistrements. En selle dans le monde, la moto passe ses vitesses et pétarade quand tu relâches.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
 ],
@@ -736,7 +740,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "3d096c97"
+"h": "df42a4ab"
 },
 {
 "id": "combat-monde",
