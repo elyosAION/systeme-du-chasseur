@@ -1410,6 +1410,7 @@ function render() {
   updateCountdown();
   if (typeof heroAfterRender === 'function') heroAfterRender();
   if (typeof cerCheck === 'function') cerCheck();
+  if (typeof sealCheck === 'function') sealCheck();
 }
 
 /* défilement : c'est le conteneur #scroll qui défile, plus la page (voir .scroller) */
@@ -10657,7 +10658,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=201';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=202';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -10940,13 +10941,13 @@ function albumPanel() {
   const head = `<div class="flex items-center gap-2 mb-2"><button type="button" class="btn sm ghost" data-psact="aback">${icon('arrow-left', 'w-3.5 h-3.5')}${V ? 'Album' : 'Studio'}</button><div class="label flex-1 text-right">Album · ${L ? L.length : '…'} / ${ALBUM_MAX}</div></div>`;
   if (!L) return head + '<p class="text-sm muted">Chargement…</p>';
   if (V) return head + `<div class="ps-shot"><img src="${V.img}" alt="Photo du ${esc(prettyDate(V.d))}"></div>
-    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : ''}</p><p class="text-xs muted">Tenue : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
+    <p class="text-xs mt-2">${albumMeta(V)}${V.why === 'rang' ? ' · <b style="color:#ffd56a">photo de rang</b>' : V.why === 'sceau' ? ' · <b style="color:#ffd479">Sceau d’honneur</b>' : ''}</p><p class="text-xs muted">Tenue : <span style="color:${RAR_FX[V.tr || 0].c}">${esc(V.te || '')}</span></p>
     <div class="flex gap-2 mt-3"><button type="button" class="btn solid flex-1" data-psact="ashare">${icon('share-2', 'w-4 h-4')}Partager</button><button type="button" class="btn flex-1" data-psact="adl">${icon('download', 'w-4 h-4')}Enregistrer</button></div>
     <button type="button" class="btn sm ghost w-full mt-2" data-psact="adel" data-id="${V.id}" style="color:#ff8a9a">${icon('trash-2', 'w-3.5 h-3.5')}Supprimer de l’album</button>`;
   if (!L.length) return head + '<p class="text-sm muted">Ton album est vide. Prends une photo dans le studio : elle s’y range toute seule, avec la date, ton niveau, ton rang et ta tenue.</p>';
   const a = L[L.length - 1], z = L[0];
   return head + `${L.length > 1 ? `<div class="label mb-1">Ton évolution</div><div class="al-cmp"><button type="button" data-psact="aview" data-id="${a.id}"><img src="${a.th}" alt=""><span>Avant · niv. ${a.lv}</span></button><span class="al-arrow">${icon('arrow-right', 'w-5 h-5')}</span><button type="button" data-psact="aview" data-id="${z.id}"><img src="${z.th}" alt=""><span>Maintenant · niv. ${z.lv}</span></button></div>` : ''}
-    <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : ''}</span></button>`).join('')}</div>
+    <div class="label mt-3 mb-1">Toutes les photos</div><div class="al-grid">${L.map(x => `<button type="button" class="al-item" data-psact="aview" data-id="${x.id}" style="--rc:${RAR_FX[x.tr || 0].c}"><img src="${x.th}" alt="" loading="lazy"><span>${esc(x.d.slice(8, 10) + '/' + x.d.slice(5, 7))} · niv. ${x.lv}${x.why === 'rang' ? ' ★' : x.why === 'sceau' ? ' ✦' : ''}</span></button>`).join('')}</div>
     <p class="text-[11px] muted mt-2">Les ${ALBUM_MAX} dernières photos restent sur cet appareil ; la plus ancienne part quand une nouvelle arrive.</p>`;
 }
 
@@ -11186,7 +11187,7 @@ function colOpen(sel, tab) {
         <div class="text-xs mt-1">${rarTag(c.r)} · ${esc(F.n)}</div>
         <div class="text-[11px] muted mt-1">+${COSMETIC_PCT[c.r]} % XP et kinahs · +${COSMETIC_STAT[c.r]} % stats${T.c.id === c.id ? ` · <b style="color:${F.c}">tenue du défi de la semaine</b>` : ''}</div>
         <button type="button" class="btn sm ghost mt-2" data-col="jingle">${icon('music', 'w-3.5 h-3.5')}Écouter sa musique de victoire</button>
-        ${own ? colEvHTML(c) + tobjHTML(c) : ''}
+        ${own ? colEvHTML(c) + tobjHTML(c) + tenJournal(c) : ''}
         ${own ? (worn ? `<div class="text-xs mt-2 glow">${icon('check', 'w-3.5 h-3.5')} Tu la portes.</div>` : `<button type="button" class="btn solid w-full mt-2" data-col="wear">${icon('shirt', 'w-4 h-4')}La porter</button>`)
           : `<div class="text-xs mt-2"><span class="muted">Où la gagner :</span> ${esc(cosmSource(c))}</div>${colTryHTML(c)}`}
       </div>
@@ -11215,10 +11216,10 @@ function colOpen(sel, tab) {
     if (a === 'fsel') { const c = COSMETICS.find(x => x.id === b.dataset.id); if (!c || !fusOk(c)) return; let S = HERO.fusSel || [];
       if (S.includes(c.id)) S = S.filter(x => x !== c.id); else { const c0 = S.length && COSMETICS.find(x => x.id === S[0]); if (c0 && c0.r !== c.r) S = []; S = S.concat(c.id).slice(-2); }
       HERO.fusSel = S; paint(); show(); return; }
-    if (a === 'fgo') { const n = fusDo(); if (!n) return; const F = RAR_FX[n.r];
-      tenueSwapFx('#col-slot', Math.max(4, n.r)); if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ff8a3c', '#ffffff']);
-      setTimeout(() => { if (!HERO.colOn) return; HERO.colT = 'tenues'; HERO.col = n.id; paint(); show(); vicJingle(n.r, true);
-        toast(`${icon('flame', 'w-4 h-4')}<span>Fusion réussie : <b style="color:${F.c}">${esc(n.name)}</b><span class="block text-[11px]">${esc(RARITIES[n.r].name)} · tu peux la porter tout de suite.</span></span>`); }, 700); return; }
+    if (a === 'fgo') { const src = (HERO.fusSel || []).map(id => COSMETICS.find(x => x.id === id)), n = fusDo(); if (!n) return; const F = RAR_FX[n.r];
+      forgeOpen(src, n, () => { const s = document.getElementById('col-slot'); if (s && HERO.cv && HERO.cv.parentNode !== s) { s.innerHTML = ''; s.appendChild(HERO.cv); }
+        if (!HERO.colOn) return; HERO.colT = 'tenues'; HERO.col = n.id; paint(); show();
+        toast(`${icon('flame', 'w-4 h-4')}<span>Fusion réussie : <b style="color:${F.c}">${esc(n.name)}</b><span class="block text-[11px]">${esc(RARITIES[n.r].name)} · tu peux la porter tout de suite.</span></span>`); }); return; }
     if (a === 'vsel') { HERO.colPose = b.dataset.id; paint(); show(); return; }
     if (a === 'vpick') { const id = b.dataset.id, P = VIC_POSES.find(x => x.id === id); if (P && !vpOpen(P)) return; state.vicPose = id; save(); paint();
       toast(`${icon('trophy', 'w-4 h-4')}<span>Pose de victoire : <b class="glow">${esc(P ? P.n : 'au hasard')}</b></span>`); return; }
@@ -11251,7 +11252,8 @@ function tobjCheck(id) {
   while (!P.done && P.ok && n < 3) { const o = P.o, D = TOBJ[o.s], rw = D.rw; n++;
     state.bonus = state.bonus || []; if (rw.k) state.bonus.push({ date: dk(), k: rw.k, x: 0, why: 'Objectif de tenue : ' + c.name });
     if (rw.ether) state.mats.ether = (state.mats.ether || 0) + rw.ether; if (rw.coeur) state.mats.coeur = (state.mats.coeur || 0) + rw.coeur;
-    if (rw.seal) { state.tseal = state.tseal || {}; state.tseal[id] = dk(); }
+    state.tobjD = state.tobjD || {}; (state.tobjD[id] = state.tobjD[id] || [])[o.s] = dk();
+    if (rw.seal) { state.tseal = state.tseal || {}; state.tseal[id] = dk(); state.sealQ = (state.sealQ || []).filter(x => x !== id).concat(id); }
     const F = RAR_FX[c.r];
     toast(`${icon('target', 'w-4 h-4')}<span>Objectif de tenue ${o.s + 1}/3 réussi : <b style="color:${F.c}">${esc(c.name)}</b><span class="block text-[11px]" style="color:var(--kinah)">${esc(D.rwT)}</span></span>`);
     if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ffd479', '#ffffff']);
@@ -11294,7 +11296,138 @@ function fusDo() {
   const n = pool[Math.floor(Math.random() * pool.length)];
   state.mats.ether -= C.ether; if (C.coeur) state.mats.coeur -= C.coeur;
   state.tfus = state.tfus || {}; for (const c of sel) state.tfus[c.id] = dk();
-  state.cosm[n.id] = dk(); HERO.fusSel = []; save(); return n;
+  state.cosm[n.id] = dk(); state.tfusFrom = state.tfusFrom || {}; state.tfusFrom[n.id] = { d: dk(), a: sel[0].id, b: sel[1].id };
+  if (Array.isArray(state.tenSeen) && !state.tenSeen.includes(n.id)) state.tenSeen.push(n.id); HERO.fusSel = []; save(); return n;
+}
+/* ---------- Journal de tenue : les grands moments, du plus récent au plus ancien ---------- */
+function tenJournal(c) {
+  const id = c.id, E = [], isD = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d), F = RAR_FX[c.r].c, name = x => { const y = COSMETICS.find(z => z.id === x); return y ? y.name : ''; };
+  const fr = (state.tfusFrom || {})[id], own = (state.cosm || {})[id];
+  if (fr) E.push({ d: fr.d, ic: 'flame', t: `Forgée par fusion de ${name(fr.a)} et ${name(fr.b)}`, c: '#ff8a3c' });
+  else if (isD(own)) E.push({ d: own, ic: 'gift', t: 'Obtenue', c: F });
+  const Q = tenRec(id);
+  if (Q.first) E.push({ d: Q.first, ic: 'swords', t: 'Première séance enregistrée avec elle', c: '#00f0ff' });
+  Q.evD.forEach((d, i) => { if (isD(d)) E.push({ d, ic: 'sparkles', t: `Éveil ${'★'.repeat(i + 1)} (${EV_STEPS[i]} séances)`, c: '#ffd479' }); });
+  ((state.tobjD || {})[id] || []).forEach((d, i) => { if (isD(d)) E.push({ d, ic: 'target', t: `Objectif ${i + 1} réussi`, c: '#7dffc4' }); });
+  if (Q.best.v && isD(Q.best.d)) E.push({ d: Q.best.d, ic: 'trophy', t: `Record avec elle : ${fmtT(Q.best.v)}`, c: '#ffb36b' });
+  const sl = (state.tseal || {})[id]; if (isD(sl)) E.push({ d: sl, ic: 'award', t: 'Sceau d’honneur', c: '#ffd479', big: 1 });
+  const fu = (state.tfus || {})[id]; if (isD(fu)) { const to = Object.keys(state.tfusFrom || {}).find(k => { const f = state.tfusFrom[k]; return f.a === id || f.b === id; }); E.push({ d: fu, ic: 'flame', t: to ? `A servi à forger ${name(to)}` : 'A servi à une fusion', c: '#ff8a3c' }); }
+  E.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  return `<details class="tj mt-2" ${HERO.tjOpen ? 'open' : ''}><summary>${icon('book-open', 'w-3.5 h-3.5')}Journal de la tenue <span class="muted f-mono">${E.length}</span></summary>
+    ${E.length ? `<ol class="tj-l">${E.map(e => `<li class="${e.big ? 'big' : ''}" style="--ec:${e.c}"><span class="tj-ic">${icon(e.ic, 'w-3 h-3')}</span><span class="min-w-0"><span class="tj-d">${recD(e.d)}</span><span class="tj-t">${esc(e.t)}</span></span></li>`).join('')}</ol>`
+      : '<p class="text-[11px] muted mt-1">Rien encore : ses moments s’inscriront ici au fil de tes séances avec elle.</p>'}</details>`;
+}
+/* ---------- Sceau d'honneur : médaille et scène de remise ---------- */
+function sealSVG(c, sz) {
+  const g = 'sg' + Math.random().toString(36).slice(2, 7);
+  return `<svg viewBox="0 0 120 140" width="${sz}" height="${sz * 140 / 120}" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#e2b443"/><stop offset=".75" stop-color="#8a5a0c"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
+    <path d="M38 88 L24 136 L44 126 L54 140 L60 96 Z" fill="${c}" opacity=".9"/><path d="M82 88 L96 136 L76 126 L66 140 L60 96 Z" fill="${c}" opacity=".75"/>
+    <g fill="url(#${g})">${Array.from({ length: 16 }, (_, i) => `<path d="M60 4 L66 20 L54 20 Z" transform="rotate(${i * 22.5} 60 56)"/>`).join('')}</g>
+    <circle cx="60" cy="56" r="40" fill="url(#${g})"/><circle cx="60" cy="56" r="33" fill="#1a1006" stroke="${c}" stroke-width="3"/>
+    <path d="M60 33 L66 49 L83 49 L69 59 L74 76 L60 66 L46 76 L51 59 L37 49 L54 49 Z" fill="url(#${g})"/></svg>`;
+}
+function sealFanfare(r) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume();
+    const t = A.currentTime + .03, out = sceneOut(A), F = m => 440 * Math.pow(2, (m - 69) / 12), up = Math.min(5, r | 0);
+    const tone = (m, d, len, v, type, lp, at) => { const o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp || 1800; o.type = type; o.frequency.value = F(m + up);
+      g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(v, t + d + (at || .03)); g.gain.setValueAtTime(v, t + d + Math.max(at || .03, len * .6)); g.gain.exponentialRampToValueAtTime(.0001, t + d + len); o.connect(f).connect(g).connect(out); o.start(t + d); o.stop(t + d + len + .05); };
+    const brass = (m, d, len, v) => { tone(m, d, len, v, 'sawtooth', 1500, .05); tone(m, d, len, v * .5, 'square', 900, .05); };
+    /* appel de cuivres, roulement, puis l'accord du sceau */
+    [[55, 0, .22], [60, .25, .22], [64, .5, .22], [67, .75, .5], [64, 1.3, .18], [67, 1.5, .7]].forEach(([m, d, l]) => brass(m, d, l, .05));
+    for (let i = 0; i < 14; i++) tone(36, 1.0 + i * .09, .08, .05 + i * .004, 'triangle', 300, .005);
+    [48, 55, 60, 64, 67, 72].forEach(m => brass(m, 2.4, 2.6, .035));
+    tone(24, 2.4, 1.2, .16, 'sine', 200, .005);
+    [79, 84, 88, 91].forEach((m, i) => tone(m, 2.55 + i * .14, 1.6, .03, 'sine', 8000, .005));
+  } catch (e) { /* audio indisponible */ }
+}
+function sealCheck() { if (HERO.sealT) return; HERO.sealT = setTimeout(() => { HERO.sealT = null; const q = state.sealQ || []; if (q.length && cerFree() && !(typeof cerQueue === 'function' && cerQueue().length)) sealOpen(q[0]); }, 1200); }
+function sealCompose(src, c) { return new Promise(res => { const im = new Image(); im.onload = () => {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); psDrawBg(g, W, H, 'sacre');
+  const k = Math.max(W / im.width, H / im.height) * .86, w = im.width * k, h = im.height * k; g.drawImage(im, (W - w) / 2, H * .02, w, h);
+  const G = g.createLinearGradient(0, H * .66, 0, H); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = G; g.fillRect(0, H * .66, W, H * .34);
+  const sv = new Image(); sv.onload = () => { g.drawImage(sv, W / 2 - 80, H - 420, 160, 187);
+    g.textAlign = 'center'; g.fillStyle = '#ffd479'; g.font = '700 40px Oxanium, sans-serif'; g.fillText('SCEAU D’HONNEUR', W / 2, H - 170);
+    g.fillStyle = '#fff'; g.font = '700 54px Oxanium, sans-serif'; g.fillText(c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name, W / 2, H - 105);
+    g.fillStyle = RAR_FX[c.r].c; g.font = '500 32px sans-serif'; g.fillText(`${RARITIES[c.r].name} · ${state.profile.name || 'Chasseur'} · ${recD(dk())}`, W / 2, H - 55);
+    res(cv.toDataURL('image/jpeg', .9)); };
+  sv.onerror = () => res(cv.toDataURL('image/jpeg', .9)); sv.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sealSVG(RAR_FX[c.r].c, 160).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); };
+  im.onerror = () => res(null); im.src = src; }); }
+function sealOpen(id) {
+  const c = COSMETICS.find(x => x.id === id); state.sealQ = (state.sealQ || []).filter(x => x !== id); save(); if (!c) return;
+  const F = RAR_FX[c.r], el = document.createElement('div'); el.id = 'sce'; el.className = 'rku sce'; el.style.setProperty('--c', '#ffd479'); HERO.studio = true;
+  const parts = Array.from({ length: 26 }, () => `<i class="rku-p" style="left:${(Math.random() * 100).toFixed(1)}%;animation-delay:${(1.2 + Math.random() * 3).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3.5).toFixed(2)}s"></i>`).join('');
+  el.innerHTML = `<div class="rku-bg"></div><div class="rku-rays rku-a"></div><div class="rku-col rku-a"></div><div class="rku-floor rku-a"></div>
+    <div class="rku-hero rku-a"></div>${parts}
+    <div class="rku-sys rku-a"><span class="bang">!</span><span class="rku-type"></span></div>
+    <div class="rku-rank"><div class="rku-ring rku-a"></div><div class="rku-ring2 rku-a"></div><div class="rku-letter sce-medal rku-a">${sealSVG(F.c, 104)}</div></div>
+    <div class="rku-txt"><div class="rku-title rku-a">SCEAU D’HONNEUR</div><div class="rku-sub rku-a" style="color:${F.c}">${esc(c.name)}</div><div class="rku-msg rku-a" id="sce-msg">Les 3 objectifs de cette tenue sont accomplis.</div></div>
+    <div class="rku-go rku-a sce-go"><button type="button" class="btn solid flex-1" data-sce="go">Continuer</button><button type="button" class="btn flex-1" data-sce="share" disabled>${icon('share-2', 'w-4 h-4')}Partager</button></div><div class="rku-skip rku-a">Toucher pour passer</div>
+    <div class="rku-flash rku-a"></div>`;
+  document.body.appendChild(el); refreshIcons();
+  const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)), typeEl = el.querySelector('.rku-type');
+  let gen = 0; const typeTo = (txt, sp) => { let i = 0; const g0 = ++gen; const step = () => { if (!el.isConnected || g0 !== gen) return; typeEl.textContent = txt.slice(0, ++i); if (i < txt.length) T.push(setTimeout(step, sp)); }; step(); };
+  typeTo('Objectifs de tenue accomplis.', 32); at(1150, () => typeTo('Le Système grave ton nom…', 28));
+  at(2400, () => { gen++; typeEl.textContent = 'Sceau d’honneur décerné'; if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) {} });
+  sealFanfare(c.r); const st0 = Date.now(); let view = null, photo = null, done = false;
+  const snap = () => { if (photo !== null || !view || !view.snapshot) return; photo = '';
+    let src; try { src = view.snapshot(); } catch (e) { return; }
+    sealCompose(src, c).then(img => { if (!img) return; photo = img; albumAdd(img, 'sceau').catch(() => {}); const m = document.getElementById('sce-msg'); if (m) m.innerHTML = `${icon('camera', 'w-3.5 h-3.5 inline -mt-0.5')} Photo ajoutée à ton album.`; refreshIcons(); const b = el.querySelector('[data-sce="share"]'); if (b) b.disabled = false; }); };
+  if (!HERO.failed && state.profile) heroEnsure().then(v => {
+    if (!el.isConnected) return; view = v; const d = heroDesc(Object.assign(heroLook(), { stance: 'recueilli', expr: 'neutre' })); d.outfit = tenueOutfit(id, true); d.armed = false; v.set(d); HERO.last = '';
+    v.setZoom('body'); if (v.setYaw) v.setYaw(0); if (v.setSpin) v.setSpin(false); el.querySelector('.rku-hero').appendChild(HERO.cv);
+    const since = Date.now() - st0;
+    at(Math.max(600, 2500 - since), () => { const a = v.avatar; if (a && a.setArmed) a.setArmed(false); if (a && a.setStyle) a.setStyle({ stance: 'salut', expr: 'sourire' }); const h = el.querySelector('.rku-hero'); h.classList.remove('burst'); void h.offsetWidth; h.classList.add('burst'); });
+    at(Math.max(1400, 4300 - since), snap);
+  }).catch(() => {});
+  const t0 = Date.now();
+  const finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); HERO.studio = false; HERO.last = ''; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(!!heroOpt().spin); render(); };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-sce]');
+    if (b && (el.classList.contains('end') || Date.now() - t0 >= 5400)) { if (b.dataset.sce === 'share') { if (photo) psShare(photo, `elyos-sceau-${id}.jpg`); return; } finish(); return; }
+    if (Date.now() - t0 < 5400 && !el.classList.contains('end')) { el.classList.add('end'); T.forEach(clearTimeout); gen++; typeEl.textContent = 'Sceau d’honneur décerné';
+      if (view) { const a = view.avatar; if (a && a.setArmed) a.setArmed(false); if (a && a.setStyle) a.setStyle({ stance: 'salut', expr: 'sourire' }); setTimeout(snap, 900); } }
+  });
+}
+/* ---------- Scène de forge : les 2 tenues tournent, se fondent, et la nouvelle apparaît ---------- */
+function forgeSound(kind) {
+  try {
+    if (state.world && state.world.prefs && state.world.prefs.sound === false) return;
+    const A = rkuSound.ac = rkuSound.ac || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume();
+    const t = A.currentTime, out = sceneOut(A);
+    if (kind === 'charge') { const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain(); o.type = 'sawtooth'; o2.type = 'sawtooth'; o2.detune.value = 14;
+      o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(440, t + 2.7); o2.frequency.setValueAtTime(55, t); o2.frequency.exponentialRampToValueAtTime(445, t + 2.7);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(3200, t + 2.7); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + 2.5); g.gain.exponentialRampToValueAtTime(.0001, t + 2.85);
+      o.connect(f); o2.connect(f); f.connect(g).connect(out); o.start(t); o2.start(t); o.stop(t + 2.9); o2.stop(t + 2.9); }
+    else { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(30, t + .9); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); o.connect(g).connect(out); o.start(t); o.stop(t + 1.2);
+      const n = A.createBufferSource(), b = A.createBuffer(1, A.sampleRate * .6, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+      const ng = A.createGain(); ng.gain.value = .18; n.buffer = b; n.connect(ng).connect(out); n.start(t); }
+  } catch (e) { /* audio indisponible */ }
+}
+function forgeOpen(src, n, onDone) {
+  const F = RAR_FX[n.r], el = document.createElement('div'); el.id = 'forge'; el.className = 'forge'; el.style.setProperty('--cn', F.c);
+  const card = (c, k) => `<div class="fg-card ${k}" style="--rc:${RAR_FX[c.r].c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><b>${esc(c.name)}</b>${rarTag(c.r)}</div>`;
+  const sparks = Array.from({ length: 22 }, (_, i) => `<i class="fg-s" style="--a:${(i * 16.4).toFixed(0)}deg;--d:${(.9 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
+  el.innerHTML = `<div class="fg-bg"></div><div class="rku-sys"><span class="bang">!</span><span class="fg-type">Fusion des tenues…</span></div>
+    <div class="fg-stage"><div class="fg-orbit">${card(src[0], 'a')}${card(src[1], 'b')}</div><div class="fg-core"></div>${sparks}<div class="fg-hero" id="forge-slot"></div></div>
+    <div class="fg-flash"></div>
+    <div class="fg-txt"><div class="fg-title">FUSION RÉUSSIE</div><div class="fg-name">${esc(n.name)}</div><div class="mt-1">${rarTag(n.r)}</div></div>
+    <button type="button" class="btn solid fg-go" data-fg="go">Voir la tenue</button><div class="fg-skip">Toucher pour passer</div>`;
+  document.body.appendChild(el);
+  const T = [], at = (ms, f) => T.push(setTimeout(() => { if (el.isConnected) f(); }, ms)); let shown = false, done = false;
+  forgeSound('charge'); at(1300, () => { const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Les énergies se mêlent…'; });
+  const reveal = () => { if (shown) return; shown = true; forgeSound('boom'); const ty = el.querySelector('.fg-type'); if (ty) ty.textContent = 'Nouvelle tenue forgée : ' + RARITIES[n.r].name;
+    if (navigator.vibrate) try { navigator.vibrate([80, 40, 160]); } catch (e) {}
+    const v = HERO.view, s = document.getElementById('forge-slot');
+    if (v && s && HERO.cv) { s.appendChild(HERO.cv); const d = heroDesc(); d.outfit = tenueOutfit(n.id, true); d.armed = false; v.set(d); HERO.last = ''; v.setZoom('body'); v.setYaw(-0.3); if (v.setSpin) v.setSpin(true); tenueSwapFx('#forge-slot', n.r); }
+    if (typeof fxCelebrate === 'function') fxCelebrate([F.c, '#ff8a3c', '#ffffff']); at(500, () => vicJingle(n.r, true)); };
+  at(2800, reveal);
+  const t0 = Date.now(), finish = () => { if (done) return; done = true; T.forEach(clearTimeout); el.remove(); onDone && onDone(); };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-fg="go"]') && (el.classList.contains('end') || Date.now() - t0 >= 3900)) { finish(); return; }
+    if (!el.classList.contains('end') && Date.now() - t0 < 3900) { el.classList.add('end'); T.forEach(clearTimeout); reveal(); }
+  });
 }
 /* Tableau des records de tenue */
 function colRecHTML() {
