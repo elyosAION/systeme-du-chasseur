@@ -740,6 +740,9 @@ const GUIDE = [
 "Racing en course : si tu lances une course chronométrée en moto, le mode racing s’active tout seul.",
 "Défis de figures : chaque défi rapporte des kinahs, une seule fois. Wheeling de 25 m (200), de 60 m (400) et de 150 m (800). Stoppie de 5 m (200), de 12 m (400) et de 25 m (800). Burn de 3 s (150) et de 8 s (300). Saut de 30 m (200), de 55 m (400) et de 80 m (800). Sur circuit : un tour sans toucher de mur (300) et 3 wheelings pendant une course (400). Le prochain défi s’affiche quand tu passes en mode racing.",
 "Zone de figures : au milieu du Circuit d’Ocre, dans le désert. Menu → « Zone de figures (tremplins) ». Trois tremplins, petit, moyen et grand, et des panneaux tous les 10 m pour mesurer tes sauts. Prends de l’élan, en moto ou sur une autre monture, et vise le bord jaune. En l’air, la moto suit sa trajectoire ; à l’atterrissage, le jeu annonce la longueur du saut. Plus tu vas vite et plus le tremplin est haut, plus tu vas loin.",
+"Figures en l’air (mode racing) : pendant un saut, ◀ ▶ font tourner la moto sur elle-même, et Wheeling (Espace sur PC) la fait basculer en arrière (backflip). À l’atterrissage, la moto doit être bien droite : sinon c’est la chute et tu t’arrêtes net. Un tour complet compte pour un 360, deux pour un 720. Défis : 360 (300 kinahs), backflip (500), double rotation (800).",
+"Half-pipe : dans la Zone de figures, au sud des tremplins. Entre par le côté ou depuis une des plateformes, face à un mur, en mode racing. La moto monte et redescend toute seule les murs courbes, et tu accélères au fond. Arrivé en haut avec assez de vitesse, tu décolles à la verticale au-dessus du rebord jaune, tu fais demi-tour en l’air et tu redescends. Le jeu mesure la hauteur au-dessus du rebord. Défis : air de 3 m (200) et de 5 m (400).",
+"Classement des pilotes : dans « Mes figures », compare tes records à ceux des pilotes des courses, pour le wheeling, le stoppie, le burn, le saut et le half-pipe. Le n°1 de chaque figure porte un titre (« As du wheeling », « As du saut »…) : bats le record du n°1 pour gagner le titre et 500 kinahs, une fois par figure.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
 "Sensation de vitesse : en mode racing, plus tu vas vite, plus le champ de vision s’élargit. À fond, la caméra tremble légèrement, un peu moins en vue Guidon.",
@@ -759,7 +762,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "c01f231b"
+"h": "ed94e670"
 },
 {
 "id": "combat-monde",

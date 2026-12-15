@@ -4269,28 +4269,53 @@ const TRICKS = [
   { id: 'wc3', k: 'Wheelings en course', v: 3, g: 400, n: '3 wheelings pendant une course' },
   { id: 'wh150', k: 'Wheeling', v: 150, g: 800, n: 'wheeling de 150 m' },
   { id: 'st25', k: 'Stoppie', v: 25, g: 800, n: 'stoppie de 25 m' },
-  { id: 'sa80', k: 'Saut', v: 80, g: 800, n: 'saut de 80 m' }
+  { id: 'sa80', k: 'Saut', v: 80, g: 800, n: 'saut de 80 m' },
+  { id: 'ai3', k: 'Air', v: 3, g: 200, n: 'air de 3 m au half-pipe' },
+  { id: 'r360', k: '360', v: 1, g: 300, n: '360 en l’air, bien réceptionné' },
+  { id: 'ai5', k: 'Air', v: 5, g: 400, n: 'air de 5 m au half-pipe' },
+  { id: 'bf1', k: 'Backflip', v: 1, g: 500, n: 'backflip réussi' },
+  { id: 'r720', k: '360', v: 2, g: 800, n: 'double rotation (720) en l’air' }
 ];
 function trickState() { const T = state.tricks || (state.tricks = { best: {}, done: {} }); T.best = T.best || {}; T.done = T.done || {}; return T; }
 function trickDone(kind, val) {
   const it = TRICKS.find(x => x.k === kind); if (!it || !(val > 0) || val > 5000) return null;
   const T = trickState(), u = TRICK_U[kind], prev = T.best[kind] || 0, out = [];
   if (val > prev) T.best[kind] = val;
+  T.titles = T.titles || {};
+  if (TRICK_RIV[kind] && val > prev && trickRank(kind, val) === 1 && !T.titles[kind]) { T.titles[kind] = dk(); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: 500, x: 0, why: 'Titre de pilote : ' + TRICK_TITLE[kind] }); _memo = null; out.push('Tu passes n°1 : titre « ' + TRICK_TITLE[kind] + ' » · +500 kinahs'); }
+  else if (TRICK_RIV[kind] && val > prev && trickRank(kind, val) < trickRank(kind, prev)) out.push(trickRank(kind, val) + 'e au classement des pilotes');
   if (u != null) { if (val > prev) { if (prev) out.push('Nouveau record (avant : ' + String(prev).replace('.', ',') + u + ')'); } else out.push('Record : ' + String(prev).replace('.', ',') + u); }
   let gain = 0;
   TRICKS.filter(x => x.k === kind && val >= x.v && !T.done[x.id]).forEach(x => { T.done[x.id] = dk(); gain += x.g; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: x.g, x: 0, why: 'Défi de figure : ' + x.n }); out.push('Défi réussi : ' + x.n + ' · +' + fmtK(x.g) + ' kinahs'); });
   if (gain) _memo = null;
   save();
-  return { msg: out.join(' · '), gain };
+  return { msg: out.join(' · '), gain: gain || out.some(x => x.startsWith('Tu passes')) };
 }
-const TRICK_U = { Wheeling: ' m', Stoppie: ' m', Burn: ' s', Saut: ' m', 'Tour propre': null, 'Wheelings en course': null };
+const TRICK_U = { Wheeling: ' m', Stoppie: ' m', Burn: ' s', Saut: ' m', Air: ' m', 'Tour propre': null, 'Wheelings en course': null, 360: null, Backflip: null };
+/* records des pilotes rivaux (ceux des courses) : le n°1 de chaque figure porte le titre « As du … » */
+const TRICK_RIV = {
+  Wheeling: [['Kaïs Benamar', 210], ['Yuna Park', 140], ['Théo Marchal', 95], ['Inès Ferreira', 60], ['Malik Diallo', 35]],
+  Stoppie: [['Léna Vasseur', 34], ['Hiro Tanaka', 22], ['Sofia Moretti', 15], ['Kaïs Benamar', 9], ['Yuna Park', 6]],
+  Burn: [['Malik Diallo', 14], ['Théo Marchal', 10], ['Léna Vasseur', 7.5], ['Hiro Tanaka', 5], ['Inès Ferreira', 3.5]],
+  Saut: [['Hiro Tanaka', 92], ['Sofia Moretti', 78], ['Kaïs Benamar', 61], ['Malik Diallo', 44], ['Léna Vasseur', 31]],
+  Air: [['Inès Ferreira', 6.6], ['Yuna Park', 5.8], ['Théo Marchal', 4.9], ['Sofia Moretti', 3.7], ['Hiro Tanaka', 2.5]]
+};
+const TRICK_TITLE = { Wheeling: 'As du wheeling', Stoppie: 'As du stoppie', Burn: 'As du burn', Saut: 'As du saut', Air: 'As du half-pipe' };
+function trickRank(k, v) { return 1 + (TRICK_RIV[k] || []).filter(r => r[1] >= (v || 0)).length; }
 function tricksHTML() {
   const T = trickState(), nd = TRICKS.filter(t => T.done[t.id]).length;
-  const rec = ['Wheeling', 'Stoppie', 'Burn', 'Saut'].map(k => `<div class="vit-rec"><small>${k}</small><b>${T.best[k] ? String(T.best[k]).replace('.', ',') + TRICK_U[k] : '—'}</b></div>`).join('');
+  const fx = (k, v) => String(v).replace('.', ',') + TRICK_U[k];
+  const rec = ['Wheeling', 'Stoppie', 'Burn', 'Saut', 'Air'].map(k => `<div class="vit-rec"><small>${k}</small><b>${T.best[k] ? fx(k, T.best[k]) : '—'}</b></div>`).join('');
+  const sel = TRICK_RIV[ui.trkLb] ? ui.trkLb : 'Wheeling', me = T.best[sel] || 0, tt = T.titles || {};
+  const rows = TRICK_RIV[sel].map(r => ({ n: r[0], v: r[1] })).concat(me ? [{ n: 'Toi', v: me, me: 1 }] : []).sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)).slice(0, 6);
+  const lb = `<div class="sys-title mt-3 text-sm">Classement des pilotes</div>
+    <div class="flex flex-wrap gap-1.5 mt-1">${Object.keys(TRICK_RIV).map(k => `<button type="button" class="chip ${k === sel ? 'on' : ''}" data-a="trk-lb" data-k="${k}" aria-pressed="${k === sel}">${k}${tt[k] ? ' ★' : ''}</button>`).join('')}</div>
+    <ol class="vit-lb mt-1.5">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span>${i + 1}</span><em>${esc(r.n)}${i === 0 ? ` <small>${TRICK_TITLE[sel]}</small>` : ''}</em><b>${fx(sel, r.v)}</b></li>`).join('')}</ol>
+    ${me ? '' : '<p class="text-[11px] muted mt-1">Pas encore de record dans cette figure.</p>'}${Object.keys(tt).length ? `<p class="text-[11px] mt-1" style="color:#ffd25a">Tes titres : ${Object.keys(tt).map(k => TRICK_TITLE[k]).join(', ')}</p>` : ''}`;
   const list = TRICKS.map(t => { const d = T.done[t.id]; return `<li class="${d ? 'ok' : ''}"><span>${d ? '✓' : '○'}</span><em>${esc(t.n.charAt(0).toUpperCase() + t.n.slice(1))}</em><small>${d ? 'réussi' : '+' + fmtK(t.g)}</small></li>`; }).join('');
   return `<div class="sys-title mt-3 text-sm">Mes figures</div><div class="vit-recs mt-1">${rec}</div>
-    <div class="text-[11px] muted mt-2">Défis : ${nd} / ${TRICKS.length} réussis</div><ul class="vit-tl mt-1">${list}</ul>
-    <p class="text-[11px] muted mt-1">En selle, touche « Racing » pour les figures. Les sauts se font sur les tremplins de la Zone de figures (menu du monde).</p>`;
+    <div class="text-[11px] muted mt-2">Défis : ${nd} / ${TRICKS.length} réussis</div><ul class="vit-tl mt-1">${list}</ul>${lb}
+    <p class="text-[11px] muted mt-1">En selle, touche « Racing » pour les figures. Sauts, half-pipe et figures en l’air : Zone de figures (menu du monde). Devenir n°1 d’une figure rapporte un titre et 500 kinahs.</p>`;
 }
 function trickNext() { const T = trickState(), x = TRICKS.find(t => !T.done[t.id]); return x ? x.n + ' (+' + fmtK(x.g) + ' kinahs)' : null; }
 function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
@@ -4426,6 +4451,7 @@ Object.assign(handlers, {
   'vit-buy': () => { handlers.buy({ dataset: { id: VIT.id } }); vitPanel(); },
   'vit-eng': () => { if (VIT.eng && VIT.eng.on) vitEngStop(); else vitEngStart(); vitPanel(); },
   'vit-demo': () => { if (!VIT.eng || !VIT.eng.on) return; VIT.demo = { t: 0, u: 0, gear: 1 }; },
+  'trk-lb': el => { ui.trkLb = el.dataset.k; vitPanel(); },
   'vit-liv': el => { const g = garageOf(VIT.id), l = +el.dataset.l; if (l === -1 && !g.c) { const C = ElyMoto.cfg(VIT.id); g.c = { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr }; } g.l = l; save(); vitRebuild(); },
   'vit-preset': el => { const c = el.dataset.c.split(',').map(Number), g = garageOf(VIT.id); g.l = -1; g.c = { a: c[0], b: c[1], c: c[2], rim: c[3], fr: c[4] }; save(); vitRebuild(); },
   'vit-xtry': el => { const g = garageOf(VIT.id), x = el.dataset.x; if (x === (g.x || 'stock')) delete g.px; else g.px = x; const on = VIT.eng && VIT.eng.on; vitRebuild(); if (!on) { vitEngStart(); vitPanel(); } },
@@ -10928,7 +10954,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=219';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=220';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

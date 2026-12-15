@@ -275,6 +275,16 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 .vit-tl li em { flex: 1; font-style: normal; }
 .vit-tl li small { font-size: 11px; color: #ffd25a; }
 .vit-tl li.ok span, .vit-tl li.ok small { color: var(--ok, #5cff8a); }
+.vit-recs { grid-template-columns: repeat(5, 1fr); }
+.vit-lb { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.vit-lb li { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,.03); color: #c9cfdb; }
+.vit-lb li span { width: 16px; font-weight: 800; color: #8a93a6; text-align: center; }
+.vit-lb li:first-child span { color: #ffd25a; }
+.vit-lb li em { flex: 1; font-style: normal; min-width: 0; }
+.vit-lb li em small { font-size: 10px; color: #ffd25a; margin-left: 4px; }
+.vit-lb li b { font-family: var(--font-mono, monospace); color: #fff; }
+.vit-lb li.me { background: rgba(92,255,138,.1); border: 1px solid rgba(92,255,138,.35); }
+.vit-lb li.me em { color: #5cff8a; font-weight: 700; }
   .vit-x { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); }
   .vit-x.on { border-color: var(--neon); background: rgba(0,240,255,.06); }
   .vit-xb { display: flex; align-items: center; gap: 6px; text-align: left; font-size: 13px; flex: 1; min-height: 32px; background: none; border: 0; color: inherit; }
@@ -1080,10 +1090,10 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-moto.js?v=219"></script>
-<script src="elyos-data.js?v=219"></script>
-<script src="elyos-guide.js?v=219"></script>
-<script src="elyos-app.js?v=219"></script>
+<script src="elyos-moto.js?v=220"></script>
+<script src="elyos-data.js?v=220"></script>
+<script src="elyos-guide.js?v=220"></script>
+<script src="elyos-app.js?v=220"></script>
 
 </body>
 </html>
