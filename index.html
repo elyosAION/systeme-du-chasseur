@@ -265,6 +265,16 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .vit-col { display: flex; align-items: center; gap: 6px; font-size: 12px; }
   .vit-col input { width: 34px; height: 26px; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: transparent; padding: 0; }
   .vit-exh { display: flex; flex-direction: column; gap: 4px; }
+.vit-recs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vit-rec { border: 1px solid rgba(0,240,255,.25); border-radius: 8px; padding: 6px 4px; text-align: center; background: rgba(0,240,255,.04); }
+.vit-rec small { display: block; font-size: 10px; color: #9aa3b5; letter-spacing: .04em; }
+.vit-rec b { font-family: var(--font-mono, monospace); font-size: 15px; color: #fff; }
+.vit-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.vit-tl li { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.03); color: #c9cfdb; }
+.vit-tl li span { width: 14px; text-align: center; color: #6b7385; }
+.vit-tl li em { flex: 1; font-style: normal; }
+.vit-tl li small { font-size: 11px; color: #ffd25a; }
+.vit-tl li.ok span, .vit-tl li.ok small { color: var(--ok, #5cff8a); }
   .vit-x { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); }
   .vit-x.on { border-color: var(--neon); background: rgba(0,240,255,.06); }
   .vit-xb { display: flex; align-items: center; gap: 6px; text-align: left; font-size: 13px; flex: 1; min-height: 32px; background: none; border: 0; color: inherit; }
@@ -1070,10 +1080,10 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-moto.js?v=218"></script>
-<script src="elyos-data.js?v=218"></script>
-<script src="elyos-guide.js?v=218"></script>
-<script src="elyos-app.js?v=218"></script>
+<script src="elyos-moto.js?v=219"></script>
+<script src="elyos-data.js?v=219"></script>
+<script src="elyos-guide.js?v=219"></script>
+<script src="elyos-app.js?v=219"></script>
 
 </body>
 </html>

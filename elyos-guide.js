@@ -738,7 +738,9 @@ const GUIDE = [
 "Burn : à l’arrêt, appuie en même temps sur Gaz et Frein (Z + S sur PC). La roue arrière patine dans un nuage de fumée et le moteur hurle. Ajoute ◀ ou ▶ pour tourner sur place.",
 "Vibrations (téléphone) : en mode racing, le téléphone vibre quand tu démarres fort, quand tu touches un mur, quand la roue retombe après un wheeling ou un stoppie, et pendant un burn. Bouton « Vibration : oui/non » à droite pour les couper. L’iPhone ne permet pas aux sites de faire vibrer le téléphone.",
 "Racing en course : si tu lances une course chronométrée en moto, le mode racing s’active tout seul.",
-"Défis de figures : chaque défi rapporte des kinahs, une seule fois. Wheeling de 25 m (200), de 60 m (400) et de 150 m (800). Stoppie de 5 m (200), de 12 m (400) et de 25 m (800). Burn de 3 s (150) et de 8 s (300). Le prochain défi s’affiche quand tu passes en mode racing. Ton record pour chaque figure est gardé.",
+"Défis de figures : chaque défi rapporte des kinahs, une seule fois. Wheeling de 25 m (200), de 60 m (400) et de 150 m (800). Stoppie de 5 m (200), de 12 m (400) et de 25 m (800). Burn de 3 s (150) et de 8 s (300). Saut de 30 m (200), de 55 m (400) et de 80 m (800). Sur circuit : un tour sans toucher de mur (300) et 3 wheelings pendant une course (400). Le prochain défi s’affiche quand tu passes en mode racing.",
+"Zone de figures : au milieu du Circuit d’Ocre, dans le désert. Menu → « Zone de figures (tremplins) ». Trois tremplins, petit, moyen et grand, et des panneaux tous les 10 m pour mesurer tes sauts. Prends de l’élan, en moto ou sur une autre monture, et vise le bord jaune. En l’air, la moto suit sa trajectoire ; à l’atterrissage, le jeu annonce la longueur du saut. Plus tu vas vite et plus le tremplin est haut, plus tu vas loin.",
+"Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
 "Sensation de vitesse : en mode racing, plus tu vas vite, plus le champ de vision s’élargit. À fond, la caméra tremble légèrement, un peu moins en vue Guidon.",
 "Caméras du mode racing : bouton « Cam » (C sur PC). Il y en a cinq : Loin, Moyenne, Proche, Guidon (vue du pilote, l’horizon penche dans les virages) et Avant (la caméra est devant la moto et regarde la moto et le paysage). Ton choix est gardé.",
@@ -757,7 +759,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "280ea1aa"
+"h": "c01f231b"
 },
 {
 "id": "combat-monde",

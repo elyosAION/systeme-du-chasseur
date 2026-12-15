@@ -4260,23 +4260,37 @@ const TRICKS = [
   { id: 'wh25', k: 'Wheeling', v: 25, g: 200, n: 'wheeling de 25 m' },
   { id: 'st5', k: 'Stoppie', v: 5, g: 200, n: 'stoppie de 5 m' },
   { id: 'bu3', k: 'Burn', v: 3, g: 150, n: 'burn de 3 s' },
+  { id: 'sa30', k: 'Saut', v: 30, g: 200, n: 'saut de 30 m' },
+  { id: 'tp1', k: 'Tour propre', v: 1, g: 300, n: 'un tour de circuit sans toucher de mur' },
   { id: 'wh60', k: 'Wheeling', v: 60, g: 400, n: 'wheeling de 60 m' },
   { id: 'st12', k: 'Stoppie', v: 12, g: 400, n: 'stoppie de 12 m' },
   { id: 'bu8', k: 'Burn', v: 8, g: 300, n: 'burn de 8 s' },
+  { id: 'sa55', k: 'Saut', v: 55, g: 400, n: 'saut de 55 m' },
+  { id: 'wc3', k: 'Wheelings en course', v: 3, g: 400, n: '3 wheelings pendant une course' },
   { id: 'wh150', k: 'Wheeling', v: 150, g: 800, n: 'wheeling de 150 m' },
-  { id: 'st25', k: 'Stoppie', v: 25, g: 800, n: 'stoppie de 25 m' }
+  { id: 'st25', k: 'Stoppie', v: 25, g: 800, n: 'stoppie de 25 m' },
+  { id: 'sa80', k: 'Saut', v: 80, g: 800, n: 'saut de 80 m' }
 ];
 function trickState() { const T = state.tricks || (state.tricks = { best: {}, done: {} }); T.best = T.best || {}; T.done = T.done || {}; return T; }
 function trickDone(kind, val) {
   const it = TRICKS.find(x => x.k === kind); if (!it || !(val > 0) || val > 5000) return null;
-  const T = trickState(), u = kind === 'Burn' ? ' s' : ' m', prev = T.best[kind] || 0, out = [];
-  if (val > prev) { T.best[kind] = val; if (prev) out.push('Nouveau record (avant : ' + String(prev).replace('.', ',') + u + ')'); }
-  else out.push('Record : ' + String(prev).replace('.', ',') + u);
+  const T = trickState(), u = TRICK_U[kind], prev = T.best[kind] || 0, out = [];
+  if (val > prev) T.best[kind] = val;
+  if (u != null) { if (val > prev) { if (prev) out.push('Nouveau record (avant : ' + String(prev).replace('.', ',') + u + ')'); } else out.push('Record : ' + String(prev).replace('.', ',') + u); }
   let gain = 0;
   TRICKS.filter(x => x.k === kind && val >= x.v && !T.done[x.id]).forEach(x => { T.done[x.id] = dk(); gain += x.g; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: x.g, x: 0, why: 'Défi de figure : ' + x.n }); out.push('Défi réussi : ' + x.n + ' · +' + fmtK(x.g) + ' kinahs'); });
   if (gain) _memo = null;
   save();
   return { msg: out.join(' · '), gain };
+}
+const TRICK_U = { Wheeling: ' m', Stoppie: ' m', Burn: ' s', Saut: ' m', 'Tour propre': null, 'Wheelings en course': null };
+function tricksHTML() {
+  const T = trickState(), nd = TRICKS.filter(t => T.done[t.id]).length;
+  const rec = ['Wheeling', 'Stoppie', 'Burn', 'Saut'].map(k => `<div class="vit-rec"><small>${k}</small><b>${T.best[k] ? String(T.best[k]).replace('.', ',') + TRICK_U[k] : '—'}</b></div>`).join('');
+  const list = TRICKS.map(t => { const d = T.done[t.id]; return `<li class="${d ? 'ok' : ''}"><span>${d ? '✓' : '○'}</span><em>${esc(t.n.charAt(0).toUpperCase() + t.n.slice(1))}</em><small>${d ? 'réussi' : '+' + fmtK(t.g)}</small></li>`; }).join('');
+  return `<div class="sys-title mt-3 text-sm">Mes figures</div><div class="vit-recs mt-1">${rec}</div>
+    <div class="text-[11px] muted mt-2">Défis : ${nd} / ${TRICKS.length} réussis</div><ul class="vit-tl mt-1">${list}</ul>
+    <p class="text-[11px] muted mt-1">En selle, touche « Racing » pour les figures. Les sauts se font sur les tremplins de la Zone de figures (menu du monde).</p>`;
 }
 function trickNext() { const T = trickState(), x = TRICKS.find(t => !T.done[t.id]); return x ? x.n + ' (+' + fmtK(x.g) + ' kinahs)' : null; }
 function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
@@ -4364,6 +4378,7 @@ function vitPanel() {
       }).join('')}<p class="text-[11px] muted mt-1">Touchez un accessoire pour le voir sur la moto ; il ne s’achète qu’une fois par moto, puis se pose ou s’enlève librement.</p>`;
     }
   }
+  if (moto) html += tricksHTML();
   p.innerHTML = html; refreshIcons();
   p.querySelectorAll('input[type=color]').forEach(inp => inp.addEventListener('input', () => {
     const g = garageOf(VIT.id), C = ElyMoto.cfg(VIT.id); g.c = g.c || { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr };
@@ -10913,7 +10928,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=218';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=219';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
