@@ -731,6 +731,10 @@ const GUIDE = [
 "Circuit des Cimes : sur les contreforts enneigés, au sud des montagnes, un tracé plus technique de 1,3 km, avec 16 portes, des épingles et une chicane. Menu → « Course chronométrée : Circuit des Cimes ». Records et médailles se comptent à part pour chaque circuit.",
 "Rivaux : en selle d’une moto, trois pilotes partent avec toi sur la grille, sur des motos du même genre que la tienne. Leur rythme dépend de la vitesse de ta moto : le plus rapide roule au niveau de la médaille d’or. Ta position s’affiche pendant la course (P1/4…) et le classement complet à l’arrivée. Ta première victoire sur chaque circuit rapporte 300 kinahs. Les rivaux ne te bloquent pas : tu passes à travers.",
 "Fantôme du record : quand tu bats ton record sur un circuit, ta trajectoire est enregistrée. À la course suivante avec la même monture, une silhouette bleutée refait ce tour record à côté de toi : si tu la devances, tu es en train de battre ton record. Le jeu garde les 4 fantômes les plus récents.",
+"Appeler sa moto : avec une moto choisie, touche « Monture » (M sur PC). La moto arrive toute seule et se gare sur sa béquille à côté de toi. Un bouton « Monter » apparaît quand tu es à moins de 4 m : ton personnage passe par la gauche et enjambe la selle. Pour descendre, touche de nouveau « Monture » : la moto reste garée à côté de toi.",
+"Mode racing : en selle d’une moto, touche « Racing » à droite de l’écran (P sur PC). Les boutons de combat disparaissent. Sur téléphone, tu as ◀ ▶ pour la direction, Gaz, Frein (maintenu à l’arrêt, il passe en marche arrière) et Wheeling. Glisse ton doigt sur l’écran pour tourner la caméra ; elle se replace seule derrière la moto. Sur PC : Z gaz, S frein, Q/D direction, souris pour la caméra, Espace pour le wheeling, C pour changer de caméra. Le compteur affiche ta vitesse en km/h.",
+"Wheeling : maintiens « Wheeling » en accélérant, au-dessus d’environ 10 km/h. La roue avant se lève jusqu’à environ 35° ; relâche pour la reposer.",
+"Caméras du mode racing : bouton « Cam » (C sur PC). Il y en a cinq : Loin, Moyenne, Proche, Guidon (vue du pilote, l’horizon penche dans les virages) et Avant (la caméra est devant la moto et regarde la moto et le paysage). Ton choix est gardé.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
 ],
@@ -746,7 +750,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "e415de7f"
+"h": "a2fb159e"
 },
 {
 "id": "combat-monde",
