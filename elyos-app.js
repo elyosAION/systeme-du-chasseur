@@ -4255,6 +4255,30 @@ function raceDone(r) {
   return { msg: out.join(' · ') };
 }
 const RACE_TRACKS = { ocre: 'Circuit d’Ocre', cimes: 'Circuit des Cimes' };
+/* Défis de figures du mode racing : prime unique par défi */
+const TRICKS = [
+  { id: 'wh25', k: 'Wheeling', v: 25, g: 200, n: 'wheeling de 25 m' },
+  { id: 'st5', k: 'Stoppie', v: 5, g: 200, n: 'stoppie de 5 m' },
+  { id: 'bu3', k: 'Burn', v: 3, g: 150, n: 'burn de 3 s' },
+  { id: 'wh60', k: 'Wheeling', v: 60, g: 400, n: 'wheeling de 60 m' },
+  { id: 'st12', k: 'Stoppie', v: 12, g: 400, n: 'stoppie de 12 m' },
+  { id: 'bu8', k: 'Burn', v: 8, g: 300, n: 'burn de 8 s' },
+  { id: 'wh150', k: 'Wheeling', v: 150, g: 800, n: 'wheeling de 150 m' },
+  { id: 'st25', k: 'Stoppie', v: 25, g: 800, n: 'stoppie de 25 m' }
+];
+function trickState() { const T = state.tricks || (state.tricks = { best: {}, done: {} }); T.best = T.best || {}; T.done = T.done || {}; return T; }
+function trickDone(kind, val) {
+  const it = TRICKS.find(x => x.k === kind); if (!it || !(val > 0) || val > 5000) return null;
+  const T = trickState(), u = kind === 'Burn' ? ' s' : ' m', prev = T.best[kind] || 0, out = [];
+  if (val > prev) { T.best[kind] = val; if (prev) out.push('Nouveau record (avant : ' + String(prev).replace('.', ',') + u + ')'); }
+  else out.push('Record : ' + String(prev).replace('.', ',') + u);
+  let gain = 0;
+  TRICKS.filter(x => x.k === kind && val >= x.v && !T.done[x.id]).forEach(x => { T.done[x.id] = dk(); gain += x.g; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: x.g, x: 0, why: 'Défi de figure : ' + x.n }); out.push('Défi réussi : ' + x.n + ' · +' + fmtK(x.g) + ' kinahs'); });
+  if (gain) _memo = null;
+  save();
+  return { msg: out.join(' · '), gain };
+}
+function trickNext() { const T = trickState(), x = TRICKS.find(t => !T.done[t.id]); return x ? x.n + ' (+' + fmtK(x.g) + ' kinahs)' : null; }
 function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
 
 /* ==========================================================================
@@ -10889,7 +10913,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=217';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=218';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -12115,6 +12139,7 @@ function worldStart(mode) {
       onStyle: o => { state.profile.look = Object.assign(heroLook(), o); HERO.last = ''; save(); },
       onSocial: () => save(),
       onRace: r => raceDone(r),
+      onTrick: (k, v) => trickDone(k, v), trickNext: () => trickNext(),
       onSpend: (price, what) => { _memo = null; if (kinahs() < price) return false; state.buys.push({ id: 'gift:' + what, price, date: dk() }); _memo = null; save(); return true; },
       kinahs: () => kinahs(), today: () => dk(), gender: () => heroLook().gender || 'm',
       onRift: pos => { done(pos); state.tab = 'realm'; state.realmTab = 'exp'; save(); render(); window.scrollTo({ top: 0 }); }
