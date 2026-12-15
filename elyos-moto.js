@@ -88,13 +88,13 @@
   const TYPES = { sport: 'Sportive', naked: 'Roadster', cruiser: 'Custom', adv: 'Trail', tour: 'Grand tourisme', cross: 'Cross électrique' };
   const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const num = s => typeof s === 'number' ? s : parseInt(String(s).replace('#', ''), 16) || 0;
-  let garage = {};
+  let garage = {}, ovr = null;
   function modelOf(id) { const k = BY_ID[id]; return k ? Object.assign({ key: k }, MODELS[k]) : null; }
   function exhFor(M) { return M.eng === 'elec' || M.eng === 'ombre' || M.eng === 'ether' ? [] : EXH.filter(e => !e.only || e.only.includes(M.type)); }
   /* configuration résolue pour la 3D et le son : couleurs, échappement */
   function cfg(id) {
     const M = modelOf(id); if (!M) return null;
-    const g = garage[id] || {}, li = Math.max(0, Math.min(M.liv.length - 1, g.l | 0)), lv = M.liv[li];
+    const g = (ovr && ovr[id]) || garage[id] || {}, li = Math.max(0, Math.min(M.liv.length - 1, g.l | 0)), lv = M.liv[li];
     let c = { a: lv.c[0], b: lv.c[1], c: lv.c[2], rim: lv.rim, fr: lv.fr };
     if (g.l === -1 && g.c) for (const k of ['a', 'b', 'c', 'rim', 'fr']) if (g.c[k] != null) c[k] = num(g.c[k]);
     const xs = exhFor(M), x = xs.find(e => e.id === (g.px || g.x)) || xs[0] || null;
@@ -240,7 +240,7 @@
   setInterval(() => { if (RIDE && performance.now() - rideLast > 700) { RIDE.e.stop(); RIDE = null; } }, 500);
 
   window.ElyMoto = {
-    MODELS, BY_ID, EXH, EXH_BY, ACC, ACC_BY, accFor, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
+    look: o => { ovr = o || null; }, MODELS, BY_ID, EXH, EXH_BY, ACC, ACC_BY, accFor, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
     isMoto: id => !!BY_ID[id],
     setGarage(g) { garage = g || {}; },
     get garage() { return garage; },

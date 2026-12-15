@@ -728,6 +728,9 @@ const GUIDE = [
 "Accessoires de moto, dans la Vitrine : bulle fumée, claire, iridium ou haute (300 à 450 kinahs), grip de réservoir (250) et numéro de course (300), que tu choisis de 0 à 99. Touche un accessoire pour l’essayer sur la moto, puis « Acheter » pour le garder. Les bulles ne vont pas sur la cross, la bulle haute pas sur un roadster.",
 "En selle, la monture s’incline dans les virages, d’autant plus que tu vas vite : franchement sur une moto, à peine sur un animal. Le pilote suit le mouvement.",
 "Circuit d’Ocre : dans le désert, une piste asphaltée de 1,1 km avec vibreurs, portique et tribune. Menu → « Course chronométrée » : tu es placé sur la grille, en selle si tu as une monture, puis 3 secondes de décompte. Passe les 12 portes lumineuses dans l’ordre, pendant 2 tours. Ton meilleur temps est gardé pour chaque monture. Médailles, une seule fois par monture et par médaille : bronze 400 kinahs, argent 800, or 1 500. Le temps à battre dépend de la vitesse de la monture. Tu abandonnes si tu t’éloignes trop du circuit, ou en touchant de nouveau le bouton.",
+"Circuit des Cimes : sur les contreforts enneigés, au sud des montagnes, un tracé plus technique de 1,3 km, avec 16 portes, des épingles et une chicane. Menu → « Course chronométrée : Circuit des Cimes ». Records et médailles se comptent à part pour chaque circuit.",
+"Rivaux : en selle d’une moto, trois pilotes partent avec toi sur la grille, sur des motos du même genre que la tienne. Leur rythme dépend de la vitesse de ta moto : le plus rapide roule au niveau de la médaille d’or. Ta position s’affiche pendant la course (P1/4…) et le classement complet à l’arrivée. Ta première victoire sur chaque circuit rapporte 300 kinahs. Les rivaux ne te bloquent pas : tu passes à travers.",
+"Fantôme du record : quand tu bats ton record sur un circuit, ta trajectoire est enregistrée. À la course suivante avec la même monture, une silhouette bleutée refait ce tour record à côté de toi : si tu la devances, tu es en train de battre ton record. Le jeu garde les 4 fantômes les plus récents.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
 ],
@@ -743,7 +746,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "d37f70ee"
+"h": "e415de7f"
 },
 {
 "id": "combat-monde",

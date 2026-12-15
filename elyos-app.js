@@ -4233,20 +4233,28 @@ Object.assign(handlers, {
 function raceDone(r) {
   if (!r || !(r.ms > 0)) return null;
   const R = state.race || (state.race = { best: {}, medals: {}, runs: 0 }); R.best = R.best || {}; R.medals = R.medals || {};
+  const trk = r.track && r.track !== 'ocre' ? r.track : 'ocre', pre = trk === 'ocre' ? '' : trk + ':', tName = RACE_TRACKS[trk] || 'Circuit';
   /* temps de référence : le tour à la vitesse de pointe de la monture, avec une marge pour les virages */
   const ref = r.len / Math.max(1, r.vmax) * 1000;
   /* plus rapide que la vitesse de pointe de bout en bout : raccourci ou téléportation, rien n'est enregistré */
   if (r.ms < ref * .9) return { msg: 'Chrono non homologué', bad: true };
-  const id = r.mount || 'pied', prev = R.best[id], rec = !prev || r.ms < prev; if (rec) R.best[id] = r.ms; R.runs = (R.runs || 0) + 1;
+  const id = r.mount || 'pied', prev = R.best[pre + id], rec = !prev || r.ms < prev; R.runs = (R.runs || 0) + 1;
+  if (rec) { R.best[pre + id] = r.ms;
+    /* fantôme du record : on garde les 4 plus récents */
+    if (r.gh && typeof r.gh === 'string' && r.gh.length < 60000) { R.gh = R.gh || {}; const gk = trk + ':' + id; delete R.gh[gk]; R.gh[gk] = r.gh; const ks = Object.keys(R.gh); while (ks.length > 4) delete R.gh[ks.shift()]; } }
   const tiers = [['or', 1.6, 1500], ['argent', 2.1, 800], ['bronze', 3, 400]];
   const got = tiers.find(([, k]) => r.ms <= ref * k), out = [];
   if (rec) out.push(prev ? 'Nouveau record' : 'Premier chrono');
-  if (got) { const key = id + ':' + got[0]; out.push('Médaille ' + (got[0] === 'or' ? 'd’or' : got[0] === 'argent' ? 'd’argent' : 'de bronze'));
-    if (!R.medals[key]) { R.medals[key] = dk(); state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: got[2], x: 0, why: 'Circuit d’Ocre : médaille ' + got[0] }); _memo = null; out.push('+' + fmtK(got[2]) + ' kinahs'); } }
+  const gain = (k, why) => { state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k, x: 0, why }); _memo = null; out.push('+' + fmtK(k) + ' kinahs'); };
+  if (got) { const key = pre + id + ':' + got[0]; out.push('Médaille ' + (got[0] === 'or' ? 'd’or' : got[0] === 'argent' ? 'd’argent' : 'de bronze'));
+    if (!R.medals[key]) { R.medals[key] = dk(); gain(got[2], tName + ' : médaille ' + got[0]); } }
   else out.push('Or sous ' + raceFmt(ref * 1.6));
+  /* victoire contre les rivaux : prime unique par circuit */
+  if (r.n > 1 && r.pos === 1) { out.push('Victoire'); R.wins = R.wins || {}; if (!R.wins[trk]) { R.wins[trk] = dk(); gain(300, tName + ' : première victoire'); } }
   save();
   return { msg: out.join(' · ') };
 }
+const RACE_TRACKS = { ocre: 'Circuit d’Ocre', cimes: 'Circuit des Cimes' };
 function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
 
 /* ==========================================================================
@@ -10881,7 +10889,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=213';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=214';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -12034,7 +12042,7 @@ function worldData(mode) {
     mode, hero: heroDesc(), plate: plateData(), pos: W.pos || null, prefs: W.prefs || {}, disc: state.world ? (state.world.disc || (state.world.disc = {})) : {}, jumps: state.world ? (state.world.jumps || (state.world.jumps = {})) : {}, mastery: state.world ? (state.world.mastery || (state.world.mastery = {})) : {},
     combat: playerCombat(), regen: boosts().regen || 0, level: lvl, cls: { id: cid, name: (CLASSES[cid] || {}).name || '' }, arenaBest: W.arenaBest || 0,
     skills: classSkills().map(s => Object.assign({}, s, { locked: lvl < s.lvl })),
-    race: { best: Object.assign({}, (state.race || {}).best || {}) },
+    race: { best: Object.assign({}, (state.race || {}).best || {}), gh: Object.assign({}, (state.race || {}).gh || {}) },
     mounts: (garageSync(), SHOP).filter(i => i.cat === 'mount' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, speed: MOUNT_SPEED[i.r] * (i.spdK || 1) })), boots: bootSpeed(invItem((state.gear || {}).bottes)), wb: wbState(), power: combatPower().power, mount: state.equip.mount,
     houses: SHOP.filter(i => i.cat === 'house' && state.owned[i.id]).map(i => ({ id: i.id, name: i.name, r: i.r, cap: HOUSE_CAP[i.r] })),
     ev: evBoss(), evDone: evState().day === dk() ? dk() : '',
