@@ -240,7 +240,7 @@
   setInterval(() => { if (RIDE && performance.now() - rideLast > 700) { RIDE.e.stop(); RIDE = null; } }, 500);
 
   window.ElyMoto = {
-    look: o => { ovr = o || null; }, MODELS, BY_ID, EXH, EXH_BY, ACC, ACC_BY, accFor, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
+    look: o => { ovr = o || null; }, rev: (r, l) => { if (RIDE) RIDE.e.set(r, l); }, MODELS, BY_ID, EXH, EXH_BY, ACC, ACC_BY, accFor, TYPES, cfg, svg, modelOf, exhFor, Engine, ride, gearSim, hex, num,
     isMoto: id => !!BY_ID[id],
     setGarage(g) { garage = g || {}; },
     get garage() { return garage; },

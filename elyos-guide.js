@@ -734,6 +734,10 @@ const GUIDE = [
 "Appeler sa moto : avec une moto choisie, touche « Monture » (M sur PC). La moto arrive toute seule et se gare sur sa béquille à côté de toi. Un bouton « Monter » apparaît quand tu es à moins de 4 m : ton personnage passe par la gauche et enjambe la selle. Pour descendre, touche de nouveau « Monture » : la moto reste garée à côté de toi.",
 "Mode racing : en selle d’une moto, touche « Racing » à droite de l’écran (P sur PC). Les boutons de combat disparaissent. Sur téléphone, tu as ◀ ▶ pour la direction, Gaz, Frein (maintenu à l’arrêt, il passe en marche arrière) et Wheeling. Glisse ton doigt sur l’écran pour tourner la caméra ; elle se replace seule derrière la moto. Sur PC : Z gaz, S frein, Q/D direction, souris pour la caméra, Espace pour le wheeling, C pour changer de caméra. Le compteur affiche ta vitesse en km/h.",
 "Wheeling : maintiens « Wheeling » en accélérant, au-dessus d’environ 10 km/h. La roue avant se lève jusqu’à environ 35° ; relâche pour la reposer.",
+"Stoppie : en mode racing, au-dessus de 18 km/h environ, freine à fond sans accélérer. La roue arrière se lève et la moto bascule sur sa roue avant. La distance parcourue sur une roue s’affiche ; quand tu reposes la roue, le jeu annonce ta distance et ton record (wheeling et stoppie ont chacun le leur).",
+"Burn : à l’arrêt, appuie en même temps sur Gaz et Frein (Z + S sur PC). La roue arrière patine dans un nuage de fumée et le moteur hurle. Ajoute ◀ ou ▶ pour tourner sur place.",
+"Vibrations (téléphone) : en mode racing, le téléphone vibre quand tu démarres fort, quand tu touches un mur, quand la roue retombe après un wheeling ou un stoppie, et pendant un burn. Bouton « Vibration : oui/non » à droite pour les couper. L’iPhone ne permet pas aux sites de faire vibrer le téléphone.",
+"Racing en course : si tu lances une course chronométrée en moto, le mode racing s’active tout seul.",
 "Caméras du mode racing : bouton « Cam » (C sur PC). Il y en a cinq : Loin, Moyenne, Proche, Guidon (vue du pilote, l’horizon penche dans les virages) et Avant (la caméra est devant la moto et regarde la moto et le paysage). Ton choix est gardé.",
 "La carte (K, ou toucher la mini-carte) montre les régions, les quartiers, tes demeures et les lieux importants. Le Menu permet de se téléporter.",
 "Si ton téléphone rame, choisis le mode mobile, même sur ordinateur."
@@ -750,7 +754,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "a2fb159e"
+"h": "48bd5bc1"
 },
 {
 "id": "combat-monde",
