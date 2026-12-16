@@ -746,6 +746,8 @@ const GUIDE = [
 "Session de figures : en mode racing, bouton « Session 60 s » (F sur PC). Tu as 60 secondes pour marquer un maximum de points. Points par figure : wheeling 2 par mètre, stoppie 6 par mètre, burn 25 par seconde, saut 4 par mètre, air au half-pipe 60 par mètre, 360 : 200 par tour, backflip : 300. Une figure moins de 5 s après la précédente augmente le combo (jusqu’à ×5) ; une chute le remet à ×1. Le compteur en haut de l’écran affiche le temps, les points et le combo. Défis : 1 000 pts (300 kinahs) et 3 000 pts (600). Le meilleur score compte au classement des pilotes (titre « As des sessions »).",
 "Titre de pilote : quand tu as gagné un titre (« As du saut »…), il s’affiche sous ton nom dès que tu es sur une moto, à la place de ton titre habituel. Avec plusieurs titres, c’est le dernier gagné qui s’affiche.",
 "Spectateurs : une foule se tient derrière les barrières de la Zone de figures et près du half-pipe. Ils applaudissent et sautent quand tu réussis une figure, encore plus fort pour un grand saut ou la fin d’une session. Le camp d’Ombres tireuses qui se trouvait au milieu du Circuit d’Ocre a été déplacé plus à l’est, dans le désert.",
+"Figures du pilote en l’air (mode racing) : pendant un saut, maintiens « Figure » (G sur PC). Figure seule : no hand, tu lâches le guidon, bras en croix. Figure + Gaz : no foot, les jambes écartées en l’air. Figure + Frein : superman, le corps à l’horizontale derrière la moto. Garde la figure au moins 0,35 s (une coche ✓ s’affiche) et relâche-la avant d’atterrir, sinon c’est la chute. Elles se combinent avec les rotations et le backflip. Défis : no hand (200), no foot (200), superman (400). En session : 150, 150 et 300 points.",
+"Applaudissements : dans la Zone de figures, la foule applaudit et crie quand tu réussis une figure, d’autant plus fort que tu es près d’elle et que la figure est grande. Le son suit le réglage du volume des effets.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
 "Sensation de vitesse : en mode racing, plus tu vas vite, plus le champ de vision s’élargit. À fond, la caméra tremble légèrement, un peu moins en vue Guidon.",
@@ -765,7 +767,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "61d56724"
+"h": "e8733adc"
 },
 {
 "id": "combat-monde",
