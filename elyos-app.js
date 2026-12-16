@@ -4276,8 +4276,12 @@ const TRICKS = [
   { id: 'nf1', k: 'No foot', v: 1, g: 200, n: 'no foot : les pieds en l’air en plein saut' },
   { id: 'ai5', k: 'Air', v: 5, g: 400, n: 'air de 5 m au half-pipe' },
   { id: 'bf1', k: 'Backflip', v: 1, g: 500, n: 'backflip réussi' },
+  { id: 'pv180', k: 'Pivot', v: 180, g: 300, n: 'pivot de 180° sur la roue avant' },
+  { id: 'de5', k: 'Debout', v: 5, g: 300, n: 'debout sur la selle pendant 5 s' },
   { id: 'sm1', k: 'Superman', v: 1, g: 400, n: 'superman : le corps à l’horizontale derrière la moto' },
   { id: 'r720', k: '360', v: 2, g: 800, n: 'double rotation (720) en l’air' },
+  { id: 'pv360', k: 'Pivot', v: 360, g: 600, n: 'pivot de 360° sur la roue avant' },
+  { id: 'de12', k: 'Debout', v: 12, g: 600, n: 'debout sur la selle pendant 12 s' },
   { id: 'se1k', k: 'Session', v: 1000, g: 300, n: 'session de figures à 1 000 pts' },
   { id: 'se3k', k: 'Session', v: 3000, g: 600, n: 'session de figures à 3 000 pts' }
 ];
@@ -4296,23 +4300,25 @@ function trickDone(kind, val) {
   save();
   return { msg: out.join(' · '), gain: gain || out.some(x => x.startsWith('Tu passes')) };
 }
-const TRICK_U = { Wheeling: ' m', Stoppie: ' m', Burn: ' s', Saut: ' m', Air: ' m', 'Tour propre': null, 'Wheelings en course': null, 360: null, Backflip: null, 'No hand': null, 'No foot': null, Superman: null, Session: ' pts' };
+const TRICK_U = { Pivot: '°', Debout: ' s', Wheeling: ' m', Stoppie: ' m', Burn: ' s', Saut: ' m', Air: ' m', 'Tour propre': null, 'Wheelings en course': null, 360: null, Backflip: null, 'No hand': null, 'No foot': null, Superman: null, Session: ' pts' };
 /* records des pilotes rivaux (ceux des courses) : le n°1 de chaque figure porte le titre « As du … » */
 const TRICK_RIV = {
   Wheeling: [['Kaïs Benamar', 210], ['Yuna Park', 140], ['Théo Marchal', 95], ['Inès Ferreira', 60], ['Malik Diallo', 35]],
   Stoppie: [['Léna Vasseur', 34], ['Hiro Tanaka', 22], ['Sofia Moretti', 15], ['Kaïs Benamar', 9], ['Yuna Park', 6]],
   Burn: [['Malik Diallo', 14], ['Théo Marchal', 10], ['Léna Vasseur', 7.5], ['Hiro Tanaka', 5], ['Inès Ferreira', 3.5]],
   Saut: [['Hiro Tanaka', 92], ['Sofia Moretti', 78], ['Kaïs Benamar', 61], ['Malik Diallo', 44], ['Léna Vasseur', 31]],
+  Pivot: [['Sofia Moretti', 540], ['Malik Diallo', 410], ['Yuna Park', 300], ['Kaïs Benamar', 220], ['Inès Ferreira', 150]],
+  Debout: [['Théo Marchal', 21], ['Léna Vasseur', 15], ['Hiro Tanaka', 11], ['Sofia Moretti', 7], ['Malik Diallo', 4.5]],
   Session: [['Yuna Park', 4800], ['Kaïs Benamar', 3600], ['Hiro Tanaka', 2500], ['Léna Vasseur', 1600], ['Théo Marchal', 900]],
   Air: [['Inès Ferreira', 6.6], ['Yuna Park', 5.8], ['Théo Marchal', 4.9], ['Sofia Moretti', 3.7], ['Hiro Tanaka', 2.5]]
 };
-const TRICK_TITLE = { Wheeling: 'As du wheeling', Stoppie: 'As du stoppie', Burn: 'As du burn', Saut: 'As du saut', Air: 'As du half-pipe', Session: 'As des sessions' };
+const TRICK_TITLE = { Wheeling: 'As du wheeling', Stoppie: 'As du stoppie', Burn: 'As du burn', Saut: 'As du saut', Air: 'As du half-pipe', Session: 'As des sessions', Pivot: 'As du pivot', Debout: 'As de la selle' };
 function pilotTitle() { const tt = (state.tricks || {}).titles || {}, ks = Object.keys(tt).sort((a, b) => String(tt[b]).localeCompare(String(tt[a]))); return ks.length ? TRICK_TITLE[ks[0]] : null; }
 function trickRank(k, v) { return 1 + (TRICK_RIV[k] || []).filter(r => r[1] >= (v || 0)).length; }
 function tricksHTML() {
   const T = trickState(), nd = TRICKS.filter(t => T.done[t.id]).length;
   const fx = (k, v) => (k === 'Session' ? fmtK(v) : String(v).replace('.', ',')) + TRICK_U[k];
-  const rec = ['Wheeling', 'Stoppie', 'Burn', 'Saut', 'Air'].map(k => `<div class="vit-rec"><small>${k}</small><b>${T.best[k] ? fx(k, T.best[k]) : '—'}</b></div>`).join('');
+  const rec = ['Wheeling', 'Stoppie', 'Burn', 'Saut', 'Air', 'Pivot', 'Debout', 'Session'].map(k => `<div class="vit-rec"><small>${k}</small><b>${T.best[k] ? fx(k, T.best[k]) : '—'}</b></div>`).join('');
   const sel = TRICK_RIV[ui.trkLb] ? ui.trkLb : 'Wheeling', me = T.best[sel] || 0, tt = T.titles || {};
   const rows = TRICK_RIV[sel].map(r => ({ n: r[0], v: r[1] })).concat(me ? [{ n: 'Toi', v: me, me: 1 }] : []).sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)).slice(0, 6);
   const lb = `<div class="sys-title mt-3 text-sm">Classement des pilotes</div>
@@ -10961,7 +10967,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=222';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=223';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

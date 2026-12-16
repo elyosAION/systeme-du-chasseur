@@ -748,6 +748,9 @@ const GUIDE = [
 "Spectateurs : une foule se tient derrière les barrières de la Zone de figures et près du half-pipe. Ils applaudissent et sautent quand tu réussis une figure, encore plus fort pour un grand saut ou la fin d’une session. Le camp d’Ombres tireuses qui se trouvait au milieu du Circuit d’Ocre a été déplacé plus à l’est, dans le désert.",
 "Figures du pilote en l’air (mode racing) : pendant un saut, maintiens « Figure » (G sur PC). Figure seule : no hand, tu lâches le guidon, bras en croix. Figure + Gaz : no foot, les jambes écartées en l’air. Figure + Frein : superman, le corps à l’horizontale derrière la moto. Garde la figure au moins 0,35 s (une coche ✓ s’affiche) et relâche-la avant d’atterrir, sinon c’est la chute. Elles se combinent avec les rotations et le backflip. Défis : no hand (200), no foot (200), superman (400). En session : 150, 150 et 300 points.",
 "Applaudissements : dans la Zone de figures, la foule applaudit et crie quand tu réussis une figure, d’autant plus fort que tu es près d’elle et que la figure est grande. Le son suit le réglage du volume des effets.",
+"Pivot : pendant un stoppie à basse vitesse (moins de 30 km/h), garde Frein et tourne ◀ ▶ sans gaz : la moto pivote sur sa roue avant. Défis : 180° (300 kinahs) et 360° (600 kinahs).",
+"Debout sur la selle : sur le plat, entre 7 et 45 km/h, garde Figure : ton personnage se lève et roule debout sur la selle. Défis : 5 s (300 kinahs) et 12 s (600 kinahs).",
+"Spectateurs : dans la zone de figures, la foule suit ta moto du regard et certains sortent leur téléphone pour te prendre en photo au flash.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
 "Sensation de vitesse : en mode racing, plus tu vas vite, plus le champ de vision s’élargit. À fond, la caméra tremble légèrement, un peu moins en vue Guidon.",
@@ -767,7 +770,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "e8733adc"
+"h": "b8d0fd99"
 },
 {
 "id": "combat-monde",
