@@ -4328,7 +4328,26 @@ function tricksHTML() {
   const list = TRICKS.map(t => { const d = T.done[t.id]; return `<li class="${d ? 'ok' : ''}"><span>${d ? '✓' : '○'}</span><em>${esc(t.n.charAt(0).toUpperCase() + t.n.slice(1))}</em><small>${d ? 'réussi' : '+' + fmtK(t.g)}</small></li>`; }).join('');
   return `<div class="sys-title mt-3 text-sm">Mes figures</div><div class="vit-recs mt-1">${rec}</div>
     <div class="text-[11px] muted mt-2">Défis : ${nd} / ${TRICKS.length} réussis</div><ul class="vit-tl mt-1">${list}</ul>${lb}
+    ${photosHTML()}
     <p class="text-[11px] muted mt-1">En selle, touche « Racing » pour les figures. Sauts, half-pipe et figures en l’air : Zone de figures (menu du monde). Devenir n°1 d’une figure rapporte un titre et 500 kinahs.</p>`;
+}
+const PHOTO_KEY = 'ely-moto-photos';
+function trickPhotos() { try { const a = JSON.parse(localStorage.getItem(PHOTO_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function trickPhoto(img, n, v) {
+  if (typeof img !== 'string' || !img.startsWith('data:image/')) return false;
+  const a = trickPhotos(); a.unshift({ img, n: String(n || ''), v: String(v || ''), d: Date.now() });
+  for (let k = 12; k >= 4; k--) { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(a.slice(0, k))); return true; } catch (e) { } }
+  return false;
+}
+function photosHTML() {
+  const a = trickPhotos();
+  if (!a.length) return `<div class="sys-title mt-3 text-sm">Photos souvenirs</div><p class="text-[11px] muted mt-1">Réussis un saut ou une figure devant les spectateurs de la Zone de figures : l’un d’eux te prendra en photo.</p>`;
+  const i = Math.min(ui.trkPh ?? -1, a.length - 1), big = i >= 0 ? a[i] : null;
+  const dt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  return `<div class="sys-title mt-3 text-sm">Photos souvenirs <small class="muted">(${a.length} / 12)</small></div>
+    ${big ? `<figure class="vit-phb mt-1"><img alt="Photo souvenir : ${esc(big.n)}" src="${big.img}"><figcaption><b>${esc(big.n)}</b>${big.v ? ' · ' + esc(big.v) : ''} · ${dt(big.d)}</figcaption>
+      <div class="flex gap-2 justify-center mt-1.5"><button type="button" class="btn sm ghost" data-a="trk-ph" data-i="-1">Fermer</button><button type="button" class="btn sm ghost" data-a="trk-phx" data-i="${i}">Supprimer</button></div></figure>` : ''}
+    <div class="vit-phs mt-1">${a.map((p, k) => `<button type="button" class="vit-ph${k === i ? ' on' : ''}" data-a="trk-ph" data-i="${k}" aria-label="Voir la photo : ${esc(p.n)}"><img alt="" src="${p.img}" loading="lazy"><small>${esc(p.n)}</small></button>`).join('')}</div>`;
 }
 function trickNext() { const T = trickState(), x = TRICKS.find(t => !T.done[t.id]); return x ? x.n + ' (+' + fmtK(x.g) + ' kinahs)' : null; }
 function raceFmt(ms) { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
@@ -4465,6 +4484,8 @@ Object.assign(handlers, {
   'vit-eng': () => { if (VIT.eng && VIT.eng.on) vitEngStop(); else vitEngStart(); vitPanel(); },
   'vit-demo': () => { if (!VIT.eng || !VIT.eng.on) return; VIT.demo = { t: 0, u: 0, gear: 1 }; },
   'trk-lb': el => { ui.trkLb = el.dataset.k; vitPanel(); },
+  'trk-ph': el => { ui.trkPh = +el.dataset.i; vitPanel(); },
+  'trk-phx': el => { const a = trickPhotos(); a.splice(+el.dataset.i, 1); try { localStorage.setItem(PHOTO_KEY, JSON.stringify(a)); } catch (e) { } ui.trkPh = -1; vitPanel(); },
   'vit-liv': el => { const g = garageOf(VIT.id), l = +el.dataset.l; if (l === -1 && !g.c) { const C = ElyMoto.cfg(VIT.id); g.c = { a: C.col.a, b: C.col.b, c: C.col.c, rim: C.col.rim, fr: C.col.fr }; } g.l = l; save(); vitRebuild(); },
   'vit-preset': el => { const c = el.dataset.c.split(',').map(Number), g = garageOf(VIT.id); g.l = -1; g.c = { a: c[0], b: c[1], c: c[2], rim: c[3], fr: c[4] }; save(); vitRebuild(); },
   'vit-xtry': el => { const g = garageOf(VIT.id), x = el.dataset.x; if (x === (g.x || 'stock')) delete g.px; else g.px = x; const on = VIT.eng && VIT.eng.on; vitRebuild(); if (!on) { vitEngStart(); vitPanel(); } },
@@ -10967,7 +10988,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=223';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=224';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -12193,6 +12214,7 @@ function worldStart(mode) {
       onStyle: o => { state.profile.look = Object.assign(heroLook(), o); HERO.last = ''; save(); },
       onSocial: () => save(),
       onRace: r => raceDone(r),
+      onPhoto: (img, n, v) => trickPhoto(img, n, v),
       onTrick: (k, v) => trickDone(k, v), trickNext: () => trickNext(), pilotTitle: () => pilotTitle(),
       onSpend: (price, what) => { _memo = null; if (kinahs() < price) return false; state.buys.push({ id: 'gift:' + what, price, date: dk() }); _memo = null; save(); return true; },
       kinahs: () => kinahs(), today: () => dk(), gender: () => heroLook().gender || 'm',
