@@ -7964,13 +7964,13 @@ var __RM=(()=>{let st={race:!1,cam:Math.max(0,Math.min(4,+(localStorage.getItem(
  /* lévitation : particules de lumière, dérive avec onde au sol */
  let lvM=[],lvI=0,lvR=[],lvRI=0;
  /* poussière de fée : un seul nuage de points, des centaines de grains minuscules qui scintillent */
- let lvP=null,lvN=900,lvA,lvC,lvL,lvV,lvB,lvT;const LVK=[[1,.86,.45],[1,.62,.88],[.55,.92,1],[.78,.64,1],[1,1,1],[1,.95,.7]];
+ let lvP=null,lvN=1200,lvA,lvC,lvL,lvV,lvB,lvT;const LVK=[[1,1,1],[1,1,1],[1,.93,.7],[.8,.9,1],[.7,.85,1],[1,.85,.55]];
  function lvInit(){let geo=new Ws;lvA=new Float32Array(lvN*3);lvC=new Float32Array(lvN*3);lvL=new Float32Array(lvN*2);lvV=new Float32Array(lvN*3);lvB=new Float32Array(lvN*3);lvT=new Float32Array(lvN*2);for(let i=0;i<lvN;i++)lvA[i*3+1]=-9999;
   geo.setAttribute("position",new Hs(lvA,3));geo.setAttribute("color",new Hs(lvC,3));
   let cv=document.createElement("canvas");cv.width=cv.height=32;let g=cv.getContext("2d"),rg=g.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,"rgba(255,255,255,1)");rg.addColorStop(.25,"rgba(255,255,255,.75)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(0,0,32,32);g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1.2;g.beginPath();g.moveTo(16,1);g.lineTo(16,31);g.moveTo(1,16);g.lineTo(31,16);g.stroke();
   let tx=new Ut(cv);tx.colorSpace=Dt;let m=new Vi({size:.06,map:tx,vertexColors:!0,transparent:!0,depthWrite:!1,sizeAttenuation:!0});m.blending=2;lvP=new gr(geo,m);lvP.frustumCulled=!1;lvP.renderOrder=3;p.add(lvP)}
- function lvMote(x,y,z,n){if(!lvP)lvInit();n=n||5;for(let k=0;k<n;k++){let i=lvI++%lvN,r=.22;lvA[i*3]=x+(Math.random()-.5)*r*2;lvA[i*3+1]=y+(Math.random()-.5)*r*2;lvA[i*3+2]=z+(Math.random()-.5)*r*2;lvL[i*2]=1;lvL[i*2+1]=1/(1.1+Math.random()*1.1);
-  lvV[i*3]=(Math.random()-.5)*.4;lvV[i*3+1]=-.05+Math.random()*.35;lvV[i*3+2]=(Math.random()-.5)*.4;let c=LVK[Math.random()*LVK.length|0],b=.75+Math.random()*.25;lvB[i*3]=c[0]*b;lvB[i*3+1]=c[1]*b;lvB[i*3+2]=c[2]*b;lvT[i*2]=Math.random()*6.28;lvT[i*2+1]=7+Math.random()*16}}
+ function lvMote(x,y,z,n,r,th){if(!lvP)lvInit();n=n||2;r=r==null?.08:r;for(let k=0;k<n;k++){let i=lvI++%lvN;lvA[i*3]=x+(Math.random()-.5)*r*2;lvA[i*3+1]=y+(Math.random()-.5)*r*2;lvA[i*3+2]=z+(Math.random()-.5)*r*2;lvL[i*2]=1;lvL[i*2+1]=th?1/(1.6+Math.random()*1):1/(.9+Math.random()*.7);let vs=th?.05:.3;
+  lvV[i*3]=(Math.random()-.5)*vs;lvV[i*3+1]=th?-.04+Math.random()*.06:-.05+Math.random()*.3;lvV[i*3+2]=(Math.random()-.5)*vs;let c=LVK[Math.random()*LVK.length|0],b=.75+Math.random()*.25;lvB[i*3]=c[0]*b;lvB[i*3+1]=c[1]*b;lvB[i*3+2]=c[2]*b;lvT[i*2]=Math.random()*6.28;lvT[i*2+1]=7+Math.random()*16}}
  function lvRing(x,y,z){if(!lvR.length){let cv=document.createElement("canvas");cv.width=cv.height=128;let g=cv.getContext("2d"),gr=g.createRadialGradient(64,64,30,64,64,62);gr.addColorStop(0,"rgba(255,255,255,0)");gr.addColorStop(.7,"rgba(200,170,255,.9)");gr.addColorStop(.85,"rgba(120,230,255,.7)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);let tx=new Ut(cv);tx.colorSpace=Dt;
    for(let i=0;i<4;i++){let m=Xt(16777215,.9);m.map=tx;m.needsUpdate=!0;let o=new us(new yn(1,1),m);o.rotation.x=-Math.PI/2;o.visible=!1;o.userData.a=0;p.add(o);lvR.push(o)}}
   let o=lvR[lvRI++%lvR.length];o.position.set(x,y+.06,z);o.userData.a=1;o.scale.setScalar(.6);o.visible=!0}
@@ -7985,12 +7985,14 @@ var __RM=(()=>{let st={race:!1,cam:Math.max(0,Math.min(4,+(localStorage.getItem(
   if(sp>2){let h=Math.atan2(dx,dz);if(nT.h!=null){let dh=wrapA(h-nT.h);nT.acc=nT.acc*Math.max(0,1-P*6)+dh;if(Math.abs(nT.acc)>1.1&&nT.pk>8&&nT.sk<=0&&(L||I.onGround!==!1)&&!st.wr){nT.sk=L?.6:.38;nT.side=Math.sign(nT.acc);nT.acc=0;nT.L=L;
      if(L){fa&&fa.play&&fa.play("chime",{v:.35,p:1.2});fa&&fa.play&&fa.play("whoosh",{v:.25,p:.8});lvRing(I.x,ot(I.x,I.z),I.z)}else{fa&&fa.play&&fa.play("skid",{v:.8});for(let i=0;i<5;i++)puff(I.x-Math.sin(h)*.3*i,ot(I.x,I.z),I.z-Math.cos(h)*.3*i)}}}nT.h=h}
   nT.pk=Math.max(nT.pk*(1-P*1.5),nT.sp);
+  if(L&&nT.h!=null&&nT.sp>1.5){let fx=Math.sin(nT.h),fz=Math.cos(nT.h),H=rs.height||1.7,ax=I.x-fx*.3,ay=I.y+.3+H*.42,az=I.z-fz*.3;if(nT.lx==null){nT.lx=ax;nT.ly=ay;nT.lz=az}
+   let d=Math.hypot(ax-nT.lx,ay-nT.ly,az-nT.lz),n=Math.min(60,Math.floor(d/.035));for(let k=1;k<=n;k++){let t=k/n;nT.wv=(nT.wv||0)+.035*2.4;let w=Math.sin(nT.wv)*.07,px=nT.lx+(ax-nT.lx)*t+fz*w,py=nT.ly+(ay-nT.ly)*t+Math.cos(nT.wv*.7)*.05,pz=nT.lz+(az-nT.lz)*t-fx*w;lvMote(px,py,pz,1,.018,1);Math.random()<.18&&lvMote(px,py,pz,1,.07,1)}
+   n&&(nT.lx=ax,nT.ly=ay,nT.lz=az)}else nT.lx=null;
   if(nT.sk>0){let D=nT.L?.6:.38;nT.sk-=P;let k=Math.sin(Math.PI*Math.max(0,nT.sk)/D);nT.lean=1;
    if(nT.L){rs.group.rotation.z=-nT.side*.38*k;rs.group.rotation.x=.12*k;(nT.e+=P)>.04&&(nT.e=0,lvMote(I.x+(Math.random()-.5)*.6,I.y+.3+Math.random()*1.2,I.z+(Math.random()-.5)*.6))}
    else{rs.group.rotation.z=nT.side*.32*k;rs.group.rotation.x=-.22*k;(nT.e+=P)>.05&&(nT.e=0,puff(I.x,ot(I.x,I.z),I.z))}}else if(nT.lean){nT.lean=0;rs.group.rotation.x=rs.group.rotation.z=0}
   if(nT.h!=null&&nT.sp>(L?6:8.5)&&(nT.e2=(nT.e2||0)+P)>(L?.03:.035)){nT.e2=0;let fx=Math.sin(nT.h),fz=Math.cos(nT.h),lx=fz,lz=-fx,y=I.y,Ln=Math.min(1.6,nT.sp*.08),H=rs.height||1.7;
-   if(L){for(let[o,hh]of[[.42,.62],[-.42,.62],[.15,.08],[-.15,.08],[0,.35],[0,.8]])lvMote(I.x+lx*o-fx*.25,y+.3+H*hh*.8,I.z+lz*o-fz*.25,2)}
-   else for(let[o,hh]of[[.32,.55],[-.32,.55],[0,.92],[.22,.3],[-.22,.3]])Math.random()<.5&&nStreak(I.x+lx*o-fx*Ln*.6,y+H*hh+(Math.random()-.5)*.1,I.z+lz*o-fz*Ln*.6,nT.h,Ln)}}
+   if(!L)for(let[o,hh]of[[.32,.55],[-.32,.55],[0,.92],[.22,.3],[-.22,.3]])Math.random()<.5&&nStreak(I.x+lx*o-fx*Ln*.6,y+H*hh+(Math.random()-.5)*.1,I.z+lz*o-fz*Ln*.6,nT.h,Ln)}}
 
  /* en hauteur : ninja (course murale, montée express, sauts de toit) et lévitation (glisse murale, montée en flottant, vol plané) */
  const isNin=()=>!!mvMode();
