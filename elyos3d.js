@@ -7964,7 +7964,7 @@ var __RM=(()=>{let st={race:!1,cam:Math.max(0,Math.min(4,+(localStorage.getItem(
  /* lévitation : particules de lumière, dérive avec onde au sol */
  let lvM=[],lvI=0,lvR=[],lvRI=0;
  /* poussière de fée : un seul nuage de points, des centaines de grains minuscules qui scintillent */
- let lvP=null,lvN=1200,lvA,lvC,lvL,lvV,lvB,lvT;const LVK=[[1,1,1],[1,1,1],[1,.93,.7],[.8,.9,1],[.7,.85,1],[1,.85,.55]];
+ let lvP=null,lvN=2600,lvA,lvC,lvL,lvV,lvB,lvT;const LVK=[[1,1,1],[1,1,1],[1,.93,.7],[.8,.9,1],[.7,.85,1],[1,.85,.55]];
  function lvInit(){let geo=new Ws;lvA=new Float32Array(lvN*3);lvC=new Float32Array(lvN*3);lvL=new Float32Array(lvN*2);lvV=new Float32Array(lvN*3);lvB=new Float32Array(lvN*3);lvT=new Float32Array(lvN*2);for(let i=0;i<lvN;i++)lvA[i*3+1]=-9999;
   geo.setAttribute("position",new Hs(lvA,3));geo.setAttribute("color",new Hs(lvC,3));
   let cv=document.createElement("canvas");cv.width=cv.height=32;let g=cv.getContext("2d"),rg=g.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,"rgba(255,255,255,1)");rg.addColorStop(.25,"rgba(255,255,255,.75)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(0,0,32,32);g.strokeStyle="rgba(255,255,255,.7)";g.lineWidth=1.2;g.beginPath();g.moveTo(16,1);g.lineTo(16,31);g.moveTo(1,16);g.lineTo(31,16);g.stroke();
@@ -7985,8 +7985,8 @@ var __RM=(()=>{let st={race:!1,cam:Math.max(0,Math.min(4,+(localStorage.getItem(
   if(sp>2){let h=Math.atan2(dx,dz);if(nT.h!=null){let dh=wrapA(h-nT.h);nT.acc=nT.acc*Math.max(0,1-P*6)+dh;if(Math.abs(nT.acc)>1.1&&nT.pk>8&&nT.sk<=0&&(L||I.onGround!==!1)&&!st.wr){nT.sk=L?.6:.38;nT.side=Math.sign(nT.acc);nT.acc=0;nT.L=L;
      if(L){fa&&fa.play&&fa.play("chime",{v:.35,p:1.2});fa&&fa.play&&fa.play("whoosh",{v:.25,p:.8});lvRing(I.x,ot(I.x,I.z),I.z)}else{fa&&fa.play&&fa.play("skid",{v:.8});for(let i=0;i<5;i++)puff(I.x-Math.sin(h)*.3*i,ot(I.x,I.z),I.z-Math.cos(h)*.3*i)}}}nT.h=h}
   nT.pk=Math.max(nT.pk*(1-P*1.5),nT.sp);
-  if(L&&nT.h!=null&&nT.sp>1.5){let fx=Math.sin(nT.h),fz=Math.cos(nT.h),H=rs.height||1.7,ax=I.x-fx*.3,ay=I.y+.3+H*.42,az=I.z-fz*.3;if(nT.lx==null){nT.lx=ax;nT.ly=ay;nT.lz=az}
-   let d=Math.hypot(ax-nT.lx,ay-nT.ly,az-nT.lz),n=Math.min(60,Math.floor(d/.035));for(let k=1;k<=n;k++){let t=k/n;nT.wv=(nT.wv||0)+.035*2.4;let w=Math.sin(nT.wv)*.07,px=nT.lx+(ax-nT.lx)*t+fz*w,py=nT.ly+(ay-nT.ly)*t+Math.cos(nT.wv*.7)*.05,pz=nT.lz+(az-nT.lz)*t-fx*w;lvMote(px,py,pz,1,.018,1);Math.random()<.18&&lvMote(px,py,pz,1,.07,1)}
+  if(L&&nT.h!=null&&nT.sp>1.5){let fx=Math.sin(nT.h),fz=Math.cos(nT.h),H=rs.height||1.7,ax=I.x-fx*.32,ay=I.y+.22,az=I.z-fz*.32;if(nT.lx==null){nT.lx=ax;nT.ly=ay;nT.lz=az}
+   let d=Math.hypot(ax-nT.lx,ay-nT.ly,az-nT.lz),n=Math.min(60,Math.floor(d/.035));for(let k=1;k<=n;k++){let t=k/n;nT.wv=(nT.wv||0)+.035*2.4;let w=Math.sin(nT.wv)*.1,px=nT.lx+(ax-nT.lx)*t+fz*w,py=nT.ly+(ay-nT.ly)*t+Math.cos(nT.wv*.7)*.06,pz=nT.lz+(az-nT.lz)*t-fx*w;for(let q=0;q<3;q++){let o=(Math.random()-.5)*.42;lvMote(px+fz*o,py+(Math.random()-.5)*.1,pz-fx*o,1,.02,1)}Math.random()<.25&&lvMote(px,py,pz,1,.14,1)}
    n&&(nT.lx=ax,nT.ly=ay,nT.lz=az)}else nT.lx=null;
   if(nT.sk>0){let D=nT.L?.6:.38;nT.sk-=P;let k=Math.sin(Math.PI*Math.max(0,nT.sk)/D);nT.lean=1;
    if(nT.L){rs.group.rotation.z=-nT.side*.38*k;rs.group.rotation.x=.12*k;(nT.e+=P)>.04&&(nT.e=0,lvMote(I.x+(Math.random()-.5)*.6,I.y+.3+Math.random()*1.2,I.z+(Math.random()-.5)*.6))}
