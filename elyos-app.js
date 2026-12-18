@@ -10988,7 +10988,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=231';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=232';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11014,6 +11014,11 @@ function heroAfterRender() {
   if (typeof document === 'undefined' || !document.getElementById) return;
   const slot = document.getElementById('hero-slot');
   if (!slot || HERO.failed || HERO.draft || HERO.studio || !heroWant()) return;
+  /* Sans écran d'accueil, le moteur 3D (plusieurs Mo) attend que l'appli soit affichée et libre */
+  if (!window.Elyos3D && !HERO.loading && !HERO.idleGo && !document.getElementById('elx')) {
+    if (!HERO.idleWait) { HERO.idleWait = 1; const go = () => { HERO.idleGo = 1; heroAfterRender(); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 500); }
+    return;
+  }
   heroEnsure().then(v => {
     const s = document.getElementById('hero-slot'); if (!s || HERO.draft || HERO.studio) return;
     const d = heroDesc(); d.armed = !!HERO.armed; if (window.Elyos3D && Elyos3D.setHairQuality) Elyos3D.setHairQuality(heroRealHair()); const j = JSON.stringify(d) + heroRealHair();
