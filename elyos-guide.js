@@ -760,6 +760,7 @@ const GUIDE = [
 "Lévitation en hauteur — glisse murale : longe un mur en biais à pleine vitesse : tu glisses le long de la façade en t’élevant doucement (jusqu’à 2,2 s). Touche Saut pendant la glisse pour t’envoler loin du mur. Ton record s’affiche.",
 "Lévitation en hauteur — montée en flottant : va droit sur un mur : tu t’élèves en flottant, une fois et demie plus vite qu’une escalade normale, et tu te poses en douceur sur le toit.",
 "Lévitation en hauteur — vol plané : en lévitation, tu redescends lentement après un saut ou en quittant un toit. Plane d’un toit à un autre par-dessus la rue : la distance s’affiche, avec ton record.",
+"Écran du monde allégé (téléphone) : les options (Auto, Verrou, Vol, Son, Carte, Acro, Accroupi) sont rangées derrière le bouton ⚙ sous la mini-carte ; il se replie seul après quelques secondes. Hors combat, seules Attaque, Esquive, Monture, Course et Saut restent visibles : tes compétences et le bouton Arme réapparaissent dès qu’un ennemi approche, que tu sors ton arme ou que tu touches Attaque.",
 "Graphismes du monde (Menu → Graphismes) : « Auto » est le réglage conseillé. Le jeu choisit la qualité selon ton appareil (carte graphique, mémoire), ajuste en continu la finesse de l’image pour rester fluide et, si le monde rame encore, baisse la qualité au lancement suivant. Tu peux toujours choisir toi-même un niveau, de Faible à Maximale.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
@@ -780,7 +781,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "d44e65a8"
+"h": "64da1f8f"
 },
 {
 "id": "combat-monde",
