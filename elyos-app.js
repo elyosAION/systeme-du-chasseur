@@ -2015,6 +2015,7 @@ function viewExercise(e, i, d, today) {
         </div>
         <div class="text-xs muted mt-0.5">${esc(e.muscle)}${e.muscle ? ' · ' : ''}${e.setsMin === e.setsMax ? e.setsMin : `${e.setsMin}–${e.setsMax}`} × ${e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`} reps · pause ${fmtSec(e.rest)}</div>
         ${e.note ? `<p class="text-xs mt-1.5" style="color:#a9adb8">${esc(e.note)}</p>` : ''}
+        ${exTech(e.name) ? (() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); return `<button type="button" class="tech-b" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"${sid ? ` data-sid="${sid}" data-eid="${e.id}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>`; })() : ''}
       </div>
     </div>
     <div class="mt-3 flex items-end gap-3 flex-wrap">
@@ -3562,6 +3563,7 @@ const handlers = {
     closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
   },
+  'ex-tech': el => { const D = el.dataset; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); },
   'ex-info': el => { const D = el.dataset; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
   'ex-swap': el => { if (!el.dataset.keep) ui.swapPain = ''; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid), !!el.dataset.keep); },
   'swap-pain': el => { ui.swapPain = el.dataset.v; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
@@ -7295,6 +7297,24 @@ function genOverlay() {
 function exBars(R) {
   return Object.entries(R).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="exb"><span class="exb-n">${esc(MUSC[k])}</span><span class="exb-t"><i style="width:${v * 10}%;background:${v >= 8 ? '#00f0ff' : v >= 5 ? '#7b8cff' : '#555a6a'}"></i></span><b class="f-mono">${v}</b></div>`).join('');
 }
+function exTech(name) { const x = exInfo(name); return x && window.EXTECH && window.EXTECH[x.id] ? { x, T: window.EXTECH[x.id] } : null; }
+function techList(L, cls) { return L && L.length ? `<ul class="tech-l ${cls || ''}">${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; }
+function exTechOverlay(name, muscle, ctx) {
+  const k = exTech(name); if (!k) return exInfoOverlay(name, muscle, ctx);
+  const { x, T } = k, data = `data-n="${esc(name)}" data-m="${esc(muscle || '')}"${ctx && ctx.sid ? ` data-sid="${ctx.sid}" data-eid="${ctx.eid}"` : ''}`;
+  return `<div class="sys pop w-full max-w-md tech" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('target', 'w-4 h-4')}<span>Technique</span></div>
+      <div class="text-sm font-semibold mt-1.5">${esc(x.name)}</div></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (reconnu dans « ${esc(name)} »).</p>` : ''}
+    <div class="tech-h">${icon('user', 'w-3.5 h-3.5')}Placement, avant le mouvement</div>${techList(T.p)}
+    <div class="tech-h">${icon('activity', 'w-3.5 h-3.5')}Pendant le mouvement</div>${techList(T.e)}
+    ${T.g && T.g.length ? `<div class="tech-h on">${icon('trending-up', 'w-3.5 h-3.5')}Pour plus de muscle</div>${techList(T.g, 'on')}` : ''}
+    ${T.x && T.x.length ? `<div class="tech-h warn">${icon('triangle-alert', 'w-3.5 h-3.5')}Erreurs à éviter</div>${techList(T.x, 'warn')}` : ''}
+    ${T.v && T.v.length ? `<div class="tech-h">${icon('shuffle', 'w-3.5 h-3.5')}Variantes</div><div class="flex flex-col gap-1.5">${T.v.map(([n, d], i) => `<details class="tech-v"${T.v.length === 1 ? ' open' : ''}><summary>${esc(n)}${icon('chevron-down', 'w-3.5 h-3.5 chev')}</summary><p>${esc(d)}</p></details>`).join('')}</div>` : ''}
+    <button type="button" class="btn sm ghost mt-4 w-full" data-a="ex-info" ${data}>${icon('info', 'w-3.5 h-3.5')}Efficacité par muscle</button>
+  </div>`;
+}
 function exInfoOverlay(name, muscle, ctx) {
   const x = exInfo(name);
   if (!x) {
@@ -7313,6 +7333,7 @@ function exInfoOverlay(name, muscle, ctx) {
     <div class="flex flex-col gap-1">${exBars(x.R)}</div>
     <p class="text-[11px] muted mt-2">${n > 1 ? `${n} muscles sollicités. ` : ''}10 = parmi les meilleurs exercices pour ce muscle ; 5 = travail réel mais secondaire ; moins de 4 = rôle de stabilisation. Estimations tirées de la biomécanique et des études EMG.</p>
     ${x.note ? `<p class="text-sm mt-2" style="color:#a9adb8">${esc(x.note)}</p>` : ''}
+    ${window.EXTECH && window.EXTECH[x.id] ? `<button type="button" class="btn sm mt-3 w-full" data-a="ex-tech" data-n="${esc(name)}" data-m="${esc(muscle || '')}"${ctx && ctx.sid ? ` data-sid="${ctx.sid}" data-eid="${ctx.eid}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>` : ''}
     ${x.j ? `<p class="text-xs mt-2" style="color:#ffb86b">${icon('info', 'w-3.5 h-3.5 inline -mt-0.5')} Sollicite : ${x.j.split(' ').map(j => JOINTS[j]).join(', ')}. En cas de douleur, prends une alternative.</p>` : ''}
     ${ctx && ctx.back === 'gen' ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="gen-open">${icon('chevron-left', 'w-3.5 h-3.5')}Retour à la proposition</button>`
       : ctx && ctx.back ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="ex-swap" data-keep="1" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('chevron-left', 'w-3.5 h-3.5')}Retour aux alternatives</button>`
@@ -11023,7 +11044,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=234';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=235';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
