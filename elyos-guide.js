@@ -764,6 +764,8 @@ const GUIDE = [
 "Sauvegarde : si tu n’as pas sauvegardé depuis 7 jours (ou jamais), un bandeau « Protège ta progression » apparaît en haut de Statut. « Sauvegarder maintenant » ouvre le partage du téléphone (sur iPhone : « Enregistrer dans Fichiers » ou iCloud Drive) ou télécharge le fichier sur ordinateur ; « Plus tard » le masque 3 jours. Réglages → Sauvegarde indique la date de ta dernière sauvegarde.",
 "Technique des exercices : sous chaque exercice de ta séance, « Technique et variantes » ouvre une fiche : placement avant le mouvement, exécution, conseils pour plus de muscle, erreurs à éviter et variantes décrites pas à pas (par exemple kickback à la poulie en scoop ou jambes croisées). Elle est aussi accessible depuis « Efficacité par muscle » (bouton i).",
 "Bulles de découverte : dans le monde, sur téléphone, une bulle 💡 t’explique une fois chaque fonction quand tu la croises pour la première fois : options ⚙, moto, mode Racing, zone de figures, ninja, lévitation et combat. Touche OK pour la fermer.",
+"Variantes suivies à part : sous un exercice, le menu « Variante » (Standard, Scoop, Jambes croisées…) mémorise ta version. La dernière charge, le conseil de progression et les records ne comparent que les séances faites avec la même variante ; une nouvelle variante repart de zéro.",
+"Schémas animés : en haut des fiches Technique, un petit bonhomme montre le mouvement en boucle (la partie qui travaille est en doré). Les variantes marquées « schéma » ont aussi leur animation, par exemple le kickback en scoop ou jambes croisées (vue de dos).",
 "Graphismes du monde (Menu → Graphismes) : « Auto » est le réglage conseillé. Le jeu choisit la qualité selon ton appareil (carte graphique, mémoire), ajuste en continu la finesse de l’image pour rester fluide et, si le monde rame encore, baisse la qualité au lancement suivant. Tu peux toujours choisir toi-même un niveau, de Faible à Maximale.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
@@ -784,7 +786,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "7faf62cc"
+"h": "ee260fbe"
 },
 {
 "id": "combat-monde",

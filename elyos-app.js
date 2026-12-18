@@ -1646,7 +1646,7 @@ function viewQuest() {
 /* ---------- Entraînement ---------- */
 
 function lastReps(exId, beforeKey) {
-  const keys = Object.keys(state.days).filter(k => k < beforeKey).sort().reverse();
+  const keys = Object.keys(state.days).filter(k => k < beforeKey && exVarOf(k, exId) === exVarCur(exId)).sort().reverse();
   for (const k of keys) { const st = state.days[k].ex && state.days[k].ex[exId]; if (st && st.r && st.r.some(x => x > 0)) return st.r; }
   return null;
 }
@@ -1656,7 +1656,7 @@ function loadStep(kg) { return kg < 12 ? 1 : kg < 40 ? 2 : 2.5; }
 function loadAdvice(e, today) {
   if (e.deload) { const L = lastWeight(e.id, weekMon(today)); if (!L) return null; const kg0 = parseFloat(String(L.kg).replace(',', '.')); if (!(kg0 > 0)) return null;
     const kg = Math.max(0.5, Math.round(kg0 * 0.6 * 2) / 2); return { kind: 'up', kg, prev: kg0, k: L.date, deload: true, msg: `Décharge : environ 60 % de ${String(kg0).replace('.', ',')} kg, sans aller à l’échec.` }; }
-  const keys = Object.keys(state.days).filter(k => k < today).sort().reverse();
+  const keys = Object.keys(state.days).filter(k => k < today && exVarOf(k, e.id) === exVarCur(e.id)).sort().reverse();
   for (const k of keys) {
     const d = state.days[k], kg = parseFloat(String((d.w || {})[e.id] ?? '').replace(',', '.'));
     if (!(kg > 0)) continue;
@@ -1672,8 +1672,12 @@ function loadAdvice(e, today) {
   }
   return null;
 }
+/* Variante d'exercice choisie (fiches technique) : mémorisée par exercice, notée sur chaque jour où l'exercice est saisi */
+function exVarCur(id) { return (state.exVar && state.exVar[id]) || ''; }
+function exVarOf(k, id) { const d = state.days[k]; return (d && d.vr && d.vr[id]) || ''; }
+function exVarStamp(d, id) { const v = exVarCur(id); if (v) (d.vr || (d.vr = {}))[id] = v; else if (d.vr) { delete d.vr[id]; if (!Object.keys(d.vr).length) delete d.vr; } }
 function lastWeight(exId, beforeKey) {
-  const keys = Object.keys(state.days).filter(k => k < beforeKey).sort().reverse();
+  const keys = Object.keys(state.days).filter(k => k < beforeKey && exVarOf(k, exId) === exVarCur(exId)).sort().reverse();
   for (const k of keys) { const w = state.days[k].w && state.days[k].w[exId]; if (w !== undefined && w !== '' && w !== null) return { kg: w, date: k }; }
   return null;
 }
@@ -2015,7 +2019,7 @@ function viewExercise(e, i, d, today) {
         </div>
         <div class="text-xs muted mt-0.5">${esc(e.muscle)}${e.muscle ? ' · ' : ''}${e.setsMin === e.setsMax ? e.setsMin : `${e.setsMin}–${e.setsMax}`} × ${e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`} reps · pause ${fmtSec(e.rest)}</div>
         ${e.note ? `<p class="text-xs mt-1.5" style="color:#a9adb8">${esc(e.note)}</p>` : ''}
-        ${exTech(e.name) ? (() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); return `<button type="button" class="tech-b" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"${sid ? ` data-sid="${sid}" data-eid="${e.id}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>`; })() : ''}
+        ${exTech(e.name) ? (() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); const V = (exTech(e.name).T.v || []).map(v => v[0]), cv = exVarCur(e.id); if (cv && !V.includes(cv)) V.push(cv); return `<div class="flex flex-wrap items-center gap-2"><button type="button" class="tech-b" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"${sid ? ` data-sid="${sid}" data-eid="${e.id}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>${V.length ? `<label class="var-sel ${cv ? 'on' : ''}"><span>Variante</span><select data-exvar="${e.id}" aria-label="Variante de ${esc(e.name)}"><option value="">Standard</option>${V.map(n => `<option value="${esc(n)}"${n === cv ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>`; })() : ''}
       </div>
     </div>
     <div class="mt-3 flex items-end gap-3 flex-wrap">
@@ -2028,7 +2032,7 @@ function viewExercise(e, i, d, today) {
     </div>
     ${eff ? (() => { const lr = lastReps(e.id, today); return `<div class="rep-row mt-2"><span class="text-[10px] label">Reps faites</span>${st.s.map((on, j) => on ? `<label class="rep-in"><i>S${j + 1}</i><input data-rep="${e.id}" data-i="${j}" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${st.r && st.r[j] ? st.r[j] : ''}" placeholder="${lr && lr[j] ? lr[j] : e.repMin === e.repMax ? e.repMin : e.repMin + '-' + e.repMax}" aria-label="Répétitions de la série ${j + 1}"></label>` : '').join('')}</div>`; })() : ''}
     ${adv ? `<div class="adv ${adv.kind}">${icon(adv.kind === 'up' ? 'trending-up' : 'target', 'w-4 h-4')}<span class="flex-1 min-w-0">${esc(adv.msg)}</span>${adv.kind === 'up' && String(cur) !== String(adv.kg) ? `<button type="button" class="adv-b" data-a="load-apply" data-ex="${e.id}" data-kg="${adv.kg}">${String(adv.kg).replace('.', ',')} kg</button>` : ''}</div>`
-    : last ? `<div class="text-[11px] muted mt-2 f-mono">Dernière fois : ${esc(last.kg)} kg (${esc(fromKey(last.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}). Fais un peu mieux.</div>` : ''}
+    : last ? `<div class="text-[11px] muted mt-2 f-mono">Dernière fois${exVarCur(e.id) ? ` (${esc(exVarCur(e.id))})` : ''} : ${esc(last.kg)} kg (${esc(fromKey(last.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}). Fais un peu mieux.</div>` : exVarCur(e.id) ? `<div class="text-[11px] muted mt-2">${icon('shuffle', 'w-3 h-3 inline -mt-0.5')} Première séance en « ${esc(exVarCur(e.id))} » : pars un peu plus léger, la charge sera suivie à part.</div>` : ''}
   </article>`;
 }
 function viewRules() {
@@ -3434,7 +3438,7 @@ const handlers = {
       const st = d.ex[exId] || { w: [], s: [] };
       st.w = st.w || []; st.s = st.s || [];
       st[kind][i] = !st[kind][i];
-      d.ex[exId] = st;
+      d.ex[exId] = st; exVarStamp(d, exId);
       if (st[kind][i]) { const now = Date.now(); if (!d.t0 || now - (d.tL || d.t0) > 3 * 3600e3) d.t0 = now; d.tL = now; }
       if (kind === 's' && st.s[i] && ex) startTimer(ex.rest, ex.name);
     });
@@ -3563,7 +3567,7 @@ const handlers = {
     closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
   },
-  'ex-tech': el => { const D = el.dataset; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); },
+  'ex-tech': el => { const D = el.dataset; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); window.exaStart && window.exaStart(); },
   'ex-info': el => { const D = el.dataset; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
   'ex-swap': el => { if (!el.dataset.keep) ui.swapPain = ''; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid), !!el.dataset.keep); },
   'swap-pain': el => { ui.swapPain = el.dataset.v; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
@@ -3720,24 +3724,31 @@ document.addEventListener('change', ev => {
   }
   if (t.dataset.rep) {
     const d = dayEntry(today), id = t.dataset.rep, j = +t.dataset.i, n = Math.min(999, Math.max(0, parseInt(t.value, 10) || 0));
-    const st = d.ex[id] || (d.ex[id] = { w: [], s: [] }); st.r = st.r || [];
+    const st = d.ex[id] || (d.ex[id] = { w: [], s: [] }); st.r = st.r || []; exVarStamp(d, id);
     if (n > 0) st.r[j] = n; else delete st.r[j];
     t.value = n > 0 ? n : '';
     save();
     const kg = parseFloat(String((d.w || {})[id] ?? '').replace(',', '.'));
     if (n > 0 && kg > 0) { let best = 0;
-      for (const k in state.days) { if (k >= today) continue; const dd = state.days[k], w = parseFloat(String((dd.w || {})[id] ?? '').replace(',', '.')), s2 = dd.ex && dd.ex[id];
+      for (const k in state.days) { if (k >= today || exVarOf(k, id) !== exVarCur(id)) continue; const dd = state.days[k], w = parseFloat(String((dd.w || {})[id] ?? '').replace(',', '.')), s2 = dd.ex && dd.ex[id];
         if (w >= kg && s2 && s2.r) for (const x of s2.r) if (x > best) best = x; }
       const prevToday = Math.max(0, ...(st.r || []).filter((x, q) => q !== j && x > 0));
       if (best > 0 && n > best && n > prevToday && d.prR !== id + ':' + kg + ':' + n) { d.prR = id + ':' + kg + ':' + n; save(); prRepsAnnounce(t, id, kg, n, best); } }
+    return;
+  }
+  if (t.dataset.exvar) {
+    const id = t.dataset.exvar; state.exVar = state.exVar || {};
+    if (t.value) state.exVar[id] = t.value; else delete state.exVar[id];
+    const d = state.days[today]; if (d && ((d.ex && d.ex[id]) || (d.w && d.w[id] !== undefined))) exVarStamp(d, id);
+    save(); render(); toast(`${icon('shuffle', 'w-4 h-4 text-neon')}<span>${t.value ? `Variante « ${esc(t.value)} » : charges suivies à part.` : 'Version standard.'}</span>`);
     return;
   }
   if (t.dataset.w) {
     const d = dayEntry(today), v = t.value.trim();
     const id = t.dataset.w, kg = Math.max(0, parseFloat(v.replace(',', '.')) || 0);
     if (v === '') delete d.w[id]; else d.w[id] = kg;
-    save();
-    if (kg > 0) { const L = (loadHistory().H[id] || []).filter(x => x.k < today), prev = L.length ? Math.max(...L.map(x => x.kg)) : 0;
+    exVarStamp(d, id); save();
+    if (kg > 0) { const L = (loadHistory().H[id] || []).filter(x => x.k < today && exVarOf(x.k, id) === exVarCur(id)), prev = L.length ? Math.max(...L.map(x => x.kg)) : 0;
       if (prev > 0 && kg > prev && d.prN !== id + ':' + kg) { d.prN = id + ':' + kg; save(); prAnnounce(t, id, kg, prev); } }
     return;
   }
@@ -7298,6 +7309,7 @@ function exBars(R) {
   return Object.entries(R).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="exb"><span class="exb-n">${esc(MUSC[k])}</span><span class="exb-t"><i style="width:${v * 10}%;background:${v >= 8 ? '#00f0ff' : v >= 5 ? '#7b8cff' : '#555a6a'}"></i></span><b class="f-mono">${v}</b></div>`).join('');
 }
 function exTech(name) { const x = exInfo(name); return x && window.EXTECH && window.EXTECH[x.id] ? { x, T: window.EXTECH[x.id] } : null; }
+function exaSvg(key, cap) { const an = window.EXANIM && window.EXANIM[key]; return an ? `<figure class="exa-box"><svg class="exa" data-anim="${esc(key)}" viewBox="0 0 120 90" role="img" aria-label="Schéma animé : ${esc(cap)}"></svg><figcaption>${esc(cap)}${an.label ? ` · ${esc(an.label)}` : ''}</figcaption></figure>` : ''; }
 function techList(L, cls) { return L && L.length ? `<ul class="tech-l ${cls || ''}">${L.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''; }
 function exTechOverlay(name, muscle, ctx) {
   const k = exTech(name); if (!k) return exInfoOverlay(name, muscle, ctx);
@@ -7307,11 +7319,12 @@ function exTechOverlay(name, muscle, ctx) {
       <div class="text-sm font-semibold mt-1.5">${esc(x.name)}</div></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
     ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (reconnu dans « ${esc(name)} »).</p>` : ''}
+    ${exaSvg(x.id, 'Mouvement standard')}
     <div class="tech-h">${icon('user', 'w-3.5 h-3.5')}Placement, avant le mouvement</div>${techList(T.p)}
     <div class="tech-h">${icon('activity', 'w-3.5 h-3.5')}Pendant le mouvement</div>${techList(T.e)}
     ${T.g && T.g.length ? `<div class="tech-h on">${icon('trending-up', 'w-3.5 h-3.5')}Pour plus de muscle</div>${techList(T.g, 'on')}` : ''}
     ${T.x && T.x.length ? `<div class="tech-h warn">${icon('triangle-alert', 'w-3.5 h-3.5')}Erreurs à éviter</div>${techList(T.x, 'warn')}` : ''}
-    ${T.v && T.v.length ? `<div class="tech-h">${icon('shuffle', 'w-3.5 h-3.5')}Variantes</div><div class="flex flex-col gap-1.5">${T.v.map(([n, d], i) => `<details class="tech-v"${T.v.length === 1 ? ' open' : ''}><summary>${esc(n)}${icon('chevron-down', 'w-3.5 h-3.5 chev')}</summary><p>${esc(d)}</p></details>`).join('')}</div>` : ''}
+    ${T.v && T.v.length ? `<div class="tech-h">${icon('shuffle', 'w-3.5 h-3.5')}Variantes</div><div class="flex flex-col gap-1.5">${T.v.map(([n, d], i) => `<details class="tech-v"${T.v.length === 1 ? ' open' : ''}><summary>${esc(n)}${window.EXANIM && window.EXANIM[x.id + '|' + n] ? `<span class="exa-tag">${icon('play', 'w-3 h-3')}schéma</span>` : ''}${icon('chevron-down', 'w-3.5 h-3.5 chev')}</summary>${exaSvg(x.id + '|' + n, n)}<p>${esc(d)}</p></details>`).join('')}</div>` : ''}
     <button type="button" class="btn sm ghost mt-4 w-full" data-a="ex-info" ${data}>${icon('info', 'w-3.5 h-3.5')}Efficacité par muscle</button>
   </div>`;
 }
@@ -11044,7 +11057,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=235';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=236';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
