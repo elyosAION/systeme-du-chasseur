@@ -1491,6 +1491,7 @@ function viewStatus() {
   };
   return `
   <section class="flex flex-col gap-4">
+    ${viewBackupNudge()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
@@ -2968,12 +2969,36 @@ function viewProfileSettings() {
     </div>
   </details>`;
 }
+const BK_KEY = 'ely-last-backup', BK_SNZ = 'ely-backup-snooze';
+function bkMark() { try { localStorage.setItem(BK_KEY, String(Date.now())); localStorage.removeItem(BK_SNZ); } catch (e) { } }
+function bkAge() { try { const t = +localStorage.getItem(BK_KEY) || 0; return t ? Math.floor((Date.now() - t) / 864e5) : null; } catch (e) { return null; } }
+function bkAgeTxt(a) { return a === null ? 'jamais' : a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : `il y a ${a} jours`; }
+function bkDays() { return Object.keys(state.days || {}).length; }
+function bkNeeded() { try { if (bkDays() < 3) return false; if (Date.now() < (+localStorage.getItem(BK_SNZ) || 0)) return false; const a = bkAge(); return a === null || a >= 7; } catch (e) { return false; } }
+function viewBackupNudge() {
+  if (!bkNeeded()) return '';
+  const a = bkAge();
+  return `<div class="sys bk-nudge" role="status">
+    <div class="flex items-start gap-3">
+      <span class="bk-ic">${icon('shield-check', 'w-5 h-5')}</span>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-sm">Protège ta progression</div>
+        <p class="text-xs muted mt-1">${a === null ? 'Tu n’as encore jamais sauvegardé' : `Dernière sauvegarde ${bkAgeTxt(a)}`} · ${bkDays()} jours enregistrés. Tes données ne sont que dans ce navigateur : sur iPhone, Safari peut les effacer si le site n’est pas ouvert pendant 7 jours.</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button type="button" class="btn sm" data-a="download-backup">${icon('download', 'w-3.5 h-3.5')}Sauvegarder maintenant</button>
+          <button type="button" class="btn sm ghost" data-a="bk-later">Plus tard</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
 function viewBackup() {
   return `
   <details class="sys" data-det="backup">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">Sauvegarde</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-3 text-sm">
       <p class="muted">Les données restent dans ce navigateur. Exporte-les pour changer d’appareil ou te prémunir d’un nettoyage du navigateur.</p>
+      <p class="text-xs bk-last">${icon('save', 'w-3.5 h-3.5 inline -mt-0.5')} Dernière sauvegarde : <b>${bkAgeTxt(bkAge())}</b>${(bkAge() === null || bkAge() >= 7) ? ' — pense à en faire une' : ''}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn sm" data-a="download-backup">${icon('download', 'w-3.5 h-3.5')}Fichier .json</button>
         <label class="btn sm ghost" for="backup-file">${icon('upload', 'w-3.5 h-3.5')}Importer un fichier</label>
@@ -3617,14 +3642,24 @@ const handlers = {
   'load-apply': el => { const d = dayEntry(dk()), id = el.dataset.ex, kg = +el.dataset.kg; d.w = d.w || {}; d.w[id] = kg; save(); render(); toast(`${icon('trending-up', 'w-4 h-4 text-neon')}<span>Charge réglée : ${String(kg).replace('.', ',')} kg</span>`); },
   'close-overlay': () => closeOverlay(),
   'overlay-bg': (el, ev) => { if (ev.target === el) closeOverlay(); },
-  'download-backup': () => {
-    const ok = downloadText(`systeme-chasseur-${dk()}.json`, JSON.stringify(state));
-    if (!ok) handlers['copy-backup']();
+  'download-backup': async () => {
+    const name = `systeme-chasseur-${dk()}.json`, data = JSON.stringify(state);
+    const done = m => { bkMark(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${m}</span>`); render(); };
+    try {
+      if (window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.canShare && window.File) {
+        const f = new File([data], name, { type: 'application/json' });
+        if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Sauvegarde Elyos' }); done('Sauvegarde enregistrée.'); return; }
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const ok = downloadText(name, data);
+    if (!ok) { handlers['copy-backup'](); return; }
+    done('Sauvegarde téléchargée.');
   },
+  'bk-later': () => { try { localStorage.setItem(BK_SNZ, String(Date.now() + 3 * 864e5)); } catch (e) { } render(); },
   'copy-backup': () => {
     const data = JSON.stringify(state), box = document.getElementById('backup-box');
     const fallback = () => { box.value = data; box.focus(); box.select(); toast(`${icon('info', 'w-4 h-4')}<span>Copie automatique refusée : la sauvegarde est sélectionnée, copie-la à la main.</span>`); };
-    try { navigator.clipboard.writeText(data).then(() => toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Sauvegarde copiée.</span>`)).catch(fallback); } catch (e) { fallback(); }
+    try { navigator.clipboard.writeText(data).then(() => { bkMark(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Sauvegarde copiée.</span>`); }).catch(fallback); } catch (e) { fallback(); }
   },
   'import-backup': () => {
     try { restoreFrom((document.getElementById('backup-box').value || '').trim()); }
@@ -10988,7 +11023,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=233';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=234';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
