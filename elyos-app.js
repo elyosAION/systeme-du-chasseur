@@ -956,7 +956,7 @@ function toast(html, kind = '') {
   while (box.children.length > 4) box.firstChild.remove();
 }
 function showOverlay(html) { if (typeof VIT !== 'undefined' && VIT.id && !html.includes('id="vit-cv"')) vitDispose(); $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
-function closeOverlay() { if (typeof VIT !== 'undefined' && (VIT.view || VIT.eng || VIT.id)) vitDispose(); $('#overlay').innerHTML = ''; }
+function closeOverlay() { if (typeof VIT !== 'undefined' && (VIT.view || VIT.eng || VIT.id)) vitDispose(); $('#overlay').innerHTML = ''; if (typeof ui !== 'undefined') ui.bkCtx = 0; }
 
 /* ---------- Effets de récompense (purement visuels) ---------- */
 const fx = { tap: null };
@@ -1484,18 +1484,14 @@ function viewStatus() {
   const t = totals(), li = levelInfo(t.xp), rk = rankOf(li.level), vals = statValues(t), pts = availablePoints(powerLvl(t.xp)), PR = prestigeInfo();
   const cls = CLASSES[state.profile.cls] || CLASSES.shadow;
   const nextRank = RANKS.find(r => r.min > li.level);
-  const statSrc = s => {
-    if (s === 'int') return 'Nutrition';
-    const names = state.program.order.map(id => state.program.sessions[id]).filter(x => x && x.stat === s).map(x => x.name);
-    return names.length ? names.join(', ') : 'aucune séance';
-  };
+  const stT = ['day', 'char', 'log'].includes(ui.stTab) ? ui.stTab : 'day';
   return `
   <section class="flex flex-col gap-4">
     ${viewBackupNudge()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
-        <div class="flex items-center gap-2"><span class="text-xs muted f-mono">${streak()} j. de série</span><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
+        <div class="flex items-center gap-2"><span class="text-xs muted f-mono">${streak()} j. de série</span><button type="button" class="icon-btn" data-a="world-open" aria-label="Entrer dans le monde ouvert" title="Monde ouvert">${icon('globe', 'w-4 h-4')}</button><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
       </div>
       <div class="flex items-center gap-4">
         <div class="rank" style="color:${rk.color};${auraStyle()}">${rankBadge(rk)}</div>
@@ -1521,22 +1517,29 @@ function viewStatus() {
         <div class="text-xs muted mt-1.5"><span class="f-mono" style="color:${PR.pts < 0 ? '#ff4d6d' : '#ffd56a'}">${fmtK(PR.pts)}</span> points de prestige · gagnés seulement au Donjon et en Nutrition, perdus à chaque pénalité</div>
       </div>
     </div>
-    ${viewQuest()}
-    ${viewWanderer(true)}
-    ${viewWeekQuests()}
-    ${typeof viewHeroCard === 'function' ? viewHeroCard() : ''}
-    ${typeof viewPowerCard === 'function' ? viewPowerFold() : ''}
-    ${typeof viewSocialCard === 'function' ? viewSocialCard() : ''}
-    ${viewTip()}
-    ${viewQuizCard()}
-    ${viewDqCard()}
+    ${viewStTabs(pts)}
+    ${stT === 'day' ? viewQuest() + viewWanderer(true) + viewWeekQuests() + viewDqCard() + viewQuizCard() + viewTip() : ''}
+    ${stT === 'char' ? (typeof viewPowerCard === 'function' ? viewPowerFold() : '') + viewStatsCard(pts, vals) + (typeof viewHeroCard === 'function' ? viewHeroCard() : '') + (typeof viewSocialCard === 'function' ? viewSocialCard() : '') : ''}
+    ${stT === 'log' ? viewStLog() : ''}
+  </section>`;
+}
+
+/* ---------- Statut : trois onglets pour ne pas se perdre ---------- */
+function viewStTabs(pts) { const T = ui.stTab || 'day';
+  const L = [['day', 'sunrise', 'Aujourd’hui'], ['char', 'user', 'Personnage', pts > 0 ? `<b class="st-dot" title="${pts} points à répartir"></b>` : ''], ['log', 'book-open', 'Journal']];
+  return `<div class="st-tabs" role="tablist">${L.map(([k, ic, n, x]) => `<button type="button" role="tab" class="st-tab${T === k ? ' on' : ''}" data-a="st-tab" data-t="${k}" aria-selected="${T === k}">${icon(ic, 'w-4 h-4')}<span>${n}</span>${x || ''}</button>`).join('')}</div>`; }
+function statSrc(s) {
+  if (s === 'int') return 'Nutrition';
+  const names = state.program.order.map(id => state.program.sessions[id]).filter(x => x && x.stat === s).map(x => x.name);
+  return names.length ? names.join(', ') : 'aucune séance';
+}
+function viewStatsCard(pts, vals) { return `
     <div class="sys umbra">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title u">Statistiques</div>
         <div class="flex items-center gap-2">${pts > 0 ? `<div class="text-xs f-display glow">${pts} point${pts > 1 ? 's' : ''} à répartir</div>` : `<div class="text-xs muted">les points arrivent avec l’XP</div>`}${Object.values(state.alloc).some(Boolean) ? (ui.armed === 'respec' ? `<button type="button" class="btn sm danger" data-a="respec">Confirmer</button>` : `<button type="button" class="ibtn" data-a="arm" data-k="respec" title="Réinitialiser les points" aria-label="Réinitialiser les points">${icon('rotate-ccw', 'w-4 h-4')}</button>`) : ''}</div>
       </div>
-      <button type="button" class="btn sm ghost w-full mb-2" data-a="realm-go" data-t="arsenal">${icon('wand-2', 'w-3.5 h-3.5')}Optimisation automatique de l’équipement → Arsenal</button>
-      ${pts > 0 ? `<div class="flex items-center gap-2 mb-2 flex-wrap"><button type="button" class="btn sm u" data-a="alloc-best">${icon('swords', 'w-3.5 h-3.5')}Répartir pour le plus de dégâts</button><span class="text-[11px] muted">Calcule le meilleur partage Force / Agilité pour vos ${pts} points (arme, puces, cosmétiques et montures compris).</span></div>` : ''}
+      ${typeof viewAllocGoals === 'function' ? viewAllocGoals(pts) : ''}
       ${Object.entries(STATS).map(([id, s]) => `
         <div class="flex items-center gap-3 py-2 border-b border-[#24242c] last:border-0">
           <span class="${id === 'int' ? 'glow-umbra' : 'glow'}">${icon(s.icon, 'w-5 h-5')}</span>
@@ -1548,14 +1551,14 @@ function viewStatus() {
           ${pts > 0 ? `<input type="number" id="alloc-n-${id}" class="alloc-n" data-stat="${id}" min="1" max="${pts}" value="${Math.min(pts, ui.allocN || 1)}" inputmode="numeric" aria-label="Nombre de points en ${s.name}"><button type="button" data-a="alloc" data-stat="${id}" class="pip" style="width:30px;height:30px" aria-label="Attribuer ces points en ${s.name}">${icon('plus', 'w-4 h-4')}</button>` : ''}
         </div>`).join('')}
     </div>
+`; }
+function viewStLog() { return `
     <div class="sys">
       <div class="label mb-2">Message du Système</div>
       <p class="f-display text-base leading-snug">« ${esc(lineOfDay())} »</p>
     </div>
     ${viewRealmTeaser()}
-  </section>
-  <div class="mt-4">${viewLog()}</div>`;
-}
+    ${viewLog()}`; }
 
 /* ---------- Quêtes de la semaine : trois objectifs réels, renouvelés chaque lundi ---------- */
 function wqHash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1781,6 +1784,7 @@ function viewTraining() {
       ${scheduled && prog.sessions[scheduled] && plan.sid !== scheduled ? `<p class="text-xs muted mt-2">Prévu par le programme : ${esc(prog.sessions[scheduled].name)}.</p>` : ''}
     </div>
     ${body}
+    ${viewBookCard()}
     ${viewSessionLog()}
     ${viewGoals()}
     ${viewLoadTracker()}
@@ -3568,12 +3572,12 @@ const handlers = {
     closeOverlay(); ui.tplPick = null; ui.openSessions.clear(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
   },
-  'ex-tech': el => { const D = el.dataset; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); window.exaStart && window.exaStart(); },
+  'ex-tech': el => { const D = el.dataset; if (D.sid) ui.bkCtx = 0; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); window.exaStart && window.exaStart(); },
   'ex-link': el => { const D = el.dataset, x = EXDB_BY[D.id]; if (!x) return; exLinkSet(D.n, D.id); closeOverlay(); render(); toast(`${icon('link', 'w-4 h-4')} « ${esc(D.n)} » utilise maintenant la fiche de <b>${esc(x.name)}</b>`); },
   'ex-link-pick': el => { const D = el.dataset; ovRedraw(exLinkOverlay(D.n, D.m || ''), true); },
   'ex-link-no': el => { exLinkSet(el.dataset.n, '-'); closeOverlay(); render(); toast('D’accord, cet exercice reste sans fiche. Tu pourras l’associer plus tard depuis « Efficacité ».'); },
   'ex-unlink': el => { const L = state.exLink || {}; delete L[exNorm(el.dataset.n)]; _exMatch.clear(); save(); closeOverlay(); render(); },
-  'ex-info': el => { const D = el.dataset; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
+  'ex-info': el => { const D = el.dataset; if (D.sid || D.back) ui.bkCtx = 0; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
   'ex-swap': el => { if (!el.dataset.keep) ui.swapPain = ''; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid), !!el.dataset.keep); },
   'swap-pain': el => { ui.swapPain = el.dataset.v; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
   'swap-ban': el => { const id = el.dataset.x, B = new Set(state.exBan || []); if (B.has(id)) B.delete(id); else B.add(id); state.exBan = [...B]; save(); ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
@@ -3611,6 +3615,18 @@ const handlers = {
   'ex-down': el => { const S = findSession(el.dataset.sid); const i = S.ex.findIndex(e => e.id === el.dataset.eid); if (i >= 0 && i < S.ex.length - 1) { [S.ex[i + 1], S.ex[i]] = [S.ex[i], S.ex[i + 1]]; save(); render(); } },
 
   /* Statistiques */
+  'alloc-goal': el => {
+    const g = el.dataset.g; if (!OPT_GOALS[g] || typeof optStats !== 'function') return;
+    const n = pointsEarned(powerLvl()); if (n <= 0) return;
+    const prev = { ...state.alloc }; let x;
+    try { _optDL = performance.now() + 4000; x = optStats(g, optBase(), state.chipEq || [], n); if (OPT_STATS.some(k => !(x[k] >= 0)) || OPT_STATS.reduce((a, k) => a + x[k], 0) !== n) throw new Error('répartition invalide'); }
+    catch (err) { state.alloc = prev; errReport(err, 'répartition'); return; }
+    finally { _optDL = Infinity; }
+    state.alloc = { ...state.alloc, ...x }; _bm = null; ui.allocUndo = prev; ui.allocGoal = g; bumpStats = OPT_STATS.filter(k => x[k] !== (prev[k] || 0)); save(); render();
+    toast(`${icon(OPT_GOALS[g].icon, 'w-4 h-4')}<span>${esc(OPT_GOALS[g].name)} : Force ${fmtK(x.str)}, Agilité ${fmtK(x.agi)}, Endurance ${fmtK(x.end)}, Intelligence ${fmtK(x.int)}</span>`, 'umbra');
+  },
+  'st-tab': el => { ui.stTab = el.dataset.t; render(); const sc = document.getElementById('scroll'), t = document.querySelector('.st-tabs'); if (sc && t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); },
+  'alloc-undo': () => { if (!ui.allocUndo) return; state.alloc = ui.allocUndo; ui.allocUndo = null; ui.allocGoal = null; _bm = null; save(); render(); toast('Répartition précédente rétablie.'); },
   'alloc-best': () => {
     const L = powerLvl(), n = availablePoints(L); if (n <= 0) return;
     const before = dpsScore(playerCombat()), b = bestSplit(n); state.alloc.str = (state.alloc.str || 0) + b.str; state.alloc.agi = (state.alloc.agi || 0) + b.agi;
@@ -3683,8 +3699,16 @@ document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-a]');
   if (!el || el.disabled) return;
   const h = handlers[el.dataset.a];
-  if (h) h(el, ev);
+  if (h) { try { h(el, ev); } catch (err) { errReport(err, el.dataset.a); try { render(); } catch (e2) { } } }
 });
+/* filet de sécurité : une erreur ne doit jamais figer l'écran ; elle est signalée et gardée pour le diagnostic */
+function errReport(err, where) {
+  const msg = String(err && err.message || err).slice(0, 160);
+  try { const L = JSON.parse(localStorage.getItem('ely-errs') || '[]'); L.unshift({ t: new Date().toISOString().slice(0, 16), a: where || '', m: msg, v: (document.querySelector('script[src*="elyos-app.js"]') || {}).src?.split('v=')[1] || '' }); localStorage.setItem('ely-errs', JSON.stringify(L.slice(0, 8))); } catch (e) { }
+  try { toast(`${icon('triangle-alert', 'w-4 h-4')}<span>Petit bug${where ? ` (${esc(where)})` : ''} : ${esc(msg)}. L’action est annulée, le jeu continue.</span>`, 'redt'); } catch (e) { }
+  console.error(err);
+}
+window.addEventListener('error', e => { if (e && e.error && !/ResizeObserver|Script error/.test(e.message || '')) errReport(e.error, ''); });
 
 /* Suivi des panneaux ouverts dans Réglages (pour ne pas les refermer au re-rendu) */
 document.addEventListener('toggle', ev => {
@@ -3817,7 +3841,7 @@ document.addEventListener('change', ev => {
     if (t.dataset.pf === 'name') state.profile.name = t.value.trim() || state.profile.name;
     else { state.profile.cls = t.value; validateGear(); _bm = null;
       /* changer de classe : tout se ré-optimise aussitôt (armes de la nouvelle classe, points, runes, skins…), pour ne pas perdre de puissance */
-      if (typeof optApply === 'function') { try { const g = (ui.optPlan && ui.optPlan.goal) || 'combat'; const P = optApply(g); setTimeout(() => toast(`${icon('wand-2', 'w-4 h-4')}<span>Classe changée : équipement ré-optimisé (${esc(OPT_GOALS[g].name)}) · puissance ${P.powBefore.toLocaleString('fr-FR')} → ${P.powAfter.toLocaleString('fr-FR')}</span>`, 'umbra'), 50); } catch (e) {} } }
+      if (typeof optApply === 'function') { try { const g = (ui.optPlan && ui.optPlan.goal) || 'poly'; const P = optApply(g); setTimeout(() => toast(`${icon('wand-2', 'w-4 h-4')}<span>Classe changée : équipement ré-optimisé (${esc(OPT_GOALS[g].name)}) · puissance ${P.powBefore.toLocaleString('fr-FR')} → ${P.powAfter.toLocaleString('fr-FR')}</span>`, 'umbra'), 50); } catch (e) {} } }
     save(); render();
   }
 });
@@ -7383,6 +7407,7 @@ function exTechOverlay(name, muscle, ctx) {
     ${T.x && T.x.length ? `<div class="tech-h warn">${icon('triangle-alert', 'w-3.5 h-3.5')}Erreurs à éviter</div>${techList(T.x, 'warn')}` : ''}
     ${T.v && T.v.length ? `<div class="tech-h">${icon('shuffle', 'w-3.5 h-3.5')}Variantes</div><div class="flex flex-col gap-1.5">${T.v.map(([n, d], i) => `<details class="tech-v"${T.v.length === 1 ? ' open' : ''}><summary>${esc(n)}${window.EXANIM && window.EXANIM[x.id + '|' + n] ? `<span class="exa-tag">${icon('play', 'w-3 h-3')}schéma</span>` : ''}${icon('chevron-down', 'w-3.5 h-3.5 chev')}</summary>${exaSvg(x.id + '|' + n, n)}<p>${esc(d)}</p></details>`).join('')}</div>` : ''}
     <button type="button" class="btn sm ghost mt-4 w-full" data-a="ex-info" ${data}>${icon('info', 'w-3.5 h-3.5')}Efficacité par muscle</button>
+    ${bkSheetExtras(x)}
   </div>`;
 }
 function exInfoOverlay(name, muscle, ctx) {
@@ -7409,6 +7434,7 @@ function exInfoOverlay(name, muscle, ctx) {
     ${ctx && ctx.back === 'gen' ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="gen-open">${icon('chevron-left', 'w-3.5 h-3.5')}Retour à la proposition</button>`
       : ctx && ctx.back ? `<button type="button" class="btn sm ghost mt-3 w-full" data-a="ex-swap" data-keep="1" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('chevron-left', 'w-3.5 h-3.5')}Retour aux alternatives</button>`
       : ctx ? `<button type="button" class="btn sm mt-3 w-full" data-a="ex-swap" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('repeat', 'w-3.5 h-3.5')}Remplacer par un exercice similaire</button>` : ''}
+    ${ctx ? '' : bkSheetExtras(x)}
   </div>`;
 }
 function exSwapOverlay(sid, eid) {
@@ -7503,6 +7529,7 @@ function libToEx(x, muscle) {
 function viewLibraryPicker(sid) {
   return `<div class="card mt-2" style="border-color:rgba(0,240,255,.4)">
     <div class="flex items-center justify-between gap-2 mb-2"><span class="label">Bibliothèque d’exercices</span><button type="button" class="ibtn" data-a="lib-close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    ${(() => { const F = exFavs(); return `<div class="bk-lf"><div class="flex items-center justify-between gap-2"><span class="text-sm f-display" style="color:#ffd25a">${icon('star', 'w-3.5 h-3.5 inline -mt-0.5')} Mes favoris</span><button type="button" class="chip sm" data-a="bk-open">${icon('book-open', 'w-3 h-3')}Livre</button></div>${F.length ? `<div class="flex flex-col gap-1 mt-1.5">${F.map(id => { const x = EXDB_BY[id]; return `<div class="flex items-center gap-2"><span class="flex-1 min-w-0"><span class="block text-sm">${esc(x.name)}</span><span class="text-[11px] muted">${esc(exMuscleTxt(x))}</span></span><button type="button" class="btn sm" data-a="bk-add-lib" data-sid="${sid}" data-x="${id}" aria-label="Ajouter ${esc(x.name)}">${icon('plus', 'w-3 h-3')}</button></div>`; }).join('')}</div>` : `<p class="text-[11px] muted mt-1">Aucun favori : ouvre le livre des exercices et touche l’étoile des exercices qui t’intéressent.</p>`}</div>`; })()}
     ${Object.entries(EXERCISE_LIBRARY).map(([muscle, list]) => `<details class="border-t border-[#24242c] py-1.5"><summary class="flex items-center justify-between gap-2 text-sm f-display">${esc(muscle)}<span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></summary>
       <div class="flex flex-col gap-1 mt-1.5">${list.map((x, i) => `<div class="flex items-center gap-2"><span class="flex-1 min-w-0"><span class="block text-sm">${esc(x.name)}</span><span class="text-[11px] muted">${x.sets.join('-')} séries × ${x.reps.join('-')} · ${esc(x.note)}</span></span>
         <button type="button" class="btn sm" data-a="lib-add" data-sid="${sid}" data-m="${esc(muscle)}" data-i="${i}">${icon('plus', 'w-3 h-3')}</button></div>`).join('')}</div></details>`).join('')}
@@ -7538,6 +7565,85 @@ Object.assign(handlers, {
   }
 });
 
+function viewBookCard() { const F = exFavs();
+  return `<button type="button" class="sys bk-card w-full text-left" data-a="bk-open"><span class="bk-ci">${icon('book-open', 'w-6 h-6')}</span><span class="min-w-0 flex-1"><span class="sys-title" style="margin:0">Livre des exercices</span><span class="block text-xs muted mt-1.5">${EXDB.length} exercices à rechercher : fiche technique, schéma animé, variantes.${F.length ? ` <b style="color:#ffd25a">${icon('star', 'w-3 h-3 inline -mt-0.5')} ${F.length} favori${F.length > 1 ? 's' : ''}</b>` : ' Mets-en en favori pour les ajouter plus tard.'}</span></span>${icon('chevron-right', 'w-5 h-5 muted')}</button>`; }
+/* ---------- Livre des exercices : tout l'EXDB, recherche, fiches, favoris, ajout au programme ---------- */
+const BK_GRP = { pec: ['Pectoraux', ['pec', 'pecS']], dos: ['Dos', ['lat', 'upb', 'low']], epa: ['Épaules', ['deltA', 'deltL', 'deltP']], bras: ['Bras', ['bic', 'brach', 'tri']], jam: ['Jambes', ['quad', 'ham', 'add', 'calf']], fes: ['Fessiers', ['gmax', 'gmed', 'gmin']], abs: ['Abdos', ['abs', 'obl']] };
+function exFavs() { return Array.isArray(state.exFav) ? state.exFav.filter(id => EXDB_BY[id]) : []; }
+function bkGroups(x) { return Object.keys(BK_GRP).filter(g => BK_GRP[g][1].some(k => (x.R[k] || 0) >= 6)); }
+function bkSearch(x) { const T = window.EXTECH && window.EXTECH[x.id]; return exNorm([x.name, SLOTS[x.slot], exMuscleTxt(x), ...Object.keys(x.R).map(k => MUSC[k]), ...(T && T.v ? T.v.map(v => v[0]) : [])].join(' ')); }
+function bkRow(x, fav) {
+  const hasA = window.EXANIM && window.EXANIM[x.id];
+  return `<div class="bk-r" data-s="${esc(bkSearch(x))}" data-g="${bkGroups(x).join(' ')}" data-f="${fav.has(x.id) ? 1 : 0}">
+    <button type="button" class="bk-o" data-a="bk-sheet" data-x="${x.id}"><span class="bk-n">${esc(x.name)}</span><span class="bk-m">${esc(exMuscleTxt(x))}${hasA ? ` · ${icon('play', 'w-3 h-3 inline -mt-0.5')} schéma` : ''}</span></button>
+    <button type="button" class="bk-star${fav.has(x.id) ? ' on' : ''}" data-a="bk-fav" data-x="${x.id}" aria-pressed="${fav.has(x.id)}" aria-label="${fav.has(x.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(x.name)}">${icon('star', 'w-4 h-4')}</button></div>`;
+}
+function bookOverlay() {
+  const F = exFavs(), fav = new Set(F), g = ui.bkG || '', onlyF = !!ui.bkF;
+  const bySlot = {}; for (const x of EXDB) (bySlot[x.slot] = bySlot[x.slot] || []).push(x);
+  return `<div class="sys pop w-full max-w-md bk" style="padding:16px 14px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('book-open', 'w-4 h-4')}<span>Livre des exercices</span></div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <p class="text-xs muted mt-1.5">${EXDB.length} exercices, chacun avec sa fiche technique, son schéma animé et ses variantes. Touche un nom pour l’ouvrir, l’étoile pour le garder en favori et l’ajouter plus tard à une séance.</p>
+    <div class="bk-sb"><span class="bk-si">${icon('search', 'w-4 h-4')}</span><input id="bk-q" class="input sm w-full" placeholder="Rechercher : rowing, poulie, fessiers…" aria-label="Rechercher un exercice" autocomplete="off" value="${esc(ui.bkQ || '')}"></div>
+    <div class="bk-f" role="group" aria-label="Filtrer">
+      <button type="button" class="chip sm${onlyF ? ' on' : ''}" data-a="bk-filt" data-f="1">${icon('star', 'w-3 h-3')}Favoris ${F.length}</button>
+      <button type="button" class="chip sm${!g && !onlyF ? ' on' : ''}" data-a="bk-filt" data-g="">Tous</button>
+      ${Object.entries(BK_GRP).map(([k, [n]]) => `<button type="button" class="chip sm${g === k ? ' on' : ''}" data-a="bk-filt" data-g="${k}">${n}</button>`).join('')}
+    </div>
+    <div id="bk-list">${Object.entries(SLOTS).filter(([k]) => bySlot[k]).map(([k, n]) => `<div class="bk-sec"><div class="bk-h">${esc(n)}</div>${bySlot[k].map(x => bkRow(x, fav)).join('')}</div>`).join('')}
+      <p id="bk-none" class="text-sm muted mt-3" hidden>Aucun exercice ne correspond. ${onlyF && !F.length ? 'Tu n’as pas encore de favori : touche l’étoile à côté d’un exercice.' : 'Essaie un autre mot (ex. « tirage », « haltères », « mollets »).'}</p></div>
+  </div>`;
+}
+function bkFilter() {
+  const L = document.getElementById('bk-list'); if (!L) return;
+  const q = exNorm(ui.bkQ || ''), W = q ? q.split(' ') : [], g = ui.bkG || '', f = !!ui.bkF; let n = 0;
+  for (const sec of L.querySelectorAll('.bk-sec')) { let k = 0;
+    for (const r of sec.querySelectorAll('.bk-r')) { const ok = (!f || r.dataset.f === '1') && (!g || r.dataset.g.split(' ').includes(g)) && W.every(w => r.dataset.s.includes(w)); r.hidden = !ok; if (ok) k++; }
+    sec.hidden = !k; n += k; }
+  const none = document.getElementById('bk-none'); if (none) none.hidden = n > 0;
+}
+function bkOpen(top) { ovRedraw(bookOverlay(), top); bkFilter(); }
+function bkAddOverlay(xid) {
+  const x = EXDB_BY[xid]; if (!x) return '';
+  const P = state.program, L = P.order.filter(id => P.sessions[id]);
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('plus', 'w-4 h-4')}<span>Ajouter au programme</span></div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <p class="text-sm mt-2"><b>${esc(x.name)}</b> : dans quelle séance ?</p>
+    <div class="flex flex-col gap-1.5 mt-3">${L.length ? L.map(id => { const S = P.sessions[id], has = S.ex.some(e => exInfo(e.name) === x); return `<button type="button" class="exl-o" data-a="bk-add-to" data-x="${x.id}" data-sid="${id}"${has ? ' disabled style="opacity:.5"' : ''}><span>${esc(S.name)}<small style="display:block;white-space:normal">${esc(S.muscles || '')}</small></span><small>${has ? 'déjà dedans' : S.ex.length + ' exercice' + (S.ex.length > 1 ? 's' : '')}</small></button>`; }).join('') : '<p class="text-sm muted">Ton programme n’a aucune séance pour l’instant.</p>'}</div>
+    <p class="text-[11px] muted mt-2">Il est ajouté en fin de séance avec ${x.s[0] === x.s[x.s.length - 1] ? x.s[0] : x.s[0] + ' à ' + x.s[x.s.length - 1]} séries de ${x.r[0]} à ${x.r[1]} répétitions ; tu pourras tout régler ensuite dans l’éditeur de séance.</p>
+    <button type="button" class="btn sm ghost mt-3 w-full" data-a="bk-sheet" data-x="${x.id}">${icon('chevron-left', 'w-3.5 h-3.5')}Retour à la fiche</button>
+  </div>`;
+}
+function bkAddTo(sid, xid) {
+  const S = findSession(sid), x = EXDB_BY[xid]; if (!S || !x) return false;
+  if (S.ex.some(e => exInfo(e.name) === x)) { toast(`${esc(x.name)} est déjà dans ${esc(S.name)}.`); return false; }
+  const { H, names } = loadHistory(), used = new Set(Object.values(state.program.sessions).flatMap(T => (T && T.ex || []).map(e => e.id)));
+  const id = Object.keys(H).find(k => H[k].length && !used.has(k) && names[k] && exInfo(names[k]) === x) || gid('e');
+  act(() => { const ne = E(id, x.name, exMuscleTxt(x), x.rest, x.note, { warm: COMPOUND_SLOTS.has(x.slot) ? 2 : 1, setsMin: x.s[0], setsMax: x.s[x.s.length - 1], repMin: x.r[0], repMax: x.r[1] }); S.ex.push(ne); plog({ kind: 'add', ex: id, txt: `${x.name} ajouté à ${S.name} (livre des exercices)` }); });
+  toast(`${icon('plus', 'w-4 h-4')}<span><b>${esc(x.name)}</b> ajouté à ${esc(S.name)}.</span>`);
+  return true;
+}
+function bkSheetExtras(x) {
+  if (!ui.bkCtx) return '';
+  const on = exFavs().includes(x.id);
+  return `<div class="bk-act"><button type="button" class="btn sm${on ? '' : ' ghost'}" data-a="bk-fav" data-x="${x.id}" data-in="1">${icon('star', 'w-3.5 h-3.5')}${on ? 'En favori' : 'Mettre en favori'}</button><button type="button" class="btn sm" data-a="bk-add" data-x="${x.id}">${icon('plus', 'w-3.5 h-3.5')}Ajouter au programme</button></div>
+    <button type="button" class="btn sm ghost mt-2 w-full" data-a="bk-open">${icon('chevron-left', 'w-3.5 h-3.5')}Retour au livre</button>`;
+}
+document.addEventListener('input', ev => { if (ev.target.id !== 'bk-q') return; ui.bkQ = ev.target.value; bkFilter(); });
+Object.assign(handlers, {
+  'bk-open': () => { ui.bkCtx = 1; bkOpen(!$('#overlay .bk')); const q = document.getElementById('bk-q'); if (q && !ui.bkQ && matchMedia('(pointer:fine)').matches) q.focus(); },
+  'bk-filt': el => { if (el.dataset.f) { ui.bkF = !ui.bkF; if (ui.bkF) ui.bkG = ''; } else { ui.bkG = el.dataset.g || ''; ui.bkF = false; } bkOpen(); },
+  'bk-fav': el => { const id = el.dataset.x; if (!EXDB_BY[id]) return; const F = exFavs(), on = F.includes(id);
+    state.exFav = on ? F.filter(k => k !== id) : F.concat(id); save();
+    toast(`${icon('star', 'w-4 h-4')}<span>${esc(EXDB_BY[id].name)} ${on ? 'retiré des' : 'ajouté aux'} favoris.</span>`);
+    if (el.dataset.in) { handlers['bk-sheet']({ dataset: { x: id } }); return; }
+    if ($('#overlay .bk')) bkOpen(); else render(); },
+  'bk-sheet': el => { const x = EXDB_BY[el.dataset.x]; if (!x) return; ui.bkCtx = 1; ovRedraw(exTechOverlay(x.name, ''), true); window.exaStart && window.exaStart(); },
+  'bk-add-lib': el => { bkAddTo(el.dataset.sid, el.dataset.x); },
+  'bk-add': el => { ovRedraw(bkAddOverlay(el.dataset.x), true); },
+  'bk-add-to': el => { if (bkAddTo(el.dataset.sid, el.dataset.x)) { ui.bkCtx = 1; handlers['bk-sheet']({ dataset: { x: el.dataset.x } }); } }
+});
+
 /* ============================================================
    Optimisation automatique : points de statistiques, équipement et puces selon un objectif.
    - dps    : dégâts maximum, tels qu'en combat réel : la recharge (bijou) multiplie la fréquence des techniques et des ultimes
@@ -7548,10 +7654,11 @@ Object.assign(handlers, {
    le plan « idéal » ajoute les objets Éternels de la boutique, proposés à l'achat.
    ============================================================ */
 const OPT_GOALS = {
-  dps:    { name: 'Dégâts maximum',     icon: 'swords',  desc: 'Le DPS réel en combat : attaques, techniques et ultimes, recharge du bijou et vitesse de la ceinture comprises.' },
-  combat: { name: 'Puissance de combat', icon: 'scale',  desc: 'La plus haute puissance de combat : dégâts par seconde et résistance ensemble.' },
-  poly:   { name: 'Polyvalent',         icon: 'compass', desc: 'Dégâts, résistance, XP et kinahs à parts égales.' },
-  prog:   { name: 'Progression rapide', icon: 'rocket',  desc: 'XP, kinahs et dégâts, sans résistance (pour le combat automatique).' }
+  poly:   { name: 'Équilibrée',          icon: 'scale',   desc: 'Dégâts, défense et PV, XP et kinahs à parts égales.' },
+  dps:    { name: 'Dégâts (DPS)',        icon: 'swords',  desc: 'Le DPS réel en combat : attaques, techniques et ultimes, recharge du bijou et vitesse de la ceinture comprises.' },
+  def:    { name: 'Défense et PV',       icon: 'shield',  desc: 'Encaisser le plus possible : PV, défense, esquive et soins. Les dégâts passent après.' },
+  prog:   { name: 'XP et kinahs',        icon: 'rocket',  desc: 'Le plus d’XP et de kinahs gagnés, en gardant assez de dégâts pour tuer vite.' },
+  combat: { name: 'Puissance de combat', icon: 'activity', desc: 'La plus haute puissance de combat : dégâts par seconde et résistance ensemble.', hide: 1 }
 };
 const OPT_SHOP_R = 6;   /* meilleure rareté vendue en boutique (Éternel) */
 /* Achats : rareté visée (0 Commun … 6 Éternel) et monnaie (kinahs seuls, ou kinahs + gloire de l'arène) */
@@ -7614,6 +7721,7 @@ function optScore(goal, m) {
   /* les critères hors objectif comptent très peu : ils départagent seulement les emplacements de puces restés libres */
   /* dégâts = ennemis abattus par seconde à votre niveau ; combat = puissance de combat ; les dégâts bruts départagent (vagues basses) */
   const l = Math.log, e = 0.002, K = l(m.kpsR || m.kps) + e * l(m.dps), P = l(m.power) + e * l(m.dps), T = l(m.tank), G = l(m.gain);
+  if (goal === 'def') return T + 0.15 * P + e * (K + G);
   return goal === 'dps' ? K + 0.1 * P + e * G : goal === 'combat' ? P + e * (K + G) : goal === 'poly' ? P + K + G : K + G + e * P;
 }
 /* Répartition des n points : ajout pas à pas de la statistique la plus rentable, puis transferts entre statistiques */
@@ -7916,7 +8024,7 @@ function viewOptimizer() {
     <div style="${row};flex-wrap:wrap;margin-bottom:6px">${chip(cfg.cur === 'kin', 'opt-cur', 'data-v="kin"', `${icon('coins', 'w-3 h-3')}Kinahs seulement`)}${chip(cfg.cur === 'glory', 'opt-cur', 'data-v="glory"', `${icon('crown', 'w-3 h-3')}Kinahs + gloire`)}</div>
     <div style="${row};flex-wrap:wrap;gap:4px;margin-bottom:4px">${RARITIES.slice(0, OPT_SHOP_R + 1).map((R, r) => chip(cfg.r === r, 'opt-rar', `data-r="${r}"`, esc(R.name), `color:${R.color};font-size:10px`)).join('')}</div>
     <p class="text-[10px] muted" style="margin-bottom:8px">Rareté visée : armes et armures (améliorées à +4), puces, runes, cosmétiques et monture ne dépassent pas ${esc(RARITIES[cfg.r].name)}.${cfg.cur === 'glory' ? ' La gloire paie les runes et le skin d’arme De toute éternité.' : ''} Vous avez ${fmt(kinahs())} ₭ et ${fmt(optGlory())} gloire.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${Object.entries(OPT_GOALS).map(([id, g]) => `<button type="button" class="btn sm ${P && P.goal === id ? 'u' : ''}" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;height:auto;padding:7px 8px;gap:3px" data-a="opt-goal" data-g="${id}"><span style="${row};gap:4px">${icon(g.icon, 'w-3.5 h-3.5')}${esc(g.name)}</span><span style="font-size:10px;opacity:.7;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.25">${esc(g.desc)}</span></button>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${Object.entries(OPT_GOALS).filter(([, g]) => !g.hide).map(([id, g]) => `<button type="button" class="btn sm ${P && P.goal === id ? 'u' : ''}" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;height:auto;padding:7px 8px;gap:3px" data-a="opt-goal" data-g="${id}"><span style="${row};gap:4px">${icon(g.icon, 'w-3.5 h-3.5')}${esc(g.name)}</span><span style="font-size:10px;opacity:.7;text-transform:none;letter-spacing:0;white-space:normal;line-height:1.25">${esc(g.desc)}</span></button>`).join('')}</div>
     ${P ? `<div class="text-[11px]" style="margin-top:8px"><b class="glow-umbra">${esc(OPT_GOALS[P.goal].name)}</b> appliqué · puissance de combat ${fmt(P.powBefore)} → <b>${fmt(P.powAfter)}</b>${P.dpsK ? ` · DPS réel en combat ×${P.dpsK.toFixed(2).replace('.', ',')} (recharge réduite ${Math.round(P.cdr * 100)} %)` : ''}${P.kept ? ' (votre configuration était déjà la meilleure : pièces et points gardés)' : ''}${P.socketed ? ` · ${P.socketed} rune${P.socketed > 1 ? 's' : ''} sertie${P.socketed > 1 ? 's' : ''}` : ''}${P.cosmN ? ` · ${P.cosmN} cosmétique${P.cosmN > 1 ? 's' : ''} ou monture changé${P.cosmN > 1 ? 's' : ''}` : ''} · dégâts ×${P.gainDps.toFixed(2)} · PV ${fmt(P.hp[0])} → ${fmt(P.hp[1])} · gains d’XP et de kinahs +${fmt(P.now.xp)} %</div>
       ${P.missing.length ? `<div class="text-[11px]" style="margin-top:8px"><div class="label" style="margin-bottom:4px">Objectif ${esc(RARITIES[P.r != null ? P.r : cfg.r].name)} (${P.loadout.filter(Boolean).map(t => (WEAPON_TYPES[t] || ARMOR_TYPES[t]).name.toLowerCase()).join(' + ')}) : dégâts ×${(P.ideal.dps / Math.max(1, P.now.dps)).toFixed(2)} par rapport à maintenant, PV ${fmt(P.ideal.hp)}</div>
         ${optBuyRows(P.missing, 'opt-buy')}
@@ -7927,6 +8035,13 @@ function viewOptimizer() {
   </details>`;
 }
 /* recalcule seulement la liste d'achats (changement de budget), sans rééquiper */
+/* Statut : répartir tous les points selon un objectif (sans toucher à l'équipement) */
+function viewAllocGoals(pts) {
+  const n = pointsEarned(powerLvl()); if (n <= 0) return '';
+  return `<div class="alg"><div class="alg-h">${icon('wand-2', 'w-3.5 h-3.5')}Répartition automatique${pts > 0 ? ` <b>${fmtK(pts)} à placer</b>` : ''}</div>
+    <div class="alg-g">${['poly', 'dps', 'def', 'prog'].map(g => `<button type="button" class="alg-b${ui.allocGoal === g ? ' on' : ''}" data-a="alloc-goal" data-g="${g}">${icon(OPT_GOALS[g].icon, 'w-4 h-4')}<span>${esc(OPT_GOALS[g].name)}</span></button>`).join('')}</div>
+    <div class="alg-f">${ui.allocUndo ? `<button type="button" class="exl-ch" data-a="alloc-undo">Annuler</button> · ` : ''}Tous tes points sont redistribués (${fmtK(n)}) ; l’équipement ne change pas. <button type="button" class="exl-ch" data-a="realm-go" data-t="arsenal">Optimiser aussi l’équipement</button></div></div>`;
+}
 function optRefreshIdeal() {
   const P = ui.optPlan; if (!P) return; optUseCfg();
   const ideal = optPlan(P.goal, true); P.missing = optMissing(ideal); P.ideal = ideal.m; P.loadout = ideal.loadout; P.r = _optShopR;
@@ -11115,7 +11230,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=240';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=241';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
