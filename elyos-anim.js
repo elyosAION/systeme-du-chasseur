@@ -358,6 +358,73 @@
       [P([60, 42], 0, [to(54, 80, -1, 0), to(66, 80, 1, 0)], [an(10, -110, [1, .75]), an(10, -110, [1, .75])]), P([60, 42], 0, [to(54, 80, -1, 0), to(66, 80, 1, 0)], [an(30, -30, [.35, .35]), an(30, -30, [.35, .35])])], 900, { hold: 700 });
     E.plank = mk('side', ['T'], [],
       [P([58.8, 71.5], 76, [to(20, 80, 0, -1), to(20, 80, 0, -1)], [an(0, 90), an(0, 90)]), P([58.8, 70.5], 75, [to(20, 80, 0, -1), to(20, 80, 0, -1)], [an(1, 90), an(1, 90)])], 1400, { hold: 200 });
+    /* ---------- variantes animées ---------- */
+    const cl = (k, fn, x) => { const o = JSON.parse(JSON.stringify(E[k])); fn && o.f.forEach((f, i) => fn(f, i, o)); return Object.assign(o, x || {}); };
+    const uni = (k, part) => cl(k, (f, i, o) => { if (i) f[part][1] = JSON.parse(JSON.stringify(o.f[0][part][1])); }, { hl: E[k].hl.filter(h => h !== part + '1') });
+    const V = (k, v, an) => { E[k + '|' + v] = an; };
+    /* unilatéral : le membre éloigné reste immobile */
+    V('presse_h', 'Unilatérale', uni('presse_h', 'L'));
+    V('legext', 'Unilatérale', uni('legext', 'L'));
+    V('curl_lying', 'Unilatéral', uni('curl_lying', 'L'));
+    V('curl_seat', 'Unilatéral', uni('curl_seat', 'L'));
+    V('chest_m', 'Unilatéral', uni('chest_m', 'A'));
+    V('row_m', 'Unilatéral', uni('row_chest', 'A'));
+    V('row_c', 'Unilatéral', uni('row_c', 'A'));
+    V('pulldown', 'Unilatéral', uni('pulldown', 'A'));
+    V('incl_m', 'Unilatéral', uni('incl', 'A'));
+    V('bench_db', 'Unilatéral', uni('bench_db', 'A'));
+    V('rev_deck', 'Unilatéral', uni('rear', 'A'));
+    V('fly_c', 'Unilatéral', uni('fly_c', 'A'));
+    V('calf_st', 'Unilatéral', cl('calf_st', f => { f.L[1] = an(14, -80); }));
+    /* placement et amplitude */
+    V('presse', 'Pieds bas et serrés', press([64, 52], [80, 40]));
+    V('presse_h', 'Pieds hauts et larges', press([53, 36], [67, 22]));
+    V('squat_gob', 'Talons surélevés', cl('squat_gob', (f, i) => { f.L.forEach(l => { l.to = [63, 76]; }); if (i) { f.hip = [47, 62]; f.t = 22; } }, { props: [{ k: 'rect', x: 56, y: 77, w: 12, h: 5 }, { k: 'db', p: 'W0' }] }));
+    V('squat_gob', 'Tempo 3-1-1', Object.assign({}, E.squat_gob, { d: 1800, hold: 900 }));
+    V('squat_bar', 'Pause squat', Object.assign({}, E.squat_bar, { hold: 1300 }));
+    V('squat_bar', 'Barre basse', cl('squat_bar', (f, i) => { f.t = i ? 52 : 14; if (i) f.hip = [40, 61]; }));
+    V('fente_r', 'Déficit', mk('side', ['L0', 'G'], [{ k: 'rect', x: 56, y: 75, w: 18, h: 7 }, dbW],
+      [P([60, 37], 4, [to(64, 74), to(58, 74, 1, 0)], [an(0, 0), an(0, 0)]), P([56, 44], 8, [to(64, 74), to(44, 68, 0, 1)], [an(0, 0), an(0, 0)]), P([52, 60], 12, [to(64, 74), to(32, 79, 0, 1)], [an(0, 0), an(0, 0)])], 650));
+    V('fente_r', 'Fente croisée (curtsy)', mk('front', ['L0', 'G'], [dbW, { k: 'db', p: 'W1' }],
+      [P([60, 42], 0, [to(54, 80, -1, 0), to(66, 80, 1, 0)], [an(3, 3), an(3, 3)]), P([58, 56], 0, [to(54, 80, -1, 0), to(46, 80, 1, -1)], [an(3, 3), an(3, 3)])], 900, { label: 'Vue de face' }));
+    V('rdl_db', 'Unilatéral', mk('side', ['G', 'L0'], [dbW],
+      [P([58, 41], 2, [to(62, 79), an(2, 2)], [an(4, 4), an(4, 4)]), P([50, 44], 80, [to(62, 79), an(-78, -80)], [an(0, 0), an(0, 0)])], 1100));
+    V('rdl', 'Stiff-leg', cl('rdl_db', (f, i) => { if (i) { f.hip = [46, 43]; f.t = 84; } }, { props: [{ k: 'disc', p: 'W0', r: 5 }] }));
+    V('deadlift', 'Sumo', mk('front', ['G', 'L0', 'L1'], [{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }, { k: 'disc', p: 'W0', r: 5 }, { k: 'disc', p: 'W1', r: 5 }],
+      [P([60, 64], 45, [to(38, 80, -1, 0), to(82, 80, 1, 0)], [an(4, 4), an(4, 4)]), P([60, 42], 0, [to(40, 80, -1, 0), to(80, 80, 1, 0)], [an(2, 2), an(2, 2)])], 900, { label: 'Vue de face' }));
+    V('goodm', 'Assis', mk('side', ['G', 'T'], [{ k: 'rect', x: 30, y: 62, w: 34, h: 20 }, { k: 'disc', p: 'N', r: 6 }],
+      [P([46, 60], 4, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [tf(1, -3), tf(1, -3)]), P([46, 60], 70, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [tf(1, -3), tf(1, -3)])], 1000));
+    V('hipthrust', 'Pause en haut', Object.assign({}, E.hipthrust, { hold: 1500 }));
+    V('hipthrust', 'B-stance', cl('hipthrust', (f, i) => { f.L[1] = to(92, 80, 0, -1); }));
+    V('hipthrust', 'Avec élastique aux genoux', Object.assign({}, E.hipthrust, { props: E.hipthrust.props.concat([{ k: 'pt', p: 'K0', r: 2.6, c: '#ff7a8a' }]) }));
+    V('hipthrust_m', 'Unilatéral', cl('hipthrust', f => { f.L[1] = an(80, 80); f.A = f.A; }));
+    V('bridge', 'Pieds surélevés', mk('side', ['G'], [{ k: 'rect', x: 72, y: 64, w: 22, h: 18 }],
+      [tt([50, 77], [26, 77], [to(80, 63, 0, -1), to(80, 63, 0, -1)], [to(28, 80, 0, 1), to(28, 80, 0, 1)]), tt([54, 60], [28, 73], [to(80, 63, 0, -1), to(80, 63, 0, -1)], [to(30, 80, 0, 1), to(30, 80, 0, 1)])], 900, { hold: 500 }));
+    V('kick_m', 'Jambe tendue', E['kick_c|Jambe tendue']);
+    V('kick_m', 'Genou plié', kickBase([[10, -60], [-40, -140], [-62, -150]]));
+    V('pushup', 'Sur les genoux', mk('side', ['A0', 'T'], [],
+      [P([50, 64], 62, [to(26, 70, 0, 1), to(26, 70, 0, 1)], [to(77, 80, -1, -.4), to(77, 80, -1, -.4)]), P([52, 72], 74, [to(26, 70, 0, 1), to(26, 70, 0, 1)], [to(77, 80, -1, -.4), to(77, 80, -1, -.4)])], 850));
+    V('pushup', 'Mains surélevées', mk('side', ['A0', 'T'], [{ k: 'rect', x: 80, y: 60, w: 26, h: 22 }],
+      [P([52, 54], 58, [to(18, 80, 0, -1), to(18, 80, 0, -1)], [to(84, 60, -1, -.4), to(84, 60, -1, -.4)]), P([56, 62], 66, [to(18, 80, 0, -1), to(18, 80, 0, -1)], [to(84, 60, -1, -.4), to(84, 60, -1, -.4)])], 850));
+    V('dips_bench', 'Pieds surélevés', cl('dips_bench', f => { f.L = [to(84, 60, 0, -1), to(84, 60, 0, -1)]; }, { props: E.dips_bench.props.concat([{ k: 'rect', x: 80, y: 60, w: 24, h: 22 }]) }));
+    V('landmine', 'À genoux', mk('side', ['A0'], [{ k: 'line', a: [10, 80], b: 'W0', c: '#9aa6bd', w: 2.2 }],
+      [P([54, 58], 8, [to(34, 80, 1, 1), to(34, 80, 1, 1)], [tf(.95, 5, -.4, 1), tf(.95, 5, -.4, 1)]), P([54, 58], 8, [to(34, 80, 1, 1), to(34, 80, 1, 1)], [tf(1.6, 22, -.4, 1), tf(1.6, 22, -.4, 1)])], 900));
+    V('ohp', 'Assis', cl('ohp_db', null, { props: seatFP.concat([{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }, { k: 'disc', p: 'W0', r: 4 }, { k: 'disc', p: 'W1', r: 4 }]) }));
+    V('incl_db', 'Banc à 15°', cl('incl', f => { f.tTo = [28, 52]; f.A.forEach(a => { a.to = [a.to[0] + 2, a.to[1] + 8]; }); }, { props: [{ k: 'line', a: [58, 66], b: [26, 56], w: 5, c: '#3a4560' }, { k: 'rect', x: 46, y: 64, w: 16, h: 18 }, dbW] }));
+    const grip = (x0, x1) => cl('pullup', f => { f.A[0].to = [x0, 4]; f.A[1].to = [x1, 4]; });
+    V('pullup', 'Supination (paumes vers toi)', grip(52, 68));
+    V('pullup', 'Prise neutre', grip(50, 70));
+    V('row_db', 'Pieds au sol (sans banc)', mk('side', ['A0', 'T'], [dbW],
+      [P([50, 44], 58, [to(64, 79), to(40, 80)], [an(4, 4), to(66, 56, 0, 1)]), P([50, 44], 58, [to(64, 79), to(40, 80)], [an(-60, 8), to(66, 56, 0, 1)])], 850));
+    V('row_bar', 'Pendlay', mk('side', ['A0', 'T'], [{ k: 'disc', p: 'W0', r: 4.5 }],
+      [P([46, 50], 84, [to(62, 79), to(62, 79)], [an(0, 0), an(0, 0)]), P([46, 50], 84, [to(62, 79), to(62, 79)], [an(-72, 10), an(-72, 10)])], 600, { hold: 150 }));
+    V('curl_db', 'Alterné', mk('side', ['A0', 'A1'], [dbW, { k: 'db', p: 'W1' }],
+      [P([58, 41], 0, stand, [an(2, 4), an(4, 6)]), P([58, 41], 0, stand, [an(6, 150), an(4, 6)]), P([58, 41], 0, stand, [an(2, 4), an(4, 6)]), P([58, 41], 0, stand, [an(2, 4), an(8, 150)])], 750, { hold: 100 }));
+    V('skull', 'Aux haltères', Object.assign({}, E.skull, { props: benchP.concat([dbW]) }));
+    V('tri_oh', 'À la poulie', E.tri_low);
+    V('legraise', 'Genoux pliés', cl('legraise', (f, i) => { if (i) f.L = [an(100, 8), an(100, 8)]; }));
+    V('crunch', 'Lesté', Object.assign({}, E.crunch, { props: [{ k: 'disc', p: 'N', r: 4.5 }] }));
+    V('plank', 'Avec bras levé', cl('plank', (f, i) => { f.A[1] = i ? an(95, 95) : an(1, 90); f.hl = ['T']; }, { d: 1000, hold: 600 }));
   })();
   /* même schéma pour des exercices proches */
   const alias = { squat_smith: 'squat_bar', sumo: 'squat_gob', rdl: 'rdl_db', hipthrust_m: 'hipthrust', curl_ez: 'curl_db', hammer: 'curl_db', curl_c: 'curl_db', pulldown_c: 'pulldown', lat_c: 'lat_db', lat_m: 'lat_db', bench_bar: 'bench_db', close_bench: 'bench_db' };

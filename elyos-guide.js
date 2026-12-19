@@ -766,6 +766,7 @@ const GUIDE = [
 "Bulles de découverte : dans le monde, sur téléphone, une bulle 💡 t’explique une fois chaque fonction quand tu la croises pour la première fois : options ⚙, moto, mode Racing, zone de figures, ninja, lévitation et combat. Touche OK pour la fermer.",
 "Variantes suivies à part : sous un exercice, le menu « Variante » (Standard, Scoop, Jambes croisées…) mémorise ta version. La dernière charge, le conseil de progression et les records ne comparent que les séances faites avec la même variante ; une nouvelle variante repart de zéro.",
 "Schémas animés : en haut des fiches Technique, un petit bonhomme montre le mouvement en boucle (la partie qui travaille est en doré). Les variantes marquées « schéma » ont aussi leur animation, par exemple le kickback en scoop ou jambes croisées (vue de dos). Tous les exercices de la base ont maintenant leur schéma : presse, fentes, tirages, développés, abdos, mollets…",
+"Variantes animées : une cinquantaine de variantes ont aussi leur schéma (marqué « schéma » dans la liste), par exemple soulevé sumo, squat barre basse, pompes sur les genoux, rowing Pendlay, curl alterné ou les versions unilatérales, où seul le côté proche travaille.",
 "Graphismes du monde (Menu → Graphismes) : « Auto » est le réglage conseillé. Le jeu choisit la qualité selon ton appareil (carte graphique, mémoire), ajuste en continu la finesse de l’image pour rester fluide et, si le monde rame encore, baisse la qualité au lancement suivant. Tu peux toujours choisir toi-même un niveau, de Faible à Maximale.",
 "Mes figures : dans le garage d’une moto (Boutique → la moto → vitrine), tout en bas : tes records de wheeling, stoppie, burn et saut, et la liste des défis, réussis ou à faire, avec leur prime.",
 "Traces de pneus : un burn ou un freinage fort laisse des traces noires sur le sol. Elles s’effacent en une trentaine de secondes.",
@@ -786,7 +787,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "719a4795"
+"h": "5cdc2e28"
 },
 {
 "id": "combat-monde",
