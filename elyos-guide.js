@@ -291,6 +291,7 @@ const GUIDE = [
 "Épingler un menu : le bouton punaise à côté d’un menu (dans « Mes repas ») le garde quand tu recomposes ta semaine en Automatique ou en Express. Pratique pour un repas que tu adores : le Système complète autour.",
 "Moins cher, mêmes macros (en bas de « Mes repas ») : le Système essaie de remplacer chaque aliment par un autre de la même famille, recalcule toute la semaine et ne te propose que les échanges qui font vraiment économiser sans faire sortir un jour de tes objectifs. L’économie affichée est par semaine. « Remplacer » s’applique à tous tes menus, et tu peux annuler.",
 "Respecter mon budget (dans Automatique et dans Express) : coche la case et indique ton budget par semaine. Le Système choisit tout seul les repas pour que la semaine coûte au plus ce budget, en gardant d’abord tes macros. En Automatique : d’abord tes aliments, puis tes aliments au plus petit prix, puis des aliments moins chers que tu n’as pas cochés. En Express : il remplace les plats les plus chers par les moins chers, et si ça ne suffit pas, certains repas passent en menus maison économiques (aliments simples, grammes calculés). Si le budget est trop serré, il te dit le minimum possible.",
+"Variété à petit budget : quand le budget oblige à prendre les plats les moins chers, le Système ajoute ensuite d’autres plats (ou d’autres aliments en Automatique) qui coûtent presque pareil, pour qu’ils alternent d’un jour à l’autre. Il vérifie à chaque fois le budget et tes macros, et privilégie un plat différent du midi au soir. L’aperçu indique combien ont été ajoutés pour varier.",
 "Une fois activé, le budget est aussi respecté quand tu changes le nombre de repas par jour : les menus se recomposent dans le budget.",
 "La jauge du budget (en haut des Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
 "Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
@@ -306,7 +307,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "a575423e"
+"h": "742c8cfc"
 },
 {
 "id": "express-semaine",
@@ -1945,5 +1946,6 @@ const QUIZ = [
 {"id": "n247a", "cat": "nutri", "g": "courses", "q": "Avec « Respecter mon budget », que fait le Système si les plats express coûtent trop cher ?", "a": "Il passe certains repas en menus maison économiques", "w": ["Il baisse tes macros", "Il supprime des jours", "Il ignore ton budget"], "e": "Tes macros passent d’abord, puis le prix."},
 {"id": "n247b", "cat": "nutri", "g": "courses", "q": "Ton budget est trop serré pour tes macros. Que t’indique le Système ?", "a": "Le minimum possible pour la semaine", "w": ["Rien", "Un message d’erreur", "Qu’il faut manger moins"], "e": "Tu peux alors monter un peu ton budget ou changer de mode."},
 {"id": "n248a", "cat": "nutri", "g": "courses", "q": "Ta semaine dépasse ton budget. Que fait « Rentrer dans le budget » ?", "a": "Ajuste tes menus pour tenir le budget, à macros égales", "w": ["Supprime des repas", "Baisse ton budget", "Rien"], "e": "Et c’est annulable."},
-{"id": "n248b", "cat": "nutri", "g": "prefs", "q": "Que signale le badge « € éco » sur un repas express ?", "a": "Un repas express à petit prix", "w": ["Un repas bio", "Un repas végétarien", "Un repas sans cuisson"], "e": "Lentilles et riz, omelette aux pâtes, thon et pommes de terre…"}
+{"id": "n248b", "cat": "nutri", "g": "prefs", "q": "Que signale le badge « € éco » sur un repas express ?", "a": "Un repas express à petit prix", "w": ["Un repas bio", "Un repas végétarien", "Un repas sans cuisson"], "e": "Lentilles et riz, omelette aux pâtes, thon et pommes de terre…"},
+{"id": "n249a", "cat": "nutri", "g": "courses", "q": "À petit budget, comment le Système évite-t-il de servir toujours le même plat ?", "a": "Il ajoute des plats presque aussi peu chers, en alternance", "w": ["Il augmente ton budget", "Il supprime des repas", "Il ne fait rien"], "e": "Budget et macros sont vérifiés à chaque ajout."}
 ];
