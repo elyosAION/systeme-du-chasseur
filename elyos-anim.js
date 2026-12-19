@@ -17,6 +17,7 @@
     const ex = T[0] - K[0], ey = T[1] - K[1], l = Math.hypot(ex, ey) || 1; return [K, [K[0] + ex / l * L2, K[1] + ey / l * L2]];
   }
   function limb(root, sp, L1, L2, side, front) {
+    if (sp.k) { L1 *= sp.k[0]; L2 *= sp.k[1]; }
     if (sp.to) return ik(root, sp.to, L1, L2, sp.b || [1, 0]);
     const d1 = dn(sp.a[0]), d2 = dn(sp.a[1]);
     if (front) { d1[0] *= side; d2[0] *= side; }
@@ -28,13 +29,14 @@
     if (S.tTo) { const dx = S.tTo[0] - S.hip[0], dy = S.tTo[1] - S.hip[1], l = Math.hypot(dx, dy) || 1; td = [dx / l, dy / l]; }
     else td = [Math.sin((S.t || 0) * R) * (front ? 0 : 1), -Math.cos((S.t || 0) * R)];
     P.N = add(S.hip, td, LEN.torso); P.C = add(P.N, td, LEN.neck);
+    const perp = [-td[1], td[0]], rel = sp => sp.tf == null ? sp : Object.assign({}, sp, { to: add(add(S.hip, td, LEN.torso * sp.tf), perp, sp.off || 0), b: sp.b || [0, 1] });
     (S.L || []).forEach((sp, i) => {
-      const side = i ? 1 : -1, root = front ? [S.hip[0] + side * 4.5, S.hip[1]] : S.hip, [K, A] = limb(root, sp, LEN.thigh, LEN.shin, side, front);
+      const side = i ? 1 : -1, root = front ? [S.hip[0] + side * 4.5, S.hip[1]] : S.hip, [K, A] = limb(root, rel(sp), LEN.thigh, LEN.shin, side, front);
       P['P' + i] = root; P['K' + i] = K; P['A' + i] = A;
-      if (!front) { const sd = [A[0] - K[0], A[1] - K[1]], l = Math.hypot(sd[0], sd[1]) || 1; P['T' + i] = add(A, [sd[1] / l, -sd[0] / l], LEN.foot); }
+      if (!front) { const sd = [A[0] - K[0], A[1] - K[1]], l = Math.hypot(sd[0], sd[1]) || 1; P['T' + i] = sp.ft != null ? add(A, [Math.cos(sp.ft * R), -Math.sin(sp.ft * R)], LEN.foot) : add(A, [sd[1] / l, -sd[0] / l], LEN.foot); }
     });
     (S.A || []).forEach((sp, i) => {
-      const side = i ? 1 : -1, root = front ? add(P.N, [side * 7, 0], 1) : P.N, [E, W] = limb(root, sp, LEN.ua, LEN.fa, side, front);
+      const side = i ? 1 : -1, root = front ? add(P.N, [side * 7, -(S.sh || 0)], 1) : P.N, [E, W] = limb(root, rel(sp), LEN.ua, LEN.fa, side, front);
       P['S' + i] = root; P['E' + i] = E; P['W' + i] = W;
     });
     return P;
@@ -44,7 +46,8 @@
   const f1 = n => Math.round(n * 10) / 10;
   function draw(svg, an, S) {
     const P = pose(S, an.view), hl = an.hl || [], o = [];
-    o.push('<line x1="0" y1="82" x2="120" y2="82" stroke="#2a3040" stroke-width="1"/>');
+    svg.setAttribute && svg.setAttribute('viewBox', an.vb || '0 0 120 90');
+    an.nofloor || o.push('<line x1="-20" y1="82" x2="140" y2="82" stroke="#2a3040" stroke-width="1"/>');
     for (const pr of an.props || []) {
       if (pr.k === 'rect') o.push(`<rect x="${pr.x}" y="${pr.y}" width="${pr.w}" height="${pr.h}" rx="1.5" fill="${pr.f || '#1c2232'}" stroke="#3a4560" stroke-width=".8"/>`);
     }
@@ -56,7 +59,7 @@
     const legs = i => { if (!P['K' + i]) return; const c = col('L' + i, an.view !== 'side' || !i); seg(P['P' + i], P['K' + i], c, 3.2); seg(P['K' + i], P['A' + i], c, 2.8); P['T' + i] && seg(P['A' + i], P['T' + i], c, 2.2); };
     const arms = i => { if (!P['E' + i]) return; const c = col('A' + i, an.view !== 'side' || !i); seg(P['S' + i], P['E' + i], c, 2.6); seg(P['E' + i], P['W' + i], c, 2.3); };
     legs(1); arms(1);
-    if (an.view !== 'side') seg([P.H[0] - 4.5, P.H[1]], [P.H[0] + 4.5, P.H[1]], '#cfe9ff', 3), seg([P.N[0] - 7, P.N[1]], [P.N[0] + 7, P.N[1]], '#cfe9ff', 3);
+    if (an.view !== 'side') seg([P.H[0] - 4.5, P.H[1]], [P.H[0] + 4.5, P.H[1]], '#cfe9ff', 3), seg([P.N[0] - 7, P.N[1] - (S.sh || 0)], [P.N[0] + 7, P.N[1] - (S.sh || 0)], '#cfe9ff', 3);
     seg(P.H, P.N, hl.includes('T') ? '#ffd25a' : '#cfe9ff', 3.6);
     o.push(`<circle cx="${f1(P.C[0])}" cy="${f1(P.C[1])}" r="${LEN.head}" fill="#0d1220" stroke="#cfe9ff" stroke-width="2"/>`);
     if (hl.includes('G')) o.push(`<circle cx="${f1(P.H[0])}" cy="${f1(P.H[1])}" r="4.5" fill="rgba(255,210,90,.35)" stroke="#ffd25a" stroke-width=".8"/>`);
@@ -64,6 +67,7 @@
     for (const pr of an.props || []) {
       if (pr.k === 'db') { const a = pt(P, pr.p); o.push(`<rect x="${f1(a[0] - 4)}" y="${f1(a[1] - 1.6)}" width="8" height="3.2" rx="1" fill="#9aa6bd"/><rect x="${f1(a[0] - 5)}" y="${f1(a[1] - 3)}" width="2.4" height="6" fill="#6c7890"/><rect x="${f1(a[0] + 2.6)}" y="${f1(a[1] - 3)}" width="2.4" height="6" fill="#6c7890"/>`); }
       if (pr.k === 'disc') { const a = pt(P, pr.p); o.push(`<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${pr.r || 6}" fill="#2a3246" stroke="#9aa6bd" stroke-width="1.4"/>`); }
+      if (pr.k === 'seg') { const a = pt(P, pr.p); o.push(`<line x1="${f1(a[0] - pr.dx)}" y1="${f1(a[1] - pr.dy)}" x2="${f1(a[0] + pr.dx)}" y2="${f1(a[1] + pr.dy)}" stroke="${pr.c || '#9aa6bd'}" stroke-width="${pr.w || 2.4}" stroke-linecap="round"/>`); }
       if (pr.k === 'pt') { const a = pt(P, pr.p); o.push(`<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${pr.r || 2}" fill="${pr.c || '#9aa6bd'}"/>`); }
     }
     svg.innerHTML = o.join('');
@@ -191,7 +195,171 @@
   window.EXANIM.bulgare = bulg(74, 22, 32, [54, 41], [52, 59]);
   window.EXANIM['bulgare|Orientée fessiers'] = bulg(76, 26, 36, [54, 42], [51, 60]);
   window.EXANIM['bulgare|Orientée quadriceps'] = bulg(68, 2, 6, [55, 41], [57, 60]);
+  /* ---------- compléments : tous les exercices de la base ---------- */
+  (function () {
+    const E = window.EXANIM, to = (x, y, bx, by) => ({ to: [x, y], b: [bx ?? 1, by ?? 0] }), an = (a, b, k) => k ? { a: [a, b], k } : { a: [a, b] },
+      tf = (f, off, bx, by) => ({ tf: f, off: off || 0, b: [bx ?? 0, by ?? 1] }), P = (hip, t, L, A, x) => Object.assign({ hip, t, L, A }, x || {}),
+      mk = (view, hl, props, f, d, x) => Object.assign({ view, hl, props, f, d: d || 900 }, x || {}),
+      tt = (hip, tTo, L, A, x) => Object.assign({ hip, tTo, L, A }, x || {});
+    const stand = [an(2, 2), an(-2, -2)], hang = [an(3, 3), an(3, 3)], dbW = { k: 'db', p: 'W0' };
+    /* --- presse et squats guidés --- */
+    const press = (fb, ft) => mk('side', ['L0', 'G'], [{ k: 'line', a: [12, 70], b: [34, 40], w: 5, c: '#3a4560' }, { k: 'rect', x: 24, y: 64, w: 26, h: 18 }, { k: 'line', a: [40, 78], b: [112, 18], w: 1, c: '#2f3850' }, { k: 'seg', p: 'A0', dx: 6, dy: 7 }],
+      [tt([42, 62], [22, 40], [to(fb[0], fb[1], .3, -1), to(fb[0], fb[1], .3, -1)], [to(44, 66, 0, 1), to(44, 66, 0, 1)]),
+       tt([42, 62], [22, 40], [to(ft[0], ft[1], .3, -1), to(ft[0], ft[1], .3, -1)], [to(44, 66, 0, 1), to(44, 66, 0, 1)])], 1000);
+    E.presse = press([60, 46], [76, 33]);
+    E.presse_h = press([56, 40], [71, 26]);
+    E['presse|Unilatérale'] = E.presse;
+    E.hack = mk('side', ['L0', 'G'], [{ k: 'line', a: [66, 72], b: [37, 10], w: 4, c: '#3a4560' }, { k: 'rect', x: 62, y: 79, w: 18, h: 3 }],
+      [P([52, 42], -25, [to(68, 79), to(68, 79)], [tf(.85, 3, 1, 0), tf(.85, 3, 1, 0)]), P([59.6, 58.4], -25, [to(68, 79), to(68, 79)], [tf(.85, 3, 1, 0), tf(.85, 3, 1, 0)])], 1000);
+    /* --- fentes et step-up --- */
+    E.fente_r = mk('side', ['L0', 'G'], [dbW],
+      [P([60, 41], 4, [to(64, 79), to(58, 79, 1, 0)], [an(0, 0), an(0, 0)]), P([57, 46], 8, [to(64, 79), to(44, 70, 0, 1)], [an(0, 0), an(0, 0)]), P([53, 60], 10, [to(64, 79), to(34, 78, 0, 1)], [an(0, 0), an(0, 0)])], 650);
+    E.fente_m = mk('side', ['L0', 'G'], [dbW],
+      [P([58, 42], 4, [to(74, 79), to(42, 79, 0, 1)], [an(0, 0), an(0, 0)]), P([57, 60], 8, [to(74, 79), to(42, 79, 0, 1)], [an(0, 0), an(0, 0)])], 900);
+    E.stepup = mk('side', ['L0', 'G'], [{ k: 'rect', x: 62, y: 72, w: 30, h: 10 }, dbW],
+      [P([52, 43], 16, [to(72, 71), to(52, 80)], [an(0, 0), an(0, 0)]), P([62, 36], 10, [to(72, 71), to(62, 72, 1, 0)], [an(0, 0), an(0, 0)]), P([70, 33], 3, [to(72, 71), to(76, 64, 1, 0)], [an(0, 0), an(0, 0)])], 750, { vb: '-8 -12 136 102' });
+    /* --- charnière de hanche --- */
+    E.hyper = mk('side', ['G', 'T'], [{ k: 'rect', x: 46, y: 54, w: 12, h: 6 }, { k: 'line', a: [24, 82], b: [52, 58], w: 4, c: '#3a4560' }],
+      [P([52, 52], 140, [to(26, 81, -1, 0), to(26, 81, -1, 0)], [tf(.7, 3), tf(.7, 3)]), P([52, 52], 42, [to(26, 81, -1, 0), to(26, 81, -1, 0)], [tf(.7, 3), tf(.7, 3)])], 1000);
+    E.pullthr = mk('side', ['G'], [{ k: 'rect', x: 4, y: 14, w: 8, h: 68 }, { k: 'line', a: [12, 78], b: 'W0', c: '#9aa6bd' }],
+      [P([58, 41], 4, [to(62, 79), to(62, 79)], [to(54, 58, 0, 1), to(54, 58, 0, 1)]), P([44, 47], 72, [to(62, 79), to(62, 79)], [to(50, 72, 1, 0), to(50, 72, 1, 0)])], 1000);
+    E.deadlift = mk('side', ['G', 'L0', 'T'], [{ k: 'disc', p: 'W0', r: 7.5 }],
+      [P([46, 57], 56, [to(62, 79), to(62, 79)], [to(63, 74, 0, 1), to(63, 74, 0, 1)]), P([50, 49], 38, [to(62, 79), to(62, 79)], [to(62, 66, 0, 1), to(62, 66, 0, 1)]), P([57, 41], 2, [to(61, 79), to(61, 79)], [to(60, 59, 0, 1), to(60, 59, 0, 1)])], 800);
+    E.goodm = mk('side', ['G', 'L0'], [{ k: 'disc', p: 'N', r: 6.5 }],
+      [P([58, 41], 6, [to(61, 79), to(61, 79)], [tf(1, -3), tf(1, -3)]), P([47, 45], 78, [to(61, 79), to(61, 79)], [tf(1, -3), tf(1, -3)])], 1000);
+    E.bridge_1 = mk('side', ['G'], [],
+      [tt([50, 76], [26, 77], [to(68, 80, 0, -1), to(84, 70, 1, 0)], [to(26, 80, 0, 1), to(26, 80, 0, 1)]), tt([52, 60], [27, 72], [to(68, 80, 0, -1), to(90, 50, 1, 0)], [to(28, 80, 0, 1), to(28, 80, 0, 1)])], 900, { hold: 500 });
+    E.bridge = mk('side', ['G'], [],
+      [tt([50, 77], [26, 77], [to(70, 80, 0, -1), to(70, 80, 0, -1)], [to(28, 80, 0, 1), to(28, 80, 0, 1)]), tt([52, 61], [27, 72], [to(70, 80, 0, -1), to(70, 80, 0, -1)], [to(28, 80, 0, 1), to(28, 80, 0, 1)])], 900, { hold: 500 });
+    /* --- fessiers en isolation --- */
+    E.kick_m = E.kick_c;
+    const four = (L0a, L0b) => mk('side', ['L0', 'G'], [],
+      [P([50, 60], 90, [an(L0a[0], L0a[1]), to(30, 80, 1, 1)], [to(77, 80, 0, 1), to(77, 80, 0, 1)]), P([50, 60], 90, [an(L0b[0], L0b[1]), to(30, 80, 1, 1)], [to(77, 80, 0, 1), to(77, 80, 0, 1)])], 800);
+    E.quadru = four([0, -90], [-90, -180]);
+    E['quadru|Jambe tendue'] = four([0, -90], [-92, -92]);
+    const seatF = (aa, ab, hl) => mk('front', hl, [{ k: 'rect', x: 44, y: 60, w: 32, h: 8 }, { k: 'rect', x: 50, y: 68, w: 20, h: 14 }],
+      [P([60, 60], 0, [an(aa, 0, [.45, 1]), an(aa, 0, [.45, 1])], [an(30, 10), an(30, 10)]), P([60, 60], 0, [an(ab, 8, [.45, 1]), an(ab, 8, [.45, 1])], [an(30, 10), an(30, 10)])], 800);
+    E.abd_m = seatF(20, 75, ['L0', 'L1']);
+    E.abd_lean = E.abd_m;
+    E.add_m = seatF(75, 18, ['L0', 'L1']);
+    E.abd_c = mk('front', ['L0', 'G'], [{ k: 'rect', x: 100, y: 14, w: 8, h: 68 }, { k: 'line', a: [100, 79], b: 'A0', c: '#9aa6bd', d: 1 }],
+      [P([62, 42], 0, [an(-10, -10), an(3, 3)], [an(10, 5), to(99, 40, 0, 1)]), P([62, 42], 0, [an(36, 36), an(3, 3)], [an(10, 5), to(99, 40, 0, 1)])], 800);
+    E.bandwalk = mk('front', ['L0', 'L1', 'G'], [{ k: 'line', a: 'K0', b: 'K1', c: '#ff7a8a', w: 1.6 }],
+      [P([58, 47], 0, [to(46, 80, -1, 0), to(66, 80, 1, 0)], [an(20, 50), an(20, 50)]), P([63, 47], 0, [to(55, 80, -1, 0), to(66, 80, 1, 0)], [an(20, 50), an(20, 50)]), P([58, 47], 0, [to(55, 80, -1, 0), to(75, 80, 1, 0)], [an(20, 50), an(20, 50)])], 600);
+    E.abd_side = mk('side', ['L0', 'G'], [],
+      [tt([46, 76], [20, 74], [an(92, 92), an(90, 90)], [tf(.95, -2), to(16, 72, 0, 1)]), tt([46, 76], [20, 74], [an(128, 126), an(90, 90)], [tf(.95, -2), to(16, 72, 0, 1)])], 800);
+    E.copenhague = mk('side', ['L0', 'L1', 'T'], [{ k: 'rect', x: 86, y: 57, w: 22, h: 25 }],
+      [tt([52, 66], [28, 66], [to(90, 57, 0, -1), to(78, 72, 1, 1)], [an(0, -90), tf(.6, -2)]), tt([52, 60], [28, 63], [to(90, 57, 0, -1), to(80, 66, 1, 1)], [an(0, -90), tf(.6, -2)])], 900, { hold: 700 });
+    /* --- quadriceps, ischios, mollets --- */
+    const seat = [{ k: 'rect', x: 28, y: 62, w: 36, h: 8 }, { k: 'rect', x: 26, y: 28, w: 6, h: 42 }, { k: 'rect', x: 40, y: 70, w: 10, h: 12 }];
+    E.legext = mk('side', ['L0'], seat.concat([{ k: 'pt', p: 'A0', r: 2.6, c: '#c08a3c' }]),
+      [P([46, 60], -4, [an(90, 2), an(90, 2)], [to(50, 66, 0, 1), to(50, 66, 0, 1)]), P([46, 60], -4, [an(90, 86), an(90, 86)], [to(50, 66, 0, 1), to(50, 66, 0, 1)])], 800);
+    E.curl_seat = mk('side', ['L0'], seat.concat([{ k: 'pt', p: 'A0', r: 2.6, c: '#c08a3c' }]),
+      [P([46, 60], 14, [an(90, 86), an(90, 86)], [to(52, 66, 0, 1), to(52, 66, 0, 1)]), P([46, 60], 14, [an(90, -12), an(90, -12)], [to(52, 66, 0, 1), to(52, 66, 0, 1)])], 850);
+    E.curl_lying = mk('side', ['L0'], [{ k: 'rect', x: 12, y: 58, w: 60, h: 5 }, { k: 'rect', x: 38, y: 63, w: 8, h: 19 }, { k: 'pt', p: 'A0', r: 2.6, c: '#c08a3c' }],
+      [tt([50, 54], [22, 54], [an(90, 90), an(90, 90)], [to(20, 60, 0, 1), to(20, 60, 0, 1)]), tt([50, 54], [22, 54], [an(90, 168), an(90, 168)], [to(20, 60, 0, 1), to(20, 60, 0, 1)])], 850);
+    E.curl_stand = mk('side', ['L0'], [{ k: 'rect', x: 100, y: 14, w: 8, h: 68 }, { k: 'line', a: [100, 79], b: 'A0', c: '#9aa6bd', d: 1 }],
+      [P([62, 42], 14, [an(8, 6), to(64, 80)], [to(99, 42, 0, 1), to(99, 44, 0, 1)]), P([62, 42], 14, [an(8, -112), to(64, 80)], [to(99, 42, 0, 1), to(99, 44, 0, 1)])], 800);
+    E.nordic = mk('side', ['L0', 'L1'], [{ k: 'rect', x: 12, y: 74, w: 10, h: 8 }],
+      [P([40, 60], 0, [to(20, 80, 1, 1), to(20, 80, 1, 1)], [to(45, 44, 0, 1), to(45, 44, 0, 1)]), P([55, 67], 52, [to(20, 80, 1, 1), to(20, 80, 1, 1)], [to(73, 58, 0, 1), to(73, 58, 0, 1)]), P([57, 70], 60, [to(20, 80, 1, 1), to(20, 80, 1, 1)], [to(80, 79, 0, 1), to(80, 79, 0, 1)])], 1100);
+    E.sissy = mk('side', ['L0'], [],
+      [P([57, 41], 0, [{ to: [60, 77], b: [1, 0], ft: -40 }, { to: [60, 77], b: [1, 0], ft: -40 }], [an(30, 60), an(30, 60)]), P([68, 58], -34, [{ to: [60, 77], b: [1, 0], ft: -40 }, { to: [60, 77], b: [1, 0], ft: -40 }], [an(40, 70), an(40, 70)])], 1000);
+    E.calf_st = mk('side', ['L0'], [{ k: 'rect', x: 56, y: 78, w: 22, h: 4 }, dbW],
+      [P([58, 38], 0, [{ to: [60, 76], b: [1, 0], ft: 12 }, { to: [60, 76], b: [1, 0], ft: 12 }], [an(0, 0), an(0, 0)]), P([58, 31], 0, [{ to: [60, 69], b: [1, 0], ft: -55 }, { to: [60, 69], b: [1, 0], ft: -55 }], [an(0, 0), an(0, 0)])], 700, { hold: 500, vb: '-8 -12 136 102' });
+    E.calf_press = E.calf_st;
+    E.calf_seat = mk('side', ['L0'], [{ k: 'rect', x: 30, y: 60, w: 26, h: 22 }, { k: 'seg', p: 'K0', dx: 6, dy: 0, w: 4 }],
+      [P([44, 58], 2, [{ to: [66, 78], b: [1, -1], ft: 10 }, { to: [66, 78], b: [1, -1], ft: 10 }], [to(62, 56, 0, 1), to(62, 56, 0, 1)]), P([44, 58], 2, [{ to: [66, 73], b: [1, -1], ft: -50 }, { to: [66, 73], b: [1, -1], ft: -50 }], [to(62, 52, 0, 1), to(62, 52, 0, 1)])], 700, { hold: 500 });
+    /* --- pectoraux --- */
+    const benchP = [{ k: 'rect', x: 22, y: 56, w: 50, h: 6 }, { k: 'rect', x: 44, y: 62, w: 6, h: 20 }];
+    E.incl = mk('side', ['A0', 'T'], [{ k: 'line', a: [56, 66], b: [28, 36], w: 5, c: '#3a4560' }, { k: 'rect', x: 46, y: 64, w: 16, h: 18 }, dbW],
+      [tt([54, 62], [30, 38], [to(80, 80, 0, -1), to(80, 80, 0, -1)], [to(42, 42, -.4, 1), to(42, 42, -.4, 1)]), tt([54, 62], [30, 38], [to(80, 80, 0, -1), to(80, 80, 0, -1)], [to(40, 18, -.4, 1), to(40, 18, -.4, 1)])], 950, { vb: '-8 -12 136 102' });
+    E.incl_db = E.incl_bar = E.incl_m = E.incl;
+    E.incl_bar = Object.assign({}, E.incl, { props: [E.incl.props[0], E.incl.props[1], { k: 'disc', p: 'W0', r: 6 }] });
+    E.chest_m = mk('side', ['A0', 'T'], seat,
+      [P([46, 60], -6, [an(90, 2), an(90, 2)], [to(54, 38, -1, .3), to(54, 38, -1, .3)]), P([46, 60], -6, [an(90, 2), an(90, 2)], [to(70, 38, -1, .3), to(70, 38, -1, .3)])], 900);
+    E.shoulder_m = mk('side', ['A0'], seat,
+      [P([46, 60], -6, [an(90, 2), an(90, 2)], [to(48, 32, -.5, 1), to(48, 32, -.5, 1)]), P([46, 60], -6, [an(90, 2), an(90, 2)], [to(47, 10, -.5, 1), to(47, 10, -.5, 1)])], 900, { vb: '-8 -12 136 102' });
+    const pushB = (feet, hands, top, bot, props) => mk('side', ['A0', 'T'], props || [],
+      [P(top[0], top[1], [to(feet[0], feet[1], 0, -1), to(feet[0], feet[1], 0, -1)], [to(hands[0], hands[1], -1, -.4), to(hands[0], hands[1], -1, -.4)]),
+       P(bot[0], bot[1], [to(feet[0], feet[1], 0, -1), to(feet[0], feet[1], 0, -1)], [to(hands[0], hands[1], -1, -.4), to(hands[0], hands[1], -1, -.4)])], 850);
+    E.pushup = pushB([20, 80], [80, 80], [[57, 63], 67], [[59.5, 75], 83]);
+    E.pushup_inc = pushB([20, 58], [80, 80], [[59.5, 56], 95], [[59, 65], 102], [{ k: 'rect', x: 6, y: 58, w: 22, h: 24 }]);
+    E.dips_ch = mk('side', ['A0', 'T'], [{ k: 'rect', x: 62, y: 46, w: 4, h: 36 }, { k: 'pt', p: [64, 46], r: 2.6 }],
+      [P([54, 44], 22, [an(20, -70), an(20, -70)], [to(64, 46, -1, -.2), to(64, 46, -1, -.2)]), P([43, 55], 35, [an(20, -80), an(20, -80)], [to(64, 46, -1, -.2), to(64, 46, -1, -.2)])], 900, { vb: '-8 -12 136 102' });
+    const flyF = (a0, a1, k0, k1, x) => mk('front', ['A0', 'A1'], (x && x.props) || [],
+      [P([60, 42], 0, stand.map(() => an(3, 3)), [an(a0[0], a0[1], k0), an(a0[0], a0[1], k0)]), P([60, 42], 0, stand.map(() => an(3, 3)), [an(a1[0], a1[1], k1), an(a1[0], a1[1], k1)])], 900, x);
+    E.fly_c = flyF([80, 72], [78, 60], [1, 1], [.3, .3], { props: [{ k: 'rect', x: 4, y: 10, w: 6, h: 72 }, { k: 'rect', x: 110, y: 10, w: 6, h: 72 }, { k: 'line', a: [10, 24], b: 'W0', c: '#9aa6bd' }, { k: 'line', a: [110, 24], b: 'W1', c: '#9aa6bd' }] });
+    E.pec_deck = flyF([88, 88], [88, 88], [1, 1], [.25, .25]);
+    E.fly_db = E.pec_deck;
+    E.fly_low = flyF([22, 14], [120, 140], [1, 1], [.55, .45], { props: [{ k: 'rect', x: 4, y: 10, w: 6, h: 72 }, { k: 'rect', x: 110, y: 10, w: 6, h: 72 }, { k: 'line', a: [10, 78], b: 'W0', c: '#9aa6bd' }, { k: 'line', a: [110, 78], b: 'W1', c: '#9aa6bd' }] });
+    E.rear = flyF([88, 88], [88, 88], [.25, .25], [1, 1], { label: 'Vue de dos' });
+    E.rev_deck = E.oiseau = E.oiseau_c = E.rear;
+    /* --- épaules --- */
+    const ohpF = props => mk('front', ['A0', 'A1'], props,
+      [P([60, 44], 0, [an(3, 3), an(3, 3)], [an(96, 172), an(96, 172)]), P([60, 44], 0, [an(3, 3), an(3, 3)], [an(160, 176), an(160, 176)])], 900, { vb: '-8 -12 136 102' });
+    const seatFP = [{ k: 'rect', x: 44, y: 60, w: 32, h: 8 }, { k: 'rect', x: 50, y: 68, w: 20, h: 14 }], sl = [an(20, 0, [.45, 1]), an(20, 0, [.45, 1])],
+      dbs = [{ k: 'db', p: 'W0' }, { k: 'db', p: 'W1' }];
+    E.ohp_db = mk('front', ['A0', 'A1'], seatFP.concat(dbs),
+      [P([60, 60], 0, sl, [an(96, 172), an(96, 172)]), P([60, 60], 0, sl, [an(160, 176), an(160, 176)])], 900);
+    E.arnold = mk('front', ['A0', 'A1'], seatFP.concat(dbs),
+      [P([60, 60], 0, sl, [an(20, -170), an(20, -170)]), P([60, 60], 0, sl, [an(96, 172), an(96, 172)]), P([60, 60], 0, sl, [an(160, 176), an(160, 176)])], 750);
+    E.ohp = ohpF([{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }, { k: 'disc', p: 'W0', r: 4 }, { k: 'disc', p: 'W1', r: 4 }]);
+    E.landmine = mk('side', ['A0'], [{ k: 'line', a: [14, 80], b: 'W0', c: '#9aa6bd', w: 2.2 }],
+      [P([56, 41], 8, stand, [tf(.95, 5, -.4, 1), tf(.95, 5, -.4, 1)]), P([56, 41], 8, stand, [tf(1.6, 22, -.4, 1), tf(1.6, 22, -.4, 1)])], 900);
+    E.upright = mk('front', ['A0', 'A1'], [{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }],
+      [P([60, 42], 0, [an(3, 3), an(3, 3)], [an(10, -6), an(10, -6)]), P([60, 42], 0, [an(3, 3), an(3, 3)], [an(92, -150), an(92, -150)])], 850);
+    E.front = mk('side', ['A0'], [dbW],
+      [P([58, 41], 0, stand, [an(6, 6), an(0, 0)]), P([58, 41], 0, stand, [an(96, 98), an(0, 0)])], 850);
+    E.face_pull = mk('side', ['A0'], [{ k: 'rect', x: 100, y: 10, w: 8, h: 72 }, { k: 'line', a: [100, 26], b: 'W0', c: '#9aa6bd' }],
+      [P([56, 41], -4, stand, [to(82, 24, 0, -1), to(82, 24, 0, -1)]), P([56, 41], -4, stand, [to(60, 16, -.6, -1), to(60, 16, -.6, -1)])], 850);
+    E.shrug = mk('front', ['T'], [{ k: 'db', p: 'W0' }, { k: 'db', p: 'W1' }],
+      [P([60, 42], 0, [an(3, 3), an(3, 3)], [an(3, 3), an(3, 3)], { sh: 0 }), P([60, 42], 0, [an(3, 3), an(3, 3)], [an(3, 3), an(3, 3)], { sh: 5 })], 650, { hold: 500 });
+    /* --- dos --- */
+    E.pullup = mk('front', ['A0', 'A1', 'T'], [{ k: 'line', a: [28, 4], b: [92, 4], c: '#9aa6bd', w: 2.4 }],
+      [P([60, 56], 0, [an(-4, -18, [1, .55]), an(-4, -18, [1, .55])], [to(44, 4, 1, .6), to(76, 4, -1, .6)]), P([60, 37], 0, [an(-4, -18, [1, .55]), an(-4, -18, [1, .55])], [to(44, 4, 1, .6), to(76, 4, -1, .6)])], 1000, { vb: '-8 -12 136 102', nofloor: 1 });
+    E.pullover = mk('side', ['A0'], [{ k: 'rect', x: 100, y: 2, w: 10, h: 6 }, { k: 'line', a: [102, 8], b: 'W0', c: '#9aa6bd' }],
+      [P([54, 42], 28, [to(60, 79), to(60, 79)], [an(150, 152), an(150, 152)]), P([54, 42], 28, [to(60, 79), to(60, 79)], [an(16, 16), an(16, 16)])], 900, { vb: '-8 -12 136 102' });
+    const row = (hip, t, legs, a0, a1, props) => mk('side', ['A0', 'T'], props || [dbW], [P(hip, t, legs, [an(a0[0], a0[1]), an(a0[0], a0[1])]), P(hip, t, legs, [an(a1[0], a1[1]), an(a1[0], a1[1])])], 850);
+    E.row_bar = row([50, 45], 52, [to(62, 79), to(62, 79)], [2, 2], [-62, 8], [{ k: 'disc', p: 'W0', r: 4.5 }]);
+    E.tbar = E.row_bar;
+    E.row_chest = row([44, 62], 40, [to(66, 80, 1, -1), to(66, 80, 1, -1)], [4, 4], [-66, 6], [{ k: 'line', a: [54, 56], b: [63, 45], w: 4, c: '#3a4560' }, { k: 'rect', x: 62, y: 56, w: 4, h: 26 }, { k: 'rect', x: 34, y: 64, w: 16, h: 18 }]);
+    E.row_m = E.row_chest;
+    const supB = [{ k: 'rect', x: 22, y: 58, w: 62, h: 5 }, { k: 'rect', x: 34, y: 63, w: 6, h: 19 }, { k: 'rect', x: 70, y: 63, w: 6, h: 19 }],
+      sup = A0 => P([50, 38], 85, [to(54, 79, 1, 0), an(0, -90)], [A0, to(80, 58, 0, 1)]);
+    E.row_db = mk('side', ['A0', 'T'], supB.concat([dbW]), [sup(an(4, 4)), sup(an(-64, 6))], 850);
+    E.row_c = mk('side', ['A0', 'T'], [{ k: 'rect', x: 26, y: 66, w: 26, h: 16 }, { k: 'rect', x: 104, y: 50, w: 8, h: 32 }, { k: 'line', a: [104, 64], b: 'W0', c: '#9aa6bd' }],
+      [P([40, 64], 14, [to(82, 76, 0, -1), to(82, 76, 0, -1)], [an(92, 92), an(92, 92)]), P([40, 64], -4, [to(82, 76, 0, -1), to(82, 76, 0, -1)], [an(-28, 86), an(-28, 86)])], 900);
+    /* --- bras --- */
+    E.curl_incl = mk('side', ['A0'], [{ k: 'line', a: [52, 68], b: [30, 32], w: 5, c: '#3a4560' }, { k: 'rect', x: 44, y: 66, w: 16, h: 16 }, dbW],
+      [tt([54, 62], [36, 40], [to(76, 80, 0, -1), to(76, 80, 0, -1)], [an(-4, -4), an(-4, -4)]), tt([54, 62], [36, 40], [to(76, 80, 0, -1), to(76, 80, 0, -1)], [an(-4, 140), an(-4, 140)])], 850);
+    E.preacher = mk('side', ['A0'], [{ k: 'line', a: [56, 30], b: [72, 46], w: 5, c: '#3a4560' }, { k: 'rect', x: 62, y: 46, w: 6, h: 36 }, dbW],
+      [P([50, 60], 22, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [an(46, 38), an(46, 38)]), P([50, 60], 22, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [an(46, 168), an(46, 168)])], 850);
+    E.concentr = mk('side', ['A0'], [{ k: 'rect', x: 30, y: 64, w: 26, h: 18 }, dbW],
+      [P([44, 62], 42, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [an(8, 6), an(8, 6)]), P([44, 62], 42, [to(70, 80, 1, -1), to(70, 80, 1, -1)], [an(8, 150), an(8, 150)])], 850);
+    E.tri_low = mk('side', ['A0'], [{ k: 'rect', x: 6, y: 50, w: 8, h: 32 }, { k: 'line', a: [14, 76], b: 'W0', c: '#9aa6bd' }],
+      [P([60, 42], 28, [to(64, 79), to(48, 79)], [an(150, -30), an(150, -30)]), P([60, 42], 28, [to(64, 79), to(48, 79)], [an(150, 154), an(150, 154)])], 850, { vb: '-8 -12 136 102' });
+    E.skull = mk('side', ['A0'], benchP.concat([{ k: 'disc', p: 'W0', r: 4 }]),
+      [tt([62, 53], [30, 53], [to(84, 80, 0, -1), to(84, 80, 0, -1)], [an(-160, -70), an(-160, -70)]), tt([62, 53], [30, 53], [to(84, 80, 0, -1), to(84, 80, 0, -1)], [an(-160, -168), an(-160, -168)])], 850);
+    E.tri_oh = mk('side', ['A0'], [dbW],
+      [P([58, 44], 2, stand, [an(168, -15), an(168, -15)]), P([58, 44], 2, stand, [an(172, 178), an(172, 178)])], 850, { vb: '-8 -12 136 102' });
+    E.tri_kick = mk('side', ['A0'], supB.concat([dbW]), [sup(an(-82, 4)), sup(an(-82, -88))], 750);
+    E.dips_bench = mk('side', ['A0'], [{ k: 'rect', x: 22, y: 54, w: 22, h: 28 }],
+      [P([46, 56], 0, [to(80, 80, 0, -1), to(80, 80, 0, -1)], [to(40, 54, -1, 0), to(40, 54, -1, 0)]), P([46, 70], 4, [to(80, 80, 0, -1), to(80, 80, 0, -1)], [to(40, 54, -1, 0), to(40, 54, -1, 0)])], 850);
+    /* --- abdominaux --- */
+    E.cable_crunch = mk('side', ['T'], [{ k: 'rect', x: 66, y: 2, w: 10, h: 6 }, { k: 'line', a: [70, 8], b: 'W0', c: '#9aa6bd' }],
+      [P([54, 60], 18, [to(36, 80, 1, 1), to(36, 80, 1, 1)], [tf(1.15, 3, -1, 0), tf(1.15, 3, -1, 0)]), P([54, 60], 105, [to(36, 80, 1, 1), to(36, 80, 1, 1)], [tf(1.15, 3, -1, 0), tf(1.15, 3, -1, 0)])], 850);
+    E.legraise = mk('side', ['T', 'L0'], [{ k: 'line', a: [40, -2], b: [80, -2], c: '#9aa6bd', w: 2.4 }],
+      [P([58, 50], 0, [an(3, 3), an(3, 3)], [to(58, -2, -1, 0), to(58, -2, -1, 0)]), P([58, 50], -12, [an(98, 96), an(98, 96)], [to(58, -2, -1, 0), to(58, -2, -1, 0)])], 900, { vb: '-8 -12 136 102', nofloor: 1 });
+    E.wheel = mk('side', ['T'], [{ k: 'disc', p: 'W0', r: 3.5 }],
+      [P([46, 60], 112, [to(26, 80, 1, 1), to(26, 80, 1, 1)], [to(62, 77, 0, -1), to(62, 77, 0, -1)]), P([60, 70], 98, [to(26, 80, 1, 1), to(26, 80, 1, 1)], [to(96, 77, 0, -1), to(96, 77, 0, -1)])], 1000);
+    E.crunch = mk('side', ['T'], [],
+      [tt([56, 78], [30, 78], [to(76, 80, 0, -1), to(76, 80, 0, -1)], [tf(1.1, 3, -1, 0), tf(1.1, 3, -1, 0)]), tt([56, 78], [36, 62], [to(76, 80, 0, -1), to(76, 80, 0, -1)], [tf(1.1, 3, -1, 0), tf(1.1, 3, -1, 0)])], 750);
+    E.pallof = mk('front', ['T'], [{ k: 'rect', x: 4, y: 14, w: 8, h: 68 }, { k: 'line', a: [12, 32], b: 'W0', c: '#9aa6bd' }],
+      [P([60, 42], 0, [to(54, 80, -1, 0), to(66, 80, 1, 0)], [an(10, -110, [1, .75]), an(10, -110, [1, .75])]), P([60, 42], 0, [to(54, 80, -1, 0), to(66, 80, 1, 0)], [an(30, -30, [.35, .35]), an(30, -30, [.35, .35])])], 900, { hold: 700 });
+    E.plank = mk('side', ['T'], [],
+      [P([58.8, 71.5], 76, [to(20, 80, 0, -1), to(20, 80, 0, -1)], [an(0, 90), an(0, 90)]), P([58.8, 70.5], 75, [to(20, 80, 0, -1), to(20, 80, 0, -1)], [an(1, 90), an(1, 90)])], 1400, { hold: 200 });
+  })();
   /* même schéma pour des exercices proches */
-  const alias = { squat_smith: 'squat_bar', sumo: 'squat_gob', rdl: 'rdl_db', hipthrust_m: 'hipthrust', bridge: 'hipthrust', curl_ez: 'curl_db', hammer: 'curl_db', curl_c: 'curl_db', pulldown_c: 'pulldown', lat_c: 'lat_db', lat_m: 'lat_db', incl_db: 'bench_db', bench_bar: 'bench_db', close_bench: 'bench_db' };
+  const alias = { squat_smith: 'squat_bar', sumo: 'squat_gob', rdl: 'rdl_db', hipthrust_m: 'hipthrust', curl_ez: 'curl_db', hammer: 'curl_db', curl_c: 'curl_db', pulldown_c: 'pulldown', lat_c: 'lat_db', lat_m: 'lat_db', bench_bar: 'bench_db', close_bench: 'bench_db' };
   for (const k in alias) window.EXANIM[k] = window.EXANIM[alias[k]];
 })();
