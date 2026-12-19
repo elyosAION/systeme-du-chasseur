@@ -2019,7 +2019,7 @@ function viewExercise(e, i, d, today) {
         </div>
         <div class="text-xs muted mt-0.5">${esc(e.muscle)}${e.muscle ? ' · ' : ''}${e.setsMin === e.setsMax ? e.setsMin : `${e.setsMin}–${e.setsMax}`} × ${e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`} reps · pause ${fmtSec(e.rest)}</div>
         ${e.note ? `<p class="text-xs mt-1.5" style="color:#a9adb8">${esc(e.note)}</p>` : ''}
-        ${exTech(e.name) ? (() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); const V = (exTech(e.name).T.v || []).map(v => v[0]), cv = exVarCur(e.id); if (cv && !V.includes(cv)) V.push(cv); return `<div class="flex flex-wrap items-center gap-2"><button type="button" class="tech-b" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"${sid ? ` data-sid="${sid}" data-eid="${e.id}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>${V.length ? `<label class="var-sel ${cv ? 'on' : ''}"><span>Variante</span><select data-exvar="${e.id}" aria-label="Variante de ${esc(e.name)}"><option value="">Standard</option>${V.map(n => `<option value="${esc(n)}"${n === cv ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>`; })() : ''}
+        ${exTech(e.name) ? (() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); const V = (exTech(e.name).T.v || []).map(v => v[0]), cv = exVarCur(e.id); if (cv && !V.includes(cv)) V.push(cv); return `<div class="flex flex-wrap items-center gap-2"><button type="button" class="tech-b" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"${sid ? ` data-sid="${sid}" data-eid="${e.id}"` : ''}>${icon('target', 'w-3.5 h-3.5')}Technique et variantes</button>${V.length ? `<label class="var-sel ${cv ? 'on' : ''}"><span>Variante</span><select data-exvar="${e.id}" aria-label="Variante de ${esc(e.name)}"><option value="">Standard</option>${V.map(n => `<option value="${esc(n)}"${n === cv ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>`; })() : exLinkBanner(e)}
       </div>
     </div>
     <div class="mt-3 flex items-end gap-3 flex-wrap">
@@ -2923,6 +2923,7 @@ function viewSessionEditor(sid, S) {
             <div class="min-w-0"><label for="em-${e.id}" class="text-[10px] label block mb-1">Muscle</label><input id="em-${e.id}" data-ef="muscle" data-sid="${sid}" data-eid="${e.id}" class="input sm" value="${esc(e.muscle)}"></div>
             <div class="min-w-0"><label for="eo-${e.id}" class="text-[10px] label block mb-1">Note</label><input id="eo-${e.id}" data-ef="note" data-sid="${sid}" data-eid="${e.id}" class="input sm" value="${esc(e.note)}"></div>
           </div>
+          ${exLinkBanner(e)}
           <div class="flex gap-2"><button type="button" class="btn sm ghost flex-1" data-a="ex-info" data-n="${esc(e.name)}" data-m="${esc(e.muscle)}" data-sid="${sid}" data-eid="${e.id}">${icon('info', 'w-3.5 h-3.5')}Efficacité</button><button type="button" class="btn sm ghost flex-1" data-a="ex-swap" data-sid="${sid}" data-eid="${e.id}">${icon('repeat', 'w-3.5 h-3.5')}Remplacer</button></div>
         </div>`).join('')}
       <div class="flex flex-wrap gap-2 justify-between">
@@ -3568,6 +3569,10 @@ const handlers = {
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>Programme « ${esc(P.name)} » appliqué.</span>`);
   },
   'ex-tech': el => { const D = el.dataset; ovRedraw(exTechOverlay(D.n, D.m || '', D.sid ? { sid: D.sid, eid: D.eid } : null), true); window.exaStart && window.exaStart(); },
+  'ex-link': el => { const D = el.dataset, x = EXDB_BY[D.id]; if (!x) return; exLinkSet(D.n, D.id); closeOverlay(); render(); toast(`${icon('link', 'w-4 h-4')} « ${esc(D.n)} » utilise maintenant la fiche de <b>${esc(x.name)}</b>`); },
+  'ex-link-pick': el => { const D = el.dataset; ovRedraw(exLinkOverlay(D.n, D.m || ''), true); },
+  'ex-link-no': el => { exLinkSet(el.dataset.n, '-'); closeOverlay(); render(); toast('D’accord, cet exercice reste sans fiche. Tu pourras l’associer plus tard depuis « Efficacité ».'); },
+  'ex-unlink': el => { const L = state.exLink || {}; delete L[exNorm(el.dataset.n)]; _exMatch.clear(); save(); closeOverlay(); render(); },
   'ex-info': el => { const D = el.dataset; ovRedraw(exInfoOverlay(D.n, D.m || '', D.sid || D.back ? { sid: D.sid, eid: D.eid, back: D.back } : null), !!D.back); },
   'ex-swap': el => { if (!el.dataset.keep) ui.swapPain = ''; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid), !!el.dataset.keep); },
   'swap-pain': el => { ui.swapPain = el.dataset.v; ovRedraw(exSwapOverlay(el.dataset.sid, el.dataset.eid)); },
@@ -3795,7 +3800,7 @@ document.addEventListener('change', ev => {
   if (t.dataset.ef) {
     const e = findEx(t.dataset.sid, t.dataset.eid); if (!e) return;
     const k = t.dataset.ef;
-    if (['name', 'muscle', 'note'].includes(k)) { const was = e[k]; e[k] = t.value.trim() || (k === 'name' ? 'Exercice' : ''); if (k === 'name' && was !== e.name) plog({ kind: 'edit', ex: e.id, mk: 'n' + e.id, txt: 'Exercice renommé', from: was, to: e.name }); save(); return; }
+    if (['name', 'muscle', 'note'].includes(k)) { const was = e[k]; e[k] = t.value.trim() || (k === 'name' ? 'Exercice' : ''); if (k === 'name' && was !== e.name) plog({ kind: 'edit', ex: e.id, mk: 'n' + e.id, txt: 'Exercice renommé', from: was, to: e.name }); save(); if (k === 'name' && was !== e.name && (!exInfo(e.name) || !exInfo(was))) render(); return; }
     const v = r0(numIn(t.id)); if (!isFinite(v)) return;
     const lim = { warm: [0, 4], setsMin: [1, 8], setsMax: [1, 8], repMin: [1, 50], repMax: [1, 50], rest: [15, 600] }[k];
     act(() => {
@@ -7060,10 +7065,62 @@ function exNorm(s) { return String(s || '').toLowerCase().normalize('NFD').repla
 const _exMatch = new Map();
 function exInfo(name) {
   const n = exNorm(name); if (!n) return null;
+  const lk = state && state.exLink && state.exLink[n]; if (lk && lk !== '-' && EXDB_BY[lk]) return EXDB_BY[lk];
   if (_exMatch.has(n)) return _exMatch.get(n);
   let r = EXDB.find(x => exNorm(x.name) === n) || EXDB.find(x => x.rx && x.rx.test(n)) || null;
   _exMatch.set(n, r); return r;
 }
+/* exercice perso inconnu : proposer l’exercice le plus proche de la base, que l’utilisateur peut associer */
+const EXL_SYN = { cable: 'poulie', cables: 'poulie', poulies: 'poulie', vis: 'poulie', halteres: 'haltere', dumbbell: 'haltere', dumbbells: 'haltere', db: 'haltere', kettlebell: 'haltere', kb: 'haltere',
+  row: 'rowing', rowing: 'rowing', lunge: 'fente', lunges: 'fente', fentes: 'fente', deadlift: 'souleve', sdt: 'souleve', terre: 'souleve', bench: 'developpe', press: 'developpe', presse: 'presse', developpes: 'developpe',
+  fly: 'ecarte', ecartes: 'ecarte', butterfly: 'ecarte', raise: 'elevation', raises: 'elevation', elevations: 'elevation', leg: 'jambe', jambes: 'jambe', calf: 'mollet', mollets: 'mollet', pushup: 'pompe', pompes: 'pompe',
+  pullup: 'traction', chinup: 'traction', tractions: 'traction', seated: 'assis', assise: 'assis', inclined: 'incline', inclinee: 'incline', lying: 'couche', allonge: 'couche', allongee: 'couche',
+  abdo: 'abdos', abdominaux: 'abdos', abdominal: 'abdos', glute: 'fessier', glutes: 'fessier', fessiers: 'fessier', fesse: 'fessier', fesses: 'fessier', hip: 'hanche', thrust: 'thrust', pont: 'bridge',
+  lat: 'tirage', pulldown: 'tirage', pull: 'tirage', extensions: 'extension', triceps: 'triceps', biceps: 'curl', marteau: 'marteau', hammer: 'marteau', shrugs: 'shrug', haussement: 'shrug', haussements: 'shrug',
+  squats: 'squat', gobelet: 'goblet', goblet: 'goblet', planche: 'gainage', plank: 'gainage', crunchs: 'crunch', militaire: 'militaire', overhead: 'militaire', ohp: 'militaire', epaule: 'epaules', curls: 'curl',
+  abducteur: 'abduction', abducteurs: 'abduction', adducteur: 'adduction', adducteurs: 'adduction', kickbacks: 'kickback', kick: 'kickback', ischio: 'ischios', ischios: 'ischios', ischiojambiers: 'ischios', hamstring: 'ischios', quadriceps: 'quadri', quadri: 'quadri' };
+const EXL_STOP = new Set('a au aux de des du d en et l la le les un une sur avec pour par prise the with on in machine guidee'.split(' '));
+const EXL_EQ = new Set(['poulie', 'haltere', 'barre', 'smith', 'elastique', 'corde', 'banc']);
+const EXL_SLOT = { hrow: 'rowing tirage horizontal dos', vpull: 'tirage vertical traction dos', hpress: 'developpe couche pectoraux', ipress: 'developpe incline pectoraux', vpress: 'developpe militaire epaules', lateral: 'elevation laterale epaules',
+  fly: 'ecarte pectoraux', reardelt: 'oiseau arriere epaules', curl: 'curl', triext: 'triceps extension', squat: 'squat quadri jambe', lunge: 'fente quadri fessier', hinge: 'souleve ischios fessier', thrust: 'hip thrust fessier bridge',
+  glkick: 'kickback fessier', abd: 'abduction fessier', add: 'adduction', calf: 'mollet', core: 'abdos', trap: 'shrug trapeze', front: 'elevation frontale epaules' };
+function exlTok(s) { return new Set(exNorm(s).split(' ').filter(w => w && !EXL_STOP.has(w)).map(w => EXL_SYN[w] || (w.length > 4 && w.endsWith('s') ? (EXL_SYN[w.slice(0, -1)] || w.slice(0, -1)) : w))); }
+let _exlIdx = null;
+function exSuggest(name, muscle, n) {
+  if (!_exlIdx) _exlIdx = EXDB.map(x => ({ x, t: exlTok(x.name + ' ' + (EXL_SLOT[x.slot] || '')), nt: exlTok(x.name) }));
+  const q = exlTok(name); if (!q.size) return [];
+  const R = muscle ? exGuessR(muscle) : null;
+  return _exlIdx.map(({ x, t, nt }) => {
+    let sc = 0; for (const w of q) if (t.has(w)) sc += (EXL_EQ.has(w) ? .8 : 2) + (nt.has(w) ? .6 : 0);
+    if (R && Object.keys(R).some(k => (x.R[k] || 0) >= 6)) sc += 1.2;
+    return { x, sc };
+  }).filter(o => o.sc >= 2.4).sort((a, b) => b.sc - a.sc).slice(0, n || 4).map(o => o.x);
+}
+function exLinkSet(name, id) { (state.exLink || (state.exLink = {}))[exNorm(name)] = id; _exMatch.clear(); save(); }
+function exLinkBanner(e, ctx) {
+  if (exInfo(e.name) || (state.exLink && state.exLink[exNorm(e.name)] === '-')) return '';
+  const g = exSuggest(e.name, e.muscle, 1)[0], d = `data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}"`;
+  return `<div class="exl">${icon('help-circle', 'w-4 h-4 shrink-0')}<div class="min-w-0 flex-1"><div class="exl-t">${g ? `C’est <b>${esc(g.name)}</b> ?` : 'Exercice inconnu du Système'}</div>
+    <div class="exl-s">${g ? 'Si oui, il récupère la fiche, le schéma animé et les variantes.' : 'Associe-le à un exercice proche pour avoir la fiche, le schéma et les variantes.'}</div>
+    <div class="flex flex-wrap gap-1.5 mt-2">${g ? `<button type="button" class="btn sm" data-a="ex-link" ${d} data-id="${g.id}">${icon('check', 'w-3.5 h-3.5')}Oui</button>` : ''}<button type="button" class="btn sm ghost" data-a="ex-link-pick" ${d}>${g ? 'Autre exercice…' : 'Choisir un exercice…'}</button><button type="button" class="btn sm ghost" data-a="ex-link-no" ${d}>Non, aucun</button></div></div></div>`;
+}
+function exLinkOverlay(name, muscle) {
+  const sug = exSuggest(name, muscle, 5), cur = state.exLink && state.exLink[exNorm(name)], d = `data-n="${esc(name)}" data-m="${esc(muscle || '')}"`;
+  const btn = x => `<button type="button" class="exl-o${cur === x.id ? ' on' : ''}" data-a="ex-link" ${d} data-id="${x.id}" data-q="${esc(exNorm(x.name + ' ' + SLOTS[x.slot]))}">${esc(x.name)}<small>${esc(SLOTS[x.slot])}</small></button>`;
+  const groups = {}; for (const x of EXDB) (groups[x.slot] || (groups[x.slot] = [])).push(x);
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('link', 'w-4 h-4')}<span>Associer un exercice</span></div>
+      <div class="text-sm font-semibold mt-1.5">« ${esc(name)} »</div></div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <p class="text-xs muted mt-2">Ton exercice garde son nom. Il récupère la fiche Technique, le schéma animé, les variantes et l’efficacité par muscle de l’exercice choisi.</p>
+    ${sug.length ? `<div class="label mt-3 mb-1.5">Les plus proches</div><div class="flex flex-col gap-1.5">${sug.map(btn).join('')}</div>` : ''}
+    <div class="label mt-3 mb-1.5">Tous les exercices</div>
+    <input id="exl-q" class="input sm w-full" placeholder="Rechercher (ex. rowing, poulie…)" aria-label="Rechercher un exercice" autocomplete="off">
+    <div id="exl-all" class="flex flex-col gap-1 mt-2" style="max-height:42vh;overflow:auto">${Object.keys(groups).map(k => `<div class="exl-g">${esc(SLOTS[k])}</div>${groups[k].map(btn).join('')}`).join('')}</div>
+    <div class="flex flex-wrap gap-2 mt-3">${cur && cur !== '-' ? `<button type="button" class="btn sm ghost" data-a="ex-unlink" ${d}>${icon('x', 'w-3.5 h-3.5')}Dissocier</button>` : ''}<button type="button" class="btn sm ghost" data-a="ex-link-no" ${d}>Aucun ne correspond</button></div></div>`;
+}
+document.addEventListener('input', ev => { if (ev.target.id !== 'exl-q') return; const q = exNorm(ev.target.value), b = document.getElementById('exl-all'); if (!b) return;
+  b.querySelectorAll('.exl-o').forEach(o => { o.hidden = !!q && !q.split(' ').every(w => o.dataset.q.includes(w)); });
+  b.querySelectorAll('.exl-g').forEach(g => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains('exl-o')) { any = any || !n.hidden; n = n.nextElementSibling; } g.hidden = !any; }); });
 /* exercice inconnu de la base : un profil approximatif d'après le champ « muscle » */
 const MUSC_GUESS = [[/quadri|avant des cuisses/, 'quad'], [/fess|fesse|glute/, 'gmax'], [/moyen fessier|cote des fesses/, 'gmed'], [/ischio|arriere des cuisses/, 'ham'], [/adducteur|interieur des cuisses/, 'add'], [/cuisse|jambe/, 'quad'], [/mollet/, 'calf'],
   [/haut des pec/, 'pecS'], [/pec|poitrine/, 'pec'], [/arriere d.?epaule/, 'deltP'], [/epaule/, 'deltL'], [/dos|dorsal/, 'lat'], [/trapez/, 'upb'], [/lombaire/, 'low'], [/biceps/, 'bic'], [/avant bras/, 'brach'], [/triceps/, 'tri'], [/abdo|gainage/, 'abs'], [/oblique/, 'obl']];
@@ -7318,7 +7375,7 @@ function exTechOverlay(name, muscle, ctx) {
     <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('target', 'w-4 h-4')}<span>Technique</span></div>
       <div class="text-sm font-semibold mt-1.5">${esc(x.name)}</div></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
-    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (reconnu dans « ${esc(name)} »).</p>` : ''}
+    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (${state.exLink && state.exLink[exNorm(name)] === x.id ? 'associé par toi' : 'reconnu'} dans « ${esc(name)} »). <button type="button" class="exl-ch" data-a="ex-link-pick" data-n="${esc(name)}" data-m="">Changer</button></p>` : ''}
     ${exaSvg(x.id, 'Mouvement standard')}
     <div class="tech-h">${icon('user', 'w-3.5 h-3.5')}Placement, avant le mouvement</div>${techList(T.p)}
     <div class="tech-h">${icon('activity', 'w-3.5 h-3.5')}Pendant le mouvement</div>${techList(T.e)}
@@ -7334,6 +7391,7 @@ function exInfoOverlay(name, muscle, ctx) {
     const R = exGuessR(muscle);
     return `<div class="sys pop w-full max-w-md" style="padding:18px 16px"><div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('info', 'w-4 h-4')}${esc(name)}</div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
       <p class="text-sm mt-3">Cet exercice n’est pas encore dans la base du Système : pas de notes par muscle.</p>${R ? `<p class="text-xs muted mt-1">D’après le muscle indiqué (« ${esc(muscle)} »), des exercices proches peuvent quand même être proposés.</p>` : ''}
+      ${(() => { const g = exSuggest(name, muscle, 1)[0]; return `<p class="text-sm mt-3">${g ? `Il ressemble à <b>${esc(g.name)}</b>.` : ''} Associe-le à un exercice connu pour avoir sa fiche Technique, son schéma animé et ses variantes.</p><button type="button" class="btn sm mt-2" data-a="ex-link-pick" data-n="${esc(name)}" data-m="${esc(muscle || '')}">${icon('link', 'w-3.5 h-3.5')}Associer à un exercice connu</button>`; })()}
       ${ctx && R ? `<button type="button" class="btn sm mt-3" data-a="ex-swap" data-sid="${ctx.sid}" data-eid="${ctx.eid}">${icon('repeat', 'w-3.5 h-3.5')}Voir des alternatives</button>` : ''}</div>`;
   }
   const n = Object.keys(x.R).length, poly = Object.values(x.R).filter(v => v >= 5).length >= 2;
@@ -7341,7 +7399,7 @@ function exInfoOverlay(name, muscle, ctx) {
     <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('info', 'w-4 h-4')}<span>${esc(x.name)}</span></div>
       <div class="flex flex-wrap gap-1.5 mt-1.5"><span class="exi-tag">${esc(SLOTS[x.slot])}</span><span class="exi-tag ${poly ? 'on' : ''}">${poly ? 'Polyarticulaire' : 'Isolation'}</span>${x.lv === 2 ? '<span class="exi-tag warn">Technique</span>' : '<span class="exi-tag">Accessible</span>'}</div></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
-    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (reconnu dans « ${esc(name)} »).</p>` : ''}
+    ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (${state.exLink && state.exLink[exNorm(name)] === x.id ? 'associé par toi' : 'reconnu'} dans « ${esc(name)} »). <button type="button" class="exl-ch" data-a="ex-link-pick" data-n="${esc(name)}" data-m="">Changer</button></p>` : ''}
     <div class="label mt-3 mb-1.5">Efficacité par muscle (sur 10)</div>
     <div class="flex flex-col gap-1">${exBars(x.R)}</div>
     <p class="text-[11px] muted mt-2">${n > 1 ? `${n} muscles sollicités. ` : ''}10 = parmi les meilleurs exercices pour ce muscle ; 5 = travail réel mais secondaire ; moins de 4 = rôle de stabilisation. Estimations tirées de la biomécanique et des études EMG.</p>
@@ -11057,7 +11115,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=239';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=240';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
