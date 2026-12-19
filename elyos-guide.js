@@ -288,6 +288,8 @@ const GUIDE = [
 "3 façons de construire ta semaine. Automatique : tu coches les aliments que tu as envie de manger (protéines, féculents, légumes, petit-déj, fruits), le Système compose les menus et calcule les grammes. Rien de coché dans un groupe : il choisit pour toi. Express : des repas tout faits en 5 minutes au plus. Classique : tu composes tes menus toi-même dans « Mes repas » (laisse « auto » pour que les grammes soient calculés).",
 "Petit budget (dans Automatique) : le Système prend les aliments qui donnent le plus de protéines et de calories pour le moins d’argent, parmi ceux que tu as cochés, ou parmi tous si tu n’en coches aucun. L’aperçu montre le prix de la semaine avant de valider. Il utilise les prix de ton magasin s’ils sont notés.",
 "Revenir en arrière : chaque grosse modification (semaine automatique ou express, nombre de repas, profil chargé, menus vidés, menu supprimé) peut être annulée avec le bouton « Annuler » en haut des Courses, ou dans le message qui s’affiche. Plusieurs retours en arrière sont possibles.",
+"Épingler un menu : le bouton punaise à côté d’un menu (dans « Mes repas ») le garde quand tu recomposes ta semaine en Automatique ou en Express. Pratique pour un repas que tu adores : le Système complète autour.",
+"Moins cher, mêmes macros (en bas de « Mes repas ») : le Système essaie de remplacer chaque aliment par un autre de la même famille, recalcule toute la semaine et ne te propose que les échanges qui font vraiment économiser sans faire sortir un jour de tes objectifs. L’économie affichée est par semaine. « Remplacer » s’applique à tous tes menus, et tu peux annuler.",
 "Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
 "Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, une petite case te propose de noter son prix : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
 "Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
@@ -301,7 +303,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "e5dc8b8a"
+"h": "a69fef6a"
 },
 {
 "id": "express-semaine",
@@ -1934,5 +1936,7 @@ const QUIZ = [
 {"id": "w222", "cat": "monde", "g": "musique", "q": "Que montre l’écran d’accueil ?", "a": "Le ciel profond et un homme tout petit sous les étoiles", "w": ["Un menu de restaurant", "Une salle de sport", "Une carte du monde réel"], "e": "Touche l’écran pour t’éveiller."},
 {"id": "n245a", "cat": "nutri", "g": "courses", "q": "Que fait l’option « Petit budget » ?", "a": "Prend les aliments qui donnent le plus de protéines et de calories pour le moins cher", "w": ["Supprime des repas", "Réduit tes objectifs", "Ne garde que des fruits"], "e": "Tes macros restent atteintes."},
 {"id": "n245b", "cat": "nutri", "g": "courses", "q": "Tu t’es trompé en changeant ta semaine. Que faire ?", "a": "Toucher « Annuler » en haut des Courses", "w": ["Tout refaire à la main", "Réinstaller l’appli", "Rien, c’est définitif"], "e": "Plusieurs retours en arrière sont possibles."},
-{"id": "n245c", "cat": "nutri", "g": "courses", "q": "Quelle façon de construire ta semaine te laisse composer tes menus toi-même ?", "a": "Classique", "w": ["Automatique", "Express", "Aucune"], "e": "Laisse « auto » pour que les grammes soient calculés."}
+{"id": "n245c", "cat": "nutri", "g": "courses", "q": "Quelle façon de construire ta semaine te laisse composer tes menus toi-même ?", "a": "Classique", "w": ["Automatique", "Express", "Aucune"], "e": "Laisse « auto » pour que les grammes soient calculés."},
+{"id": "n246a", "cat": "nutri", "g": "courses", "q": "À quoi sert la punaise sur un menu ?", "a": "À le garder quand tu recomposes ta semaine", "w": ["À le supprimer", "À le partager", "À doubler ses grammes"], "e": "Automatique et Express complètent autour."},
+{"id": "n246b", "cat": "nutri", "g": "courses", "q": "Les remplacements « Moins cher, mêmes macros »…", "a": "Recalculent ta semaine et gardent tes jours dans les objectifs", "w": ["Baissent tes objectifs", "Suppriment des repas", "Ne changent que le prix affiché"], "e": "L’économie affichée est réelle, par semaine."}
 ];
