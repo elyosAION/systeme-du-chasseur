@@ -407,7 +407,8 @@ function expressMeals() {
     const T = mealTot(items), blocked = items.find(x => foodBlock(x.f)), notLiked = P.only && likes ? items.filter(x => !P.like[x.fid] && x.f.grp !== 'leg') : [];
     let cost = 0, priced = true; for (const x of items) { const c = costOf(x.fid, x.g); if (c == null) priced = false; else cost += c; }
     return { ...M, items, T, r: protRatio(T), blocked, notLiked, cost: priced ? cost : null }; })
-    .filter(M => !M.blocked).sort((a, b) => (a.notLiked.length - b.notLiked.length) || (b.r - a.r));
+    .map(M => ({ ...M, nLike: likes ? M.items.filter(x => P.like[x.fid]).length : 0 }))
+    .filter(M => !M.blocked).sort((a, b) => (a.notLiked.length - b.notLiked.length) || (b.nLike - a.nLike) || (b.r - a.r));
 }
 function expressOverlay() {
   const L = expressMeals(), P = fprefs(), hid = EXPRESS_MEALS.length - L.length, saved = new Set((state.meals || []).map(m => m.xid).filter(Boolean));
@@ -6437,8 +6438,10 @@ function shopSt() {
   S.menus = S.menus || {}; S.grid = S.grid || {}; S.have = S.have || {}; S.got = S.got || {};
   for (const [m] of SHOP_MEALS) { S.menus[m] = S.menus[m] || []; S.grid[m] = S.grid[m] || [0, 0, 0, 0, 0, 0, 0]; }
   S.span = S.span || 1;
+  if (!S.sv) { S.sv = 1; const F = fprefs(), on = SHOP_MEALS.map(x => x[0]).filter(m => F.slots.includes(m) || S.menus[m].length); if (on.length) F.slots = on; }
   return S;
 }
+function slotOn(m) { return fprefs().slots.includes(m); }
 function shopG0(f) {
   if (f.u) return f.u;
   return { prot: 150, fec: 150, lait: 200, leg: 200, fruit: 150, gras: 20, sucre: 20, supp: 5, perso: 100 }[f.grp] || 100;
@@ -6453,7 +6456,7 @@ function shopMissing() {
 function shopDayItems(pos) {
   const S = shopSt(), out = [];
   for (const [m, ml] of SHOP_MEALS) {
-    const L = S.menus[m]; if (!L.length) continue;
+    const L = S.menus[m]; if (!L.length || !slotOn(m)) continue;
     const v = S.grid[m][pos]; if (v == null || v < 0 || !L[v % L.length]) continue;
     const idx = v % L.length;
     for (const it of L[idx].items) { const f = shopFood(it); if (f) out.push({ m, ml, menu: idx, it, f }); }
@@ -6665,7 +6668,7 @@ function viewMealDay() { const L = mealProfs(); if (!L.length) return ''; const 
   return `<div class="xp-day ${on ? 'on' : ''}"><div class="flex items-center justify-between gap-2"><span class="text-[10px] label">${icon('calendar-days', 'w-3.5 h-3.5')} Selon mon programme</span>${on ? '<span class="text-[10.5px] glow">✓ actif · suit ton planning</span>' : ''}</div>
     <p class="text-[10.5px] muted mt-1">Séance : ${tr.join(' ') || 'aucun jour'} · Repos : ${re.join(' ') || 'aucun jour'}</p>
     ${row('train', 'Séance')}${row('rest', 'Repos')}
-    <button type="button" class="btn sm mt-2 ${ui.armed === 'xday' ? 'danger' : ''}" data-a="xd-apply" ${D.train && D.rest ? '' : 'disabled'}>${icon('zap', 'w-3.5 h-3.5')}${ui.armed === 'xday' ? 'Remplacer mes menus ? Touche encore' : on ? 'Réappliquer' : 'Appliquer selon mon programme'}</button>
+    <button type="button" class="btn sm mt-2 ${ui.armed === 'xday' ? 'danger' : ''}" data-a="xd-apply" ${D.train && D.rest ? '' : 'disabled'}>${icon('zap', 'w-3.5 h-3.5')}${on ? 'Réappliquer' : 'Appliquer selon mon programme'}</button>
     ${D.train && D.rest ? '' : '<p class="text-[10.5px] muted mt-1">Choisis un profil pour les jours de séance et un pour les jours de repos (le même si tu veux).</p>'}</div>`; }
 /* partage d'un profil : code compact ER1.xxxx, aussi utilisable en lien #repas=… */
 function mpCode(P) { const o = { n: P.name, s: P.slots, x: {} }; P.slots.forEach(m => { const L = (P.sel[m] || []); if (L.length) o.x[m] = L.map(id => id.replace(/^x_/, '')); });
@@ -6698,6 +6701,97 @@ function xPreview(sel) {
     return { ok: withFood.filter(D => D.ok).length, days: withFood.length, cost: L.reduce((a, x) => a + (x.cost || 0), 0), p: withFood.length ? withFood.reduce((a, D) => a + D.tot.p, 0) / withFood.length : 0, k: withFood.length ? withFood.reduce((a, D) => a + D.tot.kcal, 0) / withFood.length : 0 };
   } catch (e) { return null; } finally { if (keep) state.shop = keep; else delete state.shop; }
 }
+
+/* ---------- Semaine automatique : menus composés avec les aliments choisis par le joueur ---------- */
+const AUTO_ROLES = [
+  ['prot', 'Viandes, poissons, œufs, tofu', 'Midi et soir', f => f.grp === 'prot' && !['whey', 'blanc_oeuf', 'nuggets'].includes(f.id), ['poulet', 'oeuf', 'thon', 'steak5', 'dinde', 'tofu']],
+  ['fec', 'Féculents', 'Midi et soir', f => (f.grp === 'fec' && !['avoine', 'cereales', 'riz_cru', 'pates_crues', 'pain', 'pain_complet', 'pain_mie', 'wrap'].includes(f.id)), ['riz_cuit', 'pates_cuites', 'pdt', 'lentilles', 'semoule']],
+  ['leg', 'Légumes', 'Midi et soir', f => f.grp === 'leg', ['legumes', 'haricots_verts', 'brocoli']],
+  ['bprot', 'Laitages, œufs, protéine en poudre', 'Matin et collations', f => ['lait'].includes(f.grp) && !/^lait|boisson/.test(f.id) || ['oeuf', 'whey'].includes(f.id), ['skyr', 'fb0', 'oeuf', 'whey', 'cottage']],
+  ['bfec', 'Céréales et pain', 'Matin', f => ['avoine', 'cereales', 'pain', 'pain_complet', 'pain_mie'].includes(f.id), ['avoine', 'pain_complet']],
+  ['fruit', 'Fruits', 'Matin et collations', f => f.grp === 'fruit', ['banane', 'pomme', 'kiwi']]
+];
+const AUTO_SLOT = { matin: ['bprot', 'bfec', 'fruit'], midi: ['prot', 'fec', 'leg'], soir: ['prot', 'fec', 'leg'], coll: ['bprot', 'fruit'] };
+function autoRoleOf(k) { return AUTO_ROLES.find(r => r[0] === k); }
+/* prix d'une unité utile : € par g de protéines (sources de protéines), € par 100 kcal (le reste) */
+function autoCost(f, k) { const pr = priceOf(f.id); if (pr == null) return 1e9; const eurPerG = pr * buyFactor(f.id) / 1000;
+  if (k === 'prot' || k === 'bprot') return f.p > 0 ? eurPerG / (f.p / 100) : 1e9;
+  if (k === 'leg' || k === 'fruit') return eurPerG * 100;
+  return f.k > 0 ? eurPerG / (f.k / 100) * 100 : 1e9; }
+/* portion de départ d'un aliment dans un menu automatique (tout le menu grandit ou rétrécit ensemble) */
+function autoRef(f, k) { if (f.u >= 50) return f.u * (k === 'bprot' ? 2 : 1);
+  if (f.id === 'whey') return 30; if (f.k > 300) return k === 'bfec' ? 60 : 50;
+  return { prot: 150, fec: 200, leg: 150, bprot: 200, bfec: 60, fruit: 120 }[k] || 100; }
+function autoPool(k, eco) { const R = autoRoleOf(k), P = fprefs(), all = foodList().filter(f => R[3](f) && !foodBlock(f, P));
+  const liked = all.filter(f => P.like[f.id]);
+  let L = liked.length ? liked : R[4].map(id => all.find(f => f.id === id)).filter(Boolean);
+  if (!L.length) L = all;
+  if (eco) { const base = liked.length ? liked : all; L = base.slice().sort((a, b) => autoCost(a, k) - autoCost(b, k)).slice(0, 2); }
+  return L.slice(0, 4); }
+function autoUsedRoles() { const sl = fprefs().slots; return AUTO_ROLES.filter(R => sl.some(m => (AUTO_SLOT[slotKind(m)] || []).includes(R[0]))); }
+function autoFill(eco) {
+  const S = shopSt(), pools = {}; for (const R of AUTO_ROLES) pools[R[0]] = autoPool(R[0], eco);
+  let n = 0;
+  SHOP_MEALS.forEach(([m], si) => {
+    if (!slotOn(m)) { S.menus[m] = []; S.grid[m] = [-1, -1, -1, -1, -1, -1, -1]; return; }
+    const roles = (AUTO_SLOT[slotKind(m)] || []).filter(k => pools[k].length), off = { soir: 1, coll: 1, coll2: 2, coll3: 3 }[m] || 0;
+    const nm = roles.length ? Math.min(3, Math.max(...roles.map(k => pools[k].length))) : 0;
+    const menus = [];
+    for (let i = 0; i < nm; i++) { const items = roles.map(k => { const L = pools[k], f = L[(i + off) % L.length]; const it = { id: gid('it'), fid: f.id, g: null }; if (k !== 'prot' && k !== 'bprot') it.ref = autoRef(f, k); return it; });
+      const fat = slotKind(m) === 'midi' || slotKind(m) === 'soir' ? ['huile_olive', 12] : slotKind(m) === 'matin' ? ['beurre_cacahuete', 15] : null;
+      if (fat) { const h = getFood(fat[0]) || getFood('huile_olive'); if (h && !foodBlock(h)) items.push({ id: gid('it'), fid: h.id, g: null }); }
+      if (items.length) menus.push({ id: gid('mn'), auto: 1, items }); }
+    S.menus[m] = menus; n += menus.length;
+    S.grid[m] = menus.length ? [0, 1, 2, 3, 4, 5, 6].map(p => p % menus.length) : [-1, -1, -1, -1, -1, -1, -1];
+  });
+  return n;
+}
+/* aperçu d'un remplissage sans toucher au plan */
+function planPreview(fill) {
+  const keep = state.shop ? JSON.parse(JSON.stringify(state.shop)) : null;
+  try { state.shop = { have: {}, got: {}, span: 1, sv: 1, store: keep && keep.store }; const n = fill(); if (!n) return null;
+    const P = shopPlan(), withFood = P.days.filter(D => D.items.length), L = shopNeeds(P, 7);
+    return { ok: withFood.filter(D => D.ok).length, days: withFood.length, cost: L.reduce((a, x) => a + (x.cost || 0), 0), p: withFood.length ? withFood.reduce((a, D) => a + D.tot.p, 0) / withFood.length : 0, k: withFood.length ? withFood.reduce((a, D) => a + D.tot.kcal, 0) / withFood.length : 0 };
+  } catch (e) { return null; } finally { if (keep) state.shop = keep; else delete state.shop; }
+}
+/* retour en arrière : instantanés du plan avant chaque grosse modification */
+const shopHist = [];
+function shopSnap(label) { shopHist.push({ label, shop: JSON.stringify(state.shop || {}), slots: fprefs().slots.slice(), like: JSON.stringify(fprefs().like) }); if (shopHist.length > 15) shopHist.shift(); }
+function shopUndo() { const H = shopHist.pop(); if (!H) return null; state.shop = JSON.parse(H.shop); const F = fprefs(); F.slots = H.slots; F.like = JSON.parse(H.like); return H.label; }
+function undoToast(txt) { toast(`${icon('check', 'w-4 h-4')}<span>${txt}</span><button type="button" class="btn sm ghost" style="margin-left:auto" data-a="crs-undo">Annuler</button>`); }
+/* repas par jour : nombre + créneaux */
+function viewSlotPick(ctx) { const sl = fprefs().slots;
+  return `<div class="slp"><div class="flex gap-1.5 items-center" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Nombre</span>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${sl.length === n ? 'on' : ''}" data-a="crs-n" data-n="${n}" data-c="${ctx}">${n}</button>`).join('')}</div>
+    <div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Lesquels</span>${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${sl.includes(m) ? 'on' : ''}" data-a="crs-slot" data-m="${m}" data-c="${ctx}">${sl.includes(m) ? '✓ ' : ''}${l.replace('Collation', 'Coll.')}</button>`).join('')}</div></div>`; }
+const CRS_MODES = [['auto', 'sparkles', 'Automatique', 'Avec les aliments que tu choisis'], ['express', 'zap', 'Express', 'Repas tout faits, 5 min max'], ['classic', 'utensils', 'Classique', 'Tu composes tes menus']];
+function viewCrsPlan() { const S = shopSt(), H = shopHist[shopHist.length - 1];
+  return `<div class="crs-plan mt-3">
+    <div class="label text-[10px] mb-1.5">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5')} Repas par jour</div>${viewSlotPick('page')}
+    <p class="text-[10.5px] muted mt-1">Change quand tu veux, d’une semaine à l’autre : les grammes se recalculent pour tes macros.</p>
+    <div class="label text-[10px] mt-3 mb-1.5">Construire ma semaine</div>
+    <div class="crs-modes">${CRS_MODES.map(([k, ic, t, d]) => `<button type="button" class="crs-mode ${S.mode === k ? 'on' : ''}" data-a="crs-mode" data-m="${k}">${icon(ic, 'w-5 h-5')}<b>${t}</b><i>${d}</i></button>`).join('')}</div>
+    ${H ? `<button type="button" class="btn sm ghost w-full mt-2" data-a="crs-undo">${icon('rotate-ccw', 'w-3.5 h-3.5')}Annuler : ${esc(H.label)}</button>` : ''}
+  </div>`; }
+function autoOverlay() { const P = fprefs(), S = shopSt(), eco = !!S.eco, roles = autoUsedRoles();
+  const pv = planPreview(() => autoFill(eco));
+  const grp = R => { const all = foodList().filter(f => R[3](f) && !foodBlock(f, P)), nl = all.filter(f => P.like[f.id]).length, pick = autoPool(R[0], eco).map(f => f.id);
+    return `<div class="au-g"><div class="flex items-baseline justify-between gap-2"><b class="text-sm">${R[1]}</b><span class="text-[10px] muted">${R[2]}${nl ? ` · ${nl} choisi${nl > 1 ? 's' : ''}` : ''}</span></div>
+      <div class="flex gap-1.5 mt-1.5" style="flex-wrap:wrap">${all.map(f => `<button type="button" class="chip sm ${P.like[f.id] ? 'on' : ''}" data-a="au-like" data-f="${f.id}">${P.like[f.id] ? '♥ ' : ''}${esc(f.name.replace(/\s*\(.*\)$/, ''))}</button>`).join('')}</div>
+      ${nl ? '' : `<p class="text-[10.5px] muted mt-1">Rien de choisi : le Système prend ${esc(pick.map(id => getFood(id).name.replace(/\s*\(.*\)$/, '').toLowerCase()).join(', '))}.</p>`}</div>`; };
+  return `<div class="sys p-4 max-w-md w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('sparkles', 'w-4 h-4')}Semaine automatique</div>
+      <p class="text-[11px] muted mt-1">Coche ce que tu as envie de manger. Le Système compose les menus et calcule les grammes pour tes macros.</p></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x')}</button></div>
+    <div class="label text-[10px] mt-3 mb-1.5">Repas par jour</div>${viewSlotPick('auto')}
+    <button type="button" class="au-eco ${eco ? 'on' : ''}" data-a="au-eco"><span class="shop-box">${eco ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left"><b>Petit budget</b><i>Les aliments qui donnent le plus de protéines et de calories pour le moins d’argent, parmi ceux que tu choisis (ou tous si rien n’est choisi).</i></span>${icon('coins', 'w-4 h-4')}</button>
+    <div class="label text-[10px] mt-3 mb-1">Les aliments que tu veux manger</div>
+    ${roles.map(grp).join('')}
+    <div class="xc-pv">${pv ? `<div class="flex items-center justify-between gap-2"><span class="label">Aperçu</span><b style="color:${pv.ok === pv.days ? '#4ade80' : '#f59e0b'}">${pv.ok}/${pv.days} jours dans les objectifs</b></div>
+      <div class="text-[11px] muted f-mono mt-1">≈ ${Math.round(pv.k).toLocaleString('fr-FR')} kcal · P ${Math.round(pv.p)} g par jour · courses ≈ ${eur(pv.cost, 0)} la semaine</div>
+      ${pv.ok < pv.days ? `<p class="text-[11px] mt-1" style="color:#ffb86b">${fprefs().slots.length < 2 ? 'Un seul repas par jour : difficile de tout manger d’un coup. Passe à 2 repas ou plus.' : 'Pas tous les jours dans les objectifs : ajoute un repas, ou choisis plus de sources de protéines.'}</p>` : ''}` : '<p class="text-[11px] muted">Choisis au moins un repas par jour.</p>'}</div>
+    <button type="button" class="btn solid w-full mt-3" data-a="au-go" ${pv ? '' : 'disabled'}>${icon('sparkles', 'w-4 h-4')}Composer ma semaine</button>
+    <p class="text-[11px] muted mt-1 text-center">Tu pourras tout retoucher ensuite, ou annuler.</p>
+  </div>`; }
 function mealProfs() { return state.mealProf || (state.mealProf = []); }
 function mpSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function mpClean(sel, slots) { const ok = new Set(expressMeals().map(X => X.id)), out = {}; let lost = 0;
@@ -6723,15 +6817,15 @@ function xCarteOverlay() {
         return `<button type="button" class="xc-it ${on ? 'on' : ''}" data-a="xc-tog" data-m="${m}" data-x="${X.id}"><span class="xc-ck">${on ? 'ABCDEF'[k] : ''}</span>
           <span class="flex-1 min-w-0 text-left"><span class="block text-sm truncate">${esc(X.name)}</span><span class="text-[10.5px] muted f-mono">⚡ ${X.min ? X.min + ' min' : 'immédiat'} · ${Math.round(X.T.kcal)} kcal · P ${Math.round(X.T.p)}${X.cost != null ? ' · ' + eur(X.cost) : ''}</span></span>${pqBadge(X.T)}</button>`; }).join('') || '<p class="text-[11px] muted">Aucun repas express ne passe tes préférences pour ce créneau.</p>'}</div>`; };
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
-    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Semaine express à la carte</div>
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Semaine express</div>
       <p class="text-[11px] muted mt-1">Choisis les repas de chaque créneau : ils alternent d’un jour à l’autre (A, B, C…). Le Système calcule ensuite les grammes pour tes cibles.</p></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
     ${viewMealProfs()}
     <div class="flex gap-1.5 mt-2"><input id="xp-code" type="text" autocomplete="off" class="flex-1 min-w-0" placeholder="Code ou lien reçu d’un ami (ER1.…)" aria-label="Importer un profil de repas"><button type="button" class="btn sm ghost" data-a="xp-import">${icon('download', 'w-3.5 h-3.5')}Importer</button></div>
     <div class="label text-[10px] mt-3 mb-1">Combien de repas par jour ?</div>
-    <div class="flex gap-1.5" style="flex-wrap:wrap">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${slots.length === n ? 'on' : ''}" data-a="xc-count" data-n="${n}">${n}${n === 6 ? ' ou +' : ''}</button>`).join('')}</div>
+    <div class="flex gap-1.5" style="flex-wrap:wrap">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${slots.length === n ? 'on' : ''}" data-a="crs-n" data-c="xc" data-n="${n}">${n}${n === 6 ? ' ou +' : ''}</button>`).join('')}</div>
     <div class="label text-[10px] mt-2 mb-1">Lesquels ?</div>
-    <div class="flex gap-1.5" style="flex-wrap:wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${slots.includes(m) ? 'on' : ''}" data-a="xc-slot" data-m="${m}">${l}</button>`).join('')}</div>
+    <div class="flex gap-1.5" style="flex-wrap:wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${slots.includes(m) ? 'on' : ''}" data-a="crs-slot" data-c="xc" data-m="${m}">${l}</button>`).join('')}</div>
     <p class="text-[11px] muted mt-1">${slots.length} repas par jour. Un, deux, quatre ou plus : c’est toi qui choisis, le seul but est d’atteindre tes macros. Chaque repas garde ses proportions et grandit (ou rapetisse) d’un bloc selon leur nombre.</p>
     <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap"><button type="button" class="chip sm ${all ? 'on' : ''}" data-a="xc-all">Tous les repas dans chaque créneau</button><button type="button" class="chip sm" data-a="xc-reset">Sélection conseillée</button><button type="button" class="chip sm" data-a="xc-clear">Tout décocher</button></div>
     ${SHOP_MEALS.map(slot).join('')}
@@ -6755,18 +6849,18 @@ function shopResults() {
     + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
 }
 function viewCourses() {
-  const S = shopSt(), meal = ui.shopMeal || 'matin', menus = S.menus[meal], miss = shopMissing(), empty = SHOP_MEALS.every(([m]) => !S.menus[m].length);
+  const S = shopSt(), meal = slotOn(ui.shopMeal || 'matin') ? (ui.shopMeal || 'matin') : (ui.shopMeal = fprefs().slots[0]), menus = S.menus[meal], miss = shopMissing(), empty = SHOP_MEALS.every(([m]) => !S.menus[m].length);
   const P = shopPlan(), r0_ = x => Math.round(x).toLocaleString('fr-FR'), tg = P.tg;
   const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
   const editor = `
-    <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.filter(([m]) => m === meal || fprefs().slots.includes(m) || S.menus[m].length).map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
+    <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.filter(([m]) => slotOn(m)).map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
     <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${ui.shopTo === i ? 'on' : ''}">
       <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEF'[i]}${mn.xid && EXPRESS_MEALS.find(x => x.id === mn.xid) ? ` <span class="text-[10px]" style="color:#fcd34d">⚡ ${esc(EXPRESS_MEALS.find(x => x.id === mn.xid).name)}</span>` : ''}${ui.shopTo === i ? ' <span class="text-[10px] glow">· ajout ici</span>' : ''}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
       ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 truncate ${f ? '' : 'miss'}">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>
         <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes"><span class="text-[10px] muted">g</span>
         <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : choisis ce menu puis cherche un aliment ci-dessous.</p>'}
     </div>`).join('')}</div>
-    <button type="button" class="btn sm ghost mt-2" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>
+    <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>${empty ? '' : `<button type="button" class="btn sm ghost" data-a="crs-clear">${icon('trash-2', 'w-3.5 h-3.5')}Tout vider</button>`}</div>
     ${menus.length ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEF'[Math.min(ui.shopTo || 0, menus.length - 1)]} : poulet, riz, skyr…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
     <p class="text-[11px] muted mt-1.5">Laisse « auto » : le Système calcule la quantité. Une quantité saisie est fixe (ex. 5 g de créatine).</p>`;
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
@@ -6774,7 +6868,7 @@ function viewCourses() {
       <div class="shop-mg mt-1">${[['k', 'kcal'], ['p', 'Prot.'], ['c', 'Gluc.'], ['f', 'Lip.'], ['u', 'g/unité']].map(([k, l]) => `<label class="min-w-0"><span class="text-[9.5px] label block">${l}</span><input id="sm-${k}-${x.it.id}" type="number" inputmode="decimal" min="0" class="input sm f-mono" ${k === 'u' ? 'placeholder="—"' : ''}></label>`).join('')}</div>
       <button type="button" class="btn sm mt-1.5" data-a="shop-macros" data-it="${x.it.id}">${icon('check', 'w-3.5 h-3.5')}Enregistrer</button></div>`).join('')}</div></div>` : '';
   const grid = `<div class="shop-grid"><span></span>${SHOP_DAYS.map(d => `<b>${d}</b>`).join('')}
-    ${SHOP_MEALS.filter(([m]) => S.menus[m].length).map(([m, l]) => `<i>${l}</i>${SHOP_DAYS.map((d, p) => { const v = S.grid[m][p], n = S.menus[m].length; return `<button type="button" class="${v < 0 ? 'off' : ''}" data-a="shop-cell" data-m="${m}" data-p="${p}">${v < 0 ? '—' : 'ABCDEF'[v % n]}</button>`; }).join('')}`).join('')}</div>
+    ${SHOP_MEALS.filter(([m]) => S.menus[m].length && slotOn(m)).map(([m, l]) => `<i>${l}</i>${SHOP_DAYS.map((d, p) => { const v = S.grid[m][p], n = S.menus[m].length; return `<button type="button" class="${v < 0 ? 'off' : ''}" data-a="shop-cell" data-m="${m}" data-p="${p}">${v < 0 ? '—' : 'ABCDEF'[v % n]}</button>`; }).join('')}`).join('')}</div>
     <p class="text-[11px] muted mt-1">Touche une case pour changer de menu ou sauter le repas (—).</p>`;
   const days = P.days.map((D, p) => { const col = !D.items.length ? '#5c606c' : D.ok ? '#4ade80' : '#f59e0b';
     return `<details class="card" style="padding:7px 10px" data-det="shopd${p}" ${ui['openShopD' + p] ? 'open' : ''}><summary class="flex items-center gap-2" style="list-style:none;cursor:pointer">
@@ -6795,17 +6889,15 @@ function viewCourses() {
     ${!L.length ? '<p class="text-sm muted mt-2">Rien à acheter : tu as déjà tout.</p>' : ''}
     <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn sm" data-a="shop-share">${icon('share-2', 'w-3.5 h-3.5')}Partager / copier</button><button type="button" class="btn sm ghost" data-a="shop-dl">${icon('download', 'w-3.5 h-3.5')}Télécharger (.txt)</button>${Object.keys(S.got).length ? `<button type="button" class="btn sm ghost" data-a="shop-got-clear">Tout décocher</button>` : ''}</div></div>` : '';
   const sec = (k, ic, t, meta, inner, op) => `<details class="sys crs-s" data-det="crs-${k}" ${(ui['openCrs' + k] ?? op) ? 'open' : ''}><summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(ic, 'w-4 h-4')}${t}</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${meta}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-3">${inner}</div></details>`;
-  const nMn = SHOP_MEALS.reduce((a, [m]) => a + S.menus[m].length, 0), okD = P.days.filter(D => D.items.length && D.ok).length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
+  const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
   return `<div class="sys umbra">
       <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">Courses</h2>
         <div class="text-[12px] muted">Tes repas de la semaine → les grammes pour tes objectifs → ta liste et ton budget.</div></div>
         <span class="crs-ic">${icon('shopping-cart', 'w-6 h-6')}</span></div>
       ${empty ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k"><span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span><span><b style="color:${okD === 7 ? '#4ade80' : '#f59e0b'}">${okD}/7</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
-      ${empty ? `<button type="button" class="btn sm mt-3" data-a="shop-example">${icon('sparkles', 'w-3.5 h-3.5')}Partir d’un exemple</button>` : ''}
-      <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm ${ui.armed === 'shopx' ? 'danger' : ''}" data-a="shop-express">${icon('zap', 'w-3.5 h-3.5')}${ui.armed === 'shopx' ? 'Remplacer mes menus actuels ? Touche à nouveau' : 'Semaine express automatique'}</button>
-        <button type="button" class="btn sm ghost" data-a="xc-open">${icon('list-checks', 'w-3.5 h-3.5')}Semaine express à la carte</button></div>
-      ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''} ${ui.armed === 'xpa:' + P.id ? 'danger' : ''}" data-a="xp-apply" data-id="${P.id}">${ui.armed === 'xpa:' + P.id ? 'Remplacer mes menus ? Touche encore' : esc(P.name)}</button>`).join('')}</div>` : ''}
+      ${viewCrsPlan()}
+      ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}
       ${viewMpInbox()}${viewMealDay()}
     </div>
     ${sec('repas', 'utensils', 'Mes repas', `${nMn} menu${nMn > 1 ? 's' : ''}`, `<p class="text-[11px] muted mb-2">Objectifs visés : ${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}.</p>${editor}${missBox}${viewShopBlocked()}`, empty)}
@@ -6949,14 +7041,47 @@ Object.assign(handlers, {
   'tk-save': () => { const T = ui.tk; if (!T || !T.sid) return; let n = 0; for (const l of T.lines) if (l.on && l.f && l.kg > 0) { storeSet(T.sid, l.f, l.kg); n++; } shopSt().store = T.sid; save(); ui.tk = null; closeOverlay(); render(); toast(`${icon('coins', 'w-4 h-4')}<span>${n} prix retenu${n > 1 ? 's' : ''} pour ${esc((stores().find(z => z.id === T.sid) || {}).name || '')}.</span>`); }
 });
 function shopRedraw() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+Object.assign(handlers, {
+  'crs-undo': () => { const l = shopUndo(); if (!l) return; ui.shopShow = false; save(); if ($('#overlay .sys')) closeOverlay(); shopRedraw(); toast(`${icon('rotate-ccw', 'w-4 h-4')}<span>Annulé : ${esc(l)}.</span>`); },
+  'crs-n': el => { const n = +el.dataset.n, F = fprefs(); if (F.slots.length === n) return; crsSlots(MEAL_COUNT_SLOTS[n].slice(), el.dataset.c, `${F.slots.length} → ${n} repas par jour`); },
+  'crs-slot': el => { const m = el.dataset.m, F = fprefs(), on = F.slots.includes(m);
+    if (on && F.slots.length <= 1) { toast('Garde au moins un repas par jour.', 'redt'); return; }
+    const next = on ? F.slots.filter(x => x !== m) : SHOP_MEALS.map(x => x[0]).filter(x => x === m || F.slots.includes(x));
+    crsSlots(next, el.dataset.c, `${on ? 'retrait' : 'ajout'} du repas ${((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()}`); },
+  'crs-mode': el => { const k = el.dataset.m, S = shopSt();
+    if (k === 'auto') { showOverlay(autoOverlay()); return; }
+    if (k === 'express') { ui.xsel = null; showOverlay(xCarteOverlay()); return; }
+    if (S.mode !== 'classic') { shopSnap('passage en mode classique'); S.mode = 'classic'; }
+    const m = fprefs().slots.find(x => !S.menus[x].length) || fprefs().slots[0]; ui.shopMeal = m; ui.shopTo = 0;
+    if (!S.menus[m].length) { S.menus[m].push({ id: gid('mn'), items: [] }); S.grid[m] = [0, 0, 0, 0, 0, 0, 0]; }
+    ui.openCrsrepas = true; save(); render(); const d = document.querySelector('[data-det="crs-repas"]'); if (d) d.scrollIntoView({ block: 'start' });
+    toast(`${icon('utensils', 'w-4 h-4')}<span>Mode classique : choisis un repas, puis ajoute tes aliments au menu. Laisse « auto » pour que les grammes soient calculés.</span>`); },
+  'au-like': el => { const P = fprefs(), f = el.dataset.f; if (P.like[f]) delete P.like[f]; else P.like[f] = 1; save(); ovRedraw(autoOverlay()); },
+  'au-eco': () => { const S = shopSt(); S.eco = !S.eco; save(); ovRedraw(autoOverlay()); },
+  'au-go': () => { shopSnap('semaine automatique'); const S = shopSt(), n = autoFill(!!S.eco); if (!n) { shopHist.pop(); return; }
+    S.mode = 'auto'; delete S.prof; ui.shopShow = false; ui.openCrsrepas = true; ui.shopMeal = fprefs().slots[0]; save(); closeOverlay(); render();
+    const d = document.querySelector('[data-det="crs-repas"]'); if (d) d.scrollIntoView({ block: 'start' });
+    undoToast(`Semaine composée : ${n} menus${S.eco ? ', au plus petit prix' : ''}. Grammes calculés pour tes macros.`); },
+  'crs-clear': () => { shopSnap('vidage des menus'); const S = shopSt(); for (const [m] of SHOP_MEALS) { S.menus[m] = []; S.grid[m] = [0, 0, 0, 0, 0, 0, 0]; } S.mode = 'classic'; delete S.prof; ui.shopShow = false; save(); shopRedraw(); undoToast('Menus vidés.'); }
+});
+function crsSlots(next, ctx, label) { const S = shopSt(); shopSnap(label); fprefs().slots = next;
+  let note = '';
+  if (S.mode === 'auto') { autoFill(!!S.eco); note = ' Menus recomposés.'; }
+  else if (S.mode === 'express' || (S.mode !== 'classic' && SHOP_MEALS.some(([m]) => S.menus[m].some(mn => mn.xid)))) { ui.xsel = xDefaultSel(); shopExpressFill(ui.xsel); note = ' Repas express ajustés.'; }
+  else { for (const m of next) if (!S.menus[m].length) { S.menus[m].push({ id: gid('mn'), items: [] }); S.grid[m] = [0, 0, 0, 0, 0, 0, 0]; ui.shopMeal = m; note = ' Remplis le nouveau repas dans « Mes repas ».'; } }
+  delete S.prof; ui.shopShow = false; save();
+  if (ctx === 'auto') { ovRedraw(autoOverlay()); return; }
+  if (ctx === 'xc') { ui.xsel = xDefaultSel(); ovRedraw(xCarteOverlay()); return; }
+  shopRedraw(); undoToast(`${next.length} repas par jour.${note}`); }
+
 function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
 Object.assign(handlers, {
-  'shop-example': () => { shopExample(); ui.shopMeal = 'matin'; ui.shopTo = 0; save(); shopRedraw(); },
+  'shop-example': () => { shopSnap('exemple'); shopExample(); ui.shopMeal = 'matin'; ui.shopTo = 0; save(); shopRedraw(); },
   'shop-meal': el => { ui.shopMeal = el.dataset.m; ui.shopTo = 0; ui.shopQ = ''; shopRedraw(); },
   'shop-to': el => { ui.shopTo = +el.dataset.i; shopRedraw(); },
   'shop-menu-add': () => { const S = shopSt(), m = ui.shopMeal || 'matin'; S.menus[m].push({ id: gid('mn'), items: [] }); ui.shopTo = S.menus[m].length - 1;
     if (S.menus[m].length > 1) S.grid[m] = S.grid[m].map((v, p) => v < 0 ? v : p % S.menus[m].length); save(); shopRedraw(); },
-  'shop-menu-del': el => { const S = shopSt(), m = ui.shopMeal || 'matin', i = +el.dataset.i; S.menus[m].splice(i, 1); const n = S.menus[m].length;
+  'shop-menu-del': el => { shopSnap('suppression d’un menu'); const S = shopSt(), m = ui.shopMeal || 'matin', i = +el.dataset.i; S.menus[m].splice(i, 1); const n = S.menus[m].length;
     S.grid[m] = S.grid[m].map(v => v < 0 || !n ? v : v === i ? 0 : v > i ? v - 1 : v); ui.shopTo = 0; save(); shopRedraw(); },
   'shop-add': el => { const m = ui.shopMeal || 'matin', mn = shopFindMenu(m, ui.shopTo || 0); if (!mn) return; const f = getFood(el.dataset.f);
     mn.items.push({ id: gid('it'), fid: f.id, g: f.grp === 'supp' && f.u ? f.u : null }); ui.shopQ = ''; save(); shopRedraw(); },
@@ -6991,13 +7116,12 @@ Object.assign(handlers, {
   'xd-pick': el => { const D = mealDay(); D[el.dataset.k] = el.dataset.id; ui.armed = null; save(); const y = window.scrollY; render(); window.scrollTo(0, y); },
   'xd-apply': () => { const D = mealDay(), L = mealProfs(), T = L.find(x => x.id === D.train), R = L.find(x => x.id === D.rest); if (!T || !R) return;
     const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
-    if (has && S.prof !== 'day' && ui.armed !== 'xday') { ui.armed = 'xday'; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-    ui.armed = null; const r = shopDayFill(T, R); if (!r.n) { toast(`${icon('x', 'w-4 h-4')}<span>Ces profils n’ont plus de repas compatibles avec tes préférences.</span>`); return; }
+    shopSnap('menus selon mon programme'); S.mode = 'express'; ui.armed = null; const r = shopDayFill(T, R); if (!r.n) { toast(`${icon('x', 'w-4 h-4')}<span>Ces profils n’ont plus de repas compatibles avec tes préférences.</span>`); return; }
     S.prof = 'day'; { const f = SHOP_MEALS.find(([m]) => S.menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
     const nt = [0, 1, 2, 3, 4, 5, 6].filter(isTrainPos).length;
     toast(`${icon('calendar-days', 'w-4 h-4')}<span>${nt} jour${nt > 1 ? 's' : ''} de séance en « ${esc(T.name)} », ${7 - nt} de repos en « ${esc(R.name)} ». Grammes calculés pour tes cibles.</span>`); },
   'xp-share': async el => { const P = mealProfs().find(x => x.id === el.dataset.id); if (!P) return; const link = mpLink(P), code = mpCode(P);
-    const t = `Ma semaine type Elyos « ${P.name} » (${P.slots.length} repas/jour). Ouvre ce lien pour l’ajouter à tes profils :\n${link}\n\nOu colle ce code dans « Semaine express à la carte » : ${code}`;
+    const t = `Ma semaine type Elyos « ${P.name} » (${P.slots.length} repas/jour). Ouvre ce lien pour l’ajouter à tes profils :\n${link}\n\nOu colle ce code dans « Express » (onglet Courses) : ${code}`;
     try { if (navigator.share) { await navigator.share({ title: `Profil de repas « ${P.name} »`, text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Lien et code copiés : envoie-les à ton ami.</span>`); }
     catch (e) { toast(`<span>Code du profil : <b class="f-mono" style="word-break:break-all">${esc(code)}</b></span>`, '', 12000); } },
@@ -7017,9 +7141,8 @@ Object.assign(handlers, {
   'xp-del': el => { const id = el.dataset.id; if (ui.armed !== 'xpd:' + id) { ui.armed = 'xpd:' + id; ovRedraw(xCarteOverlay()); return; }
     ui.armed = null; state.mealProf = mealProfs().filter(x => x.id !== id); const S = shopSt(); if (S.prof === id) delete S.prof; const D = mealDay(); if (D.train === id) { D.train = null; if (S.prof === 'day') delete S.prof; } if (D.rest === id) { D.rest = null; if (S.prof === 'day') delete S.prof; } save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); },
   'xp-apply': el => { const id = el.dataset.id, P = mealProfs().find(x => x.id === id); if (!P) return; const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
-    if (has && ui.armed !== 'xpa:' + id) { ui.armed = 'xpa:' + id; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-    ui.armed = null; const lost = mpLoad(P), n = shopExpressFill(ui.xsel); if (!n) { toast(`${icon('x', 'w-4 h-4')}<span>Ce profil n’a plus aucun repas compatible avec tes préférences.</span>`); return; }
-    shopSt().prof = id; { const f = SHOP_MEALS.find(([m]) => shopSt().menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+    shopSnap(`profil « ${P.name} »`); ui.armed = null; const lost = mpLoad(P), n = shopExpressFill(ui.xsel); if (!n) { toast(`${icon('x', 'w-4 h-4')}<span>Ce profil n’a plus aucun repas compatible avec tes préférences.</span>`); return; }
+    shopSt().prof = id; shopSt().mode = 'express'; { const f = SHOP_MEALS.find(([m]) => shopSt().menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
     toast(`${icon('zap', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » chargé : ${n} repas, grammes calculés pour tes cibles.${lost ? ` (${lost} repas retiré${lost > 1 ? 's' : ''})` : ''}</span>`); },
   'xc-open': () => { ui.xsel = null; showOverlay(xCarteOverlay()); },
   'xc-tog': el => { const sel = ui.xsel || (ui.xsel = xDefaultSel()), m = el.dataset.m, id = el.dataset.x, L = sel[m] = sel[m] || [];
@@ -7034,12 +7157,11 @@ Object.assign(handlers, {
   'xc-all': () => { ui.xAll = !ui.xAll; ovRedraw(xCarteOverlay()); },
   'xc-reset': () => { ui.xsel = xDefaultSel(); ovRedraw(xCarteOverlay()); },
   'xc-clear': () => { ui.xsel = { matin: [], midi: [], soir: [], coll: [] }; ovRedraw(xCarteOverlay()); },
-  'xc-apply': () => { const n = shopExpressFill(ui.xsel || xDefaultSel()); if (!n) return; const cur = mpCurrent(), S0 = shopSt(); if (cur) S0.prof = cur.id; else delete S0.prof; { const f = SHOP_MEALS.find(([m]) => S0.menus[m].length); if (f) ui.shopMeal = f[0]; } ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; ui.armed = null; save(); render();
+  'xc-apply': () => { shopSnap('semaine express'); shopSt().mode = 'express'; const n = shopExpressFill(ui.xsel || xDefaultSel()); if (!n) return; const cur = mpCurrent(), S0 = shopSt(); if (cur) S0.prof = cur.id; else delete S0.prof; { const f = SHOP_MEALS.find(([m]) => S0.menus[m].length); if (f) ui.shopMeal = f[0]; } ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; ui.armed = null; save(); render();
     document.querySelector('#overlay').innerHTML = ''; const el = document.querySelector('[data-det="crs-repas"]'); if (el) el.scrollIntoView({ block: 'start' });
     toast(`${icon('zap', 'w-4 h-4')}<span>Plan rempli : ${n} repas express. Grammes calculés pour tes cibles.</span>`); },
   'shop-express': () => { const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
-    if (has && ui.armed !== 'shopx') { ui.armed = 'shopx'; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-    ui.armed = null; const n = shopExpressFill(); ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; const y = window.scrollY; save(); render(); window.scrollTo(0, y);
+    shopSnap('semaine express'); S.mode = 'express'; ui.armed = null; const n = shopExpressFill(); ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; const y = window.scrollY; save(); render(); window.scrollTo(0, y);
     toast(n ? `${icon('zap', 'w-4 h-4')}<span>Semaine express prête : ${n} repas tout faits, grammes calculés pour tes cibles.</span>` : `${icon('info', 'w-4 h-4')}<span>Aucun repas express ne passe tes préférences.</span>`, n ? '' : 'redt'); },
   'shop-repl': el => { const S = shopSt(), mn = (S.menus[el.dataset.m] || [])[+el.dataset.i], it = mn && mn.items.find(x => x.id === el.dataset.it), a = getFood(el.dataset.f); if (!it || !a) return;
     const f0 = shopFood(it); if (it.g > 0 && f0 && f0.k > 0 && a.k > 0) it.g = Math.round(it.g * f0.k / a.k / 5) * 5; it.fid = a.id; delete it.name;
@@ -11399,7 +11521,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=244';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=245';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

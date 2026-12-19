@@ -283,7 +283,11 @@ const GUIDE = [
 "icon": "shopping-cart",
 "t": "Préparer tes courses",
 "p": [
-"L’onglet « Courses » (Nutrition → Courses) regroupe tout ce qui touche aux courses. En haut : tes menus, combien de jours tiennent tes objectifs et le coût de la semaine, avec la Semaine express (automatique ou à la carte) et tes profils de repas. Puis 5 volets qui se déplient : Mes repas (tes menus), Ma semaine (quel menu quel jour), Grammages par jour, Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
+"L’onglet « Courses » (Nutrition → Courses) regroupe tout ce qui touche aux courses. En haut : le nombre de repas par jour, les 3 façons de construire ta semaine, combien de jours tiennent tes objectifs et le coût de la semaine, et tes profils de repas. Puis 5 volets qui se déplient : Mes repas (tes menus), Ma semaine (quel menu quel jour), Grammages par jour, Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
+"Repas par jour (en haut des Courses) : choisis le nombre (1 à 6) et lesquels (matin, midi, soir, collations). Tu peux changer chaque semaine : prendre le matin, passer à 4 ou 5 repas… Les menus et les grammes se recalculent pour tes macros. Moins de repas = des portions plus grosses.",
+"3 façons de construire ta semaine. Automatique : tu coches les aliments que tu as envie de manger (protéines, féculents, légumes, petit-déj, fruits), le Système compose les menus et calcule les grammes. Rien de coché dans un groupe : il choisit pour toi. Express : des repas tout faits en 5 minutes au plus. Classique : tu composes tes menus toi-même dans « Mes repas » (laisse « auto » pour que les grammes soient calculés).",
+"Petit budget (dans Automatique) : le Système prend les aliments qui donnent le plus de protéines et de calories pour le moins d’argent, parmi ceux que tu as cochés, ou parmi tous si tu n’en coches aucun. L’aperçu montre le prix de la semaine avant de valider. Il utilise les prix de ton magasin s’ils sont notés.",
+"Revenir en arrière : chaque grosse modification (semaine automatique ou express, nombre de repas, profil chargé, menus vidés, menu supprimé) peut être annulée avec le bouton « Annuler » en haut des Courses, ou dans le message qui s’affiche. Plusieurs retours en arrière sont possibles.",
 "Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
 "Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, une petite case te propose de noter son prix : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
 "Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
@@ -297,7 +301,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "89249ca2"
+"h": "e5dc8b8a"
 },
 {
 "id": "express-semaine",
@@ -305,15 +309,15 @@ const GUIDE = [
 "icon": "calendar-days",
 "t": "Semaine express, profils et partage",
 "p": [
-"Semaine express automatique : d’un geste, le Système remplit tes menus avec des repas express adaptés à tes objectifs et à tes goûts.",
-"Semaine express à la carte : c’est toi qui choisis. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
+"Semaine express : touche « Express » en haut des Courses. Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
+"Tu peux ensuite tout choisir toi-même. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
 "Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Courses ».",
 "Selon mon programme : choisis un profil pour les jours de séance et un pour les jours de repos (par exemple 4 repas quand tu t’entraînes, 2 quand tu te reposes). Si tu changes ton planning d’entraînement, le plan suit tout seul.",
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "eacf32a7"
+"h": "6fd880fe"
 },
 {
 "id": "eau",
@@ -1118,8 +1122,8 @@ const QUIZ = [
 {"id": "n54", "cat": "nutri", "g": "courses", "q": "Pour quelle durée peut-on faire la liste de courses ?", "a": "1, 2 ou 3 semaines, ou 1 mois", "w": ["Seulement 1 jour", "1 an", "10 ans"], "e": "La liste se partage ou se télécharge."},
 {"id": "n55", "cat": "nutri", "g": "courses", "q": "Un aliment exclu se trouve dans ton plan de courses. Que fait l’appli ?", "a": "Elle le signale et propose des remplaçants", "w": ["Elle bloque l’appli", "Elle l’achète quand même", "Rien"], "e": "Tu choisis le remplaçant."},
 {"id": "n56", "cat": "nutri", "g": "courses", "q": "Les prix de la liste de courses…", "a": "Sont estimés et modifiables", "w": ["Sont fixés par la loi", "Sont toujours à zéro", "Ne s’affichent jamais"], "e": "Le budget de la semaine s’ajuste à tes prix."},
-{"id": "n57", "cat": "nutri", "g": "express-semaine", "q": "Que fait « Semaine express automatique » ?", "a": "Remplit tes menus avec des repas express adaptés à tes objectifs", "w": ["Supprime tes menus", "Te fait gagner un niveau", "Commande tes courses"], "e": "Ensuite, la liste de courses se génère."},
-{"id": "n58", "cat": "nutri", "g": "express-semaine", "q": "Dans « Semaine express à la carte », combien de repas par jour peux-tu choisir ?", "a": "De 1 à 6 et plus", "w": ["Toujours 3", "Toujours 5", "Seulement 2"], "e": "Le Système calcule les grammes pour atteindre tes macros."},
+{"id": "n57", "cat": "nutri", "g": "express-semaine", "q": "Que fait la semaine « Automatique » des Courses ?", "a": "Compose tes menus avec les aliments que tu as cochés", "w": ["Supprime tes menus", "Te fait gagner un niveau", "Commande tes courses"], "e": "Puis elle calcule les grammes pour tes macros."},
+{"id": "n58", "cat": "nutri", "g": "express-semaine", "q": "Combien de repas par jour peux-tu choisir dans les Courses ?", "a": "De 1 à 6, et lesquels", "w": ["Toujours 3", "Toujours 5", "Seulement 2"], "e": "Matin, midi, soir, collations : à changer quand tu veux."},
 {"id": "n59", "cat": "nutri", "g": "express-semaine", "q": "Moins de repas par jour, c’est…", "a": "Des portions plus grosses à chaque repas", "w": ["Moins de protéines au total", "Une pénalité", "Impossible"], "e": "C’est ton choix : l’important, ce sont les macros."},
 {"id": "n60", "cat": "nutri", "g": "express-semaine", "q": "Combien de profils de repas peut-on sauvegarder ?", "a": "8", "w": ["1", "3", "100"], "e": "Un toucher les recharge."},
 {"id": "n61", "cat": "nutri", "g": "express-semaine", "q": "Que permet « Selon mon programme » ?", "a": "Un profil de repas pour les jours de séance et un autre pour les jours de repos", "w": ["De changer de classe", "De sauter des séances", "De doubler l’XP"], "e": "Si ton planning change, le plan suit tout seul."},
@@ -1497,10 +1501,10 @@ const QUIZ = [
 {"id": "n174", "cat": "nutri", "g": "courses", "q": "Tu coches un aliment dans « Qu’as-tu déjà à la maison ? » sans quantité. Que se passe-t-il ?", "a": "Il est retiré de la liste", "w": ["Il est acheté deux fois", "Il est exclu à vie", "Rien"], "e": "Ce que tu as déjà ne se rachète pas."},
 {"id": "n175", "cat": "nutri", "g": "express-semaine", "q": "Par quoi commence le code d’un profil de repas partagé ?", "a": "« ER1. »", "w": ["« XP. »", "« KIN. »", "« A1. »"], "e": "Un lien et un code « ER1.… ».", "d": 1},
 {"id": "n176", "cat": "nutri", "g": "express-semaine", "q": "Où coller un code de profil reçu ?", "a": "Dans « Importer »", "w": ["Dans le Codex", "Dans le quiz", "Dans l’arène"], "e": "Ou ouvre simplement le lien."},
-{"id": "n177", "cat": "nutri", "g": "express-semaine", "q": "Que montre l’aperçu de la semaine à la carte ?", "a": "Les jours qui atteignent tes objectifs, les kcal par repas et le prix", "w": ["La météo", "Tes records", "Rien"], "e": "Avant de valider."},
+{"id": "n177", "cat": "nutri", "g": "express-semaine", "q": "Que montre l’aperçu avant de composer ta semaine ?", "a": "Les jours qui atteignent tes objectifs, les kcal et le prix", "w": ["La météo", "Tes records", "Rien"], "e": "Avant de valider."},
 {"id": "n178", "cat": "nutri", "g": "express-semaine", "q": "À la carte, les repas d’un même moment…", "a": "Alternent d’un jour à l’autre (A, B, C…)", "w": ["Sont tous identiques obligatoirement", "Changent chaque heure", "Disparaissent"], "e": "Pour varier."},
 {"id": "n179", "cat": "nutri", "g": "express-semaine", "q": "Où recharger un profil de repas ?", "a": "Dans la fenêtre, ou directement dans l’onglet « Courses »", "w": ["Dans l’arène", "Dans le Codex", "Impossible"], "e": "Un toucher suffit."},
-{"id": "n180", "cat": "nutri", "g": "express-semaine", "q": "La semaine express automatique tient compte de…", "a": "Tes objectifs et tes goûts", "w": ["La météo", "Ta classe", "Ton rang d’arène"], "e": "D’un geste."},
+{"id": "n180", "cat": "nutri", "g": "express-semaine", "q": "La semaine express met devant les repas qui contiennent…", "a": "Les aliments que tu as cochés (♥)", "w": ["Le plus de sucre", "Les plus chers", "Rien de spécial"], "e": "Tes goûts d’abord."},
 {"id": "n181", "cat": "nutri", "g": "express-semaine", "q": "Exemple de nom de profil de repas ?", "a": "« Semaine 2 repas »", "w": ["« Monarque des Crocs »", "« Vague 1000 »", "« Rune Céleste »"], "e": "Tu le nommes comme tu veux."},
 {"id": "n182", "cat": "nutri", "g": "express-semaine", "q": "Avec « Selon mon programme », combien de profils choisis-tu ?", "a": "Deux : un pour les jours de séance, un pour les jours de repos", "w": ["Un seul pour toute l’année", "Sept, un par jour", "Aucun"], "e": "Par exemple 4 repas à l’entraînement, 2 au repos."},
 {"id": "n183", "cat": "nutri", "g": "express-semaine", "q": "Ton ami ouvre ton lien de profil de repas. Qu’ajoute-t-il ?", "a": "Ta semaine type, recalculée pour ses objectifs", "w": ["Tes kinahs", "Ton personnage", "Ta sauvegarde entière"], "e": "Les grammes s’adaptent à ses objectifs."},
@@ -1927,5 +1931,8 @@ const QUIZ = [
 {"id": "w219", "cat": "monde", "g": "musique", "q": "Quelle option laisse la musique continuer hors de l’appli ?", "a": "« Rester active en arrière-plan »", "w": ["« Mode avion »", "« Pause »", "« Mode souple »"], "e": "Dans les Réglages.", "d": 1},
 {"id": "w220", "cat": "monde", "g": "musique", "q": "Lequel est un style de la Salle de musique ?", "a": "Synthwave", "w": ["Reggaeton", "Accordéon musette", "Fanfare"], "e": "Épique, orchestre, synthwave, électro…"},
 {"id": "w221", "cat": "monde", "g": "musique", "q": "Quels modes de lecture propose la Salle de musique ?", "a": "Playlist en boucle, ce morceau en boucle, ou sans boucle", "w": ["Seulement aléatoire", "Aucun", "Seulement le silence"], "e": "Et « Aléatoire ».", "d": 1},
-{"id": "w222", "cat": "monde", "g": "musique", "q": "Que montre l’écran d’accueil ?", "a": "Le ciel profond et un homme tout petit sous les étoiles", "w": ["Un menu de restaurant", "Une salle de sport", "Une carte du monde réel"], "e": "Touche l’écran pour t’éveiller."}
+{"id": "w222", "cat": "monde", "g": "musique", "q": "Que montre l’écran d’accueil ?", "a": "Le ciel profond et un homme tout petit sous les étoiles", "w": ["Un menu de restaurant", "Une salle de sport", "Une carte du monde réel"], "e": "Touche l’écran pour t’éveiller."},
+{"id": "n245a", "cat": "nutri", "g": "courses", "q": "Que fait l’option « Petit budget » ?", "a": "Prend les aliments qui donnent le plus de protéines et de calories pour le moins cher", "w": ["Supprime des repas", "Réduit tes objectifs", "Ne garde que des fruits"], "e": "Tes macros restent atteintes."},
+{"id": "n245b", "cat": "nutri", "g": "courses", "q": "Tu t’es trompé en changeant ta semaine. Que faire ?", "a": "Toucher « Annuler » en haut des Courses", "w": ["Tout refaire à la main", "Réinstaller l’appli", "Rien, c’est définitif"], "e": "Plusieurs retours en arrière sont possibles."},
+{"id": "n245c", "cat": "nutri", "g": "courses", "q": "Quelle façon de construire ta semaine te laisse composer tes menus toi-même ?", "a": "Classique", "w": ["Automatique", "Express", "Aucune"], "e": "Laisse « auto » pour que les grammes soient calculés."}
 ];
