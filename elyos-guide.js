@@ -50,14 +50,14 @@ const GUIDE = [
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
 "Statut : ta fiche de héros (niveau, rang, XP), rangée en 3 onglets pour ne pas te perdre. « Aujourd’hui » : la quête du jour, les quêtes de la semaine, puis le quiz, la question de Daminu et l’astuce, qui s’ouvrent quand tu les touches. « Personnage » : ton personnage en 3D tout en haut, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
-"Donjon : tes séances de musculation. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
-"Nutrition : ce que tu manges. Le journal du jour, la base d’aliments, les repas types, les repas express, l’eau, le sommeil, la semaine alimentaire et l’aide pour faire tes courses.",
+"Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
+"Nutrition : ce que tu manges, en 3 onglets. « Journée » : tes objectifs, le journal, les recommandations, l’ajout d’aliments, l’eau et le sommeil. « Courses » : menus, liste et budget. « Semaine » : la semaine alimentaire et tes préférences. Le journal du jour, la base d’aliments, les repas types, les repas express, l’eau, le sommeil, la semaine alimentaire et l’aide pour faire tes courses.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
 "Réglages : ton programme, tes objectifs de nourriture, la pause, le mode souple, les rappels, la musique, la sauvegarde, l’installation de l’appli et ce guide.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪) et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "f8fafd1c"
+"h": "99f4ce09"
 },
 {
 "id": "regles",
@@ -283,7 +283,7 @@ const GUIDE = [
 "icon": "shopping-cart",
 "t": "Préparer tes courses",
 "p": [
-"« Préparer mes courses » (Nutrition) t’aide à organiser ta semaine et te donne la liste de courses.",
+"L’onglet « Courses » (Nutrition → Courses) regroupe tout ce qui touche aux courses. En haut : tes menus, combien de jours tiennent tes objectifs et le coût de la semaine, avec la Semaine express (automatique ou à la carte) et tes profils de repas. Puis 5 volets qui se déplient : Mes repas (tes menus), Ma semaine (quel menu quel jour), Grammages par jour, Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
 "1. Mes repas : pour chaque moment de la journée (matin, midi, soir, collations), crée un ou plusieurs menus (A, B, C…). Laisse les quantités sur « auto » : le Système calcule les grammes pour atteindre tes objectifs. Une quantité que tu écris toi-même reste fixe (par exemple 5 g de créatine).",
 "2. Ma semaine : choisis quel menu tu manges chaque jour.",
 "3. Grammages calculés : jour par jour, les grammes de chaque aliment et si le jour atteint tes objectifs (✓).",
@@ -293,7 +293,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "45102cf6"
+"h": "6d4e612d"
 },
 {
 "id": "express-semaine",
@@ -304,12 +304,12 @@ const GUIDE = [
 "Semaine express automatique : d’un geste, le Système remplit tes menus avec des repas express adaptés à tes objectifs et à tes goûts.",
 "Semaine express à la carte : c’est toi qui choisis. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
-"Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans « Préparer mes courses ».",
+"Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Courses ».",
 "Selon mon programme : choisis un profil pour les jours de séance et un pour les jours de repos (par exemple 4 repas quand tu t’entraînes, 2 quand tu te reposes). Si tu changes ton planning d’entraînement, le plan suit tout seul.",
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "ff80749f"
+"h": "eacf32a7"
 },
 {
 "id": "eau",
@@ -1033,7 +1033,7 @@ const QUIZ = [
 {"id": "n14", "cat": "nutri", "g": "objectifs", "q": "Un objectif de type « Minimum » veut dire…", "a": "Au moins ce chiffre", "w": ["Pas plus que ce chiffre", "Exactement ce chiffre", "Que l’objectif est désactivé"], "e": "Cible = proche du chiffre, Minimum = au moins, Maximum = pas plus."},
 {"id": "n15", "cat": "nutri", "g": "prefs", "q": "Que fait le mode « Express » des préférences ?", "a": "Il ne propose que des aliments prêts en quelques minutes", "w": ["Il accélère le jeu", "Il supprime les repas", "Il double les kinahs"], "e": "Aliments prêts à manger ou 1 à 3 min au micro-ondes ou à la poêle (badge ⚡)."},
 {"id": "n16", "cat": "nutri", "g": "proteines", "q": "Que fait l’optimiseur de repas ?", "a": "Il remplace des aliments par d’autres plus protéinés, pour les mêmes calories", "w": ["Il cuisine à ta place", "Il supprime les glucides", "Il achète tes courses"], "e": "Même famille d’aliments, plus de protéines, et tu acceptes ou non chaque changement."},
-{"id": "n17", "cat": "nutri", "g": "courses", "q": "Dans « Préparer mes courses », que veut dire une quantité laissée sur « auto » ?", "a": "Le Système calcule les grammes pour tes objectifs", "w": ["L’aliment est retiré", "Tu en manges 100 g", "L’aliment est gratuit"], "e": "Une quantité écrite à la main reste fixe ; « auto » est calculée."},
+{"id": "n17", "cat": "nutri", "g": "courses", "q": "Dans l’onglet « Courses », que veut dire une quantité laissée sur « auto » ?", "a": "Le Système calcule les grammes pour tes objectifs", "w": ["L’aliment est retiré", "Tu en manges 100 g", "L’aliment est gratuit"], "e": "Une quantité écrite à la main reste fixe ; « auto » est calculée."},
 {"id": "n18", "cat": "nutri", "g": "express-semaine", "q": "Comment partager ta semaine type avec un ami ?", "a": "Avec le bouton Partager d’un profil de repas (lien ou code ER1)", "w": ["En lui envoyant ta sauvegarde", "C’est impossible", "En lui prêtant ton téléphone"], "e": "Chez ton ami, les grammes sont recalculés pour ses propres objectifs."},
 {"id": "n19", "cat": "nutri", "g": "objectifs", "q": "Avec l’option « jours d’entraînement et de repos », les jours de séance on mange…", "a": "Plus de glucides", "w": ["Moins de protéines", "Aucune graisse", "Rien"], "e": "Plus de glucides pour l’énergie les jours de séance, un peu moins les jours de repos."},
 {"id": "a1", "cat": "aides", "g": "aides", "q": "Quand les quêtes de la semaine sont-elles renouvelées ?", "a": "Chaque lundi", "w": ["Chaque jour", "Chaque mois", "Jamais"], "e": "Trois objectifs réels, renouvelés chaque lundi, qui rapportent kinahs et matériaux."},
@@ -1108,7 +1108,7 @@ const QUIZ = [
 {"id": "n48", "cat": "nutri", "g": "prefs", "q": "Combien de temps au plus prennent les repas express tout faits ?", "a": "5 minutes", "w": ["30 minutes", "1 heure", "2 heures"], "e": "15 repas, riches en protéines, filtrés selon ton régime."},
 {"id": "n49", "cat": "nutri", "g": "prefs", "q": "Quel badge marque un aliment express ?", "a": "⚡", "w": ["★", "♪", "✦"], "e": "Prêt à manger ou 1 à 3 minutes au micro-ondes ou à la poêle."},
 {"id": "n50", "cat": "nutri", "g": "prefs", "q": "Tu cherches « thon » dans la base. Que s’affiche en plus des aliments ?", "a": "Les repas qui contiennent du thon", "w": ["Des pêcheurs", "Des recettes de dessert", "Rien de plus"], "e": "Repas types et repas express qui en contiennent."},
-{"id": "n51", "cat": "nutri", "g": "courses", "q": "Dans « Préparer mes courses », que sont les menus A, B, C ?", "a": "Différents menus pour un même moment de la journée", "w": ["Des niveaux de difficulté", "Des magasins", "Des classes"], "e": "Ils alternent d’un jour à l’autre."},
+{"id": "n51", "cat": "nutri", "g": "courses", "q": "Dans l’onglet « Courses », que sont les menus A, B, C ?", "a": "Différents menus pour un même moment de la journée", "w": ["Des niveaux de difficulté", "Des magasins", "Des classes"], "e": "Ils alternent d’un jour à l’autre."},
 {"id": "n52", "cat": "nutri", "g": "courses", "q": "Une quantité écrite à la main dans un menu (ex. 5 g de créatine)…", "a": "Reste fixe", "w": ["Est doublée", "Est ignorée", "Est recalculée chaque jour"], "e": "Seules les quantités « auto » sont calculées."},
 {"id": "n53", "cat": "nutri", "g": "courses", "q": "Que fait « Qu’as-tu déjà à la maison ? »", "a": "Retire ou déduit de la liste ce que tu as déjà", "w": ["Te vend des aliments", "Compte tes meubles", "Ajoute des aliments"], "e": "Sans quantité : retiré ; avec une quantité : déduite."},
 {"id": "n54", "cat": "nutri", "g": "courses", "q": "Pour quelle durée peut-on faire la liste de courses ?", "a": "1, 2 ou 3 semaines, ou 1 mois", "w": ["Seulement 1 jour", "1 an", "10 ans"], "e": "La liste se partage ou se télécharge."},
@@ -1484,7 +1484,7 @@ const QUIZ = [
 {"id": "n165", "cat": "nutri", "g": "prefs", "q": "Taper « wrap » dans la recherche montre aussi…", "a": "Les repas qui en contiennent", "w": ["Des musiques", "Des montures", "Rien de plus"], "e": "Comme pour « thon »."},
 {"id": "n166", "cat": "nutri", "g": "prefs", "q": "Lequel est un régime proposé ?", "a": "Végétalien", "w": ["Sans légumes obligatoire", "Carnivore strict", "Sans eau"], "e": "Végétarien et végétalien sont proposés."},
 {"id": "n167", "cat": "nutri", "g": "prefs", "q": "Les repas express tout faits sont filtrés selon…", "a": "Ton régime", "w": ["Ta classe", "Ton rang", "La météo"], "e": "Ils respectent tes préférences."},
-{"id": "n168", "cat": "nutri", "g": "courses", "q": "Où trouver « Préparer mes courses » ?", "a": "Dans la Nutrition", "w": ["Dans le Royaume", "Dans le Donjon", "Dans le Statut"], "e": "Pour organiser ta semaine."},
+{"id": "n168", "cat": "nutri", "g": "courses", "q": "Où trouver l’onglet « Courses » ?", "a": "Dans la Nutrition", "w": ["Dans le Royaume", "Dans le Donjon", "Dans le Statut"], "e": "Pour organiser ta semaine."},
 {"id": "n169", "cat": "nutri", "g": "courses", "q": "Une quantité laissée sur « auto »…", "a": "Est calculée par le Système", "w": ["Vaut zéro", "Est doublée", "Disparaît"], "e": "Pour atteindre tes objectifs."},
 {"id": "n170", "cat": "nutri", "g": "courses", "q": "À quoi sert l’étape « Ma semaine » ?", "a": "Choisir quel menu tu manges chaque jour", "w": ["Choisir ta classe", "Réserver la salle", "Voter"], "e": "Étape 2 des courses."},
 {"id": "n171", "cat": "nutri", "g": "courses", "q": "Un ✓ dans « Grammages calculés » veut dire…", "a": "Que le jour atteint tes objectifs", "w": ["Que le jour est raté", "Que le jour est en pause", "Que le jour est payé"], "e": "Jour par jour."},
@@ -1495,7 +1495,7 @@ const QUIZ = [
 {"id": "n176", "cat": "nutri", "g": "express-semaine", "q": "Où coller un code de profil reçu ?", "a": "Dans « Importer »", "w": ["Dans le Codex", "Dans le quiz", "Dans l’arène"], "e": "Ou ouvre simplement le lien."},
 {"id": "n177", "cat": "nutri", "g": "express-semaine", "q": "Que montre l’aperçu de la semaine à la carte ?", "a": "Les jours qui atteignent tes objectifs, les kcal par repas et le prix", "w": ["La météo", "Tes records", "Rien"], "e": "Avant de valider."},
 {"id": "n178", "cat": "nutri", "g": "express-semaine", "q": "À la carte, les repas d’un même moment…", "a": "Alternent d’un jour à l’autre (A, B, C…)", "w": ["Sont tous identiques obligatoirement", "Changent chaque heure", "Disparaissent"], "e": "Pour varier."},
-{"id": "n179", "cat": "nutri", "g": "express-semaine", "q": "Où recharger un profil de repas ?", "a": "Dans la fenêtre, ou directement dans « Préparer mes courses »", "w": ["Dans l’arène", "Dans le Codex", "Impossible"], "e": "Un toucher suffit."},
+{"id": "n179", "cat": "nutri", "g": "express-semaine", "q": "Où recharger un profil de repas ?", "a": "Dans la fenêtre, ou directement dans l’onglet « Courses »", "w": ["Dans l’arène", "Dans le Codex", "Impossible"], "e": "Un toucher suffit."},
 {"id": "n180", "cat": "nutri", "g": "express-semaine", "q": "La semaine express automatique tient compte de…", "a": "Tes objectifs et tes goûts", "w": ["La météo", "Ta classe", "Ton rang d’arène"], "e": "D’un geste."},
 {"id": "n181", "cat": "nutri", "g": "express-semaine", "q": "Exemple de nom de profil de repas ?", "a": "« Semaine 2 repas »", "w": ["« Monarque des Crocs »", "« Vague 1000 »", "« Rune Céleste »"], "e": "Tu le nommes comme tu veux."},
 {"id": "n182", "cat": "nutri", "g": "express-semaine", "q": "Avec « Selon mon programme », combien de profils choisis-tu ?", "a": "Deux : un pour les jours de séance, un pour les jours de repos", "w": ["Un seul pour toute l’année", "Sept, un par jour", "Aucun"], "e": "Par exemple 4 repas à l’entraînement, 2 au repos."},
