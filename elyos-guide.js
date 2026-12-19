@@ -270,12 +270,12 @@ const GUIDE = [
 "Sur la fiche d’un aliment : boutons « J’aime » et « Exclure ».",
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
 "Mode « Express » : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
-"Repas express tout faits (dans Repas types) : 15 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime. Ajoute-les au journal ou garde-les comme repas type.",
+"Repas express tout faits (dans Repas types) : 23 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "42d1be8a"
+"h": "a0d262cd"
 },
 {
 "id": "courses",
@@ -292,6 +292,7 @@ const GUIDE = [
 "Moins cher, mêmes macros (en bas de « Mes repas ») : le Système essaie de remplacer chaque aliment par un autre de la même famille, recalcule toute la semaine et ne te propose que les échanges qui font vraiment économiser sans faire sortir un jour de tes objectifs. L’économie affichée est par semaine. « Remplacer » s’applique à tous tes menus, et tu peux annuler.",
 "Respecter mon budget (dans Automatique et dans Express) : coche la case et indique ton budget par semaine. Le Système choisit tout seul les repas pour que la semaine coûte au plus ce budget, en gardant d’abord tes macros. En Automatique : d’abord tes aliments, puis tes aliments au plus petit prix, puis des aliments moins chers que tu n’as pas cochés. En Express : il remplace les plats les plus chers par les moins chers, et si ça ne suffit pas, certains repas passent en menus maison économiques (aliments simples, grammes calculés). Si le budget est trop serré, il te dit le minimum possible.",
 "Une fois activé, le budget est aussi respecté quand tu changes le nombre de repas par jour : les menus se recomposent dans le budget.",
+"La jauge du budget (en haut des Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
 "Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
 "Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, une petite case te propose de noter son prix : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
 "Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
@@ -305,7 +306,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "e6dcb387"
+"h": "a575423e"
 },
 {
 "id": "express-semaine",
@@ -1942,5 +1943,7 @@ const QUIZ = [
 {"id": "n246a", "cat": "nutri", "g": "courses", "q": "À quoi sert la punaise sur un menu ?", "a": "À le garder quand tu recomposes ta semaine", "w": ["À le supprimer", "À le partager", "À doubler ses grammes"], "e": "Automatique et Express complètent autour."},
 {"id": "n246b", "cat": "nutri", "g": "courses", "q": "Les remplacements « Moins cher, mêmes macros »…", "a": "Recalculent ta semaine et gardent tes jours dans les objectifs", "w": ["Baissent tes objectifs", "Suppriment des repas", "Ne changent que le prix affiché"], "e": "L’économie affichée est réelle, par semaine."},
 {"id": "n247a", "cat": "nutri", "g": "courses", "q": "Avec « Respecter mon budget », que fait le Système si les plats express coûtent trop cher ?", "a": "Il passe certains repas en menus maison économiques", "w": ["Il baisse tes macros", "Il supprime des jours", "Il ignore ton budget"], "e": "Tes macros passent d’abord, puis le prix."},
-{"id": "n247b", "cat": "nutri", "g": "courses", "q": "Ton budget est trop serré pour tes macros. Que t’indique le Système ?", "a": "Le minimum possible pour la semaine", "w": ["Rien", "Un message d’erreur", "Qu’il faut manger moins"], "e": "Tu peux alors monter un peu ton budget ou changer de mode."}
+{"id": "n247b", "cat": "nutri", "g": "courses", "q": "Ton budget est trop serré pour tes macros. Que t’indique le Système ?", "a": "Le minimum possible pour la semaine", "w": ["Rien", "Un message d’erreur", "Qu’il faut manger moins"], "e": "Tu peux alors monter un peu ton budget ou changer de mode."},
+{"id": "n248a", "cat": "nutri", "g": "courses", "q": "Ta semaine dépasse ton budget. Que fait « Rentrer dans le budget » ?", "a": "Ajuste tes menus pour tenir le budget, à macros égales", "w": ["Supprime des repas", "Baisse ton budget", "Rien"], "e": "Et c’est annulable."},
+{"id": "n248b", "cat": "nutri", "g": "prefs", "q": "Que signale le badge « € éco » sur un repas express ?", "a": "Un repas express à petit prix", "w": ["Un repas bio", "Un repas végétarien", "Un repas sans cuisson"], "e": "Lentilles et riz, omelette aux pâtes, thon et pommes de terre…"}
 ];

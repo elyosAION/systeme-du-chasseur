@@ -389,6 +389,14 @@ const EXPRESS_MEALS = [
   { id: 'x_tofu', when: ['midi', 'soir'], name: 'Tofu poêlé, riz minute, brocoli', min: 5, how: 'Tofu en dés 3 min à la poêle, riz et brocoli au micro-ondes.', items: [['tofu', 200], ['riz_cuit', 200], ['brocoli', 200]] },
   { id: 'x_houmous', when: ['midi', 'soir'], name: 'Wrap soja, pois chiches et houmous', min: 4, how: 'Émincés de soja 3 min à la poêle, pois chiches écrasés, houmous et crudités dans le wrap.', items: [['wrap', 60], ['soja_emince', 100], ['pois_chiches', 80], ['houmous', 25], ['legumes', 60]] },
   { id: 'x_porridge', when: ['matin'], name: 'Porridge minute à la boisson de soja', min: 3, how: 'Avoine et boisson de soja 2 min au micro-ondes, beurre de cacahuète et banane par-dessus.', items: [['avoine', 60], ['boisson_soja', 250], ['beurre_cacahuete', 15], ['banane', 120]] },
+  { id: 'x_fbavoine', eco: 1, when: ['matin', 'coll'], name: 'Fromage blanc, avoine, pomme', min: 2, how: 'Fromage blanc dans un bol, flocons d’avoine, pomme en morceaux et une cuillère de beurre de cacahuète. Sans cuisson.', items: [['fb3', 250], ['avoine', 50], ['pomme', 150], ['beurre_cacahuete', 15]] },
+  { id: 'x_oeufpain', eco: 1, when: ['matin', 'soir'], name: 'Œufs brouillés sur baguette', min: 4, how: 'Œufs battus 3 min à la poêle en remuant, sur des tranches de baguette.', items: [['oeuf', 180], ['pain', 80]] },
+  { id: 'x_lentilles', eco: 1, when: ['midi', 'soir'], name: 'Lentilles, riz minute et œufs au plat', min: 5, how: 'Lentilles en conserve et riz en sachet 2 min au micro-ondes, deux œufs au plat 3 min.', items: [['lentilles', 200], ['riz_cuit', 150], ['oeuf', 120]] },
+  { id: 'x_omepates', eco: 1, when: ['midi', 'soir'], name: 'Omelette aux pâtes et légumes', min: 5, how: 'Pâtes cuites d’avance (ou en sachet), mélange de légumes surgelé et œufs battus, 4 min à la poêle.', items: [['pates_cuites', 200], ['oeuf', 180], ['legumes', 100]] },
+  { id: 'x_thonpdt', eco: 1, when: ['midi', 'soir'], name: 'Thon, pommes de terre vapeur, haricots verts', min: 4, how: 'Pommes de terre en sachet vapeur et haricots verts en conserve au micro-ondes, thon égoutté, un filet d’huile d’olive.', items: [['thon', 120], ['pdt', 300], ['haricots_verts', 150], ['huile_olive', 10]] },
+  { id: 'x_steakpates', eco: 1, when: ['midi', 'soir'], name: 'Steak haché, pâtes et légumes', min: 5, how: 'Steak 4 min à la poêle pendant que pâtes cuites d’avance et légumes surgelés passent au micro-ondes.', items: [['steak15', 100], ['pates_cuites', 220], ['legumes', 150]] },
+  { id: 'x_poischiches', eco: 1, when: ['midi'], name: 'Salade pois chiches, thon et œuf', min: 3, how: 'Pois chiches rincés, thon égoutté, un œuf dur (cuit d’avance), crudités et un filet d’huile.', items: [['pois_chiches', 150], ['thon', 100], ['oeuf', 60], ['legumes', 80], ['huile_olive', 10]] },
+  { id: 'x_fbbanane', eco: 1, when: ['coll'], name: 'Collation : fromage blanc, banane, amandes', min: 1, how: 'Dans un bol, sans cuisson. Les amandes en vrac reviennent moins cher.', items: [['fb3', 250], ['banane', 120], ['amandes', 15]] },
   { id: 'x_collation', when: ['coll'], name: 'Collation : barre protéinée et pomme', min: 0, how: 'À emporter.', items: [['barre_prot', 50], ['pomme', 150]] }
 ];
 /* « 3 œufs », « 1 boîte de sardines… », « 150 g de cottage cheese » */
@@ -6647,7 +6655,7 @@ function xDefaultSel() {
     if (!L.length && k === 'soir') L = pick('midi', n); out[m] = L; used.push(...L); }
   return out;
 }
-function xMenu(X) { return { id: gid('mn'), xid: X.id, items: X.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => ({ id: gid('it'), fid, g: fid === 'huile_olive' ? g : null, ref: g })) }; }
+function xMenu(X) { return { id: gid('mn'), xid: X.id, items: X.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => { const f = getFood(fid); return f && f.grp === 'gras' ? { id: gid('it'), fid, g: null } : { id: gid('it'), fid, g: null, ref: g }; }) }; }
 /* profil selon le jour : un profil pour les jours de séance, un autre pour les jours de repos */
 function isTrainPos(pos) { return !!state.program.week[WEEK_ORDER[pos]]; }
 function shopDayFill(T, R) {
@@ -6722,7 +6730,7 @@ function viewSwaps() { const L = shopSwaps(); if (!L.length) return '';
     <p class="text-[10.5px] muted mt-1">Économie par semaine, grammes recalculés : tes jours restent dans les objectifs.</p></div>`; }
 /* aperçu sans toucher au plan : jours dans les objectifs et coût de la semaine */
 function xPreview(sel) {
-  const keep = state.shop ? JSON.parse(JSON.stringify(state.shop)) : null;
+  const keep = state.shop || null;
   try { state.shop = { have: {}, got: {}, span: 1 }; const n = shopExpressFill(sel); if (!n) return null;
     const P = shopPlan(), withFood = P.days.filter(D => D.items.length), L = shopNeeds(P, 7);
     return { ok: withFood.filter(D => D.ok).length, days: withFood.length, cost: L.reduce((a, x) => a + (x.cost || 0), 0), p: withFood.length ? withFood.reduce((a, D) => a + D.tot.p, 0) / withFood.length : 0, k: withFood.length ? withFood.reduce((a, D) => a + D.tot.kcal, 0) / withFood.length : 0 };
@@ -6825,7 +6833,7 @@ function autoFill(eco, any, only) {
 }
 /* aperçu d'un remplissage sans toucher au plan */
 function planPreview(fill) {
-  const keep = state.shop ? JSON.parse(JSON.stringify(state.shop)) : null;
+  const keep = state.shop || null;
   try { state.shop = { have: {}, got: {}, span: 1, sv: 1, store: keep && keep.store }; const n = fill(); if (!n) return null;
     const P = shopPlan(), withFood = P.days.filter(D => D.items.length), L = shopNeeds(P, 7);
     return { ok: withFood.filter(D => D.ok).length, days: withFood.length, cost: L.reduce((a, x) => a + (x.cost || 0), 0), p: withFood.length ? withFood.reduce((a, D) => a + D.tot.p, 0) / withFood.length : 0, k: withFood.length ? withFood.reduce((a, D) => a + D.tot.kcal, 0) / withFood.length : 0 };
@@ -6841,6 +6849,17 @@ function viewSlotPick(ctx) { const sl = fprefs().slots;
   return `<div class="slp"><div class="flex gap-1.5 items-center" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Nombre</span>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${sl.length === n ? 'on' : ''}" data-a="crs-n" data-n="${n}" data-c="${ctx}">${n}</button>`).join('')}</div>
     <div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Lesquels</span>${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${sl.includes(m) ? 'on' : ''}" data-a="crs-slot" data-m="${m}" data-c="${ctx}">${sl.includes(m) ? '✓ ' : ''}${l.replace('Collation', 'Coll.')}</button>`).join('')}</div></div>`; }
 const CRS_MODES = [['auto', 'sparkles', 'Automatique', 'Avec les aliments que tu choisis'], ['express', 'zap', 'Express', 'Repas tout faits, 5 min max'], ['classic', 'utensils', 'Classique', 'Tu composes tes menus']];
+function viewBudGauge(wk) { const S = shopSt(), bud = +S.budget || 0;
+  if (!bud) return `<button type="button" class="bud-g none" data-a="bud-open">${icon('coins', 'w-4 h-4')}<span class="flex-1 text-left">Fixer un budget par semaine</span><span class="text-[11px] muted">≈ ${eur(wk, 0)} aujourd’hui</span></button>`;
+  const over = wk > bud + 0.01, pct = Math.min(100, wk / bud * 100), warn = !over && pct > 90;
+  /* alerte au moment où une modification fait passer au-dessus du budget */
+  if (over && S.lastOver === false) setTimeout(() => toast(`${icon('coins', 'w-4 h-4')}<span>Attention : ta semaine coûte maintenant ≈ ${eur(wk, 0)}, au-dessus de ton budget de ${eur(bud, 0)}.</span><button type="button" class="btn sm ghost" style="margin-left:auto" data-a="bud-fix">Ajuster</button>`, 'redt'), 0);
+  S.lastOver = over;
+  return `<div class="bud-g ${over ? 'over' : warn ? 'warn' : ''}"><div class="flex items-center justify-between gap-2"><button type="button" class="flex items-center gap-1.5" data-a="bud-open">${icon('coins', 'w-4 h-4')}<span class="text-[10px] label">Budget</span></button>
+      <span class="f-mono text-sm"><b>${eur(wk, 0)}</b> <span class="muted">/ ${eur(bud, 0)}</span></span></div>
+    <div class="bar mt-1.5"><i style="width:${pct}%"></i></div>
+    ${over ? `<div class="flex items-center gap-2 mt-1.5"><span class="text-[11px] flex-1" style="color:#ff8fa3">Dépassement de ${eur(wk - bud)} par semaine.</span><button type="button" class="btn sm" data-a="bud-fix">${icon('sparkles', 'w-3.5 h-3.5')}Rentrer dans le budget</button></div>`
+      : `<div class="text-[11px] muted mt-1">Reste ${eur(bud - wk)} par semaine${S.budFit ? ' · respecté automatiquement' : ''}.</div>`}</div>`; }
 function viewCrsPlan() { const S = shopSt(), H = shopHist[shopHist.length - 1];
   return `<div class="crs-plan mt-3">
     <div class="label text-[10px] mb-1.5">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5')} Repas par jour</div>${viewSlotPick('page')}
@@ -6894,7 +6913,7 @@ function xCarteOverlay() {
     return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} repas · en alternance` : 'aucun : créneau sauté'}</span></div>
       ${cand.map(X => { const k = chosen.indexOf(X.id), on = k >= 0;
         return `<button type="button" class="xc-it ${on ? 'on' : ''}" data-a="xc-tog" data-m="${m}" data-x="${X.id}"><span class="xc-ck">${on ? 'ABCDEF'[k] : ''}</span>
-          <span class="flex-1 min-w-0 text-left"><span class="block text-sm truncate">${esc(X.name)}</span><span class="text-[10.5px] muted f-mono">⚡ ${X.min ? X.min + ' min' : 'immédiat'} · ${Math.round(X.T.kcal)} kcal · P ${Math.round(X.T.p)}${X.cost != null ? ' · ' + eur(X.cost) : ''}</span></span>${pqBadge(X.T)}</button>`; }).join('') || '<p class="text-[11px] muted">Aucun repas express ne passe tes préférences pour ce créneau.</p>'}</div>`; };
+          <span class="flex-1 min-w-0 text-left"><span class="block text-sm truncate">${esc(X.name)}</span><span class="text-[10.5px] muted f-mono">⚡ ${X.min ? X.min + ' min' : 'immédiat'} · ${Math.round(X.T.kcal)} kcal · P ${Math.round(X.T.p)}${X.cost != null ? ' · ' + eur(X.cost) : ''}</span>${X.eco ? '<span class="x-eco">€ éco</span>' : ''}</span>${pqBadge(X.T)}</button>`; }).join('') || '<p class="text-[11px] muted">Aucun repas express ne passe tes préférences pour ce créneau.</p>'}</div>`; };
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
     <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Semaine express</div>
       <p class="text-[11px] muted mt-1">Choisis les repas de chaque créneau : ils alternent d’un jour à l’autre (A, B, C…). Le Système calcule ensuite les grammes pour tes cibles.</p></div>
@@ -6978,6 +6997,7 @@ function viewCourses() {
         <span class="crs-ic">${icon('shopping-cart', 'w-6 h-6')}</span></div>
       ${empty ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k"><span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span><span><b style="color:${okD === 7 ? '#4ade80' : '#f59e0b'}">${okD}/7</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
+      ${empty ? '' : viewBudGauge(Bw.wk)}
       ${viewCrsPlan()}
       ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}
       ${viewMpInbox()}${viewMealDay()}
@@ -7139,6 +7159,14 @@ Object.assign(handlers, {
     ui.openCrsrepas = true; save(); render(); const d = document.querySelector('[data-det="crs-repas"]'); if (d) d.scrollIntoView({ block: 'start' });
     toast(`${icon('utensils', 'w-4 h-4')}<span>Mode classique : choisis un repas, puis ajoute tes aliments au menu. Laisse « auto » pour que les grammes soient calculés.</span>`); },
   'au-like': el => { const P = fprefs(), f = el.dataset.f; if (P.like[f]) delete P.like[f]; else P.like[f] = 1; save(); ovRedraw(autoOverlay()); },
+  'bud-open': () => { ui.openCrsbud = true; render(); const i = document.querySelector('[data-shbud]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
+  'bud-fix': () => { const S = shopSt(), bud = +S.budget || 0; if (!bud) return; const P0 = shopPlan(), c0 = shopBudget(P0, 7).wk; shopSnap('ajustement au budget'); S.budFit = true; let how = '';
+    const isX = S.mode === 'express' || (S.mode !== 'auto' && S.mode !== 'classic' && SHOP_MEALS.some(([m]) => S.menus[m].some(mn => mn.xid)));
+    if (S.mode === 'auto') { const B = autoBudget(); if (B) autoFill(B.o.eco, B.o.all); how = 'menus recomposés'; }
+    else if (isX) { const B = xBudgetSel(xDefaultSel()); if (B) { ui.xsel = B.sel; xFill(B.sel, B.home); } how = 'repas express ajustés'; }
+    else { let k = 0; for (; k < 6; k++) { if (shopBudget(shopPlan(), 7).wk <= bud) break; const L = shopSwaps(); if (!L.length) break; const x = L[0]; for (const [m] of SHOP_MEALS) for (const mn of S.menus[m]) for (const it of mn.items) if (it.fid === x.f.id) it.fid = x.a.id; } how = k ? `${k} aliment${k > 1 ? 's' : ''} remplacé${k > 1 ? 's' : ''} par moins cher` : 'aucun remplacement possible'; }
+    ui.shopShow = false; save(); closeOverlay(); shopRedraw(); const c1 = shopBudget(shopPlan(), 7).wk;
+    undoToast(c1 <= bud + 0.01 ? `Dans ton budget : ≈ ${eur(c1, 0)} pour ${eur(bud, 0)} (${how}).` : `Au plus près : ≈ ${eur(c1, 0)} au lieu de ${eur(c0, 0)} (${how}). Pour descendre encore, essaie « Automatique ».`); },
   'bud-fit': el => { const S = shopSt(); S.budFit = !S.budFit; save();
     if (S.budFit && !(+S.budget > 0)) { if (el.dataset.c === 'au') ovRedraw(autoOverlay()); else ovRedraw(xCarteOverlay()); const i = document.querySelector('[data-ovbud]'); if (i) i.focus(); toast('Indique ton budget par semaine.'); return; }
     if (el.dataset.c === 'au') ovRedraw(autoOverlay()); else { if (S.budFit) xBudApply(); else { ui.xsel = xDefaultSel(); ui.xBudI = 0; } ovRedraw(xCarteOverlay()); } },
@@ -11611,7 +11639,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=247';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=248';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
