@@ -49,7 +49,7 @@ const GUIDE = [
 "t": "Les 5 onglets de l’appli",
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
-"Statut : ta fiche de héros (niveau, rang, XP), rangée en 3 onglets pour ne pas te perdre. « Aujourd’hui » : la quête du jour, les quêtes de la semaine, le quiz et l’astuce. « Personnage » : ta puissance, tes statistiques et tes points à répartir (un point jaune t’avertit quand il en reste), ton personnage en 3D. « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
+"Statut : ta fiche de héros (niveau, rang, XP), rangée en 3 onglets pour ne pas te perdre. « Aujourd’hui » : la quête du jour, les quêtes de la semaine, puis le quiz, la question de Daminu et l’astuce, qui s’ouvrent quand tu les touches. « Personnage » : ton personnage en 3D tout en haut, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
 "Donjon : tes séances de musculation. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges. Le journal du jour, la base d’aliments, les repas types, les repas express, l’eau, le sommeil, la semaine alimentaire et l’aide pour faire tes courses.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
@@ -57,7 +57,7 @@ const GUIDE = [
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪) et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "3d678ed8"
+"h": "f8fafd1c"
 },
 {
 "id": "regles",
@@ -163,10 +163,12 @@ const GUIDE = [
 "Tape un mot dans la barre de recherche (« poulie », « hip thrust », « fessiers », « haltère »…) ou touche un filtre (Pectoraux, Dos, Épaules, Bras, Jambes, Fessiers, Abdos) pour réduire la liste.",
 "Touche un exercice pour lire sa fiche : placement, exécution, conseils pour plus de muscle, erreurs à éviter, variantes, avec un schéma animé. « Efficacité par muscle » montre quels muscles il travaille vraiment.",
 "L’étoile le met en favori. Le filtre « Favoris » retrouve tes exercices gardés pour plus tard.",
+"Chaque exercice montre s’il est déjà « au programme » et la dernière charge que tu y as notée. Dans sa fiche, « Ton historique » donne la dernière fois, ton record de charge, ton 1RM estimé, le nombre de séances et une petite courbe. Le filtre « Au programme » liste les exercices de tes séances.",
+"Le comparateur : dans une fiche, touche « Comparer avec d’autres », puis choisis un 2e (et un 3e) exercice. Le tableau met côte à côte leur efficacité muscle par muscle (le meilleur de chaque ligne est encadré), leur type, leur difficulté, les séries conseillées, le repos, les articulations sollicitées et tes propres charges.",
 "« Ajouter au programme » le place à la fin de la séance de ton choix, avec des séries et répétitions conseillées. Tes favoris apparaissent aussi en haut de la « Bibliothèque » quand tu modifies une séance dans Réglages."
 ],
 "x": [],
-"h": "97f27d38"
+"h": "cc1a27d4"
 },
 {
 "id": "suivi",
@@ -418,7 +420,7 @@ const GUIDE = [
 "Les rangs : E (niveau 1), D (10), C (20), B (30), A (40), S (50), Nation (60), puis Divin à partir du niveau 65. Le niveau maximum est 999.",
 "Force : la puissance de tes coups. Agilité : tes coups critiques et ton esquive. Endurance : tes points de vie et ta défense. Intelligence : +0,25 % d’XP et de kinahs par point.",
 "Pour placer tes points : écris le nombre à côté d’une statistique et touche +. Tu t’es trompé ? La flèche qui tourne te rend tous tes points, gratuitement, autant de fois que tu veux.",
-"Pas envie de calculer ? Dans « Statut → Personnage », la carte Statistiques propose 4 répartitions automatiques en un geste : Équilibrée, Dégâts (DPS), Défense et PV, ou XP et kinahs. Tous tes points sont redistribués selon ce choix, ton équipement ne change pas, et « Annuler » remet l’ancienne répartition. Pour optimiser aussi l’équipement, le lien mène à l’Arsenal (mêmes 4 objectifs).",
+"Pas envie de calculer ? Dans « Statut → Personnage », déplie la carte Statistiques : elle propose 4 répartitions automatiques en un geste : Équilibrée, Dégâts (DPS), Défense et PV, ou XP et kinahs. Tous tes points sont redistribués selon ce choix, ton équipement ne change pas, et « Annuler » remet l’ancienne répartition. Pour optimiser aussi l’équipement, le lien mène à l’Arsenal (mêmes 4 objectifs).",
 "Ta séance fait monter ta Force, ton Agilité ou ton Endurance (selon la séance) ; ta nutrition fait monter ton Intelligence."
 ],
 "x": [
@@ -432,7 +434,7 @@ const GUIDE = [
 "Points de statistiques : dans le Statut, écris le nombre de points voulu à côté de la statistique, puis touche + (ou Entrée) : tout est attribué d’un coup.",
 "Puissance de combat (Statut, classement du Codex, barre de l’ennemi) : une seule échelle pour tout l’univers, la vague d’arène la plus haute que l’on tient. Elle ne mesure que ce qui décide d’un combat : les dégâts par seconde (attaques par seconde, part des PV de la cible retirée à chaque attaque, exécution), les coups critiques, la vitesse d’attaque et la résistance (PV, ténacité, esquive). La carte du Statut affiche aussi le DPS : les dégâts bruts par seconde (Attaque × critique moyen × attaques par seconde) et la part des PV d’une cible retirée chaque seconde. Aux vagues hautes, les PV ennemis sont si grands que seule cette part compte : la Force n’y change presque plus rien, l’Agilité plafonne vite (critique 50 %, esquive 30 %), et l’Endurance fait la ténacité (armure × (0,9 + 1,5 × Endurance / (Endurance + 20 × niveau + 200))). Pour monter sa puissance : optimiseur → « Puissance de combat »."
 ],
-"h": "16828e22"
+"h": "e0988eda"
 },
 {
 "id": "classes",

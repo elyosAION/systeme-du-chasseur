@@ -942,7 +942,8 @@ function lineOfDay() {
   const lines = state.story && state.story.endings && state.story.endings.L ? TRUE_LINES : SYSTEM_LINES;
   return lines[n % lines.length];
 }
-function fmtK(n) { return Math.round(n).toLocaleString('fr-FR'); }
+function fmtC(n) { return Math.abs(n) >= 1e7 ? fmtShort(n) : fmtK(n); }
+function fmtK(n) { return Math.abs(n) >= 1e12 ? fmtShort(n) : Math.round(n).toLocaleString('fr-FR'); }
 function macroLine(m) { return `${r0(m.kcal)} kcal · P ${r0(m.p)} · G ${r0(m.c)} · L ${r0(m.f)}`; }
 
 function toast(html, kind = '') {
@@ -997,7 +998,7 @@ function act(fn, opts = {}) {
   const dxp = after.xp - before.xp;
   const dk_ = after.kinah - before.kinah;
   if (dk_ > 0 && !opts.quietKinah) toast(`${icon('gem', 'w-4 h-4')}<span class="kinah">+${fmtK(dk_)} kinahs</span>`);
-  if (dxp > 0) toast(`${icon('sparkles', 'w-4 h-4 text-neon')}<span class="glow">+${dxp} XP</span>`);
+  if (dxp > 0) toast(`${icon('sparkles', 'w-4 h-4 text-neon')}<span class="glow">+${fmtK(dxp)} XP</span>`);
   if (dxp < 0) toast(`${icon('minus-circle', 'w-4 h-4')}<span class="muted">${dxp} XP</span>`, 'redt');
   bumpStats = [];
   for (const s in STATS) {
@@ -1008,7 +1009,7 @@ function act(fn, opts = {}) {
   if (!rB.nutritionDone && rA.nutritionDone) toast(`${icon('brain', 'w-4 h-4')}<span>Les 4 objectifs nutritionnels sont atteints.</span>`, 'umbra');
   if (rB.nutritionDone && !rA.nutritionDone) toast(`${icon('triangle-alert', 'w-4 h-4')}<span>Un objectif nutritionnel n’est plus dans la zone.</span>`, 'redt');
   if (!rB.success && rA.success) toast(`${icon('crown', 'w-4 h-4 text-neon')}<span class="glow">Quête quotidienne accomplie.</span>`);
-  if (dxp > 0) fxFloat(`+${dxp} XP`); else if (dk_ > 0 && !opts.quietKinah) fxFloat(`+${fmtK(dk_)}`, 'k');
+  if (dxp > 0) fxFloat(`+${fmtK(dxp)} XP`); else if (dk_ > 0 && !opts.quietKinah) fxFloat(`+${fmtK(dk_)}`, 'k');
   if (!rB.success && rA.success) fxCelebrate(['#ffd479', '#00f0ff', '#fff3c4']);
   else if ((!rB.workoutDone && rA.workoutDone) || (!rB.nutritionDone && rA.nutritionDone)) fxCelebrate();
   if (!opts.noRender) { render(); fxAfter(barW); }
@@ -1189,7 +1190,7 @@ function remindTick() {
 function eliteRemindBody() {
   const E = eliteInfo(dk()), O = eliteFix(), r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
   const miss = [E.okR ? '' : `${r1(ELITE_RATIO - E.ratio)} g / 100 kcal de densité`, E.okK ? '' : `${Math.round(E.need - E.kcal)} kcal`].filter(Boolean).join(' et ');
-  return `Il manque ${miss || 'peu'}.${O.length ? ` Idée : ${eliteFixTxt(O[0])}.` : ''} Prime : +${primeK(ELITE_K)} kinahs.`;
+  return `Il manque ${miss || 'peu'}.${O.length ? ` Idée : ${eliteFixTxt(O[0])}.` : ''} Prime : +${fmtK(primeK(ELITE_K))} kinahs.`;
 }
 function eliteTick() {
   const P = remindPrefs(), k = dk();
@@ -1407,6 +1408,7 @@ function render() {
   refreshIcons();
   for (const s of bumpStats) { const el = document.getElementById(`stat-${s}`); if (el) el.classList.add('statbump'); }
   bumpStats = [];
+  try { ovcRefresh(); } catch (e) {}
   updateCountdown();
   if (typeof heroAfterRender === 'function') heroAfterRender();
   if (typeof cerCheck === 'function') cerCheck();
@@ -1518,8 +1520,8 @@ function viewStatus() {
       </div>
     </div>
     ${viewStTabs(pts)}
-    ${stT === 'day' ? viewQuest() + viewWanderer(true) + viewWeekQuests() + viewDqCard() + viewQuizCard() + viewTip() : ''}
-    ${stT === 'char' ? (typeof viewPowerCard === 'function' ? viewPowerFold() : '') + viewStatsCard(pts, vals) + (typeof viewHeroCard === 'function' ? viewHeroCard() : '') + (typeof viewSocialCard === 'function' ? viewSocialCard() : '') : ''}
+    ${stT === 'day' ? viewQuest() + viewWanderer(true) + viewWeekQuests() + viewActRows() : ''}
+    ${stT === 'char' ? (typeof viewHeroCard === 'function' ? viewHeroCard() : '') + (typeof viewPowerCard === 'function' ? viewPowerFold() : '') + viewStatsCard(pts, vals) + (typeof viewSocialCard === 'function' ? viewSocialCard() : '') : ''}
     ${stT === 'log' ? viewStLog() : ''}
   </section>`;
 }
@@ -1534,23 +1536,23 @@ function statSrc(s) {
   return names.length ? names.join(', ') : 'aucune séance';
 }
 function viewStatsCard(pts, vals) { return `
-    <div class="sys umbra">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="sys-title u">Statistiques</div>
-        <div class="flex items-center gap-2">${pts > 0 ? `<div class="text-xs f-display glow">${pts} point${pts > 1 ? 's' : ''} à répartir</div>` : `<div class="text-xs muted">les points arrivent avec l’XP</div>`}${Object.values(state.alloc).some(Boolean) ? (ui.armed === 'respec' ? `<button type="button" class="btn sm danger" data-a="respec">Confirmer</button>` : `<button type="button" class="ibtn" data-a="arm" data-k="respec" title="Réinitialiser les points" aria-label="Réinitialiser les points">${icon('rotate-ccw', 'w-4 h-4')}</button>`) : ''}</div>
-      </div>
+    <details class="sys umbra" data-det="stats" ${ui.openStats ? 'open' : ''} style="padding-top:10px;padding-bottom:10px">
+      <summary class="flex items-center justify-between gap-2"><span class="sys-title u">${icon('chart-column', 'w-4 h-4')}Statistiques</span><span class="flex items-center gap-2">${pts > 0 ? `<b class="f-mono text-xs" style="color:#ffd25a">${fmtC(pts)} à placer</b>` : `<span class="text-[11px] muted">détail</span>`}<span class="chev muted">${icon('chevron-down')}</span></span></summary>
+      <div class="mt-3">
+      ${Object.values(state.alloc).some(Boolean) ? `<div class="flex justify-end mb-2">${ui.armed === 'respec' ? `<span class="flex items-center gap-2"><span class="text-xs red">Rendre tous les points ?</span><button type="button" class="btn sm danger" data-a="respec">Confirmer</button></span>` : `<button type="button" class="btn sm ghost" data-a="arm" data-k="respec">${icon('rotate-ccw', 'w-3.5 h-3.5')}Réinitialiser les points</button>`}</div>` : ''}
       ${typeof viewAllocGoals === 'function' ? viewAllocGoals(pts) : ''}
       ${Object.entries(STATS).map(([id, s]) => `
         <div class="flex items-center gap-3 py-2 border-b border-[#24242c] last:border-0">
           <span class="${id === 'int' ? 'glow-umbra' : 'glow'}">${icon(s.icon, 'w-5 h-5')}</span>
           <div class="flex-1 min-w-0">
             <div class="f-display font-semibold tracking-wide uppercase text-sm">${s.name}</div>
-            <div class="text-xs muted truncate">Monte avec : ${esc(statSrc(id))}${state.alloc[id] ? ` · ${state.alloc[id]} pt réparti${state.alloc[id] > 1 ? 's' : ''}` : ''}</div>
+            <div class="text-xs muted truncate">Monte avec : ${esc(statSrc(id))}${state.alloc[id] ? ` · ${fmtC(state.alloc[id])} pt réparti${state.alloc[id] > 1 ? 's' : ''}` : ''}</div>
           </div>
-          <div id="stat-${id}" class="f-mono text-xl font-bold">${vals[id]}</div>
+          <div id="stat-${id}" class="f-mono text-xl font-bold">${fmtC(vals[id])}</div>
           ${pts > 0 ? `<input type="number" id="alloc-n-${id}" class="alloc-n" data-stat="${id}" min="1" max="${pts}" value="${Math.min(pts, ui.allocN || 1)}" inputmode="numeric" aria-label="Nombre de points en ${s.name}"><button type="button" data-a="alloc" data-stat="${id}" class="pip" style="width:30px;height:30px" aria-label="Attribuer ces points en ${s.name}">${icon('plus', 'w-4 h-4')}</button>` : ''}
         </div>`).join('')}
-    </div>
+      </div>
+    </details>
 `; }
 function viewStLog() { return `
     <div class="sys">
@@ -1637,9 +1639,9 @@ function viewQuest() {
       ? line(r.workoutDone, `Séance ${esc(r.plan.name)}${r.required ? '' : ' (facultative)'}`, `[${r.exDone}/${r.n}]`, 'train')
       : `<div class="flex items-center gap-3 py-2.5 border-b border-[#24242c]"><span class="check" style="border-style:dashed">${icon('moon', 'w-3 h-3 muted')}</span><span class="flex-1 muted">Repos : les muscles récupèrent</span><span class="f-mono text-sm muted">—</span></div>`}
     ${line(r.nutritionDone, `Macros ${ph.toLowerCase()} : ${state.nutrition.kcal} kcal`, `[${r.nu.metCount}/4]`, 'food')}
-    <div class="flex gap-3 text-[11px] mt-2 flex-wrap"><span class="${waterOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('droplets', 'w-3.5 h-3.5 inline -mt-0.5')} Prime eau +${primeK(WATER_K)}</span><span class="${sleepOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Prime sommeil +${primeK(SLEEP_K)}</span><span class="${eliteOk(dk()) ? 'glow' : 'muted'}">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite +${primeK(ELITE_K)}</span><span class="muted">(bonus, hors quête)</span></div>
+    <div class="flex gap-3 text-[11px] mt-2 flex-wrap"><span class="${waterOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('droplets', 'w-3.5 h-3.5 inline -mt-0.5')} Prime eau +${fmtK(primeK(WATER_K))}</span><span class="${sleepOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Prime sommeil +${fmtK(primeK(SLEEP_K))}</span><span class="${eliteOk(dk()) ? 'glow' : 'muted'}">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite +${fmtK(primeK(ELITE_K))}</span></div>
     <div class="mt-3 flex items-center justify-between gap-2 text-xs flex-wrap">
-      <span class="muted">Récompense : <b class="glow f-mono">${xpK(reward)} XP</b>${xpK(reward) > reward ? ` <span class="text-[11px]">(dont bonus +${xpK(reward) - reward})</span>` : ''}</span>
+      <span class="muted">Récompense : <b class="glow f-mono">${fmtK(xpK(reward))} XP</b></span>
       ${r.success ? `<span class="glow f-display tracking-widest uppercase">Accomplie</span>`
                   : isSoft(dk()) ? `<span class="f-display tracking-wide" style="color:#9ffcff">${icon('feather', 'w-3.5 h-3.5 inline -mt-0.5')} Jour souple : aucune pénalité</span>` : `<span class="f-display tracking-wide red">${icon('triangle-alert', 'w-3.5 h-3.5 inline -mt-0.5')} Échec : −${PR_PEN_PTS} prestige</span>`}
     </div>
@@ -1766,8 +1768,8 @@ function viewTraining() {
       ${viewRestToday(today, plan, S)}
       ${S.ex.length ? plan.ex.map((e, i) => viewExercise(e, i, d, today)).join('') : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
       ${r.workoutDone
-        ? `<div class="sys pop"><div class="sys-title mb-2"><span class="bang">!</span>Donjon nettoyé</div><p class="f-display">Séance complète. +${xpK(fullXP())} XP et ${STATS[S.stat] ? STATS[S.stat].name : 'Force'} +${STAT_PART + STAT_BONUS}. Le Système prend acte.</p></div>`
-        : (r.n ? `<p class="text-xs muted px-1">Un exercice est validé dès que son nombre minimum de vraies séries est coché. La séance complète rapporte ${xpK(fullXP())} XP, autant que des macros atteintes.${arenaScale(dk()) > 1 ? ` Indexée sur votre record d’arène (${Math.round(arenaRef(dk())).toLocaleString('fr-FR')} XP en une journée) : l’effort réel rapporte toujours au moins autant que le jeu.` : ''}</p>` : '')}`;
+        ? `<div class="sys pop"><div class="sys-title mb-2"><span class="bang">!</span>Donjon nettoyé</div><p class="f-display">Séance complète. +${fmtK(xpK(fullXP()))} XP et ${STATS[S.stat] ? STATS[S.stat].name : 'Force'} +${STAT_PART + STAT_BONUS}. Le Système prend acte.</p></div>`
+        : (r.n ? `<p class="text-xs muted px-1">Un exercice est validé dès que son nombre minimum de vraies séries est coché. La séance complète rapporte ${fmtK(xpK(fullXP()))} XP, autant que des macros atteintes.${arenaScale(dk()) > 1 ? ` Indexée sur votre record d’arène (${Math.round(arenaRef(dk())).toLocaleString('fr-FR')} XP en une journée) : l’effort réel rapporte toujours au moins autant que le jeu.` : ''}</p>` : '')}`;
   }
   return `
   <section class="flex flex-col gap-4">
@@ -2407,7 +2409,7 @@ function viewWaterSleep() {
           <button type="button" class="chip" data-a="water" data-v="0.5">+ gourde 50 cl</button>
           <button type="button" class="chip" data-a="water" data-v="1">+ 1 L</button>
         </div>
-        <div class="text-[11px] mt-1 ${wOk ? 'glow' : 'muted'}">${wOk ? `Prime d’hydratation obtenue : +${primeK(WATER_K)} kinahs (bonus compris).` : over ? `Au-dessus de ${WATER_MAX} L : la prime ne compte que dans la zone ${String(WATER_MIN).replace('.', ',')}–${WATER_MAX} L.` : `Encore ${(Math.round((WATER_MIN - w) * 100) / 100).toLocaleString('fr-FR')} L pour la prime de ${primeK(WATER_K)} kinahs.`}</div>
+        <div class="text-[11px] mt-1 ${wOk ? 'glow' : 'muted'}">${wOk ? `Prime d’hydratation obtenue : +${fmtK(primeK(WATER_K))} kinahs (bonus compris).` : over ? `Au-dessus de ${WATER_MAX} L : la prime ne compte que dans la zone ${String(WATER_MIN).replace('.', ',')}–${WATER_MAX} L.` : `Encore ${(Math.round((WATER_MIN - w) * 100) / 100).toLocaleString('fr-FR')} L pour la prime de ${fmtK(primeK(WATER_K))} kinahs.`}</div>
       </div>
       <div class="mt-4 pt-3 border-t border-[#24242c]">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2415,7 +2417,7 @@ function viewWaterSleep() {
           <div class="flex items-center gap-2"><input id="sleep-h" type="number" inputmode="decimal" min="0" max="16" step="0.25" class="input sm f-mono" style="width:84px" value="${sl ?? ''}" placeholder="—"><span class="text-xs muted">h</span></div>
         </div>
         <div class="flex flex-wrap gap-1.5 mt-2">${[6, 7, 7.5, 8, 8.5, 9].map(h => `<button type="button" class="chip ${sl === h ? 'on' : ''}" data-a="sleep" data-v="${h}">${String(h).replace('.', ',')} h</button>`).join('')}</div>
-        <div class="text-[11px] mt-1 ${sOk ? 'glow' : 'muted'}">${sOk ? `Prime de récupération obtenue : +${primeK(SLEEP_K)} kinahs (bonus compris).` : `${SLEEP_MIN} h ou plus : +${primeK(SLEEP_K)} kinahs.`}</div>
+        <div class="text-[11px] mt-1 ${sOk ? 'glow' : 'muted'}">${sOk ? `Prime de récupération obtenue : +${fmtK(primeK(SLEEP_K))} kinahs (bonus compris).` : `${SLEEP_MIN} h ou plus : +${fmtK(primeK(SLEEP_K))} kinahs.`}</div>
       </div>
     </div>`;
 }
@@ -2430,7 +2432,7 @@ function viewNutrition() {
         <div class="min-w-0">
           <div class="label">Phase : ${esc(ph)}${nu.tg && nu.tg.cyc ? ` · <span class="cyc-tag ${nu.tg.cyc}">${nu.tg.cyc === 'train' ? 'jour de séance' : 'jour de repos'} ${nu.tg.dc > 0 ? '+' : '−'}${Math.abs(nu.tg.dc)} g glucides</span>` : ''}</div>
           <h2 class="f-display text-2xl font-bold glow-umbra">Ravitaillement</h2>
-          <div class="text-sm muted">4 objectifs atteints = ${xpK(fullXP())} XP, autant qu’une séance complète.</div>
+          <div class="text-sm muted">4 objectifs atteints = ${fmtK(xpK(fullXP()))} XP, autant qu’une séance complète.</div>
         </div>
         <div class="text-right shrink-0">
           <div class="f-mono text-2xl font-bold">${nu.metCount}<span class="muted text-base">/4</span></div>
@@ -3728,6 +3730,7 @@ document.addEventListener('toggle', ev => {
   if (/^shopd\d$/.test(t.dataset.det || '')) ui['openShopD' + t.dataset.det.slice(5)] = t.open;
   if (t.dataset.det === 'install') ui.openInstall = t.open;
   if (t.dataset.det === 'pow') ui.openPow = t.open;
+  if (t.dataset.det === 'stats') ui.openStats = t.open;
   if (t.dataset.det === 'opt') ui.openOpt = t.open;
   if (t.dataset.det === 'hcl') ui.openHcl = t.open;
   if (t.dataset.det === 'ai') ui.openAi = t.open;
@@ -7401,13 +7404,13 @@ function exTechOverlay(name, muscle, ctx) {
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
     ${exNorm(name) !== exNorm(x.name) ? `<p class="text-[11px] muted mt-1">Fiche utilisée : ${esc(x.name)} (${state.exLink && state.exLink[exNorm(name)] === x.id ? 'associé par toi' : 'reconnu'} dans « ${esc(name)} »). <button type="button" class="exl-ch" data-a="ex-link-pick" data-n="${esc(name)}" data-m="">Changer</button></p>` : ''}
     ${exaSvg(x.id, 'Mouvement standard')}
+    ${bkSheetExtras(x)}
     <div class="tech-h">${icon('user', 'w-3.5 h-3.5')}Placement, avant le mouvement</div>${techList(T.p)}
     <div class="tech-h">${icon('activity', 'w-3.5 h-3.5')}Pendant le mouvement</div>${techList(T.e)}
     ${T.g && T.g.length ? `<div class="tech-h on">${icon('trending-up', 'w-3.5 h-3.5')}Pour plus de muscle</div>${techList(T.g, 'on')}` : ''}
     ${T.x && T.x.length ? `<div class="tech-h warn">${icon('triangle-alert', 'w-3.5 h-3.5')}Erreurs à éviter</div>${techList(T.x, 'warn')}` : ''}
     ${T.v && T.v.length ? `<div class="tech-h">${icon('shuffle', 'w-3.5 h-3.5')}Variantes</div><div class="flex flex-col gap-1.5">${T.v.map(([n, d], i) => `<details class="tech-v"${T.v.length === 1 ? ' open' : ''}><summary>${esc(n)}${window.EXANIM && window.EXANIM[x.id + '|' + n] ? `<span class="exa-tag">${icon('play', 'w-3 h-3')}schéma</span>` : ''}${icon('chevron-down', 'w-3.5 h-3.5 chev')}</summary>${exaSvg(x.id + '|' + n, n)}<p>${esc(d)}</p></details>`).join('')}</div>` : ''}
     <button type="button" class="btn sm ghost mt-4 w-full" data-a="ex-info" ${data}>${icon('info', 'w-3.5 h-3.5')}Efficacité par muscle</button>
-    ${bkSheetExtras(x)}
   </div>`;
 }
 function exInfoOverlay(name, muscle, ctx) {
@@ -7572,14 +7575,25 @@ const BK_GRP = { pec: ['Pectoraux', ['pec', 'pecS']], dos: ['Dos', ['lat', 'upb'
 function exFavs() { return Array.isArray(state.exFav) ? state.exFav.filter(id => EXDB_BY[id]) : []; }
 function bkGroups(x) { return Object.keys(BK_GRP).filter(g => BK_GRP[g][1].some(k => (x.R[k] || 0) >= 6)); }
 function bkSearch(x) { const T = window.EXTECH && window.EXTECH[x.id]; return exNorm([x.name, SLOTS[x.slot], exMuscleTxt(x), ...Object.keys(x.R).map(k => MUSC[k]), ...(T && T.v ? T.v.map(v => v[0]) : [])].join(' ')); }
-function bkRow(x, fav) {
-  const hasA = window.EXANIM && window.EXANIM[x.id];
-  return `<div class="bk-r" data-s="${esc(bkSearch(x))}" data-g="${bkGroups(x).join(' ')}" data-f="${fav.has(x.id) ? 1 : 0}">
-    <button type="button" class="bk-o" data-a="bk-sheet" data-x="${x.id}"><span class="bk-n">${esc(x.name)}</span><span class="bk-m">${esc(exMuscleTxt(x))}${hasA ? ` · ${icon('play', 'w-3 h-3 inline -mt-0.5')} schéma` : ''}</span></button>
+
+/* historique par exercice du livre : charges notées, regroupées par fiche (le nom exact peut varier) */
+function bkHist() {
+  const { H, names } = loadHistory(), M = {};
+  for (const id in H) { const x = exInfo(names[id]); if (!x) continue; const m = M[x.id] = M[x.id] || { L: [] }; m.L.push(...H[id]); }
+  for (const k in M) { const L = M[k].L.sort((a, b) => a.k < b.k ? -1 : 1), E = L.filter(z => z.e1);
+    M[k] = { n: new Set(L.map(z => z.k)).size, last: L[L.length - 1], best: Math.max(...L.map(z => z.kg)), e1: E.length ? Math.max(...E.map(z => z.e1)) : null, sp: L.slice(-12).map(z => z.e1 || z.kg) }; }
+  return M;
+}
+function bkInProg() { const S = new Set(); for (const id of state.program.order) { const T = state.program.sessions[id]; if (T) for (const e of T.ex) { const x = exInfo(e.name); if (x) S.add(x.id); } } return S; }
+const bkDate = k => fromKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+function bkRow(x, fav, P, HI) {
+  const h = HI[x.id], inP = P.has(x.id);
+  return `<div class="bk-r" data-s="${esc(bkSearch(x))}" data-g="${bkGroups(x).join(' ')}" data-f="${fav.has(x.id) ? 1 : 0}" data-p="${inP ? 1 : 0}">
+    <button type="button" class="bk-o" data-a="bk-sheet" data-x="${x.id}"><span class="bk-n">${esc(x.name)}</span><span class="bk-m">${esc(exMuscleTxt(x))}</span>${inP || h ? `<span class="bk-b">${inP ? `<i class="on">${icon('check', 'w-3 h-3')}au programme</i>` : ''}${h ? `<i>${fmtKg(h.last.kg)} kg · ${bkDate(h.last.k)}</i>` : ''}</span>` : ''}</button>
     <button type="button" class="bk-star${fav.has(x.id) ? ' on' : ''}" data-a="bk-fav" data-x="${x.id}" aria-pressed="${fav.has(x.id)}" aria-label="${fav.has(x.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(x.name)}">${icon('star', 'w-4 h-4')}</button></div>`;
 }
 function bookOverlay() {
-  const F = exFavs(), fav = new Set(F), g = ui.bkG || '', onlyF = !!ui.bkF;
+  const F = exFavs(), fav = new Set(F), g = ui.bkG || '', onlyF = !!ui.bkF, onlyP = !!ui.bkP, P = bkInProg(), HI = bkHist(), C = (ui.bkCmp || []).filter(id => EXDB_BY[id]);
   const bySlot = {}; for (const x of EXDB) (bySlot[x.slot] = bySlot[x.slot] || []).push(x);
   return `<div class="sys pop w-full max-w-md bk" style="padding:16px 14px">
     <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('book-open', 'w-4 h-4')}<span>Livre des exercices</span></div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
@@ -7587,18 +7601,20 @@ function bookOverlay() {
     <div class="bk-sb"><span class="bk-si">${icon('search', 'w-4 h-4')}</span><input id="bk-q" class="input sm w-full" placeholder="Rechercher : rowing, poulie, fessiers…" aria-label="Rechercher un exercice" autocomplete="off" value="${esc(ui.bkQ || '')}"></div>
     <div class="bk-f" role="group" aria-label="Filtrer">
       <button type="button" class="chip sm${onlyF ? ' on' : ''}" data-a="bk-filt" data-f="1">${icon('star', 'w-3 h-3')}Favoris ${F.length}</button>
-      <button type="button" class="chip sm${!g && !onlyF ? ' on' : ''}" data-a="bk-filt" data-g="">Tous</button>
+      <button type="button" class="chip sm${onlyP ? ' on' : ''}" data-a="bk-filt" data-p="1">${icon('check', 'w-3 h-3')}Au programme ${P.size}</button>
+      <button type="button" class="chip sm${!g && !onlyF && !onlyP ? ' on' : ''}" data-a="bk-filt" data-g="">Tous</button>
       ${Object.entries(BK_GRP).map(([k, [n]]) => `<button type="button" class="chip sm${g === k ? ' on' : ''}" data-a="bk-filt" data-g="${k}">${n}</button>`).join('')}
     </div>
-    <div id="bk-list">${Object.entries(SLOTS).filter(([k]) => bySlot[k]).map(([k, n]) => `<div class="bk-sec"><div class="bk-h">${esc(n)}</div>${bySlot[k].map(x => bkRow(x, fav)).join('')}</div>`).join('')}
-      <p id="bk-none" class="text-sm muted mt-3" hidden>Aucun exercice ne correspond. ${onlyF && !F.length ? 'Tu n’as pas encore de favori : touche l’étoile à côté d’un exercice.' : 'Essaie un autre mot (ex. « tirage », « haltères », « mollets »).'}</p></div>
+    <div id="bk-list">${Object.entries(SLOTS).filter(([k]) => bySlot[k]).map(([k, n]) => `<div class="bk-sec"><div class="bk-h">${esc(n)}</div>${bySlot[k].map(x => bkRow(x, fav, P, HI)).join('')}</div>`).join('')}
+      <p id="bk-none" class="text-sm muted mt-3" hidden>${onlyP && !P.size ? 'Aucun exercice de ton programme n’est reconnu.' : ''} Aucun exercice ne correspond. ${onlyF && !F.length ? 'Tu n’as pas encore de favori : touche l’étoile à côté d’un exercice.' : 'Essaie un autre mot (ex. « tirage », « haltères », « mollets »).'}</p></div>
+    ${C.length ? `<div class="bk-cmpbar"><span class="min-w-0 flex-1 truncate">${icon('scale', 'w-4 h-4 inline -mt-0.5')} ${C.map(id => esc(EXDB_BY[id].name)).join(' · ')}</span><button type="button" class="btn sm" data-a="bk-cmp-open"${C.length < 2 ? ' disabled' : ''}>Comparer ${C.length}</button><button type="button" class="ibtn" data-a="bk-cmp-clear" aria-label="Vider la comparaison">${icon('x', 'w-4 h-4')}</button></div>` : ''}
   </div>`;
 }
 function bkFilter() {
   const L = document.getElementById('bk-list'); if (!L) return;
-  const q = exNorm(ui.bkQ || ''), W = q ? q.split(' ') : [], g = ui.bkG || '', f = !!ui.bkF; let n = 0;
+  const q = exNorm(ui.bkQ || ''), W = q ? q.split(' ') : [], g = ui.bkG || '', f = !!ui.bkF, pp = !!ui.bkP; let n = 0;
   for (const sec of L.querySelectorAll('.bk-sec')) { let k = 0;
-    for (const r of sec.querySelectorAll('.bk-r')) { const ok = (!f || r.dataset.f === '1') && (!g || r.dataset.g.split(' ').includes(g)) && W.every(w => r.dataset.s.includes(w)); r.hidden = !ok; if (ok) k++; }
+    for (const r of sec.querySelectorAll('.bk-r')) { const ok = (!f || r.dataset.f === '1') && (!pp || r.dataset.p === '1') && (!g || r.dataset.g.split(' ').includes(g)) && W.every(w => r.dataset.s.includes(w)); r.hidden = !ok; if (ok) k++; }
     sec.hidden = !k; n += k; }
   const none = document.getElementById('bk-none'); if (none) none.hidden = n > 0;
 }
@@ -7625,14 +7641,38 @@ function bkAddTo(sid, xid) {
 }
 function bkSheetExtras(x) {
   if (!ui.bkCtx) return '';
-  const on = exFavs().includes(x.id);
-  return `<div class="bk-act"><button type="button" class="btn sm${on ? '' : ' ghost'}" data-a="bk-fav" data-x="${x.id}" data-in="1">${icon('star', 'w-3.5 h-3.5')}${on ? 'En favori' : 'Mettre en favori'}</button><button type="button" class="btn sm" data-a="bk-add" data-x="${x.id}">${icon('plus', 'w-3.5 h-3.5')}Ajouter au programme</button></div>
+  const on = exFavs().includes(x.id), h = bkHist()[x.id], C = ui.bkCmp || [], inC = C.includes(x.id), inP = bkInProg().has(x.id);
+  return `<div class="bk-hist">${h ? `<div class="label text-[10px]">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Ton historique${inP ? ' · au programme' : ''}</div><div class="bk-hg"><span><b>${fmtKg(h.last.kg)} kg</b><i>dernière fois · ${bkDate(h.last.k)}</i></span><span><b>${fmtKg(h.best)} kg</b><i>record de charge</i></span><span><b>${h.e1 ? fmtKg(h.e1) + ' kg' : '—'}</b><i>1RM estimé</i></span><span><b>${h.n}</b><i>séance${h.n > 1 ? 's' : ''}</i></span></div>${h.sp.length > 1 ? `<div class="mt-1">${sparkSVG(h.sp, 200, 30)}</div>` : ''}` : `<p class="text-[11.5px] muted">${inP ? 'Au programme, ' : ''}pas encore de charge notée pour cet exercice${inP ? '' : ' : ajoute-le à une séance pour suivre tes progrès'}.</p>`}</div>
+    <div class="bk-act"><button type="button" class="btn sm${on ? '' : ' ghost'}" data-a="bk-fav" data-x="${x.id}" data-in="1">${icon('star', 'w-3.5 h-3.5')}${on ? 'En favori' : 'Mettre en favori'}</button><button type="button" class="btn sm" data-a="bk-add" data-x="${x.id}">${icon('plus', 'w-3.5 h-3.5')}Ajouter au programme</button></div>
+    <button type="button" class="btn sm ghost mt-2 w-full" data-a="bk-cmp" data-x="${x.id}" aria-pressed="${inC}">${icon('scale', 'w-3.5 h-3.5')}${inC ? `Dans la comparaison (${C.length}) · retirer` : C.length >= 3 ? 'Comparer (3 au maximum : en retirer un)' : `Comparer avec d’autres${C.length ? ` (${C.length} choisi${C.length > 1 ? 's' : ''})` : ''}`}</button>
+    ${C.length >= 2 ? `<button type="button" class="btn sm mt-2 w-full" data-a="bk-cmp-open">${icon('scale', 'w-3.5 h-3.5')}Voir la comparaison</button>` : ''}
     <button type="button" class="btn sm ghost mt-2 w-full" data-a="bk-open">${icon('chevron-left', 'w-3.5 h-3.5')}Retour au livre</button>`;
+}
+function bkCmpOverlay() {
+  const X = (ui.bkCmp || []).map(id => EXDB_BY[id]).filter(Boolean), HI = bkHist(), P = bkInProg();
+  const mus = Object.keys(MUSC).filter(k => X.some(x => x.R[k])).sort((a, b) => Math.max(...X.map(x => x.R[b] || 0)) - Math.max(...X.map(x => x.R[a] || 0)));
+  const col = ['#00f0ff', '#ffd25a', '#c58bff'], grid = `grid-template-columns:minmax(84px,1.1fr) repeat(${X.length},1fr)`;
+  const row = (lab, f) => `<div class="cmp-r" style="${grid}"><span class="cmp-l">${lab}</span>${X.map((x, i) => `<span>${f(x, i)}</span>`).join('')}</div>`;
+  return `<div class="sys pop w-full max-w-md" style="padding:16px 14px">
+    <div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('scale', 'w-4 h-4')}<span>Comparaison</span></div><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
+    <div class="cmp-h" style="${grid}"><span></span>${X.map((x, i) => `<button type="button" class="cmp-n" data-a="bk-sheet" data-x="${x.id}" style="--c:${col[i]}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="label text-[10px] mt-3 mb-1">Efficacité par muscle (sur 10)</div>
+    ${mus.map(k => { const best = Math.max(...X.map(x => x.R[k] || 0)); return row(esc(MUSC_SHORT[k]), (x, i) => { const v = x.R[k] || 0; return `<span class="cmp-b${v && v === best && X.length > 1 ? ' top' : ''}"><i style="width:${v * 10}%;background:${col[i]}"></i><b>${v || '–'}</b></span>`; }); }).join('')}
+    <div class="label text-[10px] mt-3 mb-1">Repères</div>
+    ${row('Type', x => Object.values(x.R).filter(v => v >= 5).length >= 2 ? 'Poly&shy;articulaire' : 'Isolation')}
+    ${row('Difficulté', x => x.lv === 2 ? 'Technique' : 'Accessible')}
+    ${row('Séries × reps', x => `${x.s[0]}${x.s.length > 1 ? '–' + x.s[x.s.length - 1] : ''} × ${x.r[0]}–${x.r[1]}`)}
+    ${row('Repos', x => `${Math.round(x.rest / 60 * 10) / 10} min`.replace('.', ','))}
+    ${row('Articulations', x => x.j ? x.j.split(' ').map(j => JOINTS[j]).join(', ') : '—')}
+    ${row('Toi', x => { const h = HI[x.id]; return h ? `${fmtKg(h.last.kg)} kg${h.e1 ? `<br><small>1RM ${fmtKg(h.e1)}</small>` : ''}` : P.has(x.id) ? 'au programme' : '—'; })}
+    <p class="text-[11px] muted mt-2">La barre la plus haute de chaque ligne est encadrée : c’est le meilleur des exercices choisis pour ce muscle. Touche un nom pour ouvrir sa fiche.</p>
+    <div class="flex gap-2 mt-3"><button type="button" class="btn sm ghost flex-1" data-a="bk-open">${icon('plus', 'w-3.5 h-3.5')}${X.length < 3 ? 'Ajouter un exercice' : 'Retour au livre'}</button><button type="button" class="btn sm ghost" data-a="bk-cmp-clear" data-stay="1">${icon('x', 'w-3.5 h-3.5')}Vider</button></div>
+  </div>`;
 }
 document.addEventListener('input', ev => { if (ev.target.id !== 'bk-q') return; ui.bkQ = ev.target.value; bkFilter(); });
 Object.assign(handlers, {
   'bk-open': () => { ui.bkCtx = 1; bkOpen(!$('#overlay .bk')); const q = document.getElementById('bk-q'); if (q && !ui.bkQ && matchMedia('(pointer:fine)').matches) q.focus(); },
-  'bk-filt': el => { if (el.dataset.f) { ui.bkF = !ui.bkF; if (ui.bkF) ui.bkG = ''; } else { ui.bkG = el.dataset.g || ''; ui.bkF = false; } bkOpen(); },
+  'bk-filt': el => { if (el.dataset.f) { ui.bkF = !ui.bkF; ui.bkP = false; if (ui.bkF) ui.bkG = ''; } else if (el.dataset.p) { ui.bkP = !ui.bkP; ui.bkF = false; if (ui.bkP) ui.bkG = ''; } else { ui.bkG = el.dataset.g || ''; ui.bkF = false; ui.bkP = false; } bkOpen(); },
   'bk-fav': el => { const id = el.dataset.x; if (!EXDB_BY[id]) return; const F = exFavs(), on = F.includes(id);
     state.exFav = on ? F.filter(k => k !== id) : F.concat(id); save();
     toast(`${icon('star', 'w-4 h-4')}<span>${esc(EXDB_BY[id].name)} ${on ? 'retiré des' : 'ajouté aux'} favoris.</span>`);
@@ -7640,6 +7680,10 @@ Object.assign(handlers, {
     if ($('#overlay .bk')) bkOpen(); else render(); },
   'bk-sheet': el => { const x = EXDB_BY[el.dataset.x]; if (!x) return; ui.bkCtx = 1; ovRedraw(exTechOverlay(x.name, ''), true); window.exaStart && window.exaStart(); },
   'bk-add-lib': el => { bkAddTo(el.dataset.sid, el.dataset.x); },
+  'bk-cmp': el => { const id = el.dataset.x, C = (ui.bkCmp || []).filter(k => EXDB_BY[k]); if (C.includes(id)) ui.bkCmp = C.filter(k => k !== id); else if (C.length < 3) ui.bkCmp = C.concat(id); else { toast('3 exercices au maximum dans la comparaison.'); return; }
+    ui.bkCtx = 1; if (ui.bkCmp.length >= 2 && !C.includes(id)) { ui.bkCtx = 1; ovRedraw(bkCmpOverlay(), true); return; } handlers['bk-sheet']({ dataset: { x: id } }); },
+  'bk-cmp-open': () => { ui.bkCtx = 1; ovRedraw(bkCmpOverlay(), true); },
+  'bk-cmp-clear': () => { ui.bkCmp = []; ui.bkCtx = 1; bkOpen(); },
   'bk-add': el => { ovRedraw(bkAddOverlay(el.dataset.x), true); },
   'bk-add-to': el => { if (bkAddTo(el.dataset.sid, el.dataset.x)) { ui.bkCtx = 1; handlers['bk-sheet']({ dataset: { x: el.dataset.x } }); } }
 });
@@ -8038,9 +8082,9 @@ function viewOptimizer() {
 /* Statut : répartir tous les points selon un objectif (sans toucher à l'équipement) */
 function viewAllocGoals(pts) {
   const n = pointsEarned(powerLvl()); if (n <= 0) return '';
-  return `<div class="alg"><div class="alg-h">${icon('wand-2', 'w-3.5 h-3.5')}Répartition automatique${pts > 0 ? ` <b>${fmtK(pts)} à placer</b>` : ''}</div>
+  return `<div class="alg"><div class="alg-h">${icon('wand-2', 'w-3.5 h-3.5')}Répartition automatique${pts > 0 ? ` <b>${fmtC(pts)} à placer</b>` : ''}</div>
     <div class="alg-g">${['poly', 'dps', 'def', 'prog'].map(g => `<button type="button" class="alg-b${ui.allocGoal === g ? ' on' : ''}" data-a="alloc-goal" data-g="${g}">${icon(OPT_GOALS[g].icon, 'w-4 h-4')}<span>${esc(OPT_GOALS[g].name)}</span></button>`).join('')}</div>
-    <div class="alg-f">${ui.allocUndo ? `<button type="button" class="exl-ch" data-a="alloc-undo">Annuler</button> · ` : ''}Tous tes points sont redistribués (${fmtK(n)}) ; l’équipement ne change pas. <button type="button" class="exl-ch" data-a="realm-go" data-t="arsenal">Optimiser aussi l’équipement</button></div></div>`;
+    <div class="alg-f">${ui.allocUndo ? `<button type="button" class="exl-ch" data-a="alloc-undo">Annuler</button> · ` : ''}Tous tes points sont redistribués (${fmtC(n)}) ; l’équipement ne change pas. <button type="button" class="exl-ch" data-a="realm-go" data-t="arsenal">Optimiser aussi l’équipement</button></div></div>`;
 }
 function optRefreshIdeal() {
   const P = ui.optPlan; if (!P) return; optUseCfg();
@@ -9129,7 +9173,7 @@ function fmtShort(n) {
   const a = Math.abs(n), s = n < 0 ? '−' : '';
   const f = (v, u) => s + (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100).toLocaleString('fr-FR') + ' ' + u;
   if (a < 10000) return s + Math.round(a).toLocaleString('fr-FR');
-  if (a < 1e6) return f(a / 1e3, 'k'); if (a < 1e9) return f(a / 1e6, 'M'); if (a < 1e12) return f(a / 1e9, 'Md'); if (a < 1e15) return f(a / 1e12, 'T'); if (!isFinite(a)) return s + '∞'; return s + (a / Math.pow(10, Math.floor(Math.log10(a)))).toFixed(2).replace('.', ',') + 'e' + Math.floor(Math.log10(a));
+  if (a < 1e6) return f(a / 1e3, 'k'); if (a < 1e9) return f(a / 1e6, 'M'); if (a < 1e12) return f(a / 1e9, 'Md'); if (!isFinite(a)) return s + '∞'; { const U = ['T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc']; let v = a / 1e12, i = 0; while (v >= 1000 && i < U.length - 1) { v /= 1000; i++; } if (v < 1000) return f(v, U[i]); } return s + (a / Math.pow(10, Math.floor(Math.log10(a)))).toFixed(2).replace('.', ',') + 'e' + Math.floor(Math.log10(a));
 }
 
 /* ---------- Boutique du prestige ---------- */
@@ -11230,7 +11274,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=241';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=242';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -11282,9 +11326,11 @@ function viewHeroCard() {
   if (!state.profile) return '';
   const L = heroLook(), isNew = !(state.profile.look);
   const PR = prestR(), PC = RAR_FX[PR].c;
+  const HSLOT = `${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}`;
   return `<div class="sys umbra hero-card ${PR ? `prest prest-${PR}` : ''}" style="--pc:${PC}">${PR ? `<span class="prest-b">${icon('crown', 'w-3 h-3')}Prestige · ${esc(RARITIES[PR].name)}</span>` : ''}
+    <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${HSLOT}</div></div>
+    ${heroCredit(L)}
     <div>
-      <div class="sys-title u">Personnage</div>
       <div class="hero-btns${state.gear && state.gear.main ? ' n4' : ''}">
         ${state.gear && state.gear.main ? `<button type="button" class="btn sm ghost" data-a="hero-draw" aria-pressed="${!!HERO.armed}">${icon('sword', 'w-3.5 h-3.5')}${HERO.armed ? 'Rengainer' : 'Dégainer'}</button>` : ''}
         <button type="button" class="btn sm ghost" data-a="ps-open">${icon('camera', 'w-3.5 h-3.5')}Photo</button>
@@ -11299,13 +11345,8 @@ function viewHeroCard() {
       <div class="fxq"><span>Qualité des effets</span><div class="cc-chips">${FXQ.map((Q, i) => `<button type="button" class="${fxQ() === i ? 'on' : ''}" data-a="hero-q" data-q="${i}" aria-pressed="${fxQ() === i}">${Q.n}</button>`).join('')}</div><small>${esc(FXQ[fxQ()].d)}. Baisse-la si l’appli rame ou si le téléphone chauffe.</small></div>
     </div>` : ''}
     ${isNew ? `<p class="text-xs mt-2" style="color:var(--kinah)">Créez votre personnage : homme ou femme, morphologie, visage, cheveux.</p>` : ''}
-    <div style="position:relative">${heroPlate()}<div id="hero-slot" class="hero-slot">${heroWant() ? '<div class="hero-load">Chargement du personnage…</div>' : `<button type="button" class="hero-load hero-on" data-a="hero-on">${icon('box', 'w-6 h-6')}<span>Afficher mon personnage en 3D</span><small>Affichage automatique désactivé (case ci-dessous)</small></button>`}</div></div>
-    ${heroCredit(L)}
     ${viewLooksRow()}
-    ${viewTenueLine()}
-    ${viewTdefLine()}
-    ${viewRmoisLine()}
-    ${viewColLine()}
+    ${viewWardLine()}
     <div class="hero-tiles">${heroGearTiles()}</div>
     <button type="button" class="btn solid w-full mt-3" data-a="world-open">${icon('globe', 'w-4 h-4')}Entrer dans le monde ouvert</button>
   </div>`;
@@ -11656,13 +11697,34 @@ function viewTdefLine() {
   if (!state.profile) return '';
   const T = tdefWeek(), c = T.c, F = RAR_FX[c.r], worn = tdefWornId() === c.id, n = tdefCount(T.wk), today = !!tdefDone(dk()), C = tdefChestState();
   return `<div class="tdef" style="--rc:${F.c}"><span class="tdef-ic">${icon('target', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><span class="block tdef-h">Défi de parure · semaine</span>
-    <span class="block text-[12px]">Porte <b style="color:${F.c}">${esc(c.name)}</b> pendant tes séances : <b class="glow">+${tdefXp(dk(), c.r)} XP</b> par séance.</span>
+    <span class="block text-[12px]">Porte <b style="color:${F.c}">${esc(c.name)}</b> pendant tes séances : <b class="glow">+${fmtK(tdefXp(dk(), c.r))} XP</b> par séance.</span>
     <span class="block text-[11px] muted">${n ? `${n} séance${n > 1 ? 's' : ''} réussie${n > 1 ? 's' : ''} avec elle cette semaine` : 'Aucune séance avec elle cette semaine'}${today ? ' · fait aujourd’hui' : ''}.</span>
     <span class="tdef-pips">${Array.from({ length: TDEF_CHEST_N }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span class="text-[10px] muted">${C.got ? 'coffre ouvert' : `coffre à ${TDEF_CHEST_N} séances`}</span></span>
     ${C.ready ? `<button type="button" class="btn sm solid mt-1 tdef-chest" data-a="tdef-chest">${icon('gift', 'w-3.5 h-3.5')}Ouvrir le coffre</button>` : ''}</span>
     ${worn ? `<span class="tdef-ok">${icon('check', 'w-3.5 h-3.5')}Portée</span>` : `<button type="button" class="btn sm u" data-a="tdef-wear">La porter</button>`}</div>`;
 }
 
+/* ---------- Garde-robe et activités : contenu détaillé ouvert à la demande, pour garder l'écran épuré ---------- */
+function viewWardLine() {
+  if (!state.profile) return '';
+  const c = tenueWorn(), F = RAR_FX[c.r], C = tdefChestState(), n = colAll().filter(colOwn).length;
+  return `<button type="button" class="ten-line ward-line" data-a="ovc-open" data-k="par" style="--rc:${F.c}"><span class="ten-gem ${c.r === 7 ? 'ult' : ''}"></span><span class="flex-1 min-w-0 text-left"><span class="block truncate f-display text-sm">Garde-robe · ${esc(c.name)}</span><span class="block text-[11px] muted">Parures, défi de la semaine, collection ${n}/${colAll().length}</span></span>${C.ready ? '<b class="st-dot" style="position:static;margin-right:4px"></b>' : ''}${icon('chevron-right', 'w-4 h-4 muted')}</button>`;
+}
+const OVC = {
+  par: () => `<div class="sys umbra"><div class="sys-title u mb-1">${icon('shirt', 'w-4 h-4')}Garde-robe</div>${viewTenueLine()}${viewTdefLine()}${viewRmoisLine()}${viewColLine()}</div>`,
+  quiz: () => viewQuizCard(), dq: () => viewDqCard(), tip: () => viewTip()
+};
+function ovcHtml(k) { return `<div class="ovc w-full max-w-md" data-k="${k}"><div class="flex justify-end mb-1"><button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>${(OVC[k] || (() => ''))()}</div>`; }
+function ovcRefresh() { const o = document.querySelector('#overlay .ovc'); if (o && OVC[o.dataset.k]) ovRedraw(ovcHtml(o.dataset.k)); }
+function viewActRows() {
+  const R = [];
+  try { const T = quizToday(); if (T) { const n = Object.keys(T.Z.ans).length; R.push(['quiz', 'graduation-cap', 'Quiz du Chasseur', T.done ? `${T.good}/${T.qs.length} ✓` : `${n}/${T.qs.length}`, T.done]); } } catch (e) {}
+  try { const D = dqWeek(); if (D) R.push(['dq', 'trees', 'La question de Daminu', D.done ? 'répondue ✓' : 'cette semaine', D.done]); } catch (e) {}
+  if (guideTips().length) R.push(['tip', 'sparkles', 'Astuce du jour', 'lire', false]);
+  if (!R.length) return '';
+  return `<div class="sys act-rows" style="padding-top:8px;padding-bottom:8px">${R.map(([k, ic, t, m, ok]) => `<button type="button" class="act-r" data-a="ovc-open" data-k="${k}"><span class="act-i">${icon(ic, 'w-4 h-4')}</span><span class="flex-1 text-left f-display text-sm">${t}</span><span class="text-[11px] f-mono ${ok ? 'glow' : 'muted'}">${m}</span>${icon('chevron-right', 'w-4 h-4 muted')}</button>`).join('')}</div>`;
+}
+Object.assign(handlers, { 'ovc-open': el => { ovRedraw(ovcHtml(el.dataset.k), true); } });
 /* ---------- Collection de parures : la vitrine des 41 parures, celles à gagner en silhouette ---------- */
 function colAll() { return COSMETICS.filter(c => c.cat === 'tenue'); }
 function colOwn(c) { return c.id === 'ten_e' || cosmOwned(c.id); }
