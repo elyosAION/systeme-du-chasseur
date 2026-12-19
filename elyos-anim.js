@@ -425,6 +425,98 @@
     V('legraise', 'Genoux pliés', cl('legraise', (f, i) => { if (i) f.L = [an(100, 8), an(100, 8)]; }));
     V('crunch', 'Lesté', Object.assign({}, E.crunch, { props: [{ k: 'disc', p: 'N', r: 4.5 }] }));
     V('plank', 'Avec bras levé', cl('plank', (f, i) => { f.A[1] = i ? an(95, 95) : an(1, 90); f.hl = ['T']; }, { d: 1000, hold: 600 }));
+    /* ---------- variantes : couverture complète ---------- */
+    const vb = '-8 -12 136 102', lab = (k, l, x) => Object.assign({}, E[k], { label: l }, x || {}), red = '#ff7a8a';
+    V('hack', 'Pieds bas et serrés', cl('hack', f => { f.L.forEach(l => { l.to = [64, 79]; }); }));
+    V('hack', 'Hack inversé (face à la machine)', mk('side', ['G', 'L0'], [{ k: 'line', a: [60, 58], b: [80, 22], w: 4, c: '#3a4560' }, { k: 'rect', x: 56, y: 79, w: 18, h: 3 }],
+      [P([54, 42], 24, [to(64, 79), to(64, 79)], [tf(.9, 4, 1, 0), tf(.9, 4, 1, 0)]), P([42, 58], 38, [to(64, 79), to(64, 79)], [tf(.9, 4, 1, 0), tf(.9, 4, 1, 0)])], 1000));
+    V('squat_smith', 'Squat bulgare à la Smith', cl('bulgare', f => { f.A = [tf(1, -3), tf(1, -3)]; f.t = Math.min(f.t, 10); }, { props: [{ k: 'rect', x: 14, y: 58, w: 24, h: 24 }, { k: 'disc', p: 'N', r: 5.5 }] }));
+    const sumoF = (feet, props, A, low) => mk('front', ['L0', 'L1', 'G'], props,
+      [P([60, 40], 0, [to(feet[0], feet[2], -1, 0), to(feet[1], feet[2], 1, 0)], A(40)), P([60, low], 0, [to(feet[0], feet[2], -1, 0), to(feet[1], feet[2], 1, 0)], A(low))], 1000, { label: 'Vue de face', vb });
+    const midH = y => [to(60, y + 2, -1, 0), to(60, y + 2, 1, 0)];
+    V('squat_smith', 'Sumo à la Smith', sumoF([38, 82, 80], [{ k: 'seg', p: 'N', dx: 22, dy: 0, w: 2.4 }], () => [tf(1, -14), tf(1, 14)], 58));
+    V('sumo', 'Sur cales', sumoF([39, 81, 73], [{ k: 'rect', x: 30, y: 74, w: 16, h: 8 }, { k: 'rect', x: 74, y: 74, w: 16, h: 8 }, dbW], midH, 56));
+    V('sumo', 'Kettlebell', sumoF([40, 80, 80], [{ k: 'disc', p: 'W0', r: 4.5 }], midH, 58));
+    V('fente_m', 'Fente marchée arrière', E.fente_r);
+    V('stepup', 'Step-up latéral', mk('front', ['L1', 'G'], [{ k: 'rect', x: 66, y: 70, w: 30, h: 12 }],
+      [P([56, 43], 0, [to(52, 80, -1, 0), to(74, 69, 1, -1)], [an(4, 3), an(4, 3)]), P([66, 31], 0, [to(60, 66, -1, 0), to(74, 69, 1, -1)], [an(4, 3), an(4, 3)])], 900, { label: 'Vue de face', vb }));
+    V('stepup', 'Step-up déficit', mk('side', ['L0', 'G'], [{ k: 'rect', x: 62, y: 66, w: 30, h: 16 }, dbW],
+      [P([50, 44], 20, [to(72, 65), to(50, 80)], [an(0, 0), an(0, 0)]), P([62, 33], 12, [to(72, 65), to(62, 70, 1, 0)], [an(0, 0), an(0, 0)]), P([70, 27], 3, [to(72, 65), to(77, 58, 1, 0)], [an(0, 0), an(0, 0)])], 750, { vb }));
+    V('rdl_db', 'Pieds sur cale', cl('rdl_db', f => { f.L.forEach(l => { l.to = [62, 76]; }); f.hip = [f.hip[0], f.hip[1] - 3]; }, { props: [{ k: 'rect', x: 58, y: 77, w: 14, h: 5 }, dbW] }));
+    V('rdl', 'Prise large', mk('front', ['G', 'T'], [{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }, { k: 'disc', p: 'W0', r: 4 }, { k: 'disc', p: 'W1', r: 4 }],
+      [P([60, 42], 0, [an(3, 3), an(3, 3)], [an(16, 16), an(16, 16)]), P([60, 46], 75, [an(3, 3), an(3, 3)], [an(18, 18), an(18, 18)])], 1000, { label: 'Vue de face' }));
+    V('hyper', 'Classique (lombaires)', lab('hyper', '', { hl: ['T'] }));
+    V('hyper', 'Unilatérale', cl('hyper', f => { f.L[1] = an(-30, 10); }, { hl: ['G', 'L0'] }));
+    V('pullthr', 'À l’élastique', Object.assign({}, E.pullthr, { props: [{ k: 'pt', p: [12, 78], r: 2.2 }, { k: 'line', a: [12, 78], b: 'W0', c: red, w: 1.4 }] }));
+    V('deadlift', 'Trap bar', mk('side', ['G', 'L0'], [{ k: 'seg', p: 'W0', dx: 11, dy: 0, w: 2.4 }, { k: 'disc', p: 'W0', r: 6 }],
+      [P([45, 60], 40, [to(62, 79), to(62, 79)], [an(0, 0), an(0, 0)]), P([57, 41], 2, [to(61, 79), to(61, 79)], [an(0, 0), an(0, 0)])], 850));
+    V('bridge_1', 'Sur banc', cl('hipthrust', f => { f.L[1] = an(80, 80); }, { props: [{ k: 'rect', x: 8, y: 52, w: 26, h: 30 }] }));
+    V('bridge', 'Frog pump', mk('side', ['G'], [],
+      [tt([50, 77], [26, 77], [{ to: [64, 80], b: [0, -1], k: [.6, .6] }, { to: [64, 80], b: [0, -1], k: [.6, .6] }], [to(28, 80, 0, 1), to(28, 80, 0, 1)]), tt([52, 63], [27, 73], [{ to: [64, 80], b: [0, -1], k: [.6, .6] }, { to: [64, 80], b: [0, -1], k: [.6, .6] }], [to(30, 80, 0, 1), to(30, 80, 0, 1)])], 600, { hold: 200, label: 'Genoux ouverts' }));
+    V('quadru', 'Fire hydrant', mk('back', ['L1', 'G'], [],
+      [P([60, 60], 80, [an(0, 0, [1, .2]), an(0, 0, [1, .2])], [to(53, 80, 0, 1), to(67, 80, 0, 1)]), P([60, 60], 80, [an(0, 0, [1, .2]), an(78, 0, [1, .2])], [to(53, 80, 0, 1), to(67, 80, 0, 1)])], 800, { label: 'Vue de dos' }));
+    const abdT = (aa, ab, ts) => mk('front', ['L0', 'L1'], E.abd_m.props, ts.flatMap(t => [P([60, 60], t, [an(aa, 0, [.45, 1]), an(aa, 0, [.45, 1])], [an(30, 10), an(30, 10)]), P([60, 60], t, [an(ab, 8, [.45, 1]), an(ab, 8, [.45, 1])], [an(30, 10), an(30, 10)])]), 700);
+    V('abd_lean', 'Bascule progressive', abdT(20, 75, [0, 20, 40]));
+    V('abd_m', 'Penché en avant', abdT(20, 75, [40]));
+    V('add_m', 'Buste penché', abdT(75, 18, [40]));
+    V('abd_c', 'Légèrement vers l’arrière', mk('side', ['L0', 'G'], [machine, { k: 'line', a: [100, 79], b: 'A0', c: '#9aa6bd', d: 1 }],
+      [P([60, 42], 2, [an(6, 6), to(62, 80)], [to(99, 40, 0, 1), to(99, 42, 0, 1)]), P([60, 42], 6, [an(-30, -30), to(62, 80)], [to(99, 40, 0, 1), to(99, 42, 0, 1)])], 800));
+    V('bandwalk', 'Monster walk', mk('side', ['L0', 'L1', 'G'], [{ k: 'line', a: 'K0', b: 'K1', c: red, w: 1.6 }],
+      [P([56, 50], 18, [to(70, 80), to(44, 80)], [an(30, 60), an(30, 60)]), P([60, 50], 18, [to(64, 80), to(56, 80)], [an(30, 60), an(30, 60)]), P([64, 50], 18, [to(54, 80), to(78, 80)], [an(30, 60), an(30, 60)])], 600));
+    V('abd_side', 'Genoux pliés (clamshell)', mk('side', ['L0', 'G'], [],
+      [tt([46, 76], [20, 74], [an(110, 30, [.7, .8]), an(110, 30, [.7, .8])], [tf(.95, -2), to(16, 72, 0, 1)]), tt([46, 76], [20, 74], [an(160, 40, [.7, .8]), an(110, 30, [.7, .8])], [tf(.95, -2), to(16, 72, 0, 1)])], 800));
+    V('copenhague', 'Genou sur le banc', mk('side', ['L0', 'L1', 'T'], [{ k: 'rect', x: 66, y: 58, w: 22, h: 24 }],
+      [tt([52, 66], [28, 66], [an(112, 100), to(76, 72, 1, 1)], [an(0, -90), tf(.6, -2)]), tt([52, 60], [28, 63], [an(96, 95), to(78, 66, 1, 1)], [an(0, -90), tf(.6, -2)])], 900, { hold: 700 }));
+    V('copenhague', 'Dynamique', cl('copenhague', (f, i) => { f.hip = [52, i ? 57 : 70]; }, { d: 650, hold: 120 }));
+    V('sissy', 'Assistée', cl('sissy', f => { f.A = [to(80, 40, 0, 1), to(80, 40, 0, 1)]; }, { props: [{ k: 'rect', x: 80, y: 20, w: 4, h: 62 }] }));
+    V('nordic', 'Avec élastique', Object.assign({}, E.nordic, { props: E.nordic.props.concat([{ k: 'pt', p: [104, 30], r: 2.2 }, { k: 'line', a: [104, 30], b: 'N', c: red, w: 1.4 }]) }));
+    V('close_bench', 'Aux haltères, prise neutre', lab('bench_db', 'Paumes face à face'));
+    V('incl_db', 'Prise neutre', lab('incl', 'Paumes face à face'));
+    V('incl_bar', 'À la Smith machine', Object.assign({}, E.incl_bar, { props: [{ k: 'line', a: [30, -12], b: [30, 82], c: '#2f3850', w: 1.6 }, { k: 'line', a: [48, -12], b: [48, 82], c: '#2f3850', w: 1.6 }].concat(E.incl_bar.props) }));
+    V('bench_db', 'Prise neutre', lab('bench_db', 'Paumes face à face'));
+    const benchBar = E.bench_db.props.slice(0, 2).concat([{ k: 'disc', p: 'W0', r: 6 }]);
+    V('bench_bar', 'Pause bench', Object.assign({}, E.bench_db, { f: E.bench_db.f.slice().reverse(), hold: 1300, props: benchBar }));
+    V('bench_bar', 'Prise large', Object.assign({}, E.bench_db, { props: benchBar, label: 'Mains écartées' }));
+    V('pushup', 'Prise serrée (diamant)', cl('pushup', f => { f.A.forEach(a => { a.to = [75, 80]; a.b = [-1, 0]; }); }, { label: 'Coudes le long du corps' }));
+    V('dips_ch', 'Assistés', Object.assign({}, E.dips_ch, { props: E.dips_ch.props.concat([{ k: 'line', a: [64, 46], b: 'K0', c: red, w: 1.4 }]) }));
+    V('fly_db', 'Incliné', cl('incl', f => { f.A.forEach(a => { a.b = [-1, .3]; }); }, { label: 'Bras presque tendus' }));
+    V('ohp_db', 'Prise neutre', lab('ohp_db', 'Paumes face à face'));
+    V('lat_c', 'Câble derrière le dos', mk('front', ['A1'], [{ k: 'rect', x: 4, y: 50, w: 8, h: 32 }, { k: 'line', a: [12, 78], b: 'W1', c: '#9aa6bd', d: 1 }],
+      [P([60, 42], 0, [an(4, 3), an(4, 3)], [an(8, 6), an(-14, -10)]), P([60, 42], 0, [an(4, 3), an(4, 3)], [an(8, 6), an(86, 78)])], 900));
+    V('lat_db', 'Penché sur un banc incliné', mk('side', ['A0'], [{ k: 'line', a: [58, 66], b: [30, 34], w: 5, c: '#3a4560' }, { k: 'rect', x: 48, y: 64, w: 14, h: 18 }, dbW],
+      [tt([54, 62], [36, 38], [to(80, 80, 0, -1), to(80, 80, 0, -1)], [an(14, 14), tf(.6, -3)]), tt([54, 62], [36, 38], [to(80, 80, 0, -1), to(80, 80, 0, -1)], [an(122, 118), tf(.6, -3)])], 900));
+    V('lat_db', 'Partielles', cl('lat_db', (f, i) => { f.A.forEach(a => { a.a = i ? [86, 78] : [50, 46]; }); }, { d: 450, hold: 100 }));
+    V('upright', 'À la poulie basse', Object.assign({}, E.upright, { props: E.upright.props.concat([{ k: 'pt', p: [60, 81], r: 2.2 }, { k: 'line', a: [60, 81], b: 'W0', c: '#9aa6bd' }]) }));
+    V('front', 'À la poulie', Object.assign({}, E.front, { props: [{ k: 'rect', x: 24, y: 60, w: 6, h: 22 }, { k: 'line', a: [30, 79], b: 'W0', c: '#9aa6bd' }] }));
+    V('face_pull', 'Assis au sol', mk('side', ['A0'], [{ k: 'rect', x: 104, y: 30, w: 6, h: 52 }, { k: 'line', a: [104, 44], b: 'W0', c: '#9aa6bd' }],
+      [P([44, 77], -4, [to(82, 80, 0, -1), to(82, 80, 0, -1)], [to(72, 48, 0, 1), to(72, 48, 0, 1)]), P([44, 77], -4, [to(82, 80, 0, -1), to(82, 80, 0, -1)], [to(50, 46, -.6, -1), to(50, 46, -.6, -1)])], 850));
+    V('oiseau', 'Poitrine sur banc incliné', mk('side', ['A0'], [{ k: 'line', a: [44, 65], b: [74, 41], w: 4, c: '#3a4560' }, { k: 'rect', x: 34, y: 62, w: 16, h: 20 }],
+      [P([46, 58], 52, [to(64, 80, 1, -1), to(64, 80, 1, -1)], [an(0, 0, [1, 1]), an(0, 0, [1, 1])]), P([46, 58], 52, [to(64, 80, 1, -1), to(64, 80, 1, -1)], [an(0, 0, [.2, .2]), an(0, 0, [.2, .2])])], 850, { label: 'Bras qui s’ouvrent sur les côtés' }));
+    V('shrug', 'À la barre derrière le dos', Object.assign({}, E.shrug, { view: 'back', label: 'Vue de dos', props: [{ k: 'line', a: 'W0', b: 'W1', c: '#9aa6bd', w: 2.2 }, { k: 'disc', p: 'W0', r: 4 }, { k: 'disc', p: 'W1', r: 4 }] }));
+    V('pullup', 'Assistées', Object.assign({}, E.pullup, { props: E.pullup.props.concat([{ k: 'line', a: [60, 4], b: 'A0', c: red, w: 1.4 }]) }));
+    V('pulldown', 'Prise neutre large', lab('pulldown', 'Poignées parallèles'));
+    V('row_chest', 'Coudes écartés', cl('row_chest', (f, i) => { if (i) f.A.forEach(a => { a.a = [-50, 40]; a.k = [.5, 1]; }); else f.A.forEach(a => { a.k = [1, 1]; }); }));
+    V('row_c', 'Prise large', cl('row_c', (f, i) => { if (i) f.A.forEach(a => { a.a = [-12, 90]; a.k = [.5, 1]; }); else f.A.forEach(a => { a.k = [1, 1]; }); }));
+    V('hammer', 'Cross-body', mk('front', ['A0'], [dbW],
+      [P([60, 42], 0, [an(4, 3), an(4, 3)], [an(4, 4), an(4, 4)]), P([60, 42], 0, [an(4, 3), an(4, 3)], [an(4, -150), an(4, 4)])], 850, { label: 'Vue de face' }));
+    V('hammer', 'À la corde', Object.assign({}, E.curl_db, { props: [{ k: 'pt', p: [62, 81], r: 2.2 }, { k: 'line', a: [62, 81], b: 'W0', c: '#9aa6bd' }] }));
+    V('preacher', 'Unilatéral à l’haltère', uni('preacher', 'A'));
+    V('curl_c', 'Bayesian (dos à la poulie)', mk('side', ['A0'], [{ k: 'rect', x: 8, y: 20, w: 8, h: 62 }, { k: 'line', a: [16, 60], b: 'W0', c: '#9aa6bd' }],
+      [P([58, 41], 4, [to(66, 79), to(48, 79)], [an(-30, -30), an(4, 4)]), P([58, 41], 4, [to(66, 79), to(48, 79)], [an(-30, 120), an(4, 4)])], 850));
+    const ezF = l => mk('side', ['A0'], [{ k: 'seg', p: 'W0', dx: 0, dy: 0 }, { k: 'disc', p: 'W0', r: 3 }],
+      [P([58, 41], 0, stand, [an(2, 4), an(2, 4)]), P([58, 41], 0, stand, [an(6, 150), an(6, 150)])], 850, { label: l });
+    V('curl_ez', 'Prise serrée', ezF('Mains rapprochées'));
+    V('curl_ez', 'Prise large', ezF('Mains écartées'));
+    V('tri_rope', 'Barre droite', Object.assign({}, E.tri_rope, { props: E.tri_rope.props.concat([{ k: 'seg', p: 'W0', dx: 6, dy: 0 }]) }));
+    V('tri_rope', 'Unilatéral en supination', uni('tri_rope', 'A'));
+    V('tri_kick', 'À la poulie', mk('side', ['A0'], [{ k: 'rect', x: 104, y: 50, w: 6, h: 32 }, { k: 'line', a: [104, 78], b: 'W0', c: '#9aa6bd' }],
+      [P([50, 44], 62, [to(66, 79), to(40, 80)], [an(-84, 4), to(64, 60, 0, 1)]), P([50, 44], 62, [to(66, 79), to(40, 80)], [an(-84, -88), to(64, 60, 0, 1)])], 750));
+    V('legraise', 'Sur chaise romaine', mk('side', ['T', 'L0'], [{ k: 'line', a: [52, 46], b: [52, 10], w: 4, c: '#3a4560' }, { k: 'rect', x: 50, y: 30, w: 18, h: 3 }, { k: 'rect', x: 48, y: 46, w: 6, h: 36 }],
+      [P([57, 42], 0, [an(3, 3), an(3, 3)], [an(0, 90), an(0, 90)]), P([57, 42], -6, [an(96, 94), an(96, 94)], [an(0, 90), an(0, 90)])], 900, { vb }));
+    V('wheel', 'Vers un mur', cl('wheel', (f, i) => { if (i) { f.hip = [56, 66]; f.A.forEach(a => { a.to = [86, 77]; }); } }, { props: E.wheel.props.concat([{ k: 'rect', x: 92, y: 40, w: 6, h: 42 }]) }));
+    V('pallof', 'À genoux', cl('pallof', f => { f.hip = [60, 60]; f.L = [an(3, 0, [1, .15]), an(3, 0, [1, .15])]; }, { props: [{ k: 'rect', x: 4, y: 14, w: 8, h: 68 }, { k: 'line', a: [12, 50], b: 'W0', c: '#9aa6bd' }] }));
+    V('plank', 'Latérale', mk('front', ['T'], [],
+      [tt([66, 66], [40, 54], [to(98, 80, 0, -1), to(98, 77, 0, -1)], [to(37, 80, 1, 0), an(170, 175)]), tt([66, 61], [40, 52], [to(98, 80, 0, -1), to(98, 77, 0, -1)], [to(37, 80, 1, 0), an(170, 175)])], 1100, { hold: 600, label: 'Vue de face' }));
   })();
   /* même schéma pour des exercices proches */
   const alias = { squat_smith: 'squat_bar', sumo: 'squat_gob', rdl: 'rdl_db', hipthrust_m: 'hipthrust', curl_ez: 'curl_db', hammer: 'curl_db', curl_c: 'curl_db', pulldown_c: 'pulldown', lat_c: 'lat_db', lat_m: 'lat_db', bench_bar: 'bench_db', close_bench: 'bench_db' };
