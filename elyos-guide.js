@@ -284,6 +284,10 @@ const GUIDE = [
 "t": "Préparer tes courses",
 "p": [
 "L’onglet « Courses » (Nutrition → Courses) regroupe tout ce qui touche aux courses. En haut : tes menus, combien de jours tiennent tes objectifs et le coût de la semaine, avec la Semaine express (automatique ou à la carte) et tes profils de repas. Puis 5 volets qui se déplient : Mes repas (tes menus), Ma semaine (quel menu quel jour), Grammages par jour, Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
+"Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
+"Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, une petite case te propose de noter son prix : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
+"Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
+"Le comparateur (volet Budget et prix) : dès que tu as 2 magasins, il montre combien coûterait ta liste dans chacun. Le total utilise les prix notés et les prix moyens pour le reste ; à droite, la comparaison exacte sur les aliments dont le prix est noté partout. Plus tu fais de courses, plus il est précis. Les budgets suivent le magasin choisi dans « Mon magasin ».",
 "1. Mes repas : pour chaque moment de la journée (matin, midi, soir, collations), crée un ou plusieurs menus (A, B, C…). Laisse les quantités sur « auto » : le Système calcule les grammes pour atteindre tes objectifs. Une quantité que tu écris toi-même reste fixe (par exemple 5 g de créatine).",
 "2. Ma semaine : choisis quel menu tu manges chaque jour.",
 "3. Grammages calculés : jour par jour, les grammes de chaque aliment et si le jour atteint tes objectifs (✓).",
@@ -293,7 +297,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "6d4e612d"
+"h": "89249ca2"
 },
 {
 "id": "express-semaine",

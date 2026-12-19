@@ -6545,7 +6545,13 @@ const PRICE_DB = { avoine: 2, cereales: 4, riz_cuit: 2, riz_cru: 2, pates_cuites
   jambon: 13, oeuf: 5, blanc_oeuf: 6, tofu: 8, legumes: 3, brocoli: 3.5, haricots_verts: 3.5, kiwi: 4, banane: 2, pomme: 2.5, orange: 2.5, cacahuetes: 7, beurre_cacahuete: 9, amandes: 15,
   avocat: 6, huile_olive: 10, beurre: 10, miel: 10, chocolat_noir: 12,
   poulet_roti: 12, saumon_fume: 35, sardines: 12, surimi: 8, soja_emince: 16, cottage: 9, barre_prot: 28, pois_chiches: 3, wrap: 6, pain_mie: 4, houmous: 11, boisson_soja: 1.8 };
-function priceOf(fid) { const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
+function priceOf(fid) { const sp = storePrice(fid); if (sp != null) return sp; const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
+/* magasins : prix relevés au fil des courses (en €/kg ou €/L du produit acheté) */
+function stores() { return Array.isArray(state.stores) ? state.stores : (state.stores = []); }
+function storeCur() { const id = shopSt().store; return stores().find(x => x.id === id) || null; }
+function storePrice(fid, sid) { const id = sid || (storeCur() || {}).id; const T = id && state.storePrices && state.storePrices[id]; return T && T[fid] != null ? T[fid] : null; }
+function storeSet(sid, fid, v) { state.storePrices = state.storePrices || {}; const T = state.storePrices[sid] = state.storePrices[sid] || {}; if (v > 0) T[fid] = Math.round(v * 100) / 100; else delete T[fid]; }
+function priceBase(fid) { const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
 function buyFactor(fid) { const c = SHOP_COOKED[fid]; return c ? c[0] : 1; }
 /* coût en € de g grammes (tels qu'on les mange) */
 function costOf(fid, g) { const p = priceOf(fid); return p == null ? null : g * buyFactor(fid) / 1000 * p; }
@@ -6794,6 +6800,7 @@ function viewCourses() {
       <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">Courses</h2>
         <div class="text-[12px] muted">Tes repas de la semaine → les grammes pour tes objectifs → ta liste et ton budget.</div></div>
         <span class="crs-ic">${icon('shopping-cart', 'w-6 h-6')}</span></div>
+      ${empty ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k"><span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span><span><b style="color:${okD === 7 ? '#4ade80' : '#f59e0b'}">${okD}/7</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
       ${empty ? `<button type="button" class="btn sm mt-3" data-a="shop-example">${icon('sparkles', 'w-3.5 h-3.5')}Partir d’un exemple</button>` : ''}
       <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm ${ui.armed === 'shopx' ? 'danger' : ''}" data-a="shop-express">${icon('zap', 'w-3.5 h-3.5')}${ui.armed === 'shopx' ? 'Remplacer mes menus actuels ? Touche à nouveau' : 'Semaine express automatique'}</button>
@@ -6807,7 +6814,7 @@ function viewCourses() {
       + sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
       <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
       ${haveStep}
-      <button type="button" class="btn w-full mt-3" data-a="shop-gen">${icon('shopping-cart', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour la liste' : 'Rédiger la liste de courses'}</button>
+      <div class="flex gap-2 mt-3"><button type="button" class="btn flex-1" data-a="shop-gen">${icon('list-checks', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour' : 'Voir la liste'}</button><button type="button" class="btn solid flex-1" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin</button></div>
       ${list}`, true)
       + sec('bud', 'coins', 'Budget et prix', `${eur(Bw.wk, 0)} / sem.`, viewShopBudget(P, sp), !!(bud && Bw.wk > bud))}`;
 }
@@ -6815,7 +6822,7 @@ function viewShopBudget(P, sp) {
   const S = shopSt(), B = shopBudget(P, sp[2]), bud = +S.budget || 0, over = bud && B.wk > bud, sav = shopSavings(P, 7);
   const pct = bud ? Math.min(100, B.wk / bud * 100) : 0;
   const foods = [...new Map(P.days.flatMap(D => D.items.map(x => [x.f.id, x.f]))).values()];
-  return `<div class="shop-bud">
+  return `${viewStoreCompare()}<div class="shop-bud mt-3">
       <div class="flex items-end justify-between gap-3"><div><div class="text-[10px] label">Ton alimentation</div><b class="f-mono text-xl">${eur(B.wk, 0)}</b><span class="muted text-xs"> / semaine</span><div class="text-[11px] muted">${eur(B.day)} par jour · ${eur(B.wk * 30 / 7, 0)} par mois</div></div>
         <label class="w-28 shrink-0"><span class="text-[10px] label block mb-1">Budget / semaine</span><input type="number" inputmode="decimal" min="0" step="5" class="input sm f-mono" data-shbud="1" value="${bud || ''}" placeholder="— €"></label></div>
       ${bud ? `<div class="bar mt-2"><i style="width:${pct}%;${over ? 'background:#ff4d6d' : ''}"></i></div><p class="text-[11px] mt-1 ${over ? '' : 'muted'}" style="${over ? 'color:#ff8fa3' : ''}">${over ? `Dépassement de ${eur(B.wk - bud)} par semaine. Regarde les idées d’économie ci-dessous.` : `Reste ${eur(bud - B.wk)} par semaine dans ton budget.`}</p>` : ''}
@@ -6828,6 +6835,119 @@ function viewShopBudget(P, sp) {
       <div class="flex flex-col mt-1">${foods.map(f => { const pr = priceOf(f.id), mine = state.prices && state.prices[f.id] != null; return `<label class="shop-have"><span class="flex-1 min-w-0 truncate">${esc(f.name)}${mine ? ' <span class="text-[10px] glow">perso</span>' : ''}</span>${f.u >= 50 && pr != null ? `<span class="text-[10px] muted f-mono">${eur(pr * f.u / 1000)}/${esc(f.un)}</span>` : ''}<input type="number" inputmode="decimal" min="0" step="0.1" class="input sm f-mono" style="width:70px" data-shprice="${f.id}" value="${pr ?? ''}" placeholder="?"><span class="text-[10px] muted w-14">${priceUnit(f)}</span></label>`; }).join('')}</div>
     </details>`;
 }
+
+/* ============================================================
+   Mode magasin : la liste en plein écran, rangée par rayon, à cocher en marchant.
+   En cochant, on peut noter le prix de l'étiquette : il est retenu pour ce magasin.
+   ============================================================ */
+let smLock = null;
+async function smWake(on) { try { if (on && !smLock && 'wakeLock' in navigator) { smLock = await navigator.wakeLock.request('screen'); smLock.addEventListener('release', () => { smLock = null; }); } else if (!on && smLock) { await smLock.release(); smLock = null; } } catch (e) {} }
+function smItems() { const S = shopSt(), sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0]; return shopNeeds(shopPlan(), sp[2]).filter(x => x.left > 0); }
+function smGrp(f) { return SHOP_GRP.some(z => z[0] === f.grp) ? f.grp : 'perso'; }
+function smPriceBox(x) {
+  const st = storeCur(), p = storePrice(x.f.id), u = /^lait|boisson/i.test(x.f.name) ? 'ml' : 'g';
+  return `<div class="sm-pb"><div class="text-[12px]">${st ? `Prix chez <b>${esc(st.name)}</b>` : 'Prix sur l’étiquette'}${p != null ? ` · noté : ${eur(p)}/${u === 'ml' ? 'L' : 'kg'}` : ''}</div>
+    <div class="sm-pr"><label><span>Prix</span><input id="sm-p" type="text" inputmode="decimal" autocomplete="off" placeholder="2,49"><i>€</i></label><label><span>pour</span><input id="sm-q" type="text" inputmode="decimal" autocomplete="off" value="1000"><i>${u}</i></label></div>
+    <p class="text-[10.5px] muted">Le plus simple : le prix au kilo (ou au litre) écrit en petit sur l’étiquette, avec « pour 1000 ». Sinon le prix du paquet et son poids.</p>
+    <div class="flex gap-2 mt-1.5"><button type="button" class="btn sm flex-1" data-a="sm-price-ok" data-f="${x.f.id}">${icon('check', 'w-3.5 h-3.5')}Retenir</button><button type="button" class="btn sm ghost" data-a="sm-price-skip">Passer</button></div>
+    ${st ? '' : '<p class="text-[10.5px] mt-1" style="color:#ffb86b">Choisis d’abord ton magasin en haut, pour que le prix lui soit associé.</p>'}</div>`;
+}
+function smRow(x, got) {
+  const ck = shopCookedTxt(x.f, x.left), p = storePrice(x.f.id), open = ui.smPrice === x.f.id;
+  return `<div class="sm-it${got ? ' got' : ''}"><button type="button" class="sm-r" data-a="sm-got" data-f="${x.f.id}"><span class="sm-box">${got ? icon('check', 'w-4 h-4') : ''}</span><span class="flex-1 min-w-0 text-left"><span class="sm-n">${esc(x.f.name)}</span>${ck ? `<span class="sm-c">${esc(ck)}</span>` : ''}</span><b class="sm-q">${shopQty(x.f, x.left)}</b></button>
+    ${got && !open ? `<button type="button" class="sm-e" data-a="sm-price" data-f="${x.f.id}" aria-label="Noter le prix de ${esc(x.f.name)}">${p != null ? eur(p) : icon('coins', 'w-4 h-4')}</button>` : ''}</div>${open ? smPriceBox(x) : ''}`;
+}
+function smOverlay() {
+  const S = shopSt(), L = smItems(), st = storeCur(), got = L.filter(x => S.got[x.f.id]), todo = L.filter(x => !S.got[x.f.id]);
+  const tot = L.reduce((a, x) => a + (x.cost || 0), 0);
+  return `<div class="smode">
+    <div class="sm-h"><div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('shopping-cart', 'w-4 h-4')}Mode magasin</div><button type="button" class="ibtn" data-a="sm-close" aria-label="Fermer">${icon('x', 'w-5 h-5')}</button></div>
+      <div class="sm-st">${stores().map(x => `<button type="button" class="chip sm${st && st.id === x.id ? ' on' : ''}" data-a="sm-store" data-s="${x.id}">${esc(x.name)}</button>`).join('')}${ui.smAdd ? `<span class="sm-add"><input id="sm-store-name" type="text" maxlength="24" autocomplete="off" placeholder="Lidl, Carrefour…"><button type="button" class="btn sm" data-a="sm-store-new">OK</button></span>` : `<button type="button" class="chip sm" data-a="sm-store-add">${icon('plus', 'w-3 h-3')}Magasin</button>`}</div>
+      <div class="sm-pg"><div class="bar"><i style="width:${L.length ? got.length / L.length * 100 : 0}%"></i></div><span class="f-mono">${got.length}/${L.length}</span>${tot ? `<span class="f-mono muted">≈ ${eur(tot)}</span>` : ''}</div></div>
+    <div class="sm-b">${!L.length ? '<p class="text-sm muted mt-4">Ta liste est vide : prépare d’abord tes menus dans l’onglet Courses.</p>' : ''}
+      ${SHOP_GRP.map(([gk, gl]) => { const G = todo.filter(x => smGrp(x.f) === gk); return G.length ? `<div class="sm-g">${gl}</div>${G.map(x => smRow(x, false)).join('')}` : ''; }).join('')}
+      ${got.length ? `<div class="sm-g">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Dans le panier · touche ${icon('coins', 'w-3 h-3 inline -mt-0.5')} pour noter un prix</div>${got.map(x => smRow(x, true)).join('')}` : ''}
+      ${L.length && !todo.length ? `<p class="sm-done">${icon('check', 'w-5 h-5')}Tout est dans le panier !</p>` : ''}
+    </div>
+    <div class="sm-f"><button type="button" class="btn sm ghost" data-a="tk-pick">${icon('camera', 'w-3.5 h-3.5')}Ticket de caisse</button>${got.length ? `<button type="button" class="btn sm ghost" data-a="sm-reset">${icon('rotate-ccw', 'w-3.5 h-3.5')}Tout décocher</button>` : ''}<button type="button" class="btn sm flex-1" data-a="sm-close">Terminer</button></div>
+  </div>`;
+}
+function smRedraw() { const b = document.querySelector('#overlay .sm-b'), y = b ? b.scrollTop : 0, cur = document.querySelector('#overlay .smode'); if (cur) { cur.outerHTML = smOverlay(); refreshIcons(); } else showOverlay(smOverlay()); const n = document.querySelector('#overlay .sm-b'); if (n) n.scrollTop = y; const pi = document.getElementById('sm-p'); if (pi) { pi.focus(); pi.scrollIntoView({ block: 'center' }); } }
+function smNum(id) { const el = document.getElementById(id); return el ? parseFloat(String(el.value).replace(',', '.').replace(/[^\d.]/g, '')) : NaN; }
+function storeAdd(name) { name = String(name || '').trim().slice(0, 24); if (!name) return null; let x = stores().find(z => z.name.toLowerCase() === name.toLowerCase()); if (!x) { x = { id: gid('mg'), name }; stores().push(x); } shopSt().store = x.id; save(); return x; }
+/* ---------- comparateur de magasins pour la liste actuelle ---------- */
+function storeCompare() {
+  const L = smItems(), ST = stores(); if (!ST.length || !L.length) return null;
+  const qty = x => x.left * buyFactor(x.f.id) / 1000;
+  const rows = ST.map(st => { let tot = 0, known = 0; for (const x of L) { const p = storePrice(x.f.id, st.id); if (p != null) { known++; tot += qty(x) * p; } else { const b = priceBase(x.f.id); if (b != null) tot += qty(x) * b; } } return { st, tot, known }; });
+  const common = L.filter(x => ST.every(st => storePrice(x.f.id, st.id) != null));
+  const comm = ST.map(st => common.reduce((a, x) => a + qty(x) * storePrice(x.f.id, st.id), 0));
+  return { rows, n: L.length, common: common.length, comm };
+}
+function viewStoreCompare() {
+  const C = storeCompare(), st = storeCur();
+  const tkb = `<button type="button" class="btn sm ghost w-full mt-2" data-a="tk-pick">${icon('camera', 'w-3.5 h-3.5')}Lire un ticket de caisse (photo)</button>`;
+  const chips = `<div class="flex gap-1.5 flex-wrap items-center"><span class="text-[10px] label">Mon magasin</span><button type="button" class="chip sm${!st ? ' on' : ''}" data-a="sm-store" data-s="">Prix moyens</button>${stores().map(x => `<button type="button" class="chip sm${st && st.id === x.id ? ' on' : ''}" data-a="sm-store" data-s="${x.id}">${esc(x.name)}</button>`).join('')}${ui.smAdd ? `<span class="sm-add"><input id="sm-store-name" type="text" maxlength="24" autocomplete="off" placeholder="Lidl, Carrefour…"><button type="button" class="btn sm" data-a="sm-store-new">OK</button></span>` : `<button type="button" class="chip sm" data-a="sm-store-add">${icon('plus', 'w-3 h-3')}Ajouter</button>`}</div>`;
+  if (!C || C.rows.length < 2) return `<div class="sc">${chips}<p class="text-[11px] muted mt-2">${stores().length ? 'Ajoute un 2e magasin pour les comparer.' : 'Ajoute tes magasins : les prix que tu notes en mode magasin ou par ticket de caisse leur sont associés.'} Les budgets utilisent les prix du magasin choisi, et les prix moyens pour ce qui n’est pas encore noté.</p>${tkb}</div>`;
+  const best = Math.min(...C.rows.map(r => r.tot));
+  return `<div class="sc">${chips}<div class="label text-[10px] mt-3 mb-1">Ta liste actuelle dans chaque magasin</div>
+    ${C.rows.map((r, i) => `<div class="sc-r${r.tot === best ? ' best' : ''}"><span class="flex-1 min-w-0"><b>${esc(r.st.name)}</b><i>${r.known}/${C.n} prix notés</i></span><span class="f-mono">${eur(r.tot)}</span>${C.common ? `<span class="f-mono sc-c">${eur(C.comm[i])}</span>` : ''}</div>`).join('')}
+    <p class="text-[11px] muted mt-1.5">Total estimé : prix notés, et prix moyens pour le reste.${C.common ? ` À droite : la comparaison exacte sur ${C.common > 1 ? `les ${C.common} aliments` : 'le seul aliment'} dont le prix est noté partout.` : ' Note des prix dans chaque magasin pour une comparaison exacte.'}</p>${tkb}</div>`;
+}
+/* ---------- ticket de caisse : photo lue par l'IA, prix associés aux aliments ---------- */
+function tkImage(file) { return new Promise((ok, ko) => { const r = new FileReader(); r.onerror = ko; r.onload = () => { const im = new Image(); im.onerror = ko; im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]); }; im.src = r.result; }; r.readAsDataURL(file); }); }
+async function tkRead(file) {
+  const cfg = aiCfg(); if (!cfg.key) { ui.tk = { err: 'nokey' }; showOverlay(tkOverlay()); return; }
+  ui.tk = { busy: 1 }; showOverlay(tkOverlay());
+  try {
+    const b64 = await tkImage(file), F = foodList().map(f => `${f.id} | ${f.name}`).join('\n');
+    const prompt = `Voici la photo d’un ticket de caisse de supermarché français. Lis chaque ligne d’article et son prix, puis associe-la si possible à un aliment de cette liste (id | nom) :\n${F}\n\nRéponds UNIQUEMENT avec du JSON, sans texte autour :\n{"magasin": "nom de l’enseigne ou null", "lignes": [{"texte": "libellé du ticket", "prix": 2.49, "poids_g": 500 ou null, "prix_kg": 4.98 ou null, "id": "id de la liste ou null"}]}\nRègles : prix = montant payé pour la ligne ; poids_g = poids ou volume (ml) du produit si écrit ou évident (ex. « 500G », « 1L » = 1000) ; prix_kg = prix au kilo ou au litre s’il est imprimé ; id = null si aucun aliment ne correspond vraiment. Ignore remises, sacs, totaux et moyens de paiement.`;
+    let res; try { res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: cfg.model, max_tokens: 3000, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }, { type: 'text', text: prompt }] }] }) }); } catch (e) { throw { code: 'network' }; }
+    const j = await res.json().catch(() => ({})); if (!res.ok) throw { code: 'api', status: res.status, msg: (j.error && j.error.message) || `Erreur ${res.status}` };
+    const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n'), m = txt.match(/\{[\s\S]*\}/); if (!m) throw { code: 'api', msg: 'réponse illisible' };
+    const R = JSON.parse(m[0]), lines = (R.lignes || []).filter(l => l && l.prix > 0).map(l => { const f = l.id && getFood(l.id) ? l.id : ''; const g = l.poids_g > 0 ? +l.poids_g : null; return { t: String(l.texte || '').slice(0, 60), p: +l.prix, g, kg: l.prix_kg > 0 ? +l.prix_kg : g ? l.prix / g * 1000 : null, f, on: !!f }; });
+    let sid = (storeCur() || {}).id; if (R.magasin) { const x = stores().find(z => z.name.toLowerCase() === String(R.magasin).toLowerCase()); if (x) sid = x.id; }
+    ui.tk = { lines, mag: R.magasin || '', sid: sid || '' };
+  } catch (e) { ui.tk = { err: e && e.code ? chatErrorText(e) : 'Lecture impossible : ' + ((e && e.message) || e) }; }
+  showOverlay(tkOverlay());
+}
+function tkOverlay() {
+  const T = ui.tk || {};
+  const head = `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('camera', 'w-4 h-4')}<span>Ticket de caisse</span></div><button type="button" class="ibtn" data-a="tk-close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
+  if (T.busy) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}<p class="text-sm mt-4 flex items-center gap-2">${icon('loader', 'w-4 h-4 spin')}Lecture du ticket…</p><p class="text-[11px] muted mt-1">Quelques secondes : l’IA lit les lignes et les associe à tes aliments.</p></div>`;
+  if (T.err) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}${T.err === 'nokey' ? `<p class="text-sm mt-3">La lecture du ticket utilise l’IA Claude, comme la discussion avec Daminu. Il faut d’abord enregistrer ta clé dans Réglages → Discussion IA.</p><button type="button" class="btn sm mt-3" data-a="tk-key">${icon('settings', 'w-3.5 h-3.5')}Régler la clé</button>` : `<p class="text-sm mt-3" style="color:#ff8fa3">${esc(T.err)}</p><button type="button" class="btn sm mt-3" data-a="tk-pick">Réessayer</button>`}</div>`;
+  const L = T.lines || [], foods = foodList().slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
+    <p class="text-[11.5px] muted mt-2">${L.length} ligne${L.length > 1 ? 's' : ''} lue${L.length > 1 ? 's' : ''}${T.mag ? ` · ${esc(T.mag)}` : ''}. Vérifie l’aliment et le prix au kilo, décoche ce qui ne doit pas être retenu.</p>
+    <div class="flex gap-1.5 flex-wrap items-center mt-2"><span class="text-[10px] label">Magasin</span>${stores().map(x => `<button type="button" class="chip sm${T.sid === x.id ? ' on' : ''}" data-a="tk-store" data-s="${x.id}">${esc(x.name)}</button>`).join('')}${T.mag && !stores().some(z => z.name.toLowerCase() === T.mag.toLowerCase()) ? `<button type="button" class="chip sm" data-a="tk-store-new">${icon('plus', 'w-3 h-3')}${esc(T.mag)}</button>` : ''}</div>
+    <div class="flex flex-col gap-1.5 mt-2">${L.map((l, i) => `<div class="tk-l${l.on ? '' : ' off'}"><label class="flex items-center gap-2"><input type="checkbox" data-tkon="${i}" ${l.on ? 'checked' : ''}><span class="flex-1 min-w-0 truncate text-[12px] f-mono">${esc(l.t)}</span><b class="f-mono text-[12px]">${eur(l.p)}</b></label>
+      <div class="tk-g"><select data-tkf="${i}" aria-label="Aliment"><option value="">— aucun aliment —</option>${foods.map(f => `<option value="${f.id}"${f.id === l.f ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select><label><input type="text" inputmode="decimal" data-tkkg="${i}" value="${l.kg ? String(Math.round(l.kg * 100) / 100).replace('.', ',') : ''}" placeholder="?"><i>€/kg</i></label></div></div>`).join('') || '<p class="text-sm muted">Aucune ligne reconnue. Reprends la photo bien à plat, bien éclairée.</p>'}</div>
+    <button type="button" class="btn w-full mt-3" data-a="tk-save" ${T.sid ? '' : 'disabled'}>${icon('check', 'w-4 h-4')}Retenir ${L.filter(l => l.on && l.f && l.kg).length} prix${T.sid ? ` pour ${esc((stores().find(z => z.id === T.sid) || {}).name || '')}` : ''}</button>
+    ${T.sid ? '' : '<p class="text-[11px] mt-1" style="color:#ffb86b">Choisis ou ajoute le magasin du ticket.</p>'}
+  </div>`;
+}
+document.addEventListener('change', ev => { const t = ev.target, D = t.dataset || {}; const T = ui.tk; if (t.id === 'tk-file' && t.files && t.files[0]) { tkRead(t.files[0]); t.value = ''; return; }
+  if (!T || !T.lines) return; if (D.tkon != null) { T.lines[+D.tkon].on = t.checked; showOverlay(tkOverlay()); } else if (D.tkf != null) { const l = T.lines[+D.tkf]; l.f = t.value; l.on = !!t.value; showOverlay(tkOverlay()); } else if (D.tkkg != null) { const v = parseFloat(String(t.value).replace(',', '.')); T.lines[+D.tkkg].kg = v > 0 ? v : null; showOverlay(tkOverlay()); } });
+Object.assign(handlers, {
+  'sm-open': () => { ui.smPrice = null; showOverlay(smOverlay()); smWake(true); },
+  'sm-close': () => { ui.smPrice = null; ui.smAdd = false; closeOverlay(); smWake(false); render(); },
+  'sm-got': el => { const S = shopSt(), f = el.dataset.f; if (S.got[f]) { delete S.got[f]; if (ui.smPrice === f) ui.smPrice = null; } else { S.got[f] = 1; ui.smPrice = ui.smAsk === false ? null : f; } save(); smRedraw(); },
+  'sm-price': el => { ui.smPrice = el.dataset.f; smRedraw(); },
+  'sm-price-skip': () => { ui.smPrice = null; smRedraw(); },
+  'sm-price-ok': el => { const p = smNum('sm-p'), q = smNum('sm-q') || 1000, st = storeCur(), f = el.dataset.f; if (!(p > 0)) { toast('Indique le prix (ex. 2,49).'); return; } if (!st) { toast('Choisis ou ajoute ton magasin en haut.'); return; }
+    storeSet(st.id, f, p / q * 1000); ui.smPrice = null; save(); smRedraw(); toast(`${icon('coins', 'w-4 h-4')}<span>${esc(getFood(f).name)} : ${eur(p / q * 1000)}/kg chez ${esc(st.name)}</span>`); },
+  'sm-store': el => { shopSt().store = el.dataset.s || undefined; save(); if ($('#overlay .smode')) smRedraw(); else shopRedraw(); },
+  'sm-store-add': () => { ui.smAdd = true; if ($('#overlay .smode')) smRedraw(); else shopRedraw(); const i = document.getElementById('sm-store-name'); if (i) i.focus(); },
+  'sm-store-new': () => { const i = document.getElementById('sm-store-name'), x = storeAdd(i && i.value); ui.smAdd = false; if (x) toast(`Magasin « ${esc(x.name)} » ajouté.`); if ($('#overlay .smode')) smRedraw(); else shopRedraw(); },
+  'sm-reset': () => { shopSt().got = {}; ui.smPrice = null; save(); smRedraw(); },
+  'tk-pick': () => { let i = document.getElementById('tk-file'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'tk-file'; i.hidden = true; document.body.appendChild(i); } i.click(); },
+  'tk-close': () => { ui.tk = null; if (stores().length && shopSt().got && Object.keys(shopSt().got).length) showOverlay(smOverlay()); else { closeOverlay(); render(); } },
+  'tk-key': () => { ui.tk = null; closeOverlay(); state.tab = 'settings'; ui.openAi = true; save(); render(); },
+  'tk-store': el => { ui.tk.sid = el.dataset.s; showOverlay(tkOverlay()); },
+  'tk-store-new': () => { const x = storeAdd(ui.tk.mag); if (x) ui.tk.sid = x.id; showOverlay(tkOverlay()); },
+  'tk-save': () => { const T = ui.tk; if (!T || !T.sid) return; let n = 0; for (const l of T.lines) if (l.on && l.f && l.kg > 0) { storeSet(T.sid, l.f, l.kg); n++; } shopSt().store = T.sid; save(); ui.tk = null; closeOverlay(); render(); toast(`${icon('coins', 'w-4 h-4')}<span>${n} prix retenu${n > 1 ? 's' : ''} pour ${esc((stores().find(z => z.id === T.sid) || {}).name || '')}.</span>`); }
+});
 function shopRedraw() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
 Object.assign(handlers, {
@@ -11279,7 +11399,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=243';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=244';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
