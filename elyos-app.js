@@ -1467,6 +1467,7 @@ function render() {
 }
 
 /* défilement : c'est le conteneur #scroll qui défile, plus la page (voir .scroller) */
+function scrY() { const el = document.getElementById('scroll'); return el ? el.scrollTop : (window.pageYOffset || 0); }
 (function () { const o = window.scrollTo.bind(window); window.scrollTo = function (a, b) { const el = document.getElementById('scroll'); if (!el) return o(a, b); if (a && typeof a === 'object') el.scrollTo(a); else el.scrollTo(a || 0, b || 0); }; })();
 function viewHeader() {
   const li = levelInfo(totals().xp), rk = rankOf(li.level);
@@ -3472,8 +3473,8 @@ const handlers = {
   },
 
   /* Éveil */
-  'pick-gender': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftGender = el.dataset.g; const P = HERO_PROFILES.find(x => x[0] === ui.draftLook); if (P && P[2] !== ui.draftGender) ui.draftLook = ''; const y = window.scrollY; render(); window.scrollTo(0, y); },
-  'pick-look': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftLook = el.dataset.id; const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'pick-gender': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftGender = el.dataset.g; const P = HERO_PROFILES.find(x => x[0] === ui.draftLook); if (P && P[2] !== ui.draftGender) ui.draftLook = ''; const y = scrY(); render(); window.scrollTo(0, y); },
+  'pick-look': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ui.draftName; ui.draftLook = el.dataset.id; const y = scrY(); render(); window.scrollTo(0, y); },
   'pick-class': el => { const n = document.getElementById('aw-name'); ui.draftName = n ? n.value : ''; ui.draftClass = el.dataset.cls; render(); },
   'awaken': () => {
     const name = (document.getElementById('aw-name').value || '').trim();
@@ -6477,7 +6478,7 @@ function viewNuVSettings() {
     <div class="mt-4" id="nuv-body">${viewNuVBody()}</div>
   </details>`;
 }
-function nuvRefresh() { const y = window.scrollY; render(); window.scrollTo(0, y); const o = document.getElementById('nuv-ov'); if (o) { o.innerHTML = viewNuVBody(); refreshIcons(); } }
+function nuvRefresh() { const y = scrY(); render(); window.scrollTo(0, y); const o = document.getElementById('nuv-ov'); if (o) { o.innerHTML = viewNuVBody(); refreshIcons(); } }
 function nuVDaysTxt() { const V = nuV(), N = { 1: 'lundi', 2: 'mardi', 3: 'mercredi', 4: 'jeudi', 5: 'vendredi', 6: 'samedi', 0: 'dimanche' }; const L = [1, 2, 3, 4, 5, 6, 0].filter(d => V.days.includes(d)); return L.length === 2 && L[0] === 6 && L[1] === 0 ? 'le week-end' : L.map(d => N[d]).join(', '); }
 
 /* ---------- Mode souple ---------- */
@@ -7168,14 +7169,14 @@ function viewCourses() {
   const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
   const editor = `
     <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.filter(([m]) => slotOn(m)).map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
-    <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${ui.shopTo === i ? 'on' : ''}">
-      <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEFGHIJKLMNOP'[i]}${mn.fix ? ' <span class="text-[10px] glow">🔒 repas fixé</span>' : ''}${mn.impVar || mn.impOnly ? ' <span class="text-[10px] glow">🔒 avec tes aliments imposés</span>' : ''}${mn.pin ? ' <span class="text-[10px] glow">📌 épinglé</span>' : ''}${mn.xid && EXPRESS_MEALS.find(x => x.id === mn.xid) ? ` <span class="text-[10px]" style="color:#fcd34d">⚡ ${esc(EXPRESS_MEALS.find(x => x.id === mn.xid).name)}</span>` : ''}${ui.shopTo === i ? ' <span class="text-[10px] glow">· ajout ici</span>' : ''}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm mn-pin ${mn.pin ? 'on' : ''}" data-a="shop-pin" data-i="${i}" aria-label="${mn.pin ? 'Désépingler' : 'Épingler'} le menu" title="${mn.pin ? 'Épinglé : gardé quand la semaine est recomposée' : 'Épingler : garder ce menu quand la semaine est recomposée'}">${icon('pin', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
+    <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${(ui.shopTo || 0) === i ? 'on' : ''}" data-a="shop-to" data-i="${i}">
+      <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEFGHIJKLMNOP'[i]}${mn.fix ? ' <span class="text-[10px] glow">🔒 repas fixé</span>' : ''}${mn.impVar || mn.impOnly ? ' <span class="text-[10px] glow">🔒 avec tes aliments imposés</span>' : ''}${mn.pin ? ' <span class="text-[10px] glow">📌 épinglé</span>' : ''}${mn.xid && EXPRESS_MEALS.find(x => x.id === mn.xid) ? ` <span class="text-[10px]" style="color:#fcd34d">⚡ ${esc(EXPRESS_MEALS.find(x => x.id === mn.xid).name)}</span>` : ''}${(ui.shopTo || 0) === i ? ' <span class="text-[10px] glow">· en cours de modification</span>' : ' <span class="text-[10px] muted">· touche pour modifier</span>'}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm mn-pin ${mn.pin ? 'on' : ''}" data-a="shop-pin" data-i="${i}" aria-label="${mn.pin ? 'Désépingler' : 'Épingler'} le menu" title="${mn.pin ? 'Épinglé : gardé quand la semaine est recomposée' : 'Épingler : garder ce menu quand la semaine est recomposée'}">${icon('pin', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
       ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 truncate ${f ? '' : 'miss'}">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>
         <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes"><span class="text-[10px] muted">g</span>
-        <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : choisis ce menu puis cherche un aliment ci-dessous.</p>'}
+        <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : cherche un aliment ou un repas type ci-dessous.</p>'}
+      ${(ui.shopTo || 0) === i ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEFGHIJKLMNOP'[i]} : poulet, riz, mon repas type…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
     </div>`).join('')}</div>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>${empty ? '' : `<button type="button" class="btn sm ghost" data-a="crs-clear">${icon('trash-2', 'w-3.5 h-3.5')}Tout vider</button>`}</div>
-    ${menus.length ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEFGHIJKLMNOP'[Math.min(ui.shopTo || 0, menus.length - 1)]} : poulet, riz, skyr…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
     <p class="text-[11px] muted mt-1.5">Laisse « auto » : le Système calcule la quantité. Une quantité saisie est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</p>
     ${empty || !(ui.openCrsrepas ?? true) ? '' : viewSwaps()}`;
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
@@ -7446,7 +7447,7 @@ function rcpTick() { const R = ui.rcp; if (!R) { clearInterval(ui.rcpIv); ui.rcp
   if (!Object.keys(R.t).length) { clearInterval(ui.rcpIv); ui.rcpIv = null; } }
 function rcpOpen(xid, items, back) { if (!RECIPES[xid]) return; if (ui.rcpIv) { clearInterval(ui.rcpIv); ui.rcpIv = null; }
   ui.rcp = { xid, items: items || null, done: {}, t: {}, pz: {}, back: back || null }; showOverlay(recipeOverlay()); }
-function shopRedraw() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function shopRedraw() { const y = scrY(); render(); window.scrollTo(0, y); }
 Object.assign(handlers, {
   'imp-days': el => { const v = el.dataset.v, d = ui.impDays || 'all';
     if (/^\d$/.test(v)) { const A = fixDaysArr(d), p = +v; A[p] = !A[p]; ui.impDays = A.map((x, i) => x ? i : -1).filter(i => i >= 0); }
@@ -7551,7 +7552,7 @@ function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
 Object.assign(handlers, {
   'shop-example': () => { shopSnap('exemple'); shopExample(); ui.shopMeal = 'matin'; ui.shopTo = 0; save(); shopRedraw(); },
   'shop-meal': el => { ui.shopMeal = el.dataset.m; ui.shopTo = 0; ui.shopQ = ''; shopRedraw(); },
-  'shop-to': el => { ui.shopTo = +el.dataset.i; shopRedraw(); },
+  'shop-to': (el, ev) => { if (ev && ev.target && ev.target.closest && ev.target.closest('input,select,textarea,a')) return; const i = +el.dataset.i; if ((ui.shopTo || 0) === i) return; ui.shopTo = i; ui.shopQ = ''; shopRedraw(); },
   'shop-menu-add': () => { const S = shopSt(), m = ui.shopMeal || 'matin'; S.menus[m].push({ id: gid('mn'), items: [] }); ui.shopTo = S.menus[m].length - 1;
     if (S.menus[m].length > 1) S.grid[m] = S.grid[m].map((v, p) => v < 0 ? v : p % S.menus[m].length); save(); shopRedraw(); },
   'shop-menu-del': el => { shopSnap('suppression d’un menu'); const S = shopSt(), m = ui.shopMeal || 'matin', i = +el.dataset.i; S.menus[m].splice(i, 1); const n = S.menus[m].length;
@@ -7588,11 +7589,11 @@ Object.assign(handlers, {
     save(); shopRedraw(); undoToast(`${esc(f0 ? f0.name : '')} → ${esc(to.name)} dans ${n} menu${n > 1 ? 's' : ''}. Grammages recalculés.`); },
   'shop-pin': el => { const mn = shopFindMenu(ui.shopMeal || 'matin', +el.dataset.i); if (!mn) return; mn.pin = !mn.pin; save(); shopRedraw();
     toast(mn.pin ? `${icon('pin', 'w-4 h-4')}<span>Menu épinglé : il reste quand tu recomposes ta semaine (Automatique ou Express).</span>` : 'Menu désépinglé.'); },
-  'xd-pick': el => { const D = mealDay(); D[el.dataset.k] = el.dataset.id; ui.armed = null; save(); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'xd-pick': el => { const D = mealDay(); D[el.dataset.k] = el.dataset.id; ui.armed = null; save(); const y = scrY(); render(); window.scrollTo(0, y); },
   'xd-apply': () => { const D = mealDay(), L = mealProfs(), T = L.find(x => x.id === D.train), R = L.find(x => x.id === D.rest); if (!T || !R) return;
     const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
     shopSnap('menus selon mon programme'); S.mode = 'express'; ui.armed = null; const r = shopDayFill(T, R); if (!r.n) { toast(`${icon('x', 'w-4 h-4')}<span>Ces profils n’ont plus de repas compatibles avec tes préférences.</span>`); return; }
-    S.prof = 'day'; { const f = SHOP_MEALS.find(([m]) => S.menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+    S.prof = 'day'; { const f = SHOP_MEALS.find(([m]) => S.menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = scrY(); render(); window.scrollTo(0, y);
     const nt = [0, 1, 2, 3, 4, 5, 6].filter(isTrainPos).length;
     toast(`${icon('calendar-days', 'w-4 h-4')}<span>${nt} jour${nt > 1 ? 's' : ''} de séance en « ${esc(T.name)} », ${7 - nt} de repos en « ${esc(R.name)} ». Grammes calculés pour tes cibles.</span>`); },
   'xp-share': async el => { const P = mealProfs().find(x => x.id === el.dataset.id); if (!P) return; const link = mpLink(P), code = mpCode(P);
@@ -7603,21 +7604,21 @@ Object.assign(handlers, {
   'xp-import': () => { const inp = document.querySelector('#xp-code'), R = mpParse(inp && inp.value);
     if (!R) { toast(`${icon('x', 'w-4 h-4')}<span>Code non reconnu : colle le lien ou le code ER1.… reçu.</span>`); return; }
     const P = mpImport(R); if (!P) { toast(`${icon('x', 'w-4 h-4')}<span>8 profils maximum : supprimes-en un d’abord.</span>`); return; }
-    mpLoad(P); save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); toast(`${icon('download', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » importé et chargé.</span>`); },
+    mpLoad(P); save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); toast(`${icon('download', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » importé et chargé.</span>`); },
   'xp-inbox-add': () => { const R = state.mpInbox; if (!R) return; const P = mpImport(R); if (!P) { toast(`${icon('x', 'w-4 h-4')}<span>8 profils maximum : supprimes-en un d’abord.</span>`); return; }
-    delete state.mpInbox; save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('plus', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » ajouté. Touche-le pour remplir ta semaine.</span>`); },
-  'xp-inbox-no': () => { delete state.mpInbox; save(); const y = window.scrollY; render(); window.scrollTo(0, y); },
+    delete state.mpInbox; save(); const y = scrY(); render(); window.scrollTo(0, y); toast(`${icon('plus', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » ajouté. Touche-le pour remplir ta semaine.</span>`); },
+  'xp-inbox-no': () => { delete state.mpInbox; save(); const y = scrY(); render(); window.scrollTo(0, y); },
   'xp-save': () => { const inp = document.querySelector('#xp-name'), slots = fprefs().slots.slice(), name = ((inp && inp.value) || '').trim() || mpDefaultName(slots), L = mealProfs();
     const sel = mpClean(ui.xsel || xDefaultSel(), slots).sel; let P = L.find(x => x.name.toLowerCase() === name.toLowerCase());
     if (P) { P.slots = slots; P.sel = sel; P.at = dk(); } else { if (L.length >= 8) { toast(`${icon('x', 'w-4 h-4')}<span>8 profils maximum : supprimes-en un d’abord.</span>`); return; } P = { id: 'mp' + Date.now().toString(36), name, slots, sel, at: dk() }; L.push(P); }
-    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); toast(`${icon('save', 'w-4 h-4')}<span>Profil « ${esc(name)} » sauvegardé.</span>`); },
+    save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); toast(`${icon('save', 'w-4 h-4')}<span>Profil « ${esc(name)} » sauvegardé.</span>`); },
   'xp-load': el => { const P = mealProfs().find(x => x.id === el.dataset.id); if (!P) return; const lost = mpLoad(P); save(); ovRedraw(xCarteOverlay());
     if (lost) toast(`${icon('info', 'w-4 h-4')}<span>${lost} repas du profil ne passe${lost > 1 ? 'nt' : ''} plus tes préférences : retiré${lost > 1 ? 's' : ''}.</span>`); },
   'xp-del': el => { const id = el.dataset.id; if (ui.armed !== 'xpd:' + id) { ui.armed = 'xpd:' + id; ovRedraw(xCarteOverlay()); return; }
-    ui.armed = null; state.mealProf = mealProfs().filter(x => x.id !== id); const S = shopSt(); if (S.prof === id) delete S.prof; const D = mealDay(); if (D.train === id) { D.train = null; if (S.prof === 'day') delete S.prof; } if (D.rest === id) { D.rest = null; if (S.prof === 'day') delete S.prof; } save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); },
+    ui.armed = null; state.mealProf = mealProfs().filter(x => x.id !== id); const S = shopSt(); if (S.prof === id) delete S.prof; const D = mealDay(); if (D.train === id) { D.train = null; if (S.prof === 'day') delete S.prof; } if (D.rest === id) { D.rest = null; if (S.prof === 'day') delete S.prof; } save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(xCarteOverlay()); },
   'xp-apply': el => { const id = el.dataset.id, P = mealProfs().find(x => x.id === id); if (!P) return; const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
     shopSnap(`profil « ${P.name} »`); ui.armed = null; const lost = mpLoad(P), n = shopExpressFill(ui.xsel); if (!n) { toast(`${icon('x', 'w-4 h-4')}<span>Ce profil n’a plus aucun repas compatible avec tes préférences.</span>`); return; }
-    shopSt().prof = id; shopSt().mode = 'express'; { const f = SHOP_MEALS.find(([m]) => shopSt().menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+    shopSt().prof = id; shopSt().mode = 'express'; { const f = SHOP_MEALS.find(([m]) => shopSt().menus[m].length); if (f) ui.shopMeal = f[0]; } save(); const y = scrY(); render(); window.scrollTo(0, y);
     toast(`${icon('zap', 'w-4 h-4')}<span>Profil « ${esc(P.name)} » chargé : ${n} repas, grammes calculés pour tes cibles.${lost ? ` (${lost} repas retiré${lost > 1 ? 's' : ''})` : ''}</span>`); },
   'xc-open': () => { ui.xsel = null; xBudApply(); showOverlay(xCarteOverlay()); },
   'xc-tog': el => { const sel = ui.xsel || (ui.xsel = xDefaultSel()), m = el.dataset.m, id = el.dataset.x, L = sel[m] = sel[m] || [];
@@ -7636,28 +7637,28 @@ Object.assign(handlers, {
     document.querySelector('#overlay').innerHTML = ''; const el = document.querySelector('[data-det="crs-repas"]'); if (el) el.scrollIntoView({ block: 'start' });
     toast(`${icon('zap', 'w-4 h-4')}<span>Plan rempli : ${n} repas express. Grammes calculés pour tes cibles.</span>`); },
   'shop-express': () => { const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
-    shopSnap('semaine express'); S.mode = 'express'; ui.armed = null; let sel = xDefaultSel(), home = []; if (budOn()) { const B = xBudgetSel(sel); if (B) { sel = B.sel; home = B.home; } } const n = xFill(sel, home); ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; const y = window.scrollY; save(); render(); window.scrollTo(0, y);
+    shopSnap('semaine express'); S.mode = 'express'; ui.armed = null; let sel = xDefaultSel(), home = []; if (budOn()) { const B = xBudgetSel(sel); if (B) { sel = B.sel; home = B.home; } } const n = xFill(sel, home); ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; const y = scrY(); save(); render(); window.scrollTo(0, y);
     toast(n ? `${icon('zap', 'w-4 h-4')}<span>Semaine express prête : ${n} repas tout faits, grammes calculés pour tes cibles.</span>` : `${icon('info', 'w-4 h-4')}<span>Aucun repas express ne passe tes préférences.</span>`, n ? '' : 'redt'); },
   'shop-repl': el => { const S = shopSt(), mn = (S.menus[el.dataset.m] || [])[+el.dataset.i], it = mn && mn.items.find(x => x.id === el.dataset.it), a = getFood(el.dataset.f); if (!it || !a) return;
     const f0 = shopFood(it); if (it.g > 0 && f0 && f0.k > 0 && a.k > 0) it.g = Math.round(it.g * f0.k / a.k / 5) * 5; it.fid = a.id; delete it.name;
-    const y = window.scrollY; save(); render(); window.scrollTo(0, y); toast(`${icon('check', 'w-4 h-4')}<span>${esc(f0 ? f0.name : '')} → ${esc(a.name)}</span>`); },
+    const y = scrY(); save(); render(); window.scrollTo(0, y); toast(`${icon('check', 'w-4 h-4')}<span>${esc(f0 ? f0.name : '')} → ${esc(a.name)}</span>`); },
   'xm-open': () => showOverlay(expressOverlay()),
   'xm-add': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; const d = dayEntry(dk()), inOv = !!el.closest('#overlay');
-    for (const [fid, g] of M.items) { const f = getFood(fid); if (f) d.food.push(mkEntry(f, g)); } const y = window.scrollY; save(); render(); if (inOv) ovRedraw(expressOverlay()); else window.scrollTo(0, y);
+    for (const [fid, g] of M.items) { const f = getFood(fid); if (f) d.food.push(mkEntry(f, g)); } const y = scrY(); save(); render(); if (inOv) ovRedraw(expressOverlay()); else window.scrollTo(0, y);
     toast(`${icon('check', 'w-4 h-4')}<span>${esc(M.name)} ajouté au journal.</span>`); },
   'xm-save': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; state.meals = state.meals || [];
     if (state.meals.some(m => m.xid === M.id)) return;
     state.meals.push({ id: gid('meal'), xid: M.id, name: M.name, items: M.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => ({ fid, g })) }); save(); render(); ovRedraw(expressOverlay());
     toast(`${icon('check', 'w-4 h-4')}<span>${esc(M.name)} rejoint tes repas types.</span>`); },
-  'food-quick': () => { ui.foodQuick = !ui.foodQuick; const y = window.scrollY; render(); window.scrollTo(0, y); },
-  'fp-diet': el => { const P = fprefs(), v = el.dataset.v; P.diets = P.diets.includes(v) ? P.diets.filter(x => x !== v) : P.diets.concat(v); const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
-  'fp-quick': () => { const P = fprefs(); P.quick = !P.quick; const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
-  'fp-only': () => { const P = fprefs(); P.only = !P.only; const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
-  'fp-like': el => { const P = fprefs(), id = el.dataset.f; if (P.like[id]) delete P.like[id]; else { P.like[id] = true; delete P.ban[id]; } const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
+  'food-quick': () => { ui.foodQuick = !ui.foodQuick; const y = scrY(); render(); window.scrollTo(0, y); },
+  'fp-diet': el => { const P = fprefs(), v = el.dataset.v; P.diets = P.diets.includes(v) ? P.diets.filter(x => x !== v) : P.diets.concat(v); const y = scrY(); save(); render(); window.scrollTo(0, y); },
+  'fp-quick': () => { const P = fprefs(); P.quick = !P.quick; const y = scrY(); save(); render(); window.scrollTo(0, y); },
+  'fp-only': () => { const P = fprefs(); P.only = !P.only; const y = scrY(); save(); render(); window.scrollTo(0, y); },
+  'fp-like': el => { const P = fprefs(), id = el.dataset.f; if (P.like[id]) delete P.like[id]; else { P.like[id] = true; delete P.ban[id]; } const y = scrY(); save(); render(); window.scrollTo(0, y); },
   'fp-ban': el => { const P = fprefs(), id = el.dataset.f, f = getFood(id); if (P.ban[id]) delete P.ban[id]; else { P.ban[id] = true; delete P.like[id];
       const inPlan = SHOP_MEALS.some(([m]) => shopSt().menus[m].some(mn => mn.items.some(it => it.fid === id)));
-      if (f) toast(`${icon('check', 'w-4 h-4')}<span>${esc(f.name)} ne sera plus proposé.${inPlan ? ' Il est dans ton plan de courses : des remplaçants t’attendent dans l’onglet Courses.' : ''}</span>`); if (inPlan) ui.openShop = true; ui.nuTab = 'courses'; } const y = window.scrollY; save(); render(); window.scrollTo(0, y); },
-  'food-sortp': (t) => { const v = t.dataset.v === 'eur' ? 'eur' : true; ui.foodSortP = ui.foodSortP === v ? false : v; const y = window.scrollY; render(); window.scrollTo(0, y); },
+      if (f) toast(`${icon('check', 'w-4 h-4')}<span>${esc(f.name)} ne sera plus proposé.${inPlan ? ' Il est dans ton plan de courses : des remplaçants t’attendent dans l’onglet Courses.' : ''}</span>`); if (inPlan) ui.openShop = true; ui.nuTab = 'courses'; } const y = scrY(); save(); render(); window.scrollTo(0, y); },
+  'food-sortp': (t) => { const v = t.dataset.v === 'eur' ? 'eur' : true; ui.foodSortP = ui.foodSortP === v ? false : v; const y = scrY(); render(); window.scrollTo(0, y); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${D.items.length} aliments ajoutés au journal du jour.</span>`); }
@@ -12007,7 +12008,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=255';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=256';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -13070,14 +13071,14 @@ Object.assign(handlers, {
   'ps-open': () => psOpen(),
   'forge-open': () => colOpen(null, 'fusion'),
   'rank-photo': () => { closeOverlay(); psOpen({ rank: rankOf(levelInfo(totals().xp).level) }); },
-  'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
+  'look-use': el => { const x = heroLooks()[+el.dataset.i]; if (!x) return; state.profile.look = Object.assign({}, x.L); save(); const y = scrY(); render(); window.scrollTo(0, y); toast(`${icon('user-pen', 'w-4 h-4')}<span>Look « ${esc(x.n)} »</span>`); },
   'hero-draw': () => { HERO.armed = !HERO.armed; render(); },
   'hero-armor': () => { const L = heroLook(); L.showArmor = L.showArmor === false; state.profile.look = L; save(); render(); },
   'hero-on': () => { HERO.on = true; render(); },
   'hero-opt': el => { const k = el.dataset.k, o = state.heroOpt = Object.assign({}, state.heroOpt);
     if (k === 'bloom') o.bloom = !!el.checked; else if (k === 'auto') o.auto = !el.checked; else if (k === 'spin') { o.spin = !!el.checked; if (HERO.view && HERO.view.setSpin) HERO.view.setSpin(o.spin); }
     save(); render(); },
-  'hero-q': el => { const q = +el.dataset.q; if (!(q >= 0 && q <= 2)) return; state.heroOpt = Object.assign({}, state.heroOpt, { q }); save(); if (HERO.view && HERO.view.setPR) HERO.view.setPR(FXQ[q].pr); HERO.last = ''; const y = window.scrollY; render(); window.scrollTo(0, y); toast(`${icon('sparkles', 'w-4 h-4')}<span>Qualité des effets : <b class="glow">${FXQ[q].n}</b></span>`); },
+  'hero-q': el => { const q = +el.dataset.q; if (!(q >= 0 && q <= 2)) return; state.heroOpt = Object.assign({}, state.heroOpt, { q }); save(); if (HERO.view && HERO.view.setPR) HERO.view.setPR(FXQ[q].pr); HERO.last = ''; const y = scrY(); render(); window.scrollTo(0, y); toast(`${icon('sparkles', 'w-4 h-4')}<span>Qualité des effets : <b class="glow">${FXQ[q].n}</b></span>`); },
   'hero-show': () => { HERO.showPanel = !HERO.showPanel; render(); },
   'hero-vis': el => { const L = heroLook(), v = Object.assign({}, heroVis()); v[el.dataset.k] = !v[el.dataset.k]; L.vis = v; delete L.showArmor; state.profile.look = L; save(); render(); }
 });
@@ -14006,7 +14007,7 @@ Object.assign(handlers, {
       dfRival(C);
       if (C.from && !D.done[C.key]) { D.done[C.key] = t; const today = Object.values(D.done).filter(v => v === t).length;
         if (today <= DF_DAY) { C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: t, k: DF_K, x: 0, why: 'Défi d’un ami relevé' }); } }
-      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } } else save();
+      save(); { const y = scrY(); render(); window.scrollTo(0, y); } } else save();
     ovRedraw(dfOverlay()); },
   'df-share': async el => { const code = el.dataset.c, R = dfParse(code), link = dfLink(code);
     const C = dfSt().cur, th = R && R.t ? ` (thème ${dfThemeName(R.t)})` : '';
@@ -14022,25 +14023,25 @@ Object.assign(handlers, {
   'mon-start': () => { monStart(); save(); ovRedraw(monOverlay()); },
   'mon-ans': el => { const M = monSt(); if (!M.ids || M.end) return; const x = QUIZ.find(y => y.id === M.ids[Math.min(M.i, M.ids.length - 1)]); if (!x || M.ans[x.id] != null) return;
     const o = el.dataset.o, ok = o === x.a; M.ans[x.id] = o; quizMark(x, ok); if (!ok) M.end = 'lost';
-    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(monOverlay()); },
+    save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(monOverlay()); },
   'mon-next': () => { const M = monSt(); if (!M.ids || M.end) return; const x = QUIZ.find(y => y.id === M.ids[M.i]); if (!x || M.ans[x.id] !== x.a) return;
     if (M.i >= M.ids.length - 1) { M.end = 'won'; const Z = quizSt(); Z.monWon = (Z.monWon || 0) + 1; state.bonus = state.bonus || [];
       state.bonus.push({ date: dk(), k: MON_K, x: 0, why: 'Défi du Monarque remporté' }); addChip(MON_CHIP[0], MON_CHIP[1]);
       toast(`${icon('crown', 'w-4 h-4')}<span>Défi du Monarque remporté ! <b class="kinah">+${fmtK(MON_K)} kinahs</b> et une puce Légendaire</span>`);
-      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+      save(); { const y = scrY(); render(); window.scrollTo(0, y); } }
     else { M.i++; save(); }
     ovRedraw(monOverlay()); },
   'qt-err': () => { qtStart('err'); save(); showOverlay(qtOverlay()); },
   'pg-open': () => { if (!quizPg()) return; save(); showOverlay(pgOverlay()); },
   'pg-ans': el => { const G_ = quizPg(); if (!G_ || G_.P.ans != null) return; const { x, P } = G_, Z = quizSt(), o = el.dataset.o; P.ans = o; state.bonus = state.bonus || []; quizMark(x, o === x.a);
     if (o === x.a) { Z.ever[x.id] = 1; Z.pgOk = (Z.pgOk || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_PG_K, x: 0, why: 'Question piège de la semaine' }); }
-    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(pgOverlay()); },
+    save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(pgOverlay()); },
   'quiz-nav': el => { ui.quizI = Math.max(0, (ui.quizI || 0) + (+el.dataset.d || 0)); ovRedraw(quizOverlay()); },
   'quiz-ans': el => { const T = quizToday(); if (!T) return; const x = T.qs[Math.min(ui.quizI || 0, T.qs.length - 1)], Z = T.Z; if (Z.ans[x.id] != null) return;
     const o = el.dataset.o; Z.ans[x.id] = o; state.bonus = state.bonus || []; quizMark(x, o === x.a);
     if (o === x.a) { Z.ok[x.id] = 1; Z.ever[x.id] = 1; state.bonus.push({ date: dk(), k: QUIZ_K, x: 0, why: 'Quiz du Chasseur : bonne réponse' }); }
     const A = quizToday(); if (A.done) { Z.days = (Z.days || 0) + 1; quizStreakTick(); if (A.good === A.qs.length) { Z.perfect = (Z.perfect || 0) + 1; state.bonus.push({ date: dk(), k: QUIZ_BONUS, x: 0, why: 'Quiz du Chasseur : sans faute' }); } }
-    save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
+    save(); { const y = scrY(); render(); window.scrollTo(0, y); } ovRedraw(quizOverlay()); },
   'quiz-guide': el => { closeOverlay(); ui.guide = true; ui.guideOpen = el.dataset.g; ui.guideQ = ''; render(); guideFilter('');
     guideMark(el.dataset.g);
     setTimeout(() => { const e = document.getElementById('gd-' + el.dataset.g); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); } }, 30); }
@@ -14109,7 +14110,7 @@ Object.assign(handlers, {
     if (C.i >= C.ids.length) { const good = C.ids.filter(id => { const x = QUIZ.find(y => y.id === id); return x && C.ans[id] === x.a; }).length;
       if (C.th !== 'err') H.best[C.th] = Math.max(H.best[C.th] || 0, good);
       if (C.th !== 'err' && good === C.ids.length && H.paid[C.th] !== dk()) { H.paid[C.th] = dk(); C.paid = 1; state.bonus = state.bonus || []; state.bonus.push({ date: dk(), k: QUIZ_TH_K, x: 0, why: 'Révision sans faute : ' + (QUIZ_THEMES.find(t => t.id === C.th) || {}).t }); }
-      save(); { const y = window.scrollY; render(); window.scrollTo(0, y); } }
+      save(); { const y = scrY(); render(); window.scrollTo(0, y); } }
     else save();
     ovRedraw(qtOverlay()); }
 });
@@ -14124,7 +14125,7 @@ function viewTip() { const L = guideTips(); if (!L.length) return ''; const n = 
     <button type="button" class="text-[11px] muted" style="background:none;border:0;cursor:pointer" data-a="tip-next" aria-label="Autre astuce">${icon('refresh-cw', 'w-3.5 h-3.5')} une autre</button></div>
     <p class="text-[14px] mt-1 leading-relaxed">${esc(T.t)}</p>
     <button type="button" class="text-[11.5px] glow mt-1" style="background:none;border:0;padding:0;cursor:pointer;text-decoration:underline" data-a="quiz-guide" data-g="${T.g}">Lire la fiche « ${esc(T.gt)} » →</button></div>`; }
-Object.assign(handlers, { 'tip-next': () => { ui.tipN = (ui.tipN || 0) + 1; const y = window.scrollY; render(); window.scrollTo(0, y); } });
+Object.assign(handlers, { 'tip-next': () => { ui.tipN = (ui.tipN || 0) + 1; const y = scrY(); render(); window.scrollTo(0, y); } });
 
 /* ---------- Visite guidée : au premier lancement, une bulle par étape ---------- */
 const TOUR = [
@@ -14199,7 +14200,7 @@ Object.assign(handlers, {
       if (perm !== 'granted') { toast('Notifications refusées : autorise-les dans les réglages du navigateur.', 'bad'); return; } }
     P.elite = !P.elite; save(); render(); if (P.elite) toast(`Rappel Repas d’élite activé à ${P.eliteAt}.`); },
   'elite-test': () => remindShow('Repas d’élite pas encore validé', eliteOk(dk()) ? 'Test : le Repas d’élite est déjà validé, ce rappel ne partirait pas ce soir.' : eliteRemindBody(), true),
-  'elite-fix': () => { ui.eliteFix = !(ui.eliteFix != null ? ui.eliteFix : eliteEvening()); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  'elite-fix': () => { ui.eliteFix = !(ui.eliteFix != null ? ui.eliteFix : eliteEvening()); const y = scrY(); render(); window.scrollTo(0, y); },
   'elite-add': el => { const xs = String(el.dataset.x || '').split(',').map(z => z.split(':')).filter(z => getFood(z[0]) && +z[1] > 0);
     const M = el.dataset.m && state.meals.find(x => x.id === el.dataset.m);
     act(() => { const d = dayEntry(dk()); if (M) for (const it of M.items) { const f = getFood(it.fid); if (f) d.food.push(mkEntry(f, it.g)); } for (const [fid, g] of xs) d.food.push(mkEntry(getFood(fid), +g)); }); },
