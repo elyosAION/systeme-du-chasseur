@@ -293,6 +293,8 @@ const GUIDE = [
 "Respecter mon budget (dans Automatique et dans Express) : coche la case et indique ton budget par semaine. Le Système choisit tout seul les repas pour que la semaine coûte au plus ce budget, en gardant d’abord tes macros. En Automatique : d’abord tes aliments, puis tes aliments au plus petit prix, puis des aliments moins chers que tu n’as pas cochés. En Express : il remplace les plats les plus chers par les moins chers, et si ça ne suffit pas, certains repas passent en menus maison économiques (aliments simples, grammes calculés). Si le budget est trop serré, il te dit le minimum possible.",
 "Variété à petit budget : quand le budget oblige à prendre les plats les moins chers, le Système ajoute ensuite d’autres plats (ou d’autres aliments en Automatique) qui coûtent presque pareil, pour qu’ils alternent d’un jour à l’autre. Il vérifie à chaque fois le budget et tes macros, et privilégie un plat différent du midi au soir. L’aperçu indique combien ont été ajoutés pour varier.",
 "Repas fixés (bouton « Fixer » sur un repas, dans Express) : indique ce que tu prends à ce repas chaque jour, par exemple « Boisson protéinée : 50 g de protéines, 350 kcal ». N’importe quel repas peut être fixé (matin, midi, soir, collations), et autant que tu veux : un, deux, trois ou plus. Protéines, kcal, glucides et lipides sont obligatoires (regarde l’étiquette, pour ta portion) ; si les chiffres ne collent pas entre eux, le Système te le dit. Le prix est facultatif, mais sans lui ce repas n’est pas compté dans le budget. Le Système garde ce repas tous les jours et calcule le reste de ta journée : il choisit des plats express qui complètent bien (moins protéinés si ta boisson en apporte déjà beaucoup) et ajuste les grammes. L’aperçu montre ce qu’il reste à couvrir. La semaine Automatique les garde aussi. Si tous tes repas sont fixés, l’aperçu te dit ce qu’il manque (ou ce qui dépasse) par rapport à tes objectifs. Le repas fixé apparaît dans ta liste de courses (en portions).",
+"Repas fixé certains jours seulement : dans le formulaire, choisis « Tous les jours », « Jours de séance », « Jours de repos » ou « Choisir » (Lu à Di). Les autres jours, ce repas redevient un repas express normal, en alternance. Exemple : la boisson protéinée le midi des jours de séance, un vrai plat le week-end.",
+"Remplir un repas fixé sans taper les chiffres : le menu « Remplir depuis » reprend un de tes repas types, un repas express ou un aliment (tu choisis les grammes). Protéines, kcal, glucides, lipides et prix se remplissent tout seuls ; tu peux encore les corriger.",
 "Une fois activé, le budget est aussi respecté quand tu changes le nombre de repas par jour : les menus se recomposent dans le budget.",
 "La jauge du budget (en haut des Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
 "Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
@@ -308,7 +310,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "89a6234f"
+"h": "833bf400"
 },
 {
 "id": "express-semaine",
@@ -386,10 +388,11 @@ const GUIDE = [
 "Le repos fait partie de l’entraînement. Dans « Réglages → Pause », tu peux mettre le jeu en pause pour aujourd’hui, pour le week-end, pour 7 ou 14 jours, ou pour les dates que tu veux.",
 "Pendant une pause, pas de pénalité et ta série de jours n’est pas cassée. Si tu fais quand même du sport ou si tu notes tes repas, tu gagnes quand même ton XP et tes kinahs.",
 "Le mode souple (Réglages → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
+"La veille nutrition (Réglages → Veille nutrition, ou le lien « Souffler le week-end ? » dans Courses) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Courses ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
 "Malade, blessé, en vacances, en période d’examens ? Mets le jeu en pause sans hésiter. Ce jeu est fait pour t’aider, pas pour te stresser."
 ],
 "x": [],
-"h": "893c79e9"
+"h": "b2c55222"
 },
 {
 "id": "conseil",
@@ -1951,5 +1954,8 @@ const QUIZ = [
 {"id": "n249a", "cat": "nutri", "g": "courses", "q": "À petit budget, comment le Système évite-t-il de servir toujours le même plat ?", "a": "Il ajoute des plats presque aussi peu chers, en alternance", "w": ["Il augmente ton budget", "Il supprime des repas", "Il ne fait rien"], "e": "Budget et macros sont vérifiés à chaque ajout."},
 {"id": "n250a", "cat": "nutri", "g": "courses", "q": "Tu prends chaque midi une boisson de 50 g de protéines. Comment le dire au Système ?", "a": "« Fixer » le repas du midi dans Express", "w": ["L’ajouter au journal chaque jour", "Supprimer le midi", "Baisser tes objectifs"], "e": "Le Système calcule le reste de ta journée autour."},
 {"id": "n251a", "cat": "nutri", "g": "courses", "q": "Combien de repas peux-tu fixer dans Express ?", "a": "Autant que tu veux : matin, midi, soir, collations", "w": ["Un seul, le midi", "Deux au maximum", "Seulement les collations"], "e": "Le Système calcule le reste autour."},
-{"id": "n251b", "cat": "nutri", "g": "courses", "q": "Pour fixer un repas, quelles valeurs sont obligatoires ?", "a": "Protéines, kcal, glucides et lipides", "w": ["Seulement les kcal", "Seulement les protéines", "Le prix"], "e": "Le prix est facultatif."}
+{"id": "n251b", "cat": "nutri", "g": "courses", "q": "Pour fixer un repas, quelles valeurs sont obligatoires ?", "a": "Protéines, kcal, glucides et lipides", "w": ["Seulement les kcal", "Seulement les protéines", "Le prix"], "e": "Le prix est facultatif."},
+{"id": "n252a", "cat": "nutri", "g": "courses", "q": "Peut-on fixer un repas seulement les jours de séance ?", "a": "Oui : Tous les jours, Jours de séance, Jours de repos ou Choisir", "w": ["Non, c’est tous les jours", "Seulement le week-end", "Seulement le lundi"], "e": "Les autres jours, c’est un repas express normal."},
+{"id": "n252b", "cat": "nutri", "g": "courses", "q": "Que fait « Remplir depuis » dans un repas fixé ?", "a": "Reprend les macros et le prix d’un repas type, express ou d’un aliment", "w": ["Supprime le repas", "Copie la liste de courses", "Change tes objectifs"], "e": "Tu peux encore corriger les chiffres."},
+{"id": "n252c", "cat": "nutri", "g": "courses", "q": "En veille nutrition, que se passe-t-il le week-end si tu ne tiens pas tes macros ?", "a": "Rien : pas de pénalité, la série continue", "w": ["Tu perds du prestige", "Ta série est cassée", "Tu perds un niveau"], "e": "Une séance prévue reste exigée."}
 ];

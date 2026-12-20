@@ -770,7 +770,7 @@ function dayResult(k) {
   xp = Math.round(xp * xmul); xpBase = Math.round(xpBase * xmul);
   gains.int += Math.round(STAT_PART * nu.metCount / 4) + (nu.done ? STAT_BONUS : 0);
   return { plan, n, exDone, workoutDone, nu, nutritionDone: nu.done, required: plan.required, xp, xpBase, arenaK: ak, gains,
-           success: (!plan.required || workoutDone) && nu.done };
+           nuOff: nuOff(k), success: nuOff(k) ? (plan.required ? workoutDone : nu.done) : (!plan.required || workoutDone) && nu.done };
 }
 /* Totaux mémorisés (invalidés à chaque sauvegarde) : XP, statistiques, kinahs, jours réussis */
 let _memo = null;
@@ -858,12 +858,24 @@ function isPaused(k) { return (state.pauses || []).some(p => k >= p.from && (!p.
 function pauseActive() { return isPaused(dk()); }
 /* Mode souple (au choix) : les jours sans séance exigée (le week-end, ou tous), les récompenses restent à gagner
    si les macros sont tenues, mais un jour manqué ne coûte rien et ne casse pas la série */
+/* Veille nutrition (au choix, ex. le week-end) : ces jours-là, les macros ne sont pas exigées.
+   Une séance prévue reste exigée ; un jour sans séance exigée ne coûte rien et ne casse pas la série.
+   Historique par périodes : l'activer ne change jamais le résultat des jours passés. */
+function nuV() { const V = state.nuVeille || (state.nuVeille = { on: false, days: [6, 0], shop: true, hist: [] }); if (!Array.isArray(V.days)) V.days = [6, 0]; if (!Array.isArray(V.hist)) V.hist = []; return V; }
+function nuOff(k) { const V = state.nuVeille; if (!V || !V.hist || !V.hist.length) return false; const dow = fromKey(k).getDay(); return V.hist.some(h => k >= h.from && (!h.to || k <= h.to) && h.days.includes(dow)); }
+function nuOffFree(k) { return nuOff(k) && !planOf(k).required; }
+function nuVSet(on, days) { const V = nuV(), t = dk(), cur = V.hist.find(h => !h.to);
+  if (cur) { if (cur.from >= t) V.hist.splice(V.hist.indexOf(cur), 1); else cur.to = addDays(t, -1); }
+  V.on = !!on; if (days) V.days = days.slice();
+  if (V.on && V.days.length) V.hist.push({ from: t, days: V.days.slice() }); }
+/* positions (0 = lundi) en veille pour les courses */
+function nuVPos() { const V = state.nuVeille; return V && V.on && V.shop !== false ? SHOP_DAYS.map((d, p) => V.days.includes(WEEK_ORDER[p]) ? p : -1).filter(p => p >= 0) : []; }
 function isSoft(k) { const m = state.soft || 'off'; if (m === 'off') return false; const p = planOf(k); if (p.required && p.sid) return false; const dow = fromKey(k).getDay(); return m === 'rest' || (m === 'weekend' && (dow === 0 || dow === 6)); }
 function streak() {
   if (!state.profile) return 0;
   const today = dk();
   let n = dayResult(today).success ? 1 : 0;
-  for (let k = addDays(today, -1); k >= state.profile.created; k = addDays(k, -1)) { if (isPaused(k)) continue; const ok = dayResult(k).success; if (!ok && isSoft(k)) continue; if (!ok) break; n++; }
+  for (let k = addDays(today, -1); k >= state.profile.created; k = addDays(k, -1)) { if (isPaused(k)) continue; const ok = dayResult(k).success; if (!ok && (isSoft(k) || nuOffFree(k))) continue; if (!ok) break; n++; }
   return n;
 }
 function evaluateQuests() {
@@ -879,7 +891,8 @@ function evaluateQuests() {
     const r = dayResult(k);
     const reasons = [];
     if (r.required && !r.workoutDone) reasons.push(`Séance ${r.plan.name || ''} incomplète (${r.exDone}/${r.n} exercices)`);
-    if (!r.nu.logged) reasons.push('Aucun repas enregistré');
+    if (r.nuOff) { /* veille nutrition : les macros ne comptent pas */ }
+    else if (!r.nu.logged) reasons.push('Aucun repas enregistré');
     else if (!r.nu.done) reasons.push(`Objectifs nutritionnels non atteints (${r.nu.metCount}/4)`);
     if (reasons.length) {
       const guarded = !!(state.followers && state.followers.ysolde);
@@ -1650,11 +1663,12 @@ function viewQuest() {
     ${r.plan.sid
       ? line(r.workoutDone, `Séance ${esc(r.plan.name)}${r.required ? '' : ' (facultative)'}`, `[${r.exDone}/${r.n}]`, 'train')
       : `<div class="flex items-center gap-3 py-2.5 border-b border-[#24242c]"><span class="check" style="border-style:dashed">${icon('moon', 'w-3 h-3 muted')}</span><span class="flex-1 muted">Repos : les muscles récupèrent</span><span class="f-mono text-sm muted">—</span></div>`}
-    ${line(r.nutritionDone, `Macros ${ph.toLowerCase()} : ${state.nutrition.kcal} kcal`, `[${r.nu.metCount}/4]`, 'food')}
+    ${r.nuOff && !r.nutritionDone ? `<div class="flex items-center gap-3 py-2.5 border-b border-[#24242c]"><span class="check" style="border-style:dashed">${icon('moon', 'w-3 h-3 muted')}</span><span class="flex-1 muted">Nutrition en veille : souffle, rien n’est exigé${r.required ? '' : ' (macros tenues = récompenses quand même)'}</span><span class="f-mono text-sm muted">${r.nu.metCount}/4</span></div>` : line(r.nutritionDone, `Macros ${ph.toLowerCase()} : ${state.nutrition.kcal} kcal`, `[${r.nu.metCount}/4]`, 'food')}
     <div class="flex gap-3 text-[11px] mt-2 flex-wrap"><span class="${waterOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('droplets', 'w-3.5 h-3.5 inline -mt-0.5')} Prime eau +${fmtK(primeK(WATER_K))}</span><span class="${sleepOk(state.days[dk()]) ? 'glow' : 'muted'}">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Prime sommeil +${fmtK(primeK(SLEEP_K))}</span><span class="${eliteOk(dk()) ? 'glow' : 'muted'}">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite +${fmtK(primeK(ELITE_K))}</span></div>
     <div class="mt-3 flex items-center justify-between gap-2 text-xs flex-wrap">
       <span class="muted">Récompense : <b class="glow f-mono">${fmtK(xpK(reward))} XP</b></span>
       ${r.success ? `<span class="glow f-display tracking-widest uppercase">Accomplie</span>`
+                  : nuOffFree(dk()) ? `<span class="f-display tracking-wide" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition : aucune pénalité</span>`
                   : isSoft(dk()) ? `<span class="f-display tracking-wide" style="color:#9ffcff">${icon('feather', 'w-3.5 h-3.5 inline -mt-0.5')} Jour souple : aucune pénalité</span>` : `<span class="f-display tracking-wide red">${icon('triangle-alert', 'w-3.5 h-3.5 inline -mt-0.5')} Échec : −${PR_PEN_PTS} prestige</span>`}
     </div>
   </div>`;
@@ -1756,7 +1770,7 @@ function viewTraining() {
       <div class="sys umbra">
         <div class="sys-title u mb-3">Repos</div>
         <p class="f-display">${DAY_NAMES[fromKey(today).getDay()]} : rien à soulever. Tes muscles récupèrent.</p>
-        <p class="text-sm muted mt-2">La quête du jour ne demande que tes objectifs nutritionnels. Une séance lancée ci-dessus rapporte l’XP normale sans être exigée.</p>
+        <p class="text-sm muted mt-2">${nuOff(today) ? 'Nutrition en veille aujourd’hui : la quête ne demande rien, souffle. Macros tenues = récompenses quand même.' : 'La quête du jour ne demande que tes objectifs nutritionnels.'} Une séance lancée ci-dessus rapporte l’XP normale sans être exigée.</p>
         ${isSoft(today) ? `<p class="text-sm mt-2" style="color:#9ffcff">${icon('feather', 'w-3.5 h-3.5 inline -mt-0.5')} Jour souple : mange plus librement. Macros tenues = récompenses gagnées ; sinon, rien de gagné mais aucune pénalité.</p>` : ''}
       </div>`;
   } else {
@@ -2754,6 +2768,7 @@ function viewSettings() {
     ${viewProgLog()}
     ${viewPauseSettings()}
     ${viewSoftSettings()}
+    ${viewNuVSettings()}
     ${viewReminderSettings()}
     <div class="set-h">${icon('calendar-days', 'w-4 h-4')}Bilans</div>
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
@@ -6413,6 +6428,27 @@ function viewPauseSettings() {
   </details>`;
 }
 
+/* ---------- Veille nutrition ---------- */
+function viewNuVBody() {
+  const V = nuV(), DN = [[1, 'Lu'], [2, 'Ma'], [3, 'Me'], [4, 'Je'], [5, 'Ve'], [6, 'Sa'], [0, 'Di']];
+  return `<div class="flex flex-col gap-3 text-sm">
+      <p class="muted">Pour souffler un peu : les jours choisis, tes macros ne sont plus exigées. Pas de pénalité, la série n’est pas cassée. Si tu tiens quand même tes macros, tu gagnes les récompenses habituelles. Une séance prévue ces jours-là reste exigée.</p>
+      <button type="button" class="res ${V.on ? 'on' : ''}" data-a="nuv-tog" aria-pressed="${V.on}" style="${V.on ? 'border-color:rgba(0,240,255,.6)' : ''}"><span class="flex-1 min-w-0 text-left"><span class="block f-display text-sm">${V.on ? 'Veille activée' : 'Activer la veille'}</span><span class="block text-[11px] muted">${V.on ? 'Touche pour la désactiver (dès aujourd’hui).' : 'Prend effet dès aujourd’hui, sans toucher aux jours passés.'}</span></span>${icon(V.on ? 'check' : 'moon', 'w-4 h-4')}</button>
+      <div><div class="text-[10px] label mb-1">Jours en veille</div><div class="flex gap-1">${DN.map(([d, l]) => `<button type="button" class="chip ${V.days.includes(d) ? 'on' : ''}" style="flex:1;min-width:0;padding-left:0;padding-right:0;justify-content:center" data-a="nuv-day" data-d="${d}" aria-pressed="${V.days.includes(d)}">${l}</button>`).join('')}</div></div>
+      <label class="flex items-center gap-2 text-[12px]"><input type="checkbox" data-nuvshop ${V.shop !== false ? 'checked' : ''}><span>Pas de courses prévues pour ces jours (tu manges librement)</span></label>
+    </div>`;
+}
+function viewNuVSettings() {
+  const V = nuV();
+  return `
+  <details class="sys" data-det="nuv" ${V.on ? 'open' : ''}>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('moon', 'w-4 h-4')}Veille nutrition${V.on ? ' · active' : ''}</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <div class="mt-4" id="nuv-body">${viewNuVBody()}</div>
+  </details>`;
+}
+function nuvRefresh() { const y = window.scrollY; render(); window.scrollTo(0, y); const o = document.getElementById('nuv-ov'); if (o) { o.innerHTML = viewNuVBody(); refreshIcons(); } }
+function nuVDaysTxt() { const V = nuV(), N = { 1: 'lundi', 2: 'mardi', 3: 'mercredi', 4: 'jeudi', 5: 'vendredi', 6: 'samedi', 0: 'dimanche' }; const L = [1, 2, 3, 4, 5, 6, 0].filter(d => V.days.includes(d)); return L.length === 2 && L[0] === 6 && L[1] === 0 ? 'le week-end' : L.map(d => N[d]).join(', '); }
+
 /* ---------- Mode souple ---------- */
 function viewSoftSettings() {
   const m = state.soft || 'off', O = [['off', 'Désactivé', 'Chaque jour compte comme d’habitude.'], ['weekend', 'Week-end sans séance', 'Samedi et dimanche, quand aucune séance n’est exigée.'], ['rest', 'Tous les jours sans séance', 'Chaque jour de repos du programme.']];
@@ -6463,6 +6499,7 @@ function shopMissing() {
 /* les repas d'un jour (0 = lundi) : aliments des menus choisis */
 function shopDayItems(pos) {
   const S = shopSt(), out = [];
+  if (nuVPos().includes(pos)) return out;
   for (const [m, ml] of SHOP_MEALS) {
     const L = S.menus[m]; if (!L.length || !slotOn(m)) continue;
     const v = S.grid[m][pos]; if (v == null || v < 0 || !L[v % L.length]) continue;
@@ -6525,12 +6562,12 @@ function shopSolve(items, tg) {
   return g;
 }
 function shopPlan() {
-  const tg = snapTargets(), days = [];
+  const tg = snapTargets(), days = [], OFF = nuVPos();
   for (let pos = 0; pos < 7; pos++) {
     const tg = dowTargets(WEEK_ORDER[pos]), items = shopDayItems(pos), g = items.length ? shopSolve(items, tg) : [], tot = { kcal: 0, p: 0, c: 0, f: 0 };
     items.forEach((x, i) => { x.g = g[i]; const r = g[i] / 100; tot.kcal += x.f.k * r; tot.p += x.f.p * r; tot.c += x.f.c * r; tot.f += x.f.f * r; });
     const met = {}; for (const k of MACRO_KEYS) { const b = bounds(tg, k); met[k] = tot[k] >= (b.lo ?? -Infinity) - 1e-6 && tot[k] <= b.hi + 1e-6 ? 0 : tot[k] < (b.lo ?? 0) ? -1 : 1; }
-    days.push({ pos, tg, items, tot, met, ok: items.length && MACRO_KEYS.every(k => !met[k]) });
+    days.push({ pos, tg, items, tot, met, off: OFF.includes(pos), ok: items.length && MACRO_KEYS.every(k => !met[k]) });
   }
   return { tg, days };
 }
@@ -6651,7 +6688,7 @@ function xDefaultSel() {
   const L = need == null ? expressMeals() : expressMeals().map((X, i) => ({ X, i })).sort((a, b) => (Math.abs(a.X.r - need) - Math.abs(b.X.r - need)) || (a.i - b.i)).map(z => z.X), pick = (when, n, not = []) => L.filter(X => (X.when || []).includes(when) && !not.includes(X.id)).slice(0, n).map(X => X.id);
   /* seulement les créneaux que le joueur prend vraiment (2 repas par jour, c'est possible : les grammes s'adaptent) */
   const on = m => fprefs().slots.includes(m), out = {}, used = [];
-  for (const [m] of SHOP_MEALS) { if (!on(m) || fixOf(m)) { out[m] = []; continue; }
+  for (const [m] of SHOP_MEALS) { if (!on(m) || fixFull(m)) { out[m] = []; continue; }
     const k = slotKind(m), n = k === 'coll' ? 1 : 2; let L = pick(k, n, used);
     if (!L.length) L = pick(k, n); /* plus assez de repas différents : on réutilise */
     if (!L.length && k === 'soir') L = pick('midi', n); out[m] = L; used.push(...L); }
@@ -6752,22 +6789,60 @@ function fixSave(m, o) { const M = fixMacros(o), fid = 'fix_' + m, name = (Strin
   const food = { id: fid, name, k: M.k, p: M.p, c: M.c, f: M.f, grp: 'perso', u: 100, un: 'portion', fixed: 1 };
   state.foods = (state.foods || []).filter(x => x.id !== fid).concat(food);
   state.prices = state.prices || {}; if (+o.price > 0) state.prices[fid] = Math.round(+o.price * 10 * 100) / 100; else delete state.prices[fid];
-  shopFixes()[m] = { fid, name, p: M.p, k: M.k, c: M.c, f: M.f, price: +o.price > 0 ? +o.price : null }; }
+  const dd = o.days && o.days !== 'all' && !(Array.isArray(o.days) && o.days.length === 7) ? (Array.isArray(o.days) ? o.days.slice().sort() : o.days) : 'all';
+  shopFixes()[m] = { fid, name, p: M.p, k: M.k, c: M.c, f: M.f, price: +o.price > 0 ? +o.price : null, days: dd, src: o.src || null }; }
+/* sources pour remplir un repas fixé : mes repas types, repas express, aliments (avec grammes) */
+function fixSrcOpts() { const T = it => mealTot(it);
+  const mine = (state.meals || []).map(M => ({ v: 'm:' + M.id, l: M.name, items: M.items.map(i => ({ fid: i.fid, g: i.g })) }));
+  const xp = EXPRESS_MEALS.map(X => ({ v: 'x:' + X.id, l: X.name, items: X.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => ({ fid, g })) }));
+  return { mine, xp, foods: foodList().filter(f => !f.fixed).map(f => ({ v: 'f:' + f.id, l: f.name, f })) }; }
+function fixSrcFill() { const sel = document.getElementById('fx-src'); if (!sel) return; if (!sel.value) { ui.fixSrc = null; const g = document.querySelector('.fx-srcg'); if (g) g.style.display = 'none'; return; } const v = sel.value, O = fixSrcOpts(), gI = document.getElementById('fx-srcg');
+  let items = null, name = '';
+  if (v.startsWith('f:')) { const f = getFood(v.slice(2)); if (!f) return; if (gI) { gI.closest('.fx-srcg').style.display = ''; if (!(+gI.value > 0)) gI.value = f.u >= 50 ? f.u : 100; } items = [{ fid: f.id, g: +String(gI ? gI.value : 100).replace(',', '.') || 100 }]; name = `${f.name} (${items[0].g} g)`; }
+  else { if (gI) gI.closest('.fx-srcg').style.display = 'none'; const X = O.mine.concat(O.xp).find(x => x.v === v); if (!X) return; items = X.items; name = X.l; }
+  const T = mealTot(items), r1 = x => Math.round(x * 10) / 10; let pr = 0, miss = 0; for (const it of items) { const c = costOf(it.fid, it.g); if (c == null) miss++; else pr += c; }
+  const set = (id, val) => { const i = document.getElementById('fx-' + id); if (i) i.value = val; };
+  set('name', name.slice(0, 40)); set('p', r1(T.p)); set('k', Math.round(T.kcal)); set('c', r1(T.c)); set('f', r1(T.f)); set('price', pr > 0 && !miss ? Math.round(pr * 100) / 100 : '');
+  ui.fixSrc = v; }
+function fxDaysPaint() { const d = ui.fixDays || 'all', A = fixDaysArr(d);
+  document.querySelectorAll('[data-a="fx-days"]').forEach(b => { const v = b.dataset.v, on = /^\d$/.test(v) ? A[+v] && Array.isArray(d) : v === (Array.isArray(d) ? 'pick' : d); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', !!on); });
+  const pk = document.getElementById('fx-pick'); if (pk) pk.style.display = Array.isArray(d) ? '' : 'none';
+  const t = document.getElementById('fx-dtxt'); if (t) t.textContent = fixDaysTxt(d); }
 /* applique les repas fixés au plan : le créneau ne contient que ce repas, tous les jours */
+/* jours d'un repas fixé : 'all', 'train' (jours de séance), 'rest' (jours de repos) ou liste de positions (0 = lundi) */
+function fixDaysArr(d) { return [0, 1, 2, 3, 4, 5, 6].map(p => d === 'train' ? isTrainPos(p) : d === 'rest' ? !isTrainPos(p) : Array.isArray(d) ? d.includes(p) : true); }
+function fixPos(F) { return fixDaysArr(F && F.days); }
+function fixShare(F) { return fixPos(F).filter(Boolean).length / 7; }
+function fixFull(m) { const F = fixOf(m); return !!F && fixPos(F).every(Boolean); }
+function fixDaysTxt(d) { if (!d || d === 'all') return 'tous les jours'; if (d === 'train') return 'jours de séance'; if (d === 'rest') return 'jours de repos';
+  const A = fixDaysArr(d), L = SHOP_DAYS.filter((x, p) => A[p]); return L.length ? L.join(', ') : 'aucun jour'; }
+/* applique les repas fixés au plan : les jours choisis, le créneau ne contient que ce repas ; les autres jours gardent leurs menus en alternance */
 function applyFixes(S = shopSt()) { let n = 0; for (const [m] of SHOP_MEALS) { const F = fixOf(m); if (!F) continue;
-  S.menus[m] = [{ id: gid('mn'), fix: 1, pin: 0, items: [{ id: gid('it'), fid: F.fid, g: 100 }] }]; S.grid[m] = [0, 0, 0, 0, 0, 0, 0]; n++; } return n; }
+  const A = fixPos(F), others = A.every(Boolean) ? [] : (S.menus[m] || []).filter(mn => !mn.fix).slice(0, 5);
+  S.menus[m] = [{ id: gid('mn'), fix: 1, pin: 0, items: [{ id: gid('it'), fid: F.fid, g: 100 }] }].concat(others);
+  let j = 0; S.grid[m] = A.map(on => on ? 0 : others.length ? 1 + (j++ % others.length) : -1); n++; } return n; }
 function fixRest() { const tg = snapTargets(), F = SHOP_MEALS.map(([m]) => fixOf(m)).filter(Boolean); if (!F.length) return null;
-  const k = shopAim(tg, 'kcal') - F.reduce((a, x) => a + x.k, 0), p = shopAim(tg, 'p') - F.reduce((a, x) => a + x.p, 0), n = fprefs().slots.filter(m => !fixOf(m)).length;
+  const k = shopAim(tg, 'kcal') - F.reduce((a, x) => a + x.k * fixShare(x), 0), p = shopAim(tg, 'p') - F.reduce((a, x) => a + x.p * fixShare(x), 0), n = fprefs().slots.filter(m => !fixFull(m)).length;
   return { k, p, n }; }
 function viewFixForm(m) { const F = shopFixes()[m] || {}, inp = (id, lab, v, ph, w) => `<label class="min-w-0"><span class="text-[9.5px] label block">${lab}</span><input id="fx-${id}" type="${id === 'name' ? 'text' : 'number'}" ${id === 'name' ? 'maxlength="40"' : 'inputmode="decimal" min="0"'} class="input sm ${id === 'name' ? '' : 'f-mono'}" value="${v ?? ''}" placeholder="${ph}"></label>`;
-  return `<div class="fx-form"><div class="text-[11px] muted mb-1.5">Ce que tu prends à ce repas, chaque jour. Le Système calcule le reste de ta journée en express.</div>
-    ${inp('name', 'Nom', F.name, 'ex. Boisson protéinée')}
+  const O = fixSrcOpts(), d = ui.fixDays || F.days || 'all', A = fixDaysArr(d), ch = (v, l, on) => `<button type="button" class="chip sm ${on ? 'on' : ''}" data-a="fx-days" data-v="${v}" aria-pressed="${!!on}">${l}</button>`;
+  return `<div class="fx-form"><div class="text-[11px] muted mb-1.5">Ce que tu prends à ce repas. Le Système calcule le reste de ta journée en express.</div>
+    <label class="block"><span class="text-[9.5px] label block">Remplir depuis (facultatif)</span><select id="fx-src" class="input sm w-full"><option value="">— taper les valeurs à la main —</option>
+      ${O.mine.length ? `<optgroup label="Mes repas types">${O.mine.map(x => `<option value="${x.v}">${esc(x.l)}</option>`).join('')}</optgroup>` : ''}
+      <optgroup label="Repas express">${O.xp.map(x => `<option value="${x.v}">${esc(x.l)}</option>`).join('')}</optgroup>
+      <optgroup label="Un aliment (choisis les grammes)">${O.foods.map(x => `<option value="${x.v}">${esc(x.l)}</option>`).join('')}</optgroup></select></label>
+    <label class="fx-srcg flex items-center gap-2 mt-1.5" style="display:none"><span class="text-[11px] muted">Quantité</span><input id="fx-srcg" type="number" inputmode="decimal" min="1" class="input sm f-mono" style="width:90px"><span class="text-[11px] muted">g</span></label>
+    <div class="mt-1.5">${inp('name', 'Nom', F.name, 'ex. Boisson protéinée')}</div>
     <div class="fx-g mt-1.5">${inp('p', 'Protéines (g)', F.p, 'g')}${inp('k', 'Kcal', F.k, 'kcal')}${inp('c', 'Glucides (g)', F.c, 'g')}${inp('f', 'Lipides (g)', F.f, 'g')}</div>
     <div class="fx-g mt-1.5">${inp('price', 'Prix / portion (€)', F.price, 'optionnel')}</div>
+    <div class="mt-2"><span class="text-[9.5px] label block mb-1">Quels jours ? · <span id="fx-dtxt" class="glow" style="text-transform:none;letter-spacing:0">${esc(fixDaysTxt(d))}</span></span>
+      <div class="flex gap-1.5 flex-wrap">${ch('all', 'Tous les jours', d === 'all')}${ch('train', 'Jours de séance', d === 'train')}${ch('rest', 'Jours de repos', d === 'rest')}${ch('pick', 'Choisir', Array.isArray(d))}</div>
+      <div id="fx-pick" class="flex gap-1 mt-1.5" style="${Array.isArray(d) ? '' : 'display:none'}">${SHOP_DAYS.map((x, p) => `<button type="button" class="chip sm ${Array.isArray(d) && A[p] ? 'on' : ''}" style="flex:1;min-width:0;padding-left:0;padding-right:0;justify-content:center" data-a="fx-days" data-v="${p}">${x}</button>`).join('')}</div>
+      <p class="text-[10.5px] muted mt-1">Les autres jours, ce repas reste un repas express normal.</p></div>
     <p class="text-[10.5px] muted mt-1">Protéines, kcal, glucides et lipides sont obligatoires (regarde l’étiquette, pour la portion que tu prends). Le prix est facultatif.</p>
     <div class="flex gap-2 mt-2"><button type="button" class="btn sm" data-a="fx-save" data-m="${m}">${icon('check', 'w-3.5 h-3.5')}Fixer ce repas</button><button type="button" class="btn sm ghost" data-a="fx-cancel">Annuler</button></div></div>`; }
 function viewFixCard(m) { const F = fixOf(m);
-  return `<div class="fx-card"><div class="flex items-center gap-2"><span class="fx-ic">${icon('lock', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><b class="block text-sm truncate">${esc(F.name)}</b><span class="text-[10.5px] muted f-mono">P ${Math.round(F.p)} g · ${Math.round(F.k)} kcal · G ${Math.round(F.c)} · L ${Math.round(F.f)}${F.price ? ' · ' + eur(F.price) : ''} · tous les jours</span></span></div>
+  return `<div class="fx-card"><div class="flex items-center gap-2"><span class="fx-ic">${icon('lock', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><b class="block text-sm truncate">${esc(F.name)}</b><span class="text-[10.5px] muted f-mono">P ${Math.round(F.p)} g · ${Math.round(F.k)} kcal · G ${Math.round(F.c)} · L ${Math.round(F.f)}${F.price ? ' · ' + eur(F.price) : ''} · ${esc(fixDaysTxt(F.days))}</span></span></div>
     <div class="flex gap-2 mt-2"><button type="button" class="btn sm ghost" data-a="fx-edit" data-m="${m}">${icon('pencil', 'w-3.5 h-3.5')}Modifier</button><button type="button" class="btn sm ghost" data-a="fx-del" data-m="${m}">${icon('x', 'w-3.5 h-3.5')}Retirer</button></div></div>`; }
 /* ---------- Respecter mon budget : le Système choisit les repas pour tenir le budget de la semaine ---------- */
 function budOn() { const S = shopSt(); return !!(S.budFit && +S.budget > 0); }
@@ -6801,7 +6876,7 @@ function xBudgetSel(base) {
   return B && B.fit ? xVariety(B, bud, L, eff) : B;
 }
 function xVariety(B, bud, L, eff) { const sel = JSON.parse(JSON.stringify(B.sel)), c0 = B.pv.cost; let pv = B.pv, add = 0;
-  for (let pass = 0; pass < 2; pass++) for (const [m] of SHOP_MEALS) { if (!slotOn(m) || fixOf(m) || (B.home || []).includes(m)) continue; const ch = sel[m] || (sel[m] = []), max = slotKind(m) === 'coll' ? 2 : 3; if (ch.length >= max) continue;
+  for (let pass = 0; pass < 2; pass++) for (const [m] of SHOP_MEALS) { if (!slotOn(m) || fixFull(m) || (B.home || []).includes(m)) continue; const ch = sel[m] || (sel[m] = []), max = slotKind(m) === 'coll' ? 2 : 3; if (ch.length >= max) continue;
     /* d'abord les plats pas encore servis ailleurs dans la journée */
     const used = new Set(SHOP_MEALS.flatMap(([x]) => sel[x] || [])), cand = L.filter(X => (X.when || []).includes(slotKind(m)) && !ch.includes(X.id)).sort((a, b) => (used.has(a.id) - used.has(b.id)) || (eff(a) - eff(b))).slice(0, 3);
     for (const X of cand) { const t = { ...sel, [m]: ch.concat(X.id) }, p = planPreview(() => xFill(t, B.home));
@@ -6861,7 +6936,7 @@ function autoFill(eco, any, only, wide) {
   const S = shopSt(), pools = {}; for (const R of AUTO_ROLES) pools[R[0]] = autoPool(R[0], eco, any, wide);
   let n = 0;
   SHOP_MEALS.forEach(([m], si) => {
-    if ((only && !only.includes(m)) || fixOf(m)) { if (slotOn(m)) n += S.menus[m].length; return; }
+    if ((only && !only.includes(m)) || fixFull(m)) { if (slotOn(m)) n += S.menus[m].length; return; }
     if (!slotOn(m)) { S.menus[m] = []; S.grid[m] = [-1, -1, -1, -1, -1, -1, -1]; return; }
     const keep = S.menus[m].filter(mn => mn.pin), roles = (AUTO_SLOT[slotKind(m)] || []).filter(k => pools[k].length), off = { soir: 1, coll: 1, coll2: 2, coll3: 3 }[m] || 0;
     const nm = roles.length ? Math.max(keep.length ? 1 : 0, Math.min(3, Math.max(...roles.map(k => pools[k].length))) - keep.length) : 0;
@@ -6957,9 +7032,9 @@ function xCarteOverlay() {
   const slots = fprefs().slots;
   const slot = ([m, l]) => { if (!slots.includes(m)) return '';
     if (ui.fixEdit === m) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">repas fixé</span></div>${viewFixForm(m)}</div>`;
-    if (fixOf(m)) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">${icon('lock', 'w-3 h-3 inline -mt-0.5')} fixé</span></div>${viewFixCard(m)}</div>`;
-    const cand = L.filter(X => all || (X.when || []).includes(slotKind(m))), chosen = sel[m] || [];
-    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} repas · en alternance` : 'aucun : créneau sauté'}</span><button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button></span></div>
+    if (fixFull(m)) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">${icon('lock', 'w-3 h-3 inline -mt-0.5')} fixé</span></div>${viewFixCard(m)}</div>`;
+    const cand = L.filter(X => all || (X.when || []).includes(slotKind(m))), chosen = sel[m] || [], part = fixOf(m);
+    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} repas · en alternance` : 'aucun : créneau sauté'}${part ? ' les autres jours' : ''}</span>${part ? '' : `<button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button>`}</span></div>${part ? viewFixCard(m) + `<div class="text-[10.5px] muted mt-1.5 mb-1">Les autres jours (${esc(fixDaysTxt(fixPos(part).map((x, p) => x ? -1 : p).filter(p => p >= 0)))}) :</div>` : ''}
       ${cand.map(X => { const k = chosen.indexOf(X.id), on = k >= 0;
         return `<button type="button" class="xc-it ${on ? 'on' : ''}" data-a="xc-tog" data-m="${m}" data-x="${X.id}"><span class="xc-ck">${on ? 'ABCDEF'[k] : ''}</span>
           <span class="flex-1 min-w-0 text-left"><span class="block text-sm truncate">${esc(X.name)}</span><span class="text-[10.5px] muted f-mono">⚡ ${X.min ? X.min + ' min' : 'immédiat'} · ${Math.round(X.T.kcal)} kcal · P ${Math.round(X.T.p)}${X.cost != null ? ' · ' + eur(X.cost) : ''}</span>${X.eco ? '<span class="x-eco">€ éco</span>' : ''}</span>${pqBadge(X.T)}</button>`; }).join('') || '<p class="text-[11px] muted">Aucun repas express ne passe tes préférences pour ce créneau.</p>'}</div>`; };
@@ -6985,7 +7060,7 @@ function xCarteOverlay() {
           : R.k < -80 ? `<span style="color:#ffb86b">Tous tes repas sont fixés et dépassent ta cible de ≈ ${Math.round(-R.k)} kcal.</span>` : 'Tous tes repas sont fixés et collent à tes objectifs.'}</div>
           ${np.length ? `<div class="text-[10.5px] muted mt-0.5">Prix non compté pour : ${esc(np.join(', '))} (ajoute-le dans « Modifier »).</div>` : ''}`; })()}
       ${budNote(B, 'xc')}${B && (ui.xHome || []).length ? `<p class="text-[11px] mt-1" style="color:#fcd34d">Pour tenir le budget : ${esc((ui.xHome || []).map(m => ((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()).join(', '))} en menus maison économiques (aliments simples, grammes calculés), le reste en express.</p>` : ''}
-      ${(() => { const nm = slots.filter(m => !fixOf(m) && (sel[m] || []).length).length, fk = slots.reduce((a, m) => a + (fixOf(m) ? fixOf(m).k : 0), 0); if (!nm || !pv.k) return ''; const per = (pv.k - fk) / nm;
+      ${(() => { const nm = slots.filter(m => !fixFull(m) && (sel[m] || []).length).length, fk = slots.reduce((a, m) => a + (fixOf(m) ? fixOf(m).k * fixShare(fixOf(m)) : 0), 0); if (!nm || !pv.k) return ''; const per = (pv.k - fk) / nm;
         return `<div class="text-[11px] mt-1">${nm} repas${fk ? ' express' : ''}/jour → ≈ <b>${Math.round(per).toLocaleString('fr-FR')} kcal</b> par repas · ta voie, tes macros</div>`; })()}
       ${pv.ok < pv.days ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Certains jours n’atteignent pas tous les objectifs : ajoute un repas ou une collation, ou choisis des repas plus protéinés.</p>` : ''}`
       : `<p class="text-[11px] muted">Choisis au moins un repas.</p>`}</div>
@@ -7027,7 +7102,7 @@ function viewCourses() {
     <p class="text-[11px] muted mt-1">Touche une case pour changer de menu ou sauter le repas (—).</p>`;
   const days = P.days.map((D, p) => { const col = !D.items.length ? '#5c606c' : D.ok ? '#4ade80' : '#f59e0b';
     return `<details class="card" style="padding:7px 10px" data-det="shopd${p}" ${ui['openShopD' + p] ? 'open' : ''}><summary class="flex items-center gap-2" style="list-style:none;cursor:pointer">
-      <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span>${D.tg.cyc ? `<span class="cyc-tag ${D.tg.cyc}">${D.tg.cyc === 'train' ? 'séance' : 'repos'}</span>` : ''}<span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.items.length ? `${r0_(D.tot.kcal)}${D.tg.cyc ? '' : ' kcal'} · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
+      <span class="w-8 shrink-0 f-display text-sm">${SHOP_DAYS[p]}</span>${D.tg.cyc ? `<span class="cyc-tag ${D.tg.cyc}">${D.tg.cyc === 'train' ? 'séance' : 'repos'}</span>` : ''}<span class="flex-1 min-w-0 text-[11px] f-mono muted truncate">${D.off ? `${icon('moon', 'w-3 h-3 inline -mt-0.5')} veille nutrition : repas libres` : D.items.length ? `${r0_(D.tot.kcal)}${D.tg.cyc ? '' : ' kcal'} · P ${r0_(D.tot.p)} · G ${r0_(D.tot.c)} · L ${r0_(D.tot.f)}` : 'aucun repas'}</span>
       <span class="shrink-0" style="color:${col}">${D.items.length ? icon(D.ok ? 'check' : 'info', 'w-4 h-4') : ''}</span></summary>
       ${D.items.length ? `<div class="mt-1.5 flex flex-col gap-0.5">${SHOP_MEALS.map(([m, l]) => { const X = D.items.filter(x => x.m === m); return X.length ? `<div class="text-[10px] label mt-1">${l} · menu ${'ABCDEF'[X[0].menu]}</div>${X.map(x => `<div class="flex justify-between gap-2 text-xs"><span class="min-w-0 truncate">${esc(x.f.name)}</span><span class="f-mono shrink-0">${x.f.u >= 50 && x.f.un ? `${x.g / x.f.u} ${esc(x.f.un)} · ` : ''}${x.g} g${x.it.g > 0 ? ' 📌' : ''}</span></div>`).join('')}` : ''; }).join('')}
         ${(() => { const c = shopDayCost(D); return `<div class="flex justify-between text-[11px] mt-1.5 muted"><span>Coût estimé du jour</span><span class="f-mono">${eur(c.c)}${c.miss ? ` + ${c.miss} sans prix` : ''}</span></div>`; })()}
@@ -7044,21 +7119,22 @@ function viewCourses() {
     ${!L.length ? '<p class="text-sm muted mt-2">Rien à acheter : tu as déjà tout.</p>' : ''}
     <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn sm" data-a="shop-share">${icon('share-2', 'w-3.5 h-3.5')}Partager / copier</button><button type="button" class="btn sm ghost" data-a="shop-dl">${icon('download', 'w-3.5 h-3.5')}Télécharger (.txt)</button>${Object.keys(S.got).length ? `<button type="button" class="btn sm ghost" data-a="shop-got-clear">Tout décocher</button>` : ''}</div></div>` : '';
   const sec = (k, ic, t, meta, inner, op) => `<details class="sys crs-s" data-det="crs-${k}" ${(ui['openCrs' + k] ?? op) ? 'open' : ''}><summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(ic, 'w-4 h-4')}${t}</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${meta}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-3">${inner}</div></details>`;
-  const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
+  const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, nOn = 7 - nuVPos().length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
   return `<div class="sys umbra">
       <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">Courses</h2>
         <div class="text-[12px] muted">Tes repas de la semaine → les grammes pour tes objectifs → ta liste et ton budget.</div></div>
         <span class="crs-ic">${icon('shopping-cart', 'w-6 h-6')}</span></div>
       ${empty ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
-      ${empty ? '' : `<div class="crs-k"><span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span><span><b style="color:${okD === 7 ? '#4ade80' : '#f59e0b'}">${okD}/7</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
+      ${empty ? '' : `<div class="crs-k"><span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span><span><b style="color:${okD >= nOn ? '#4ade80' : '#f59e0b'}">${okD}/${nOn}</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
       ${empty ? '' : viewBudGauge(Bw.wk)}
+      ${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}
       ${viewCrsPlan()}
       ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}
       ${viewMpInbox()}${viewMealDay()}
     </div>
     ${sec('repas', 'utensils', 'Mes repas', `${nMn} menu${nMn > 1 ? 's' : ''}`, `<p class="text-[11px] muted mb-2">Objectifs visés : ${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}.</p>${editor}${missBox}${viewShopBlocked()}`, empty)}
     ${empty ? '' : sec('sem', 'calendar-days', 'Ma semaine', 'quel menu, quel jour', grid, false)
-      + sec('gram', 'scale', 'Grammages par jour', `${okD}/7 jours OK`, `<div class="flex flex-col gap-1">${days}</div>${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}`, false)
+      + sec('gram', 'scale', 'Grammages par jour', `${okD}/${nOn} jours OK`, `<div class="flex flex-col gap-1">${days}</div>${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}`, false)
       + sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
       <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
       ${haveStep}
@@ -7213,14 +7289,19 @@ Object.assign(handlers, {
     ui.openCrsrepas = true; save(); render(); const d = document.querySelector('[data-det="crs-repas"]'); if (d) d.scrollIntoView({ block: 'start' });
     toast(`${icon('utensils', 'w-4 h-4')}<span>Mode classique : choisis un repas, puis ajoute tes aliments au menu. Laisse « auto » pour que les grammes soient calculés.</span>`); },
   'au-like': el => { const P = fprefs(), f = el.dataset.f; if (P.like[f]) delete P.like[f]; else P.like[f] = 1; save(); ovRedraw(autoOverlay()); },
-  'fx-edit': el => { ui.fixEdit = el.dataset.m; ovRedraw(xCarteOverlay()); const i = document.getElementById('fx-name'); if (i && !i.value) i.focus(); },
-  'fx-cancel': () => { ui.fixEdit = null; ovRedraw(xCarteOverlay()); },
+  'fx-days': el => { const v = el.dataset.v, d = ui.fixDays || 'all';
+    if (/^\d$/.test(v)) { const A = fixDaysArr(d), p = +v; A[p] = !A[p]; ui.fixDays = A.map((x, i) => x ? i : -1).filter(i => i >= 0); }
+    else if (v === 'pick') ui.fixDays = Array.isArray(d) ? d : fixDaysArr(d).map((x, i) => x ? i : -1).filter(i => i >= 0);
+    else ui.fixDays = v; fxDaysPaint(); },
+  'fx-edit': el => { ui.fixEdit = el.dataset.m; ui.fixSrc = null; { const F = shopFixes()[el.dataset.m]; ui.fixDays = F && F.days ? (Array.isArray(F.days) ? F.days.slice() : F.days) : 'all'; } ovRedraw(xCarteOverlay()); const i = document.getElementById('fx-name'); if (i && !i.value) i.focus(); },
+  'fx-cancel': () => { ui.fixEdit = null; ui.fixDays = null; ui.fixSrc = null; ovRedraw(xCarteOverlay()); },
   'fx-save': el => { const m = el.dataset.m, v = id => { const i = document.getElementById('fx-' + id); return i ? String(i.value).replace(',', '.').trim() : ''; };
-    const o = { name: v('name'), p: v('p'), k: v('k'), c: v('c'), f: v('f'), price: v('price') };
+    const o = { name: v('name'), p: v('p'), k: v('k'), c: v('c'), f: v('f'), price: v('price'), days: ui.fixDays || 'all', src: ui.fixSrc || null };
+    if (Array.isArray(o.days) && !o.days.length) { toast(`${icon('info', 'w-4 h-4')}<span>Choisis au moins un jour.</span>`, 'redt'); return; }
     const miss = [['p', 'protéines'], ['k', 'kcal'], ['c', 'glucides'], ['f', 'lipides']].filter(([k]) => o[k] === '' || !isFinite(+o[k]) || +o[k] < 0).map(x => x[1]);
     if (miss.length || !(+o.k > 0)) { toast(`${icon('info', 'w-4 h-4')}<span>Renseigne ${miss.length ? miss.join(', ') : 'les kcal'} : les 4 valeurs sont obligatoires.</span>`, 'redt'); const i = document.getElementById('fx-' + ([['p', 'protéines'], ['k', 'kcal'], ['c', 'glucides'], ['f', 'lipides']].find(x => x[1] === miss[0]) || ['k'])[0]); if (i) i.focus(); return; }
     const kc = 4 * +o.p + 4 * +o.c + 9 * +o.f; if (Math.abs(kc - +o.k) > Math.max(40, +o.k * 0.2)) { toast(`${icon('info', 'w-4 h-4')}<span>Ça ne colle pas : ${o.p} g P + ${o.c} g G + ${o.f} g L font ≈ ${Math.round(kc)} kcal, pas ${o.k}. Vérifie l’étiquette.</span>`, 'redt'); return; }
-    fixSave(m, o); ui.fixEdit = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay());
+    fixSave(m, o); ui.fixEdit = null; ui.fixDays = null; ui.fixSrc = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay());
     toast(`${icon('lock', 'w-4 h-4')}<span>${esc(fixOf(m).name)} fixé au ${((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()}. Le reste est calculé autour.</span>`); },
   'fx-del': el => { const m = el.dataset.m; delete shopFixes()[m]; ui.fixEdit = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay()); },
   'bud-open': () => { ui.openCrsbud = true; render(); const i = document.querySelector('[data-shbud]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
@@ -7370,10 +7451,12 @@ Object.assign(handlers, {
 document.addEventListener('input', ev => { const t = ev.target; if (t.id === 'shop-q') { ui.shopQ = t.value; const b = document.getElementById('shop-res'); if (b) { b.innerHTML = shopResults(); refreshIcons(); } } });
 document.addEventListener('change', ev => {
   const t = ev.target, D = t.dataset; if (!D) return;
+  if (t.id === 'fx-src' || t.id === 'fx-srcg') { fixSrcFill(); return; }
   if (D.shg) { const [m, i, id] = D.shg.split('|'), mn = shopFindMenu(m, +i), it = mn && mn.items.find(x => x.id === id); if (!it) return; const v = parseFloat(String(t.value).replace(',', '.')); it.g = v > 0 ? v : null; save(); shopRedraw(); }
   else if (D.shhave) { const S = shopSt(); if (t.checked) S.have[D.shhave] = true; else delete S.have[D.shhave]; save(); shopRedraw(); }
   else if (D.ovbud) { const v = parseFloat(String(t.value).replace(',', '.')), S = shopSt(), nb = v > 0 ? v : 0; if (nb === (+S.budget || 0) && ui.budSeen === nb) return; S.budget = nb; ui.budSeen = nb; if (S.budget) S.budFit = true; save();
     setTimeout(() => { if (D.ovbud === 'au') ovRedraw(autoOverlay()); else { ui.xsel = xDefaultSel(); xBudApply(); ovRedraw(xCarteOverlay()); } }, 0); }
+  else if ('nuvshop' in D) { nuV().shop = !!t.checked; save(); nuvRefresh(); }
   else if (D.shbud) { const v = parseFloat(String(t.value).replace(',', '.')); shopSt().budget = v > 0 ? v : 0; save(); shopRedraw(); }
   else if (D.shprice) { const v = parseFloat(String(t.value).replace(',', '.')); state.prices = state.prices || {}; if (v >= 0 && t.value !== '') state.prices[D.shprice] = v; else delete state.prices[D.shprice]; save(); shopRedraw(); }
   else if (D.shhq) { const S = shopSt(), v = parseFloat(String(t.value).replace(',', '.')); S.have[D.shhq] = v > 0 ? v : true; save(); shopRedraw(); }
@@ -7980,6 +8063,11 @@ Object.assign(handlers, {
     if (!f || (t && t < f)) { toast(`${icon('info', 'w-4 h-4')}<span>Dates invalides.</span>`, 'redt'); return; }
     handlers['pause-add']({ dataset: { from: f, to: t || '' } });
   },
+  'nuv-open': () => { showOverlay(`<div class="sys pop w-full max-w-md" style="padding:18px 16px"><div class="flex items-center justify-between gap-2 mb-3"><div class="sys-title">${icon('moon', 'w-4 h-4')}Veille nutrition</div><button type="button" class="btn sm ghost" data-a="nuv-close">${icon('x', 'w-3.5 h-3.5')}</button></div><div id="nuv-ov">${viewNuVBody()}</div></div>`); ui.nuvOv = 1; },
+  'nuv-close': () => { ui.nuvOv = 0; closeOverlay(); render(); },
+  'nuv-tog': () => { const V = nuV(); nuVSet(!V.on); if (V.on && !V.days.length) nuVSet(true, [6, 0]); save(); toast(V.on ? `Veille nutrition activée ${esc(nuVDaysTxt())}` : 'Veille nutrition désactivée'); nuvRefresh(); },
+  'nuv-day': el => { const V = nuV(), d = +el.dataset.d, L = V.days.includes(d) ? V.days.filter(x => x !== d) : V.days.concat(d);
+    if (V.on) nuVSet(L.length > 0, L); else V.days = L; save(); nuvRefresh(); },
   'soft-set': el => { state.soft = el.dataset.m; save(); render(); },
   'pause-stop': () => {
     const today = dk();
@@ -11703,7 +11791,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=251';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=252';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
