@@ -6747,16 +6747,12 @@ function xFill(sel, home) { let n = shopExpressFill(sel); if (home && home.lengt
 /* ---------- Repas fixés : « le midi, je prends une boisson de 50 g de protéines et 350 kcal » ; le Système calcule le reste ---------- */
 function shopFixes() { return state.shopFix || (state.shopFix = {}); }
 function fixOf(m) { const F = shopFixes()[m]; return F && slotOn(m) && getFood(F.fid) ? F : null; }
-/* macros manquantes : le reste des kcal (après les protéines) est réparti glucides 60 % / lipides 40 % */
-function fixMacros(o) { const p = +o.p || 0, k = +o.k || 0; let c = o.c === '' || o.c == null ? null : +o.c, f = o.f === '' || o.f == null ? null : +o.f;
-  const rest = Math.max(0, k - 4 * p - 4 * (c || 0) - 9 * (f || 0));
-  if (c == null && f == null) { c = rest * 0.6 / 4; f = rest * 0.4 / 9; } else if (c == null) c = rest / 4; else if (f == null) f = rest / 9;
-  return { p, k: k || Math.round(4 * p + 4 * c + 9 * f), c: Math.round(c * 10) / 10, f: Math.round(f * 10) / 10 }; }
+function fixMacros(o) { const r = x => Math.round(+x * 10) / 10; return { p: r(o.p), k: Math.round(+o.k), c: r(o.c), f: r(o.f) }; }
 function fixSave(m, o) { const M = fixMacros(o), fid = 'fix_' + m, name = (String(o.name || '').trim() || 'Repas fixé').slice(0, 40);
   const food = { id: fid, name, k: M.k, p: M.p, c: M.c, f: M.f, grp: 'perso', u: 100, un: 'portion', fixed: 1 };
   state.foods = (state.foods || []).filter(x => x.id !== fid).concat(food);
   state.prices = state.prices || {}; if (+o.price > 0) state.prices[fid] = Math.round(+o.price * 10 * 100) / 100; else delete state.prices[fid];
-  shopFixes()[m] = { fid, name, p: M.p, k: M.k, c: M.c, f: M.f, price: +o.price > 0 ? +o.price : null, auto: o.c === '' && o.f === '' }; }
+  shopFixes()[m] = { fid, name, p: M.p, k: M.k, c: M.c, f: M.f, price: +o.price > 0 ? +o.price : null }; }
 /* applique les repas fixés au plan : le créneau ne contient que ce repas, tous les jours */
 function applyFixes(S = shopSt()) { let n = 0; for (const [m] of SHOP_MEALS) { const F = fixOf(m); if (!F) continue;
   S.menus[m] = [{ id: gid('mn'), fix: 1, pin: 0, items: [{ id: gid('it'), fid: F.fid, g: 100 }] }]; S.grid[m] = [0, 0, 0, 0, 0, 0, 0]; n++; } return n; }
@@ -6765,10 +6761,10 @@ function fixRest() { const tg = snapTargets(), F = SHOP_MEALS.map(([m]) => fixOf
   return { k, p, n }; }
 function viewFixForm(m) { const F = shopFixes()[m] || {}, inp = (id, lab, v, ph, w) => `<label class="min-w-0"><span class="text-[9.5px] label block">${lab}</span><input id="fx-${id}" type="${id === 'name' ? 'text' : 'number'}" ${id === 'name' ? 'maxlength="40"' : 'inputmode="decimal" min="0"'} class="input sm ${id === 'name' ? '' : 'f-mono'}" value="${v ?? ''}" placeholder="${ph}"></label>`;
   return `<div class="fx-form"><div class="text-[11px] muted mb-1.5">Ce que tu prends à ce repas, chaque jour. Le Système calcule le reste de ta journée en express.</div>
-    ${inp('name', 'Nom', F.name, 'Boisson protéinée')}
-    <div class="fx-g mt-1.5">${inp('p', 'Protéines (g)', F.p, '50')}${inp('k', 'Kcal', F.k, '350')}${inp('c', 'Glucides (g)', F.auto ? '' : F.c, 'auto')}${inp('f', 'Lipides (g)', F.auto ? '' : F.f, 'auto')}</div>
+    ${inp('name', 'Nom', F.name, 'ex. Boisson protéinée')}
+    <div class="fx-g mt-1.5">${inp('p', 'Protéines (g)', F.p, 'g')}${inp('k', 'Kcal', F.k, 'kcal')}${inp('c', 'Glucides (g)', F.c, 'g')}${inp('f', 'Lipides (g)', F.f, 'g')}</div>
     <div class="fx-g mt-1.5">${inp('price', 'Prix / portion (€)', F.price, 'optionnel')}</div>
-    <p class="text-[10.5px] muted mt-1">Glucides et lipides vides : le reste des kcal est réparti tout seul (60 % glucides, 40 % lipides).</p>
+    <p class="text-[10.5px] muted mt-1">Protéines, kcal, glucides et lipides sont obligatoires (regarde l’étiquette, pour la portion que tu prends). Le prix est facultatif.</p>
     <div class="flex gap-2 mt-2"><button type="button" class="btn sm" data-a="fx-save" data-m="${m}">${icon('check', 'w-3.5 h-3.5')}Fixer ce repas</button><button type="button" class="btn sm ghost" data-a="fx-cancel">Annuler</button></div></div>`; }
 function viewFixCard(m) { const F = fixOf(m);
   return `<div class="fx-card"><div class="flex items-center gap-2"><span class="fx-ic">${icon('lock', 'w-4 h-4')}</span><span class="flex-1 min-w-0"><b class="block text-sm truncate">${esc(F.name)}</b><span class="text-[10.5px] muted f-mono">P ${Math.round(F.p)} g · ${Math.round(F.k)} kcal · G ${Math.round(F.c)} · L ${Math.round(F.f)}${F.price ? ' · ' + eur(F.price) : ''} · tous les jours</span></span></div>
@@ -6983,10 +6979,14 @@ function xCarteOverlay() {
     ${viewBudFit('xc')}
     <div class="xc-pv">${pv ? `<div class="flex items-center justify-between gap-2"><span class="label">Aperçu de la semaine</span><b style="color:${pv.ok === pv.days ? '#4ade80' : '#f59e0b'}">${pv.ok}/${pv.days} jours dans les objectifs</b></div>
       <div class="text-[11px] muted f-mono mt-1">≈ ${Math.round(pv.k).toLocaleString('fr-FR')} kcal · P ${Math.round(pv.p)} g par jour · courses ≈ ${eur(pv.cost, 0)} la semaine</div>
-      ${(() => { const R = fixRest(); return R ? `<div class="text-[11px] mt-1">${icon('lock', 'w-3 h-3 inline -mt-0.5')} Après tes repas fixés, il reste ≈ <b>${Math.round(Math.max(0, R.k)).toLocaleString('fr-FR')} kcal</b> et <b>P ${Math.round(Math.max(0, R.p))} g</b> à couvrir${R.n ? ` en ${R.n} repas express` : ''}.</div>` : ''; })()}
+      ${(() => { const R = fixRest(); if (!R) return ''; const np = SHOP_MEALS.filter(([m]) => fixOf(m) && !fixOf(m).price).map(([m]) => fixOf(m).name);
+        return `<div class="text-[11px] mt-1">${icon('lock', 'w-3 h-3 inline -mt-0.5')} ${R.n ? `Après tes repas fixés, il reste ≈ <b>${Math.round(Math.max(0, R.k)).toLocaleString('fr-FR')} kcal</b> et <b>P ${Math.round(Math.max(0, R.p))} g</b> à couvrir en ${R.n} repas express.`
+          : R.k > 80 || R.p > 8 ? `<span style="color:#ffb86b">Tous tes repas sont fixés : il manque ≈ ${Math.round(Math.max(0, R.k))} kcal${R.p > 8 ? ` et ${Math.round(R.p)} g de protéines` : ''}. Ajoute un repas (non fixé) ou augmente une portion.</span>`
+          : R.k < -80 ? `<span style="color:#ffb86b">Tous tes repas sont fixés et dépassent ta cible de ≈ ${Math.round(-R.k)} kcal.</span>` : 'Tous tes repas sont fixés et collent à tes objectifs.'}</div>
+          ${np.length ? `<div class="text-[10.5px] muted mt-0.5">Prix non compté pour : ${esc(np.join(', '))} (ajoute-le dans « Modifier »).</div>` : ''}`; })()}
       ${budNote(B, 'xc')}${B && (ui.xHome || []).length ? `<p class="text-[11px] mt-1" style="color:#fcd34d">Pour tenir le budget : ${esc((ui.xHome || []).map(m => ((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()).join(', '))} en menus maison économiques (aliments simples, grammes calculés), le reste en express.</p>` : ''}
-      ${(() => { const nm = slots.filter(m => (sel[m] || []).length).length; if (!nm || !pv.k) return ''; const per = pv.k / nm;
-        return `<div class="text-[11px] mt-1">${nm} repas/jour → ≈ <b>${Math.round(per).toLocaleString('fr-FR')} kcal</b> par repas · ta voie, tes macros</div>`; })()}
+      ${(() => { const nm = slots.filter(m => !fixOf(m) && (sel[m] || []).length).length, fk = slots.reduce((a, m) => a + (fixOf(m) ? fixOf(m).k : 0), 0); if (!nm || !pv.k) return ''; const per = (pv.k - fk) / nm;
+        return `<div class="text-[11px] mt-1">${nm} repas${fk ? ' express' : ''}/jour → ≈ <b>${Math.round(per).toLocaleString('fr-FR')} kcal</b> par repas · ta voie, tes macros</div>`; })()}
       ${pv.ok < pv.days ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Certains jours n’atteignent pas tous les objectifs : ajoute un repas ou une collation, ou choisis des repas plus protéinés.</p>` : ''}`
       : `<p class="text-[11px] muted">Choisis au moins un repas.</p>`}</div>
     ${pv ? (() => { const cur = mpCurrent(); return cur ? `<p class="text-[11px] glow mt-2">${icon('check', 'w-3.5 h-3.5')} Sélection enregistrée dans le profil « ${esc(cur.name)} ».</p>`
@@ -7217,8 +7217,9 @@ Object.assign(handlers, {
   'fx-cancel': () => { ui.fixEdit = null; ovRedraw(xCarteOverlay()); },
   'fx-save': el => { const m = el.dataset.m, v = id => { const i = document.getElementById('fx-' + id); return i ? String(i.value).replace(',', '.').trim() : ''; };
     const o = { name: v('name'), p: v('p'), k: v('k'), c: v('c'), f: v('f'), price: v('price') };
-    if (!(+o.k > 0) || !(+o.p >= 0) || o.p === '') { toast(`${icon('info', 'w-4 h-4')}<span>Indique au moins les protéines et les kcal.</span>`, 'redt'); return; }
-    if (4 * +o.p > +o.k * 1.05) { toast(`${icon('info', 'w-4 h-4')}<span>${o.p} g de protéines font déjà ${4 * o.p} kcal : vérifie les kcal.</span>`, 'redt'); return; }
+    const miss = [['p', 'protéines'], ['k', 'kcal'], ['c', 'glucides'], ['f', 'lipides']].filter(([k]) => o[k] === '' || !isFinite(+o[k]) || +o[k] < 0).map(x => x[1]);
+    if (miss.length || !(+o.k > 0)) { toast(`${icon('info', 'w-4 h-4')}<span>Renseigne ${miss.length ? miss.join(', ') : 'les kcal'} : les 4 valeurs sont obligatoires.</span>`, 'redt'); const i = document.getElementById('fx-' + ([['p', 'protéines'], ['k', 'kcal'], ['c', 'glucides'], ['f', 'lipides']].find(x => x[1] === miss[0]) || ['k'])[0]); if (i) i.focus(); return; }
+    const kc = 4 * +o.p + 4 * +o.c + 9 * +o.f; if (Math.abs(kc - +o.k) > Math.max(40, +o.k * 0.2)) { toast(`${icon('info', 'w-4 h-4')}<span>Ça ne colle pas : ${o.p} g P + ${o.c} g G + ${o.f} g L font ≈ ${Math.round(kc)} kcal, pas ${o.k}. Vérifie l’étiquette.</span>`, 'redt'); return; }
     fixSave(m, o); ui.fixEdit = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay());
     toast(`${icon('lock', 'w-4 h-4')}<span>${esc(fixOf(m).name)} fixé au ${((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()}. Le reste est calculé autour.</span>`); },
   'fx-del': el => { const m = el.dataset.m; delete shopFixes()[m]; ui.fixEdit = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay()); },
@@ -11702,7 +11703,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=250';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=251';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
