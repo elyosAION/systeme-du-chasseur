@@ -6560,6 +6560,12 @@ function shopAim(tg, key) {
 }
 /* grammages : moindres carrés bornés. Chaque macro vise l'intérieur de sa zone (tolérances comprises), avec une légère attirance vers le centre */
 function shopSolve(items, tg) {
+  const g = shopSolve0(items, tg, true), tot = g => { const T = { kcal: 0, p: 0, c: 0, f: 0 }; items.forEach((x, i) => { const r = g[i] / 100; T.kcal += (x.f.k || 0) * r; T.p += (x.f.p || 0) * r; T.c += (x.f.c || 0) * r; T.f += (x.f.f || 0) * r; }); return T; };
+  const ok = g => { const T = tot(g); return MACRO_KEYS.every(k => { const B = bounds(tg, k); return (B.lo == null || T[k] >= B.lo) && (!isFinite(B.hi) || T[k] <= B.hi); }); };
+  if (ok(g)) return g;
+  const g2 = shopSolve0(items, tg, false); return ok(g2) ? g2 : g;
+}
+function shopSolve0(items, tg, bal) {
   const keys = [['p', 'p', 1.3], ['c', 'c', 1], ['f', 'f', 1], ['k', 'kcal', 1.6]];
   const Z = keys.map(([, k]) => { const b = bounds(tg, k), aim = Math.max(1, shopAim(tg, k));
     let lo = b.lo == null ? 0 : b.lo, hi = isFinite(b.hi) ? b.hi : (b.lo || aim) * 1.25;
@@ -6579,6 +6585,12 @@ function shopSolve(items, tg) {
   const G0 = i => items[i].it.ref > 0 ? items[i].it.ref * sc : shopG0(items[i].f);
   const lo = i => items[i].it.ref > 0 ? G0(i) * 0.5 : shopG0(items[i].f) * 0.3, hi = i => items[i].it.ref > 0 ? G0(i) * 1.4 : shopG0(items[i].f) * (items[i].f.grp === 'gras' || items[i].f.grp === 'sucre' ? 3 : 4);
   const lam = 0.0008, pull = 0.12, cur = () => keys.map((_, j) => base[j] + auto.reduce((s, q) => s + AA[q][j] * g[q], 0));
+  /* équilibre entre repas : chaque repas vise une part des kcal du jour (léger, les objectifs du jour priment) */
+  const MS = { matin: 25, midi: 35, soir: 30, coll: 10, coll2: 8, coll3: 8 }, mOf = i => items[i].m;
+  const mList = [...new Set(items.map(x => x.m).filter(m => m && MS[m]))], useM = bal && mList.length > 1 && !refs.length;
+  const mSum = mList.reduce((a, m) => a + MS[m], 0), mAim = {}; mList.forEach(m => mAim[m] = kAim * MS[m] / mSum);
+  const wM = 0.5 / (kAim * kAim), mBase = {}; mList.forEach(m => mBase[m] = 0);
+  items.forEach((x, i) => { if (!auto.includes(i) && mBase[x.m] != null) mBase[x.m] += (x.f.k || 0) / 100 * g[i]; });
   for (let outer = 0; outer < 60; outer++) {
     const C = cur(), T = keys.map((_, j) => clamp(C[j], Z[j].lo, Z[j].hi));
     for (let it = 0; it < 8; it++) for (const i of auto) {
@@ -6589,6 +6601,8 @@ function shopSolve(items, tg) {
         const w = W[j], tgt = (T[j] + pull * Z[j].aim) / (1 + pull);
         num += w * (1 + pull) * a[j] * (tgt - rest); den += w * (1 + pull) * a[j] * a[j];
       }
+      if (useM && mAim[mOf(i)] != null) { let restM = mBase[mOf(i)]; for (const q of auto) if (q !== i && mOf(q) === mOf(i)) restM += AA[q][3] * g[q];
+        num += wM * a[3] * (mAim[mOf(i)] - restM); den += wM * a[3] * a[3]; }
       g[i] = clamp(num / den, lo(i), hi(i));
     }
   }
@@ -6596,7 +6610,8 @@ function shopSolve(items, tg) {
   for (const i of auto) { const f = items[i].f; g[i] = f.u >= 50 ? Math.max(1, Math.round(g[i] / f.u)) * f.u : Math.max(5, Math.round(g[i] / 5) * 5); }
   /* après l'arrondi : petits pas de 5 g pour rentrer dans toutes les zones */
   const R = keys.map(([, k]) => { const b = bounds(tg, k); return { lo: b.lo == null ? -Infinity : b.lo, hi: b.hi, aim: Math.max(1, shopAim(tg, k)) }; });
-  const score = () => { const C = cur(); return C.reduce((s, v, j) => s + (Math.max(0, R[j].lo - v) + Math.max(0, v - R[j].hi)) / R[j].aim * 10 + (Math.max(0, Z[j].lo - v) + Math.max(0, v - Z[j].hi)) / R[j].aim + Math.abs(v - R[j].aim) / R[j].aim * 0.01, 0); };
+  const mDev = () => { if (!useM) return 0; const K = {}; mList.forEach(m => K[m] = mBase[m]); for (const q of auto) if (K[mOf(q)] != null) K[mOf(q)] += AA[q][3] * g[q]; return mList.reduce((a, m) => a + Math.abs(K[m] - mAim[m]), 0) / kAim * 0.05; };
+  const score = () => { const C = cur(); return C.reduce((s, v, j) => s + (Math.max(0, R[j].lo - v) + Math.max(0, v - R[j].hi)) / R[j].aim * 10 + (Math.max(0, Z[j].lo - v) + Math.max(0, v - Z[j].hi)) / R[j].aim + Math.abs(v - R[j].aim) / R[j].aim * 0.01, 0) + mDev(); };
   const steps = auto.filter(i => !(items[i].f.u >= 50));
   for (let k = 0; k < 60; k++) {
     let best = score(), mv = null;
@@ -7168,10 +7183,21 @@ function xCarteOverlay() {
   </div>`;
 }
 /* jauges : où en est la journée (grammes calculés par le Système) face aux objectifs, mises à jour à chaque ajout */
-function viewMacroGauge(P, meal) {
-  if (!P || !P.days.some(D => D.items.length)) return '';
+function mgPos(P, meal) {
   const used = P.days.filter(D => D.items.some(x => x.m === meal)).map(D => D.pos);
   let pos = ui.mgDay; if (pos == null || !P.days[pos] || P.days[pos].off) pos = used.length ? used[0] : P.days.findIndex(D => D.items.length);
+  return pos;
+}
+// Grammes calculés d'un aliment de menu : valeur du jour affiché + plage sur la semaine
+function shopItG(P, meal, i, itId) {
+  const G = []; let day = null; const pos = mgPos(P, meal);
+  for (const D of P.days) for (const x of D.items) if (x.m === meal && x.menu === i && x.it.id === itId) { G.push(x.g); if (D.pos === pos) day = x.g; }
+  if (!G.length) return null;
+  return { day, lo: Math.min(...G), hi: Math.max(...G) };
+}
+function viewMacroGauge(P, meal) {
+  if (!P || !P.days.some(D => D.items.length)) return '';
+  const pos = mgPos(P, meal);
   const D = P.days[pos], r0 = x => Math.round(x).toLocaleString('fr-FR'), nOn = P.days.filter(x => !x.off).length, okD = P.days.filter(x => x.items.length && x.ok).length;
   const bar = (k, l, u) => { const aim = shopAim(D.tg, k), b = bounds(D.tg, k), v = D.tot[k], st = D.items.length ? D.met[k] : -1, col = st === 0 ? '#4ade80' : st < 0 ? '#f59e0b' : '#f87171', hi = isFinite(b.hi) ? b.hi : aim * 1.25, max = Math.max(hi, v) * 1.05;
     return `<div class="mg-r"><span class="mg-l">${l}</span><span class="mg-b"><i style="width:${Math.min(100, v / max * 100)}%;background:${col}"></i>${b.lo != null ? `<em style="left:${b.lo / max * 100}%"></em>` : ''}<em style="left:${hi / max * 100}%"></em></span><span class="mg-v f-mono" style="color:${col}">${r0(v)}<i>/${r0(aim)}${u}</i></span></div>`; };
@@ -7201,13 +7227,13 @@ function viewCourses() {
     <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.filter(([m]) => slotOn(m)).map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
     <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${(ui.shopTo || 0) === i ? 'on' : ''}" data-a="shop-to" data-i="${i}">
       <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEFGHIJKLMNOP'[i]}${mn.fix ? ' <span class="text-[10px] glow">🔒 repas fixé</span>' : ''}${mn.impVar || mn.impOnly ? ' <span class="text-[10px] glow">🔒 avec tes aliments imposés</span>' : ''}${mn.pin ? ' <span class="text-[10px] glow">📌 épinglé</span>' : ''}${mn.xid && EXPRESS_MEALS.find(x => x.id === mn.xid) ? ` <span class="text-[10px]" style="color:#fcd34d">⚡ ${esc(EXPRESS_MEALS.find(x => x.id === mn.xid).name)}</span>` : ''}${(ui.shopTo || 0) === i ? ' <span class="text-[10px] glow">· en cours de modification</span>' : ' <span class="text-[10px] muted">· touche pour modifier</span>'}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm mn-pin ${mn.pin ? 'on' : ''}" data-a="shop-pin" data-i="${i}" aria-label="${mn.pin ? 'Désépingler' : 'Épingler'} le menu" title="${mn.pin ? 'Épinglé : gardé quand la semaine est recomposée' : 'Épingler : garder ce menu quand la semaine est recomposée'}">${icon('pin', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
-      ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 truncate ${f ? '' : 'miss'}">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>
-        <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes"><span class="text-[10px] muted">g</span>
+      ${mn.items.length ? mn.items.map(it => { const f = shopFood(it); return `<div class="shop-it"><span class="flex-1 min-w-0 ${f ? '' : 'miss'}"><span class="block truncate">${esc(f ? f.name : it.name)}${f ? '' : ' · macros ?'}</span>${(() => { if (!f || it.g > 0) return f && it.g > 0 ? '<span class="shop-cg muted">quantité fixe</span>' : ''; const q = shopItG(P, meal, i, it.id); if (!q) return '<span class="shop-cg muted">pas servi cette semaine</span>'; const v = q.day != null ? q.day : q.lo; return `<span class="shop-cg"><b class="f-mono">${f.u >= 50 && f.un ? `${Math.round(v / f.u * 10) / 10} ${esc(f.un)} · ` : ''}${v} g</b>${q.hi - q.lo >= 5 ? ` <i class="muted">(${q.lo}–${q.hi} g selon le jour)</i>` : ''}</span>`; })()}</span>
+        <input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:70px" data-shg="${meal}|${i}|${it.id}" value="${it.g || ''}" placeholder="auto" aria-label="Quantité fixe en grammes (vide = calculée)"><span class="text-[10px] muted">g</span>
         <button type="button" class="ibtn sm" data-a="shop-item-del" data-i="${i}" data-it="${it.id}" aria-label="Retirer">${icon('x', 'w-3.5 h-3.5')}</button></div>`; }).join('') : '<p class="text-xs muted mt-1">Vide : cherche un aliment ou un repas type ci-dessous.</p>'}
       ${(ui.shopTo || 0) === i ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEFGHIJKLMNOP'[i]} : poulet, riz, mon repas type…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
     </div>`).join('')}</div>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>${empty ? '' : `<button type="button" class="btn sm ghost" data-a="crs-clear">${icon('trash-2', 'w-3.5 h-3.5')}Tout vider</button>`}</div>
-    <p class="text-[11px] muted mt-1.5">Laisse « auto » : le Système calcule la quantité. Une quantité saisie est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</p>
+    <p class="text-[11px] muted mt-1.5">Mets juste les aliments que tu veux manger : le Système calcule les grammes (en bleu) pour atteindre tes kcal, protéines, glucides et lipides, jour par jour. Une quantité saisie à droite est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</p>
     ${empty || !(ui.openCrsrepas ?? true) ? '' : viewSwaps()}`;
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
     ${miss.map(x => `<div class="shop-miss"><div class="font-semibold">${esc(x.it.name)} <span class="muted font-normal">· ${x.ml}, menu ${'ABCDEFGHIJKLMNOP'[x.menu]}</span></div>
@@ -12042,7 +12068,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=258';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=259';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
