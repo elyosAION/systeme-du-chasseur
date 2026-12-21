@@ -6601,7 +6601,7 @@ function jrOverlay() {
     <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="jr-span" data-n="${n}">${l}</button>`).join('')}</div>
     <button type="button" class="btn solid w-full mt-3" data-a="jr-apply" ${sel.length ? '' : 'disabled'}>${icon('list-checks', 'w-4 h-4')}Faire ma liste (${sel.length} journée${sel.length > 1 ? 's' : ''})</button>
     <button type="button" class="btn w-full mt-2" data-a="jr-menus" ${sel.length === 1 ? '' : 'disabled'}>${icon('utensils', 'w-4 h-4')}${sel.length === 1 ? `Transformer le ${jrLbl(sel[0])} en menus` : 'Transformer en menus (choisis 1 journée)'}</button>
-    <p class="text-[10.5px] muted mt-1">« Transformer en menus » range les aliments de la journée en matin, midi, soir… dans le mode Classique, pour les ajuster ensuite.</p>`
+    <p class="text-[10.5px] muted mt-1">« Transformer en menus » range les aliments de la journée en matin, midi, soir… dans « Je compose moi-même », pour les ajuster ensuite.</p>`
     : `<p class="text-sm muted mt-3">Ton journal est vide sur les 4 dernières semaines. Note ce que tu manges dans Aujourd’hui → Journal du jour, puis reviens ici.</p>`}
   </div>`;
 }
@@ -7102,7 +7102,7 @@ function viewBudFit(ctx) { const S = shopSt(), on = !!S.budFit, bud = +S.budget 
     <label class="flex items-center gap-2 mt-2"><span class="text-[11px] muted flex-1">Budget par semaine</span><input type="number" inputmode="decimal" min="0" step="5" class="input sm f-mono" style="width:90px" data-ovbud="${ctx}" value="${bud || ''}" placeholder="— €"><span class="text-[11px] muted">€</span></label></div>`; }
 function budNote(B, ctx) { if (!B) return ''; const bud = +shopSt().budget || 0;
   return B.fit ? `<p class="text-[11px] mt-1.5" style="color:#4ade80">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Dans ton budget : ≈ ${eur(B.pv.cost, 0)} pour ${eur(bud, 0)}${B.i ? ' · menus ajustés' : ''}${B.var ? ` · ${B.var} ${ctx === 'au' ? 'aliment' : 'plat'}${B.var > 1 ? 's' : ''} en plus pour varier` : ''}.</p>`
-    : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Budget trop serré : le minimum possible ici est ≈ ${eur(B.min, 0)} la semaine. ${ctx === 'au' ? 'Monte un peu ton budget, ou passe à moins de repas par jour avec des portions plus grosses.' : 'Essaie « Automatique » (aliments simples, moins chers que les plats express), ou monte un peu ton budget.'}</p>`; }
+    : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Budget trop serré : le minimum possible ici est ≈ ${eur(B.min, 0)} la semaine. ${ctx === 'au' ? 'Monte un peu ton budget, ou passe à moins de repas par jour avec des portions plus grosses.' : 'Essaie « Aliments que j’aime » (aliments simples, moins chers que les plats express), ou monte un peu ton budget.'}</p>`; }
 /* ---------- Semaine automatique : menus composés avec les aliments choisis par le joueur ---------- */
 const AUTO_ROLES = [
   ['prot', 'Viandes, poissons, œufs, tofu', 'Midi et soir', f => f.grp === 'prot' && !['whey', 'blanc_oeuf', 'nuggets'].includes(f.id), ['poulet', 'oeuf', 'thon', 'steak5', 'dinde', 'tofu']],
@@ -7181,13 +7181,31 @@ function viewBudGauge(wk) { const S = shopSt(), bud = +S.budget || 0;
     <div class="bar mt-1.5"><i style="width:${pct}%"></i></div>
     ${over ? `<div class="flex items-center gap-2 mt-1.5"><span class="text-[11px] flex-1" style="color:#ff8fa3">Dépassement de ${eur(wk - bud)} par semaine.</span><button type="button" class="btn sm" data-a="bud-fix">${icon('sparkles', 'w-3.5 h-3.5')}Rentrer dans le budget</button></div>`
       : `<div class="text-[11px] muted mt-1">Reste ${eur(bud - wk)} par semaine${S.budFit ? ' · respecté automatiquement' : ''}.</div>`}</div>`; }
-function viewCrsPlan() { const S = shopSt(), H = shopHist[shopHist.length - 1];
+/* méthode de la semaine, en mots simples */
+const PS_NAMES = { journal: 'Comme je mange', auto: 'Le Système compose · aliments que j’aime', express: 'Le Système compose · plats tout faits', classic: 'Je compose moi-même' };
+function viewCrsPlan() { const S = shopSt(), H = shopHist[shopHist.length - 1], empty = !jrOn() && SHOP_MEALS.every(([m]) => !S.menus[m].length), n = fprefs().slots.length;
   return `<div class="crs-plan mt-3">
-    <div class="label text-[10px] mb-1.5">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5')} Repas par jour</div>${viewSlotPick('page')}
-    <p class="text-[10.5px] muted mt-1">Change quand tu veux, d’une semaine à l’autre : les grammes se recalculent pour tes macros.</p>
-    <div class="label text-[10px] mt-3 mb-1.5">Construire ma semaine</div>
-    <div class="crs-modes">${CRS_MODES.map(([k, ic, t, d]) => `<button type="button" class="crs-mode ${S.mode === k ? 'on' : ''}" data-a="crs-mode" data-m="${k}">${icon(ic, 'w-5 h-5')}<b>${t}</b><i>${d}</i></button>`).join('')}</div>
+    <button type="button" class="btn solid w-full" data-a="wk-open">${icon('wand-2', 'w-4 h-4')}${empty ? 'Préparer ma semaine' : 'Refaire ma semaine'}</button>
+    <p class="text-[11px] muted mt-1.5 text-center">${empty ? 'Rien de prévu pour l’instant : 3 façons simples, au choix.' : `${esc(PS_NAMES[S.mode] || 'Je compose moi-même')} · ${n} repas par jour`}</p>
     ${H ? `<button type="button" class="btn sm ghost w-full mt-2" data-a="crs-undo">${icon('rotate-ccw', 'w-3.5 h-3.5')}Annuler : ${esc(H.label)}</button>` : ''}
+  </div>`; }
+/* l'assistant « Préparer ma semaine » : combien de repas, puis comment composer */
+function psOverlay() { const S = shopSt(), nJ = jrDays(28).length, cur = S.mode;
+  const card = (k, ic, t, d, tag, body) => `<div class="ps-c ${cur === k || (k === 'sys' && (cur === 'auto' || cur === 'express')) ? 'on' : ''}"><div class="flex items-start gap-2.5">${icon(ic, 'w-5 h-5 shrink-0 mt-0.5')}<div class="min-w-0 flex-1"><b>${t}</b>${tag ? ` <span class="ps-tag">${tag}</span>` : ''}<p class="text-[11px] muted mt-0.5">${d}</p>${body}</div></div></div>`;
+  return `<div class="sys p-4 max-w-md w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('wand-2', 'w-4 h-4')}Préparer ma semaine</div>
+      <p class="text-[11px] muted mt-1">Deux questions, et le Système calcule les grammes pour tes objectifs. Tu pourras tout ajuster ensuite.</p></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x')}</button></div>
+    <div class="label text-[10px] mt-3 mb-1.5">1 · Combien de repas par jour ?</div>${viewSlotPick('ps')}
+    <div class="label text-[10px] mt-4 mb-1.5">2 · Comment composer ta semaine ?</div>
+    <div class="flex flex-col gap-2">
+      ${card('journal', 'book-open', 'Comme je mange', 'D’après les journées notées dans ton journal : tes vraies rations, repas par repas.', nJ ? 'conseillé' : '',
+        nJ ? `<button type="button" class="btn sm mt-2" data-a="wk-go" data-k="journal">${icon('arrow-right', 'w-3.5 h-3.5')}Choisir mes journées</button>` : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Note d’abord une journée dans Aujourd’hui.</p>`)}
+      ${card('sys', 'sparkles', 'Le Système compose', 'Il choisit les aliments et calcule les grammes. Tu dis juste ce que tu aimes.', '',
+        `<div class="flex gap-1.5 mt-2 flex-wrap"><button type="button" class="btn sm" data-a="wk-go" data-k="auto">${icon('heart', 'w-3.5 h-3.5')}Aliments que j’aime</button><button type="button" class="btn sm" data-a="wk-go" data-k="express">${icon('zap', 'w-3.5 h-3.5')}Plats tout faits, 5 min</button></div>`)}
+      ${card('classic', 'utensils', 'Je compose moi-même', 'Tu choisis tes aliments pour chaque repas, le Système calcule les grammes.', '',
+        `<button type="button" class="btn sm mt-2" data-a="wk-go" data-k="classic">${icon('arrow-right', 'w-3.5 h-3.5')}Composer mes menus</button>`)}
+    </div>
   </div>`; }
 function autoOverlay() { const P = fprefs(), S = shopSt(), eco = !!S.eco, roles = autoUsedRoles();
   const B = budOn() ? autoBudget() : null, pv = B ? B.pv : planPreview(() => autoFill(eco));
@@ -7387,8 +7405,7 @@ function viewCourses(part = 'plan') {
     </div>`).join('')}</div>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>${empty ? '' : `<button type="button" class="btn sm ghost" data-a="crs-clear">${icon('trash-2', 'w-3.5 h-3.5')}Tout vider</button>`}</div>
     <p class="text-[11px] muted mt-1.5">Mets juste les aliments que tu veux manger : le Système calcule les grammes (en bleu) pour atteindre tes kcal, protéines, glucides et lipides, jour par jour. Une quantité saisie à droite est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</p>
-    ${empty ? '' : viewSplit(P)}
-    ${empty || !(ui.openCrsrepas ?? true) ? '' : viewSwaps()}`;
+`;
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
     ${miss.map(x => `<div class="shop-miss"><div class="font-semibold">${esc(x.it.name)} <span class="muted font-normal">· ${x.ml}, menu ${'ABCDEFGHIJKLMNOP'[x.menu]}</span></div>
       <div class="shop-mg mt-1">${[['k', 'kcal'], ['p', 'Prot.'], ['c', 'Gluc.'], ['f', 'Lip.'], ['u', 'g/unité']].map(([k, l]) => `<label class="min-w-0"><span class="text-[9.5px] label block">${l}</span><input id="sm-${k}-${x.it.id}" type="number" inputmode="decimal" min="0" class="input sm f-mono" ${k === 'u' ? 'placeholder="—"' : ''}></label>`).join('')}</div>
@@ -7416,6 +7433,14 @@ function viewCourses(part = 'plan') {
     ${!L.length ? '<p class="text-sm muted mt-2">Rien à acheter : tu as déjà tout.</p>' : ''}
     <div class="flex gap-2 mt-3 flex-wrap"><button type="button" class="btn sm" data-a="shop-share">${icon('share-2', 'w-3.5 h-3.5')}Partager / copier</button><button type="button" class="btn sm ghost" data-a="shop-dl">${icon('download', 'w-3.5 h-3.5')}Télécharger (.txt)</button>${Object.keys(S.got).length ? `<button type="button" class="btn sm ghost" data-a="shop-got-clear">Tout décocher</button>` : ''}</div></div>` : '';
   const sec = (k, ic, t, meta, inner, op) => `<details class="sys crs-s" data-det="crs-${k}" ${(ui['openCrs' + k] ?? op) ? 'open' : ''}><summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(ic, 'w-4 h-4')}${t}</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${meta}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-3">${inner}</div></details>`;
+  /* Options : les réglages fins, rangés dans un seul volet fermé */
+  const optLbl = (ic, t) => `<div class="label text-[10px] mt-3 mb-1.5">${icon(ic, 'w-3.5 h-3.5 inline -mt-0.5')} ${t}</div>`;
+  const optInner = () => `${optLbl('timer', 'Repas par jour')}${viewSlotPick('page')}
+    ${mealProfs().length ? `${optLbl('bookmark', 'Mes profils de repas')}${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap">${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}${viewMealDay()}` : ''}
+    ${!empty && !JR ? `${optLbl('calendar-days', 'Quel menu, quel jour')}${grid}` : ''}
+    ${!empty && !JR ? viewSplit(P) : ''}
+    ${!empty && !JR ? viewSwaps() : ''}
+    ${optLbl('moon', 'Veille nutrition')}${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}`;
   const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, nOn = 7 - nuVPos().length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
   return `<div class="sys umbra">
       <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">${BUY ? 'Courses' : 'Ma semaine'}</h2>
@@ -7425,15 +7450,11 @@ function viewCourses(part = 'plan') {
       ${empty || !BUY ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k">${JR ? `<span><b>${jrSel().length}</b><i>journée${jrSel().length > 1 ? 's' : ''} du journal</i></span>` : `<span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span>`}<span><b style="color:${okD >= nOn ? '#4ade80' : '#f59e0b'}">${okD}/${nOn}</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
       ${empty || !BUY ? '' : viewBudGauge(Bw.wk)}
-${BUY ? '' : `      ${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}
-      ${viewCrsPlan()}
-      ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}
-      ${viewMpInbox()}${viewMealDay()}`}
+${BUY ? '' : `${viewCrsPlan()}${viewMpInbox()}`}
     </div>
     ${BUY ? '' : sec('repas', 'utensils', 'Mes repas', JR ? 'd’après ton journal' : `${nMn} menu${nMn > 1 ? 's' : ''}`, `<p class="text-[11px] muted mb-2">Objectifs visés : ${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}.</p>${JR ? viewJrPanel(P) : editor + missBox + viewShopBlocked()}`, empty)}
-    ${empty ? '' : BUY ? '' : (JR ? '' : sec('sem', 'calendar-days', 'Quel menu, quel jour', 'grille', grid, false))
-      + sec('gram', 'scale', 'Grammages par jour', `${okD}/${nOn} jours OK`, `<div class="flex flex-col gap-1">${days}</div>${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}`, false)
-}${empty || !BUY ? '' : sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
+    ${empty ? '' : BUY ? '' : sec('gram', 'scale', 'Grammages par jour', `${okD}/${nOn} jours OK`, `<div class="flex flex-col gap-1">${days}</div>${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}`, false)
+}${BUY ? '' : sec('opt', 'settings', 'Options', 'réglages fins', optInner(), false)}${empty || !BUY ? '' : sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
       <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
       ${haveStep}
       <div class="flex gap-2 mt-3"><button type="button" class="btn flex-1" data-a="shop-gen">${icon('list-checks', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour' : 'Voir la liste'}</button></div>
@@ -7707,6 +7728,8 @@ Object.assign(handlers, {
     if (on && F.slots.length <= 1) { toast('Garde au moins un repas par jour.', 'redt'); return; }
     const next = on ? F.slots.filter(x => x !== m) : SHOP_MEALS.map(x => x[0]).filter(x => x === m || F.slots.includes(x));
     crsSlots(next, el.dataset.c, `${on ? 'retrait' : 'ajout'} du repas ${((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()}`); },
+  'wk-open': () => showOverlay(psOverlay()),
+  'wk-go': el => { const k = el.dataset.k; if (k === 'classic') closeOverlay(); handlers['crs-mode']({ dataset: { m: k } }); },
   'crs-mode': el => { const k = el.dataset.m, S = shopSt();
     if (k === 'journal') { ui.jrSel = null; showOverlay(jrOverlay()); return; }
     if (k === 'auto') { showOverlay(autoOverlay()); return; }
@@ -7740,7 +7763,7 @@ Object.assign(handlers, {
     else if (isX) { const B = xBudgetSel(xDefaultSel()); if (B) { ui.xsel = B.sel; xFill(B.sel, B.home); } how = 'repas express ajustés'; }
     else { let k = 0; for (; k < 6; k++) { if (shopBudget(shopPlan(), 7).wk <= bud) break; const L = shopSwaps(); if (!L.length) break; const x = L[0]; for (const [m] of SHOP_MEALS) for (const mn of S.menus[m]) for (const it of mn.items) if (it.fid === x.f.id) it.fid = x.a.id; } how = k ? `${k} aliment${k > 1 ? 's' : ''} remplacé${k > 1 ? 's' : ''} par moins cher` : 'aucun remplacement possible'; }
     ui.shopShow = false; save(); closeOverlay(); shopRedraw(); const c1 = shopBudget(shopPlan(), 7).wk;
-    undoToast(c1 <= bud + 0.01 ? `Dans ton budget : ≈ ${eur(c1, 0)} pour ${eur(bud, 0)} (${how}).` : `Au plus près : ≈ ${eur(c1, 0)} au lieu de ${eur(c0, 0)} (${how}). Pour descendre encore, essaie « Automatique ».`); },
+    undoToast(c1 <= bud + 0.01 ? `Dans ton budget : ≈ ${eur(c1, 0)} pour ${eur(bud, 0)} (${how}).` : `Au plus près : ≈ ${eur(c1, 0)} au lieu de ${eur(c0, 0)} (${how}). Pour descendre encore, essaie « Préparer ma semaine → Aliments que j’aime ».`); },
   'bud-fit': el => { const S = shopSt(); S.budFit = !S.budFit; save();
     if (S.budFit && !(+S.budget > 0)) { if (el.dataset.c === 'au') ovRedraw(autoOverlay()); else ovRedraw(xCarteOverlay()); const i = document.querySelector('[data-ovbud]'); if (i) i.focus(); toast('Indique ton budget par semaine.'); return; }
     if (el.dataset.c === 'au') ovRedraw(autoOverlay()); else { if (S.budFit) xBudApply(); else { ui.xsel = xDefaultSel(); ui.xBudI = 0; } ovRedraw(xCarteOverlay()); } },
@@ -7760,6 +7783,7 @@ function crsSlots(next, ctx, label) { const S = shopSt(); shopSnap(label); fpref
   delete S.prof; ui.shopShow = false; save();
   if (ctx === 'auto') { ovRedraw(autoOverlay()); return; }
   if (ctx === 'xc') { ui.xsel = xDefaultSel(); xBudApply(); ovRedraw(xCarteOverlay()); return; }
+  if (ctx === 'ps') { ovRedraw(psOverlay()); shopRedraw(); return; }
   shopRedraw(); undoToast(`${next.length} repas par jour.${note}`); }
 
 function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
@@ -12258,7 +12282,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=263';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=264';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
