@@ -49,7 +49,7 @@ const GUIDE = [
 "t": "Les 5 onglets de l’appli",
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
-"Statut : ton accueil et ta fiche de héros, en 3 onglets. « Aujourd’hui » : bonjour, la quête du jour avec sa barre et LE bouton du moment, « Ma semaine » (tes jours réussis), puis « Plus de détails » replié (la quête en détail, les quêtes de la semaine, le quiz, la question de Daminu et l’astuce). « Personnage » : la carte Statut (niveau, rang, XP, prestige), puis ton personnage en 3D, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
+"Statut : ton accueil et ta fiche de héros, en 3 onglets. « Aujourd’hui » : bonjour, la quête du jour avec sa barre et LE bouton du moment, « Ma semaine » (tes jours réussis), puis « Plus de détails » replié (la quête en détail, les quêtes de la semaine, le quiz, la question de Daminu et l’astuce). « Personnage » : la carte Statut (niveau, rang, XP, prestige), puis ton personnage en 3D, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis ta puissance de combat (un seul chiffre : touche-le pour son détail à l’Arsenal) et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement, les pénalités et les Règles du Système.",
 "Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis et le suivi des charges. Les règles sont dans Statut → Journal, et le « Programme sur mesure » dans Réglages → Programme. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu, en 4 groupes. Récit (l’histoire et le Codex, l’encyclopédie du jeu), Compagnons (le Conseil pour parler aux personnages, la Maison de tes compagnons), Combats (Expéditions et Arène), Équipement (Arsenal et Boutique). Chaque groupe a 2 volets juste en dessous, et le Royaume se souvient du dernier volet ouvert.",
@@ -57,7 +57,7 @@ const GUIDE = [
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "b021ff65"
+"h": "283d7019"
 },
 {
 "id": "regles",
@@ -678,6 +678,7 @@ const GUIDE = [
 "icon": "backpack",
 "t": "L’équipement (l’Arsenal), simplement",
 "p": [
+"Dans l’Arsenal, « Équipement porté » montre combien d’emplacements sont remplis (par exemple 3 / 8). Touche-le pour voir et changer chaque pièce. Juste dessous : ta puissance de combat en détail ; « Ténacité et bonus de gains, expliqués » se déplie si tu veux comprendre les calculs.",
 "Dans l’Arsenal, tu équipes ton arme, ton armure (casque, plastron, jambières, bottes), ton bijou, ta ceinture et tes puces.",
 "Les raretés, de la plus commune à la plus rare : Commun, Raffiné, Rare, Épique, Légendaire, Mythique, Éternel, et De toute éternité (seulement dans le récit). Plus c’est rare, plus c’est fort et plus c’est beau.",
 "Amélioration : chaque objet monte jusqu’à +4 avec des matériaux (ferraille, éther, cœur de Faille, cendre de Monarque).",
@@ -699,7 +700,7 @@ const GUIDE = [
 "Fracture : les dégâts en % des PV deviennent critiques avec ton critique, mais d’un bonus fixe (+5 % en Commun, +60 % en Éternel, +100 % en De toute éternité, 150 % au plus avec plusieurs runes), sans tenir compte de tes dégâts critiques. Écho : chaque critique réduit les recharges. Égide : un bouclier égal à une part des dégâts infligés. Ricochet : chaque attaque rebondit sur tous les ennemis autour de la cible (monde ouvert). Lacération : les classes de corps à corps lancent aussi leurs attaques à distance, comme une lame d’éther (monde ouvert). Céleste : on peut combattre en vol, intouchable par les ennemis de corps à corps, avec des dégâts en plus dans les airs (monde ouvert).",
 "Parures de rareté : plus un équipement est rare, plus il est somptueux. Épique : éclats violets. Légendaire : poussière et halo d’or. Mythique : flammes. Éternel : lumière céleste, auréole, étoiles, et des ailes de lumière pour le plastron. C’est visible sur le personnage et sur les images des objets."
 ],
-"h": "e4b3a2b0"
+"h": "4473ec23"
 },
 {
 "id": "stuff",
@@ -2009,5 +2010,6 @@ const QUIZ = [
 {"id": "n269b", "cat": "aides", "g": "aides", "q": "Tu ouvres le Codex, puis tu vas ailleurs. Que s’ouvre-t-il quand tu reviens sur Récit ?", "a": "Le Codex, le dernier volet ouvert", "w": ["Toujours L’histoire", "La Bibliothèque des tomes vide", "Le Conseil"], "e": "Chaque groupe du Royaume se souvient de son dernier volet."},
 {"id": "n270a", "cat": "aides", "g": "regles", "q": "Où relire les « Règles du Système » (double progression, pauses) ?", "a": "Statut → Journal, sous le Registre des pénalités", "w": ["Donjon → Suivi", "Réglages → Rythme", "Royaume → Récit → Codex"], "e": "Les règles sont rangées avec le Registre des pénalités, dans le Journal du Statut."},
 {"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."},
-{"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."}
+{"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."},
+{"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."}
 ];

@@ -3839,6 +3839,10 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'xhow') ui.xHow = t.open;
   if (t.dataset.det === 'hmmore') ui.openHmmore = t.open;
   if (t.dataset.det === 'elmore') ui.openElmore = t.open;
+  if (t.dataset.det === 'eqslots') ui.openEqslots = t.open;
+  if (t.dataset.det === 'powhow') ui.openPowhow = t.open;
+  if (t.dataset.det === 'keyhow') ui.openKeyhow = t.open;
+  if (t.dataset.det === 'crshow') ui.openCrshow = t.open;
   if (t.dataset.det === 'smx') ui.smX = t.open;
   if (t.dataset.det === 'msplit') ui.mSplit = t.open;
   if (t.dataset.det === 'program') ui.openProgram = t.open;
@@ -5034,7 +5038,9 @@ function viewArsenal() {
       <div class="flex items-center justify-between gap-2 mb-2 flex-wrap"><div class="sys-title">${icon(c.icon, 'w-4 h-4')}${esc(c.name)}</div>
         <button type="button" class="text-xs underline underline-offset-2 muted" data-a="go-det" data-det="profile">Changer de classe</button></div>
       <p class="text-xs muted">Configurations : ${esc(loadoutText(state.profile.cls))}. Le butin ne contient que des armes utilisables par votre classe.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+      ${(() => { const nEq = slots.filter(([s]) => invItem(state.gear[s])).length, op = ui.slotPick || (ui.openEqslots ?? nEq > 0);
+        return `<details class="mt-3 eq-d" data-det="eqslots" ${op ? 'open' : ''}><summary class="flex items-center justify-between gap-2 border border-[#26262f] px-3 py-2" style="cursor:pointer"><span class="label">Équipement porté</span><span class="flex items-center gap-2"><b class="f-mono ${nEq ? 'glow' : 'muted'}">${nEq} / ${slots.length}</b><span class="text-[11px] muted">changer</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>`; })()}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
         ${slots.map(([s, l]) => {
           const it = invItem(state.gear[s]);
           const blocked = s === 'off' && invItem(state.gear.main) && WEAPON_TYPES[invItem(state.gear.main).type].hands === 2;
@@ -5043,7 +5049,7 @@ function viewArsenal() {
             <div class="text-sm truncate f-display" style="color:${it ? RARITIES[it.r].color : 'var(--muted)'}">${it ? `${esc(itemName(it))}${it.up ? ` +${it.up}` : ''}` : blocked ? 'Arme à deux mains' : 'Vide'}</div>
             ${it ? `<div class="text-[10px] muted f-mono">+${Math.round(itemValue(it, s))} ${STATS[itemStat(it)].name}${(it.runes || []).length ? ` · ${it.runes.length} rune${it.runes.length > 1 ? 's' : ''}` : ''}</div>` : ''}</button>${ui.slotPick === s ? `<div id="slot-picker" style="grid-column:1/-1">${viewSlotPicker(s)}</div>` : ''}`;
         }).join('')}
-      </div>
+      </div></details>
       <div class="mt-3">
 ${viewCombatSummary()}
       </div>
@@ -5688,10 +5694,9 @@ function viewPowerLog() {
 }
 /* carte « Puissance de combat » (Statut et Royaume) */
 /* Statut : la puissance de combat repliée (le détail complet reste dans Royaume → Équipement → Arsenal) */
-function viewPowerFold() { const cp = combatPower(playerCombat());
-  return `<details class="sys" data-det="pow" ${ui.openPow ? 'open' : ''} style="padding-top:10px;padding-bottom:10px">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('swords', 'w-4 h-4')}Puissance de combat</span><span class="flex items-center gap-2"><b class="f-mono glow">${fmtK(cp.power)}</b><span class="chev muted">${icon('chevron-down')}</span></span></summary>
-    <div class="mt-2">${viewPowerCard()}</div></details>`; }
+function viewPowerFold() { const cp = combatPower(playerCombat()); powerTrack(cp);
+  return `<button type="button" class="sys w-full text-left flex items-center justify-between gap-2 pow-ln" data-a="realm-go" data-t="arsenal" style="padding-top:12px;padding-bottom:12px">
+    <span class="sys-title" style="margin:0">${icon('swords', 'w-4 h-4')}Puissance de combat</span><span class="flex items-center gap-2 shrink-0"><b class="f-mono glow">${fmtK(cp.power)}</b><span class="text-[11px] muted">Arsenal</span>${icon('chevron-right', 'w-4 h-4 muted')}</span></button>`; }
 function viewPowerCard(c) {
   c = c || playerCombat();
   { const cp0 = combatPower(c); powerTrack(cp0); }
@@ -5718,8 +5723,9 @@ function viewCombatSummary() {
       ${cell('zap', 'Critique (Agilité)', Math.round(c.crit * 100) + ' %', `×${c.critDmg.toFixed(2)} · esquive ${Math.round(c.dodge * 100)} %`)}
       ${cell('brain', 'Gains (Intel.)', '+' + b.xp + ' %', `XP et kinahs`)}
     </div>
+    <details class="mt-2" data-det="powhow" ${ui.openPowhow ? 'open' : ''}><summary class="text-[12px] muted" style="cursor:pointer">${icon('circle-help', 'w-3.5 h-3.5 inline -mt-0.5')} Ténacité et bonus de gains, expliqués</summary>
     <div class="text-[11px] muted mt-2">Ténacité ×${String(c.tough).replace('.', ',')} : un coup ennemi ne retire qu’une part de vos PV max ; vous encaissez environ <b class="glow">${Math.floor(12 * c.tough)} coups à la vague 1000</b> et ${Math.floor(6 * c.tough)} à la vague 2500 (davantage plus tôt). Elle monte avec la rareté et l’amélioration du casque, du plastron et des jambières, un bouclier, et votre Endurance (comparée à votre niveau).</div>
-    <div class="text-[11px] muted mt-2">Bonus de gains : Intelligence +${b.parts ? b.parts.int : 0} %, monture +${b.parts ? b.parts.mount : 0} %, cosmétiques +${b.parts ? b.parts.cosm : 0} %, puces et trophées inclus.${cosmStatPct() ? ` · cosmétiques, monture et reliques : <b class="glow">+${cosmStatPct()} %</b> sur toutes les statistiques` : ''}</div>`;
+    <div class="text-[11px] muted mt-2">Bonus de gains : Intelligence +${b.parts ? b.parts.int : 0} %, monture +${b.parts ? b.parts.mount : 0} %, cosmétiques +${b.parts ? b.parts.cosm : 0} %, puces et trophées inclus.${cosmStatPct() ? ` · cosmétiques, monture et reliques : <b class="glow">+${cosmStatPct()} %</b> sur toutes les statistiques` : ''}</div></details>`;
 }
 
 /* ==========================================================================
@@ -6054,7 +6060,8 @@ function viewAiOnboarding(compact) {
         <li><b class="glow">3.</b> Menu <b>API Keys</b> → <b>Create Key</b>. Donnez-lui un nom (par exemple « Elyos System »), puis cliquez sur <b>Copy</b>. La clé commence par <span class="f-mono">sk-ant-</span>. Elle n’est affichée qu’une seule fois : collez-la tout de suite.</li>
         <li><b class="glow">4.</b> ${compact ? 'Dans <b>Réglages → Appli → Discussion IA</b>, collez' : 'Collez'}-la dans le champ « Clé API » ${compact ? '' : 'ci-dessous '}puis appuyez sur <b>Tester la connexion</b>.</li>
       </ol>
-      <p class="text-[11px] muted">La clé reste uniquement dans ce navigateur, sur cet appareil. Elle n’est jamais mise dans la sauvegarde ni envoyée ailleurs qu’à Anthropic. Ne la donnez à personne, ne la collez jamais dans un message ou un fichier partagé. Sur un autre appareil, il faudra la coller à nouveau. Si vous pensez qu’elle a fuité, supprimez-la dans la console et créez-en une autre.</p>
+      <p class="text-[11px] muted">La clé reste uniquement sur cet appareil.</p>
+      <details data-det="keyhow" ${ui.openKeyhow ? 'open' : ''}><summary class="text-[12px] muted" style="cursor:pointer">${icon('shield', 'w-3.5 h-3.5 inline -mt-0.5')} Sécurité de la clé</summary><p class="text-[11px] muted mt-1">La clé reste uniquement dans ce navigateur, sur cet appareil. Elle n’est jamais mise dans la sauvegarde ni envoyée ailleurs qu’à Anthropic. Ne la donnez à personne, ne la collez jamais dans un message ou un fichier partagé. Sur un autre appareil, il faudra la coller à nouveau. Si vous pensez qu’elle a fuité, supprimez-la dans la console et créez-en une autre.</p></details>
     </div>`;
 }
 function viewChatSettings() {
@@ -7461,7 +7468,7 @@ function viewCourses(part = 'plan') {
       ${(ui.shopTo || 0) === i ? `<input id="shop-q" class="input mt-2" placeholder="Ajouter au menu ${'ABCDEFGHIJKLMNOP'[i]} : poulet, riz, mon repas type…" autocomplete="off" value="${esc(ui.shopQ || '')}"><div id="shop-res" class="mt-1">${shopResults()}</div>` : ''}
     </div>`).join('')}</div>
     <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="shop-menu-add">${icon('plus', 'w-3.5 h-3.5')}Nouveau menu ${SHOP_MEALS.find(x => x[0] === meal)[1].toLowerCase()}</button>${empty ? '' : `<button type="button" class="btn sm ghost" data-a="crs-clear">${icon('trash-2', 'w-3.5 h-3.5')}Tout vider</button>`}</div>
-    <p class="text-[11px] muted mt-1.5">Mets juste les aliments que tu veux manger : le Système calcule les grammes (en bleu) pour atteindre tes kcal, protéines, glucides et lipides, jour par jour. Une quantité saisie à droite est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</p>
+    <div class="text-[11px] muted mt-1.5">Mets tes aliments : le Système calcule les grammes (en bleu). <details class="inline" data-det="crshow" ${ui.openCrshow ? 'open' : ''}><summary class="underline" style="display:inline;cursor:pointer">En savoir plus</summary> Les grammes sont calculés pour atteindre tes kcal, protéines, glucides et lipides, jour par jour. Une quantité saisie à droite est fixe (ex. 5 g de créatine). ${icon('pin', 'w-3 h-3 inline')} épingle un menu pour le garder quand la semaine est recomposée.</details></div>
 `;
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
     ${miss.map(x => `<div class="shop-miss"><div class="font-semibold">${esc(x.it.name)} <span class="muted font-normal">· ${x.ml}, menu ${'ABCDEFGHIJKLMNOP'[x.menu]}</span></div>
@@ -12361,7 +12368,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=271';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=272';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -14598,7 +14605,7 @@ const TOUR = [
   { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, parures, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
   { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ton accueil (Aujourd’hui : la quête et ta semaine), ta fiche de héros (Personnage : niveau, statistiques, personnage en 3D, monde ouvert) et ton Journal.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
-  { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
+  { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres dans le vert. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
   { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu, en 4 groupes : Récit (l’histoire et le Codex), Compagnons (le Conseil et ta Maison), Combats (Expéditions et Arène) et Équipement (Arsenal et Boutique). Chaque groupe a 2 volets juste en dessous.' },
   { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Rangés en 4 sous-onglets : Objectifs (ta nourriture, tes préférences), Programme (tes séances), Rythme (pause, mode souple, veille, rappels) et Appli (profil, sauvegarde, aide, son). La pause, c’est pour les vacances ou la maladie : aucune pénalité.' },
   { tab: 'status', sel: '[data-a="sr-open"]', t: 'Chercher partout', b: 'La loupe cherche dans toute l’appli : un aliment, un exercice, un repas, une fiche du guide ou un réglage. Touche un résultat : tu y vas directement.' },
