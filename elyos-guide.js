@@ -334,9 +334,9 @@ const GUIDE = [
 "id": "express-semaine",
 "part": "nutri",
 "icon": "calendar-days",
-"t": "Semaine express, profils et partage",
+"t": "Plats tout faits, profils et partage",
 "p": [
-"Semaine express : Ma semaine → Préparer ma semaine → Le Système compose → « Plats tout faits, 5 min ». Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
+"Plats tout faits : Ma semaine → Préparer ma semaine → Le Système compose → « Plats tout faits, 5 min ». En haut de la fenêtre, une ligne rappelle ton nombre de repas par jour (déjà choisi à l’étape 1) : « Modifier » pour le changer. Un code reçu d’un ami se colle dans « Recevoir les repas d’un ami ». Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
 "Tu peux ensuite tout choisir toi-même. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
 "Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Ma semaine ».",
@@ -344,7 +344,7 @@ const GUIDE = [
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "fb2bd4f4"
+"h": "de9eabe7"
 },
 {
 "id": "eau",
@@ -2011,5 +2011,6 @@ const QUIZ = [
 {"id": "n270a", "cat": "aides", "g": "regles", "q": "Où relire les « Règles du Système » (double progression, pauses) ?", "a": "Statut → Journal, sous le Registre des pénalités", "w": ["Donjon → Suivi", "Réglages → Rythme", "Royaume → Récit → Codex"], "e": "Les règles sont rangées avec le Registre des pénalités, dans le Journal du Statut."},
 {"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."},
 {"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."},
-{"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."}
+{"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."},
+{"id": "n273a", "cat": "nutri", "g": "express-semaine", "q": "Dans « Plats tout faits », comment changer ton nombre de repas par jour ?", "a": "Toucher « Modifier » sur la ligne « N repas par jour »", "w": ["Retourner dans Réglages → Rythme", "Ce n’est plus possible une fois la semaine commencée", "Fermer et rouvrir l’application"], "e": "Le nombre de repas choisi à l’étape 1 est rappelé en une ligne ; « Modifier » rouvre le choix."}
 ];
