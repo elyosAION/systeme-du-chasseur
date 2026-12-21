@@ -1,6 +1,6 @@
 /* Service worker : appli disponible hors connexion */
-const CACHE = 'elyos-system-v262';
-const CORE = ['./', './index.html', './elyos3d.js?v=262', './elyos-app.js?v=262', './elyos-data.js?v=262', './elyos-guide.js?v=262', './elyos-tech.js?v=262', './elyos-anim.js?v=262', './elyos-moto.js?v=262', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const CACHE = 'elyos-system-v263';
+const CORE = ['./', './index.html', './elyos3d.js?v=263', './elyos-app.js?v=263', './elyos-data.js?v=263', './elyos-guide.js?v=263', './elyos-tech.js?v=263', './elyos-anim.js?v=263', './elyos-moto.js?v=263', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 /* Modèles 3D fournis (.vrm, plusieurs Mo) : cache à part, gardé d'une version à l'autre */
 const VRM_CACHE = 'elyos-vrm-1';
 /* Polices Google : même adresse que dans index.html (Tailwind et les icônes sont intégrés à la page) */

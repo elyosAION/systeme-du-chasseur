@@ -2479,14 +2479,35 @@ function viewWaterSleep() {
       </div>
     </div>`;
 }
+/* « Compléter ma journée » : une seule aide (ajouter ce qui manque, ou remplacer par plus protéiné) */
+function viewCompleteDay(nu, sg, list) {
+  const r0 = x => Math.round(x).toLocaleString('fr-FR'), miss = [];
+  for (const k of MACRO_KEYS) { const b = bounds(nu.tg, k); if (b.lo != null && nu.eat[k] < b.lo) miss.push(`${({ kcal: '', p: 'P ', c: 'G ', f: 'L ' })[k]}${r0(b.lo - nu.eat[k])}${k === 'kcal' ? ' kcal' : ' g'}`); }
+  const canOpt = list.some(e => e.fid && e.per), open = ui.cmpOpen;
+  const status = nu.done ? `<p class="text-sm" style="color:#4ade80">${icon('check', 'w-4 h-4 inline -mt-0.5')} Tous tes objectifs sont atteints. Ne dépasse pas les zones.</p>`
+    : miss.length ? `<p class="text-sm">Il te manque : <b class="f-mono">${miss.join(' · ')}</b></p>` : `<p class="text-sm muted">Plus rien ne manque sous tes cibles : vérifie les zones ci-dessus.</p>`;
+  const sugg = sg.done ? '' : sg.list.length ? `<div class="text-[10px] label mt-3 mb-1">Ajouter un aliment (une seule option suffit)</div>
+      ${sg.list.map(x => `<div class="res" style="cursor:default"><span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${x.food.u ? `${x.g / x.food.u} ${esc(x.food.un)}${x.g / x.food.u > 1 && !/\./.test(x.food.un) ? 's' : ''} (${x.g} g)` : `${x.g} g`} · ${esc(x.food.name)}</span>
+        <span class="text-[11px] muted f-mono">${selPreview(x.food, x.g)}</span>${pqBadge(x.food)}</span><button type="button" class="btn sm" data-a="sugg-add" data-f="${x.food.id}" data-g="${x.g}">${icon('plus', 'w-3 h-3')}Ajouter</button></div>`).join('')}`
+    : `<p class="text-[11px] muted mt-2">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond : ajuste à la main.</p>`;
+  return `<div class="sys" id="cmp-day">
+    <div class="sys-title mb-2">${icon('wand-2', 'w-4 h-4')}Compléter ma journée</div>
+    ${status}
+    ${open ? `${sugg}${canOpt ? `<div class="text-[10px] label mt-3 mb-1">Ou remplacer des aliments du journal</div><button type="button" class="btn sm ghost w-full" data-a="mopt-open" data-m="journal">${icon('sparkles', 'w-3.5 h-3.5')}Mêmes calories, plus de protéines</button>` : ''}
+      <button type="button" class="text-[11px] muted underline mt-2" data-a="cmp-open">Fermer</button>`
+      : (nu.done && !canOpt) ? '' : `<button type="button" class="btn solid w-full mt-2" data-a="cmp-open">${icon('wand-2', 'w-4 h-4')}${nu.done ? 'Améliorer ma journée' : 'Compléter ma journée'}</button>`}
+  </div>`;
+}
 function viewNutrition() {
   const today = dk(), nu = nutriResult(today), d = state.days[today] || {}, list = d.food || [];
   const sg = suggestions();
   const ph = PHASES[state.nutrition.phase] || 'Personnalisé';
-  const nT = ['jour', 'courses', 'sem'].includes(ui.nuTab) ? ui.nuTab : 'jour';
-  const tabs = viewSubTabs('nu', [['jour', 'utensils', 'Journée'], ['courses', 'shopping-cart', 'Courses'], ['sem', 'calendar-days', 'Semaine']]);
-  if (nT === 'courses') return `<section class="flex flex-col gap-4">${tabs}${viewCourses()}</section>`;
-  if (nT === 'sem') return `<section class="flex flex-col gap-4">${tabs}${viewFoodWeek()}${viewFoodPrefs()}</section>`;
+  /* 3 sous-onglets, un rôle chacun : manger et noter / prévoir / acheter */
+  if (ui.nuTab === 'sem') ui.nuTab = 'courses';
+  const nT = ['jour', 'courses', 'achats'].includes(ui.nuTab) ? ui.nuTab : 'jour';
+  const tabs = viewSubTabs('nu', [['jour', 'utensils', 'Aujourd’hui'], ['courses', 'calendar-days', 'Ma semaine'], ['achats', 'shopping-cart', 'Courses']]);
+  if (nT === 'courses') return `<section class="flex flex-col gap-4">${tabs}${viewCourses('plan')}${viewFoodWeek()}</section>`;
+  if (nT === 'achats') return `<section class="flex flex-col gap-4">${tabs}${viewCourses('buy')}</section>`;
   return `
   <section class="flex flex-col gap-4">
     ${tabs}
@@ -2512,7 +2533,6 @@ function viewNutrition() {
         <span class="text-xs muted f-mono">${list.length} entrée${list.length > 1 ? 's' : ''}</span>
       </div>
       ${list.length ? (() => { const T = { kcal: 0, p: 0 }; for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; } return T.kcal > 0 ? `<div class="text-[11px] muted mb-1">Densité protéique de la journée : ${pqBadge(T, true)}</div>` : ''; })() : ''}
-      ${list.some(e => e.fid && e.per) ? `<button type="button" class="btn sm ghost mb-1" data-a="mopt-open" data-m="journal">${icon('sparkles', 'w-3.5 h-3.5')}Optimiser le journal (plus de protéines)</button>` : ''}
       ${viewElite()}
       ${list.length ? list.map(e => {
         const m = entryMacros(e);
@@ -2528,21 +2548,7 @@ function viewNutrition() {
       }).join('') : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
 
-    <div class="sys">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="sys-title"><span class="bang">!</span>Le Système recommande</div>
-      </div>
-      ${sg.done ? `<p class="text-sm f-display">${nu.done ? 'Tous les objectifs sont atteints. Ne dépasse pas les zones.' : 'Il ne manque plus rien en dessous des cibles. Vérifie les zones ci-dessus.'}</p>`
-        : sg.list.length ? `
-          <p class="text-xs muted mb-1">Pour combler ce qui reste sans dépasser tes plafonds, une seule de ces options suffit à avancer :</p>
-          ${sg.list.map(s => `
-            <div class="res" style="cursor:default">
-              <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${s.food.u ? `${s.g / s.food.u} ${esc(s.food.un)}${s.g / s.food.u > 1 && !/\./.test(s.food.un) ? 's' : ''} (${s.g} g)` : `${s.g} g`} · ${esc(s.food.name)}</span>
-              <span class="text-[11px] muted f-mono">${selPreview(s.food, s.g)}</span>${pqBadge(s.food)}</span>
-              <button type="button" class="btn sm" data-a="sugg-add" data-f="${s.food.id}" data-g="${s.g}">${icon('plus', 'w-3 h-3')}Ajouter</button>
-            </div>`).join('')}`
-        : `<p class="text-sm muted">Aucun aliment de ta base ne rentre dans ce qui reste sans dépasser un plafond. Ajuste à la main.</p>`}
-    </div>
+    ${viewCompleteDay(nu, sg, list)}
 
     ${viewFoodAdder()}
     ${viewWaterSleep()}
@@ -2796,6 +2802,7 @@ function viewSettings() {
   <section class="flex flex-col gap-4">
     <div class="set-h">${icon('dumbbell', 'w-4 h-4')}Entraînement et nutrition</div>
     ${viewNutritionSettings(N, macroKcal, diff)}
+    ${viewFoodPrefs()}
     ${viewProgramEditor()}
     ${viewProgLog()}
     ${viewPauseSettings()}
@@ -6023,6 +6030,7 @@ Object.assign(handlers, {
   'chat-suggest': el => chatSend(el.dataset.id, el.dataset.t),
   'chat-clear': el => { ui.armed = null; if (state.chats) delete state.chats[el.dataset.id]; save(); render(); },
   'ai-forget': () => { const c = aiCfg(); c.key = ''; aiSave(c); render(); },
+  'cmp-open': () => { ui.cmpOpen = !ui.cmpOpen; render(); const c = document.getElementById('cmp-day'); if (c && ui.cmpOpen) c.scrollIntoView({ block: 'nearest' }); },
   'go-nutri': () => { state.tab = 'settings'; ui.openNutri = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="nutri"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'go-det': el => { const k = el.dataset.det; state.tab = 'settings'; render(); setTimeout(() => { const d = document.querySelector(`details[data-det="${k}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'go-ai': () => { state.tab = 'settings'; ui.openAi = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="ai"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
@@ -6594,7 +6602,7 @@ function jrOverlay() {
     <button type="button" class="btn solid w-full mt-3" data-a="jr-apply" ${sel.length ? '' : 'disabled'}>${icon('list-checks', 'w-4 h-4')}Faire ma liste (${sel.length} journée${sel.length > 1 ? 's' : ''})</button>
     <button type="button" class="btn w-full mt-2" data-a="jr-menus" ${sel.length === 1 ? '' : 'disabled'}>${icon('utensils', 'w-4 h-4')}${sel.length === 1 ? `Transformer le ${jrLbl(sel[0])} en menus` : 'Transformer en menus (choisis 1 journée)'}</button>
     <p class="text-[10.5px] muted mt-1">« Transformer en menus » range les aliments de la journée en matin, midi, soir… dans le mode Classique, pour les ajuster ensuite.</p>`
-    : `<p class="text-sm muted mt-3">Ton journal est vide sur les 4 dernières semaines. Note ce que tu manges dans Journée → Journal du jour, puis reviens ici.</p>`}
+    : `<p class="text-sm muted mt-3">Ton journal est vide sur les 4 dernières semaines. Note ce que tu manges dans Aujourd’hui → Journal du jour, puis reviens ici.</p>`}
   </div>`;
 }
 function viewJrPanel(P) {
@@ -7200,7 +7208,7 @@ function autoOverlay() { const P = fprefs(), S = shopSt(), eco = !!S.eco, roles 
     ${roles.map(grp).join('')}
     ${(() => { const MS = mineRaw(), AM = P.autoMeals || {}, sl = P.slots; return `<div class="au-g"><div class="flex items-baseline justify-between gap-2"><b class="text-sm">Mes repas types</b><span class="text-[10px] muted">à quel repas ?</span></div>
       ${MS.length ? MS.map(X => { const id = X.id.slice(2), on = AM[id] || []; return `<div class="mt-1.5"><div class="text-[12px] truncate">${esc(X.name)}</div><div class="flex gap-1 mt-1" style="flex-wrap:wrap">${SHOP_MEALS.filter(([m]) => sl.includes(m)).map(([m, l]) => `<button type="button" class="chip sm ${on.includes(m) ? 'on' : ''}" data-a="au-meal" data-id="${id}" data-m="${m}" aria-pressed="${on.includes(m)}">${l}</button>`).join('')}</div></div>`; }).join('') + '<p class="text-[10.5px] muted mt-1.5">Un repas type coché à un repas fait partie des menus en alternance ; ses grammes s’ajustent à tes macros.</p>'
-        : '<p class="text-[10.5px] muted mt-1">Aucun repas type pour l’instant. Crée-les dans Nutrition → Journée → « Mes repas types » : ils apparaîtront ici et dans Express.</p>'}</div>`; })()}
+        : '<p class="text-[10.5px] muted mt-1">Aucun repas type pour l’instant. Crée-les dans Nutrition → Aujourd’hui → « Mes repas types » : ils apparaîtront ici et dans Express.</p>'}</div>`; })()}
     <div class="xc-pv">${pv ? `<div class="flex items-center justify-between gap-2"><span class="label">Aperçu</span><b style="color:${pv.ok === pv.days ? '#4ade80' : '#f59e0b'}">${pv.ok}/${pv.days} jours dans les objectifs</b></div>
       <div class="text-[11px] muted f-mono mt-1">≈ ${Math.round(pv.k).toLocaleString('fr-FR')} kcal · P ${Math.round(pv.p)} g par jour · courses ≈ ${eur(pv.cost, 0)} la semaine</div>
       ${budNote(B, 'au')}${B && B.o && B.o.all ? '<p class="text-[11px] mt-1" style="color:#fcd34d">Le Système ajoute aussi des aliments que tu n’as pas cochés : moins chers, ou pour tenir tes macros.</p>' : ''}
@@ -7273,7 +7281,7 @@ function xCarteOverlay() {
       : `<div class="label text-[10px] mt-3 mb-1">Sauvegarder cette sélection</div><div class="flex gap-1.5"><input id="xp-name" type="text" maxlength="32" autocomplete="off" class="flex-1 min-w-0" placeholder="${esc(mpDefaultName(slots))}" aria-label="Nom du profil de repas">
         <button type="button" class="btn sm" data-a="xp-save">${icon('save', 'w-3.5 h-3.5')}Sauver</button></div>`; })() : ''}
     <button type="button" class="btn solid w-full mt-3" data-a="xc-apply" ${pv ? '' : 'disabled'}>${icon('shopping-cart', 'w-4 h-4')}Remplir mon plan de courses</button>
-    ${has ? '<p class="text-[11px] muted mt-1 text-center">Remplace les menus actuels de l’onglet Courses.</p>' : ''}
+    ${has ? '<p class="text-[11px] muted mt-1 text-center">Remplace les menus actuels de l’onglet Ma semaine.</p>' : ''}
   </div>`;
 }
 /* jauges : où en est la journée (grammes calculés par le Système) face aux objectifs, mises à jour à chaque ajout */
@@ -7363,8 +7371,8 @@ function shopResults() {
       + EXPRESS_MEALS.filter(X => norm(X.name).includes(q)).slice(0, 2).map(X => `<button type="button" class="res" data-a="shop-add-meal" data-k="x:${X.id}"><span class="flex-1 min-w-0"><span class="block truncate"><span class="text-[10px]" style="color:#fcd34d">⚡ express · </span>${esc(X.name)}</span><span class="text-[11px] muted block truncate">ajoute ses ${X.items.length} aliments au menu</span></span>${icon('plus', 'w-4 h-4')}</button>`).join('') : '')
     + (L.some(f => norm(f.name) === q) ? '' : `<button type="button" class="res" data-a="shop-add-new"><span class="flex-1 min-w-0"><span class="block">Ajouter « ${esc(ui.shopQ.trim())} »</span><span class="text-[11px]" style="color:#ffb86b">Pas dans la base : tu devras renseigner ses macros</span></span>${icon('plus', 'w-4 h-4')}</button>`);
 }
-function viewCourses() {
-  const S = shopSt(), meal = slotOn(ui.shopMeal || 'matin') ? (ui.shopMeal || 'matin') : (ui.shopMeal = fprefs().slots[0]), menus = S.menus[meal], miss = shopMissing(), JR = jrOn(), empty = !JR && SHOP_MEALS.every(([m]) => !S.menus[m].length);
+function viewCourses(part = 'plan') {
+  const S = shopSt(), meal = slotOn(ui.shopMeal || 'matin') ? (ui.shopMeal || 'matin') : (ui.shopMeal = fprefs().slots[0]), menus = S.menus[meal], miss = shopMissing(), JR = jrOn(), BUY = part === 'buy', empty = !JR && SHOP_MEALS.every(([m]) => !S.menus[m].length);
   const P = shopPlan(), r0_ = x => Math.round(x).toLocaleString('fr-FR'), tg = P.tg;
   const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
   const editor = `${viewMacroGauge(P, meal)}
@@ -7410,24 +7418,25 @@ function viewCourses() {
   const sec = (k, ic, t, meta, inner, op) => `<details class="sys crs-s" data-det="crs-${k}" ${(ui['openCrs' + k] ?? op) ? 'open' : ''}><summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon(ic, 'w-4 h-4')}${t}</span><span class="flex items-center gap-2"><span class="text-[11px] muted">${meta}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-3">${inner}</div></details>`;
   const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, nOn = 7 - nuVPos().length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
   return `<div class="sys umbra">
-      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">Courses</h2>
-        <div class="text-[12px] muted">Tes repas de la semaine → les grammes pour tes objectifs → ta liste et ton budget.</div></div>
-        <span class="crs-ic">${icon('shopping-cart', 'w-6 h-6')}</span></div>
-      ${empty ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
+      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">${BUY ? 'Courses' : 'Ma semaine'}</h2>
+        <div class="text-[12px] muted">${BUY ? 'Ta liste, le mode magasin, ton budget et tes prix.' : 'Prévois tes repas : les grammes sont calculés pour tes objectifs, la liste de courses suit.'}</div></div>
+        <span class="crs-ic">${icon(BUY ? 'shopping-cart' : 'calendar-days', 'w-6 h-6')}</span></div>
+      ${empty && BUY ? `<p class="text-sm muted mt-3">Prépare d’abord ta semaine : ta liste de courses apparaîtra ici. <button type="button" class="underline glow" data-a="sub-tab" data-k="nu" data-t="courses">Préparer ma semaine</button></p>` : ''}
+      ${empty || !BUY ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k">${JR ? `<span><b>${jrSel().length}</b><i>journée${jrSel().length > 1 ? 's' : ''} du journal</i></span>` : `<span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span>`}<span><b style="color:${okD >= nOn ? '#4ade80' : '#f59e0b'}">${okD}/${nOn}</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
-      ${empty ? '' : viewBudGauge(Bw.wk)}
-      ${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}
+      ${empty || !BUY ? '' : viewBudGauge(Bw.wk)}
+${BUY ? '' : `      ${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}
       ${viewCrsPlan()}
       ${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap"><span class="text-[10px] label">Mes profils</span>${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}
-      ${viewMpInbox()}${viewMealDay()}
+      ${viewMpInbox()}${viewMealDay()}`}
     </div>
-    ${sec('repas', 'utensils', 'Mes repas', JR ? 'd’après ton journal' : `${nMn} menu${nMn > 1 ? 's' : ''}`, `<p class="text-[11px] muted mb-2">Objectifs visés : ${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}.</p>${JR ? viewJrPanel(P) : editor + missBox + viewShopBlocked()}`, empty)}
-    ${empty ? '' : (JR ? '' : sec('sem', 'calendar-days', 'Ma semaine', 'quel menu, quel jour', grid, false))
+    ${BUY ? '' : sec('repas', 'utensils', 'Mes repas', JR ? 'd’après ton journal' : `${nMn} menu${nMn > 1 ? 's' : ''}`, `<p class="text-[11px] muted mb-2">Objectifs visés : ${cycSt().on ? (() => { const T = dowTargets(WEEK_ORDER.find(d => state.program.week[d]) ?? 1), R = cycTargets(snapTargets(), false); return `séance ${r0_(shopAim(T, 'kcal'))} kcal · G ${r0_(shopAim(T, 'c'))} g ; repos ${r0_(shopAim(R, 'kcal'))} kcal · G ${r0_(shopAim(R, 'c'))} g ; P ${r0_(shopAim(T, 'p'))} g · L ${r0_(shopAim(T, 'f'))} g`; })() : `${r0_(shopAim(tg, 'kcal'))} kcal · P ${r0_(shopAim(tg, 'p'))} g · G ${r0_(shopAim(tg, 'c'))} g · L ${r0_(shopAim(tg, 'f'))} g`}.</p>${JR ? viewJrPanel(P) : editor + missBox + viewShopBlocked()}`, empty)}
+    ${empty ? '' : BUY ? '' : (JR ? '' : sec('sem', 'calendar-days', 'Quel menu, quel jour', 'grille', grid, false))
       + sec('gram', 'scale', 'Grammages par jour', `${okD}/${nOn} jours OK`, `<div class="flex flex-col gap-1">${days}</div>${P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())].items.length ? `<button type="button" class="btn sm ghost mt-2" data-a="shop-today">${icon('plus', 'w-3.5 h-3.5')}Noter les repas prévus aujourd’hui dans le journal</button>` : ''}`, false)
-      + sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
+}${empty || !BUY ? '' : sec('liste', 'shopping-cart', 'Liste de courses', esc(sp[1]), `<div class="label mb-1.5">Durée des courses</div>
       <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="shop-span" data-n="${n}">${l}</button>`).join('')}</div>
       ${haveStep}
-      <div class="flex gap-2 mt-3"><button type="button" class="btn flex-1" data-a="shop-gen">${icon('list-checks', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour' : 'Voir la liste'}</button><button type="button" class="btn solid flex-1" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin</button></div>
+      <div class="flex gap-2 mt-3"><button type="button" class="btn flex-1" data-a="shop-gen">${icon('list-checks', 'w-4 h-4')}${ui.shopShow ? 'Mettre à jour' : 'Voir la liste'}</button></div>
       ${list}`, true)
       + sec('bud', 'coins', 'Budget et prix', `${eur(Bw.wk, 0)} / sem.`, viewShopBudget(P, sp), !!(bud && Bw.wk > bud))}`;
 }
@@ -7465,7 +7474,7 @@ function apRes(ctx) { const q = norm(((ui.apQ || {})[ctx] || '').trim()), meals 
   const out = F.map(f => row('f:' + f.id, f.mine ? '<span class="text-[10px] glow-umbra">mon aliment · </span>' : '', f.name, `100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}`))
     .concat(M.map(m => row('m:' + m.id, '<span class="text-[10px] glow-umbra">repas type · </span>', m.name, m.items.map(i => { const f = getFood(i.fid); return f ? f.name : ''; }).filter(Boolean).join(', '))))
     .concat(X.map(x => row('x:' + x.id, '<span class="text-[10px]" style="color:#fcd34d">⚡ express · </span>', x.name, x.items.map(([fid]) => (getFood(fid) || {}).name).filter(Boolean).join(', '))));
-  return out.length ? out.join('') : `<p class="text-[11px] muted py-1">Rien trouvé. Crée l’aliment dans Nutrition → Journée → « Nouvel aliment ».</p>`; }
+  return out.length ? out.join('') : `<p class="text-[11px] muted py-1">Rien trouvé. Crée l’aliment dans Nutrition → Aujourd’hui → « Nouvel aliment ».</p>`; }
 function apBox(ctx, ph) { return `<input id="ap-q-${ctx}" data-apctx="${ctx}" class="input sm w-full" placeholder="${esc(ph)}" autocomplete="off" value="${esc((ui.apQ || {})[ctx] || '')}"><div id="ap-r-${ctx}" class="flex flex-col gap-1 mt-1">${apRes(ctx)}</div>`; }
 /* items (fid, g) d'une clé f:/m:/x: */
 function apItems(k) { const [t, id] = [k.slice(0, 1), k.slice(2)];
@@ -7502,7 +7511,7 @@ function smOverlay() {
       <div class="sm-pg"><div class="bar"><i style="width:${L.length ? got.length / L.length * 100 : 0}%"></i></div><span class="f-mono">${got.length}/${L.length}</span>${tot ? `<span class="f-mono muted">≈ ${eur(tot)}</span>` : ''}</div></div>
     <div class="sm-b"><details class="sm-x" ${ui.smX ? 'open' : ''} data-det="smx"><summary>${icon('plus', 'w-4 h-4')}Ajouter un article (toute la base, mes aliments, repas types)</summary><div class="mt-2">${apBox('sm', 'Chercher : riz, mon aliment, un repas type…')}</div>
       ${shopExtras().length ? `<div class="text-[11px] muted mt-2">En plus du plan : ${shopExtras().map((x, i) => `<span class="imp-c" style="margin:2px 4px 0 0">${esc(getFood(x.fid).name)} · ${shopQty(getFood(x.fid), x.g)}<button type="button" data-a="sm-xdel" data-i="${i}" aria-label="Retirer">${icon('x', 'w-3 h-3')}</button></span>`).join('')}</div>` : ''}</details>
-      ${!L.length ? '<p class="text-sm muted mt-4">Ta liste est vide : prépare tes menus dans l’onglet Courses, ou ajoute un article ci-dessus.</p>' : ''}
+      ${!L.length ? '<p class="text-sm muted mt-4">Ta liste est vide : prépare tes menus dans l’onglet Ma semaine, ou ajoute un article ci-dessus.</p>' : ''}
       ${SHOP_GRP.map(([gk, gl]) => { const G = todo.filter(x => smGrp(x.f) === gk); return G.length ? `<div class="sm-g">${gl}</div>${G.map(x => smRow(x, false)).join('')}` : ''; }).join('')}
       ${got.length ? `<div class="sm-g">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Dans le panier · touche ${icon('coins', 'w-3 h-3 inline -mt-0.5')} pour noter un prix</div>${got.map(x => smRow(x, true)).join('')}` : ''}
       ${L.length && !todo.length ? `<p class="sm-done">${icon('check', 'w-5 h-5')}Tout est dans le panier !</p>` : ''}
@@ -7723,7 +7732,7 @@ Object.assign(handlers, {
     fixSave(m, o); ui.fixEdit = null; ui.fixDays = null; ui.fixSrc = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay());
     toast(`${icon('lock', 'w-4 h-4')}<span>${esc(fixOf(m).name)} fixé au ${((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase()}. Le reste est calculé autour.</span>`); },
   'fx-del': el => { const m = el.dataset.m; delete shopFixes()[m]; ui.fixEdit = null; ui.xsel = xDefaultSel(); xBudApply(); save(); ovRedraw(xCarteOverlay()); },
-  'bud-open': () => { ui.openCrsbud = true; render(); const i = document.querySelector('[data-shbud]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
+  'bud-open': () => { ui.openCrsbud = true; ui.nuTab = 'achats'; render(); const i = document.querySelector('[data-shbud]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } },
   'bud-fix': () => { const S = shopSt(), bud = +S.budget || 0; if (!bud) return;
     if (jrOn()) { toast('D’après ton journal, les rations sont les tiennes : le budget ne les modifie pas. Repasse sur tes menus pour l’ajuster.', 'bad'); return; } const P0 = shopPlan(), c0 = shopBudget(P0, 7).wk; shopSnap('ajustement au budget'); S.budFit = true; let how = '';
     const isX = S.mode === 'express' || (S.mode !== 'auto' && S.mode !== 'classic' && S.mode !== 'journal' && SHOP_MEALS.some(([m]) => S.menus[m].some(mn => mn.xid)));
@@ -7761,7 +7770,7 @@ Object.assign(handlers, {
   'jr-quick': el => { ui.jrSel = jrDays(28).slice(0, +el.dataset.n); ovRedraw(jrOverlay()); },
   'jr-span': el => { shopSt().span = +el.dataset.n; save(); ovRedraw(jrOverlay()); },
   'jr-apply': () => { const S = shopSt(), sel = (ui.jrSel || []).filter(k => state.days[k]); if (!sel.length) return;
-    shopSnap('courses d’après le journal'); S.mode = 'journal'; S.jr = sel; ui.shopShow = true; ui.openCrsliste = true; ui.openCrsrepas = true; delete ui.mgDay; save(); closeOverlay(); render();
+    shopSnap('courses d’après le journal'); S.mode = 'journal'; S.jr = sel; ui.shopShow = true; ui.openCrsliste = true; ui.openCrsrepas = true; ui.nuTab = 'achats'; delete ui.mgDay; save(); closeOverlay(); render();
     const d = document.querySelector('[data-det="crs-liste"]'); if (d) d.scrollIntoView({ block: 'start' });
     const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0]; toast(`${icon('book-open', 'w-4 h-4')}<span>Liste faite d’après ${sel.length > 1 ? `${sel.length} journées` : 'ta journée'} du journal, pour ${esc(sp[1])}.</span>`); },
   'jr-menus': () => { const sel = ui.jrSel || []; if (sel.length !== 1) return; ui.jmKey = sel[0]; ui.jmA = {}; ovRedraw(jmOverlay()); },
@@ -7892,7 +7901,7 @@ Object.assign(handlers, {
   'fp-like': el => { const P = fprefs(), id = el.dataset.f; if (P.like[id]) delete P.like[id]; else { P.like[id] = true; delete P.ban[id]; } const y = scrY(); save(); render(); window.scrollTo(0, y); },
   'fp-ban': el => { const P = fprefs(), id = el.dataset.f, f = getFood(id); if (P.ban[id]) delete P.ban[id]; else { P.ban[id] = true; delete P.like[id];
       const inPlan = SHOP_MEALS.some(([m]) => shopSt().menus[m].some(mn => mn.items.some(it => it.fid === id)));
-      if (f) toast(`${icon('check', 'w-4 h-4')}<span>${esc(f.name)} ne sera plus proposé.${inPlan ? ' Il est dans ton plan de courses : des remplaçants t’attendent dans l’onglet Courses.' : ''}</span>`); if (inPlan) ui.openShop = true; ui.nuTab = 'courses'; } const y = scrY(); save(); render(); window.scrollTo(0, y); },
+      if (f) toast(`${icon('check', 'w-4 h-4')}<span>${esc(f.name)} ne sera plus proposé.${inPlan ? ' Il est dans ton plan de courses : des remplaçants t’attendent dans l’onglet Ma semaine.' : ''}</span>`); if (inPlan) ui.openShop = true; ui.nuTab = 'courses'; } const y = scrY(); save(); render(); window.scrollTo(0, y); },
   'food-sortp': (t) => { const v = t.dataset.v === 'eur' ? 'eur' : true; ui.foodSortP = ui.foodSortP === v ? false : v; const y = scrY(); render(); window.scrollTo(0, y); },
   'shop-today': () => { const P = shopPlan(), D = P.days[WEEK_ORDER.indexOf(fromKey(dk()).getDay())]; if (!D.items.length) return;
     act(() => { const d = dayEntry(dk()); for (const x of D.items) d.food.push(mkEntry(x.f, x.g)); });
@@ -12249,7 +12258,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=262';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=263';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -14375,9 +14384,9 @@ const TOUR = [
   { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, parures, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
   { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ta fiche de héros : la quête du jour, les quêtes de la semaine, le quiz, tes statistiques, ton personnage en 3D et l’entrée du monde ouvert.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
-  { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte.' },
+  { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
   { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
-  { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
+  { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture et tes préférences alimentaires, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
   { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },
   { tab: 'status', sel: '#quiz-card', t: 'Le Quiz du Chasseur', b: 'Chaque jour, 3 questions tirées du guide. +50 kinahs par bonne réponse, +100 si tout est juste. Une bonne façon d’apprendre le jeu.' },
   { tab: 'status', t: 'À toi de jouer', b: 'Ta première quête t’attend : regarde ta séance dans le Donjon, et note ton premier repas dans la Nutrition. Bonne chasse !' }

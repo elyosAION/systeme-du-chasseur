@@ -51,13 +51,13 @@ const GUIDE = [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
 "Statut : ta fiche de héros (niveau, rang, XP), rangée en 3 onglets pour ne pas te perdre. « Aujourd’hui » : la quête du jour, les quêtes de la semaine, puis le quiz, la question de Daminu et l’astuce, qui s’ouvrent quand tu les touches. « Personnage » : ton personnage en 3D tout en haut, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
 "Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
-"Nutrition : ce que tu manges, en 3 onglets. « Journée » : tes objectifs, le journal, les recommandations, l’ajout d’aliments, l’eau et le sommeil. « Courses » : menus, liste et budget. « Semaine » : la semaine alimentaire et tes préférences. Le journal du jour, la base d’aliments, les repas types, les repas express, l’eau, le sommeil, la semaine alimentaire et l’aide pour faire tes courses.",
+"Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
 "Réglages : ton programme, tes objectifs de nourriture, la pause, le mode souple, les rappels, la musique, la sauvegarde, l’installation de l’appli et ce guide.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪) et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "99f4ce09"
+"h": "8659a2dc"
 },
 {
 "id": "regles",
@@ -219,12 +219,12 @@ const GUIDE = [
 "Les barres de couleur montrent où tu en es pour chaque objectif. Vert : c’est bon.",
 "Repas types : enregistre un repas que tu manges souvent (par exemple ton petit-déjeuner) pour l’ajouter en un geste. Tu peux aussi créer un repas type à partir du journal du jour.",
 "Il te manque des protéines ou des calories le soir ? Le Système propose des aliments pour combler ce qui reste.",
-"Semaine alimentaire (en bas) : ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou une journée entière en un geste."
+"Semaine alimentaire (en bas de Ma semaine) : ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou une journée entière en un geste."
 ],
 "x": [
 "En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés."
 ],
-"h": "238227ca"
+"h": "dfc33096"
 },
 {
 "id": "objectifs",
@@ -254,11 +254,11 @@ const GUIDE = [
 "Dans la recherche, deux tris : « Plus protéiné » et « Protéine la moins chère ».",
 "Repas d’élite : une journée où ta densité protéique est d’au moins 8 g pour 100 kcal, en mangeant au moins 85 % de tes calories. Récompense : +60 kinahs. Il y a des trophées pour 3, 7 et 30 jours d’élite.",
 "Le soir, si ta journée n’est pas encore d’élite, le Système te propose des idées pour y arriver. Tu peux aussi activer un rappel à l’heure de ton choix.",
-"Optimiseur : sur un repas type ou sur ton journal, il remplace des aliments par d’autres de la même famille, plus protéinés, pour les mêmes calories. Tu acceptes ou non chaque changement.",
+"Compléter ma journée (onglet Aujourd’hui) : une seule aide. S’il te manque des calories ou des macros, elle propose un aliment à ajouter (une option suffit). Elle propose aussi « Mêmes calories, plus de protéines » : sur ton journal (ou sur un repas type, avec le bouton Optimiser), le Système remplace des aliments par d’autres de la même famille, plus protéinés, pour les mêmes calories. Tu acceptes ou non chaque changement.",
 "Un graphique montre ta densité protéique semaine par semaine."
 ],
 "x": [],
-"h": "ca859bc7"
+"h": "0223d40e"
 },
 {
 "id": "prefs",
@@ -266,7 +266,7 @@ const GUIDE = [
 "icon": "heart",
 "t": "Tes préférences et les repas express",
 "p": [
-"Dans « Mes préférences alimentaires », dis au Système ce que tu manges ou pas : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aliments aimés.",
+"Dans « Mes préférences alimentaires » (Réglages, sous tes objectifs), dis au Système ce que tu manges ou pas : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aliments aimés.",
 "Sur la fiche d’un aliment : boutons « J’aime » et « Exclure ».",
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
 "Mode « Express » : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
@@ -275,7 +275,7 @@ const GUIDE = [
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "a0d262cd"
+"h": "7bf92a56"
 },
 {
 "id": "courses",
@@ -283,11 +283,11 @@ const GUIDE = [
 "icon": "shopping-cart",
 "t": "Préparer tes courses",
 "p": [
-"L’onglet « Courses » (Nutrition → Courses) regroupe tout ce qui touche aux courses. En haut : le nombre de repas par jour, les 3 façons de construire ta semaine, combien de jours tiennent tes objectifs et le coût de la semaine, et tes profils de repas. Puis 5 volets qui se déplient : Mes repas (tes menus), Ma semaine (quel menu quel jour), Grammages par jour, Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
-"Repas par jour (en haut des Courses) : choisis le nombre (1 à 6) et lesquels (matin, midi, soir, collations). Tu peux changer chaque semaine : prendre le matin, passer à 4 ou 5 repas… Les menus et les grammes se recalculent pour tes macros. Moins de repas = des portions plus grosses.",
+"Préparer et acheter : l’onglet « Ma semaine » (Nutrition → Ma semaine) sert à prévoir tes repas, l’onglet « Courses » à acheter. Dans Ma semaine : le nombre de repas par jour, les 4 façons de construire ta semaine, tes profils de repas, puis Mes repas (tes menus), Quel menu, quel jour, Grammages par jour et ta semaine alimentaire. Dans Courses : le mode magasin, la jauge du budget, la Liste de courses (durée, ce que tu as déjà, la liste à partager) et Budget et prix.",
+"Repas par jour (en haut de Ma semaine) : choisis le nombre (1 à 6) et lesquels (matin, midi, soir, collations). Tu peux changer chaque semaine : prendre le matin, passer à 4 ou 5 repas… Les menus et les grammes se recalculent pour tes macros. Moins de repas = des portions plus grosses.",
 "3 façons de construire ta semaine. Automatique : tu coches les aliments que tu as envie de manger (protéines, féculents, légumes, petit-déj, fruits), le Système compose les menus et calcule les grammes. Rien de coché dans un groupe : il choisit pour toi. Express : des repas tout faits en 5 minutes au plus. Classique : tu composes tes menus toi-même dans « Mes repas » (laisse « auto » pour que les grammes soient calculés).",
 "Petit budget (dans Automatique) : le Système prend les aliments qui donnent le plus de protéines et de calories pour le moins d’argent, parmi ceux que tu as cochés, ou parmi tous si tu n’en coches aucun. L’aperçu montre le prix de la semaine avant de valider. Il utilise les prix de ton magasin s’ils sont notés.",
-"Revenir en arrière : chaque grosse modification (semaine automatique ou express, nombre de repas, profil chargé, menus vidés, menu supprimé) peut être annulée avec le bouton « Annuler » en haut des Courses, ou dans le message qui s’affiche. Plusieurs retours en arrière sont possibles.",
+"Revenir en arrière : chaque grosse modification (semaine automatique ou express, nombre de repas, profil chargé, menus vidés, menu supprimé) peut être annulée avec le bouton « Annuler » en haut de Ma semaine, ou dans le message qui s’affiche. Plusieurs retours en arrière sont possibles.",
 "Épingler un menu : le bouton punaise à côté d’un menu (dans « Mes repas ») le garde quand tu recomposes ta semaine en Automatique ou en Express. Pratique pour un repas que tu adores : le Système complète autour.",
 "Moins cher, mêmes macros (en bas de « Mes repas ») : le Système essaie de remplacer chaque aliment par un autre de la même famille, recalcule toute la semaine et ne te propose que les échanges qui font vraiment économiser sans faire sortir un jour de tes objectifs. L’économie affichée est par semaine. « Remplacer » s’applique à tous tes menus, et tu peux annuler.",
 "Respecter mon budget (dans Automatique et dans Express) : coche la case et indique ton budget par semaine. Le Système choisit tout seul les repas pour que la semaine coûte au plus ce budget, en gardant d’abord tes macros. En Automatique : d’abord tes aliments, puis tes aliments au plus petit prix, puis des aliments moins chers que tu n’as pas cochés. En Express : il remplace les plats les plus chers par les moins chers, et si ça ne suffit pas, certains repas passent en menus maison économiques (aliments simples, grammes calculés). Si le budget est trop serré, il te dit le minimum possible.",
@@ -296,22 +296,22 @@ const GUIDE = [
 "Aliments imposés (Express, bouton « + Aliment imposé » sous chaque repas) : choisis un aliment que tu veux absolument manger et sa quantité, par exemple 150 g de poulet au midi. Il sera à ce repas tous les jours, sans jamais changer, dans tous les modes (Express et Automatique). Les plats et les autres repas s’ajustent autour pour tenir tes macros. Tu peux en imposer plusieurs, à n’importe quel repas. Si tes aliments imposés font déjà un repas complet (350 kcal ou plus), les plats de ce créneau sont décochés : le repas contient seulement tes aliments ; recoche un plat si tu veux. Le petit « Comment ça marche ? » en haut d’Express résume tout.",
 "Aliment imposé certains jours seulement : dans le formulaire, choisis « Tous les jours », « Jours de séance », « Jours de repos » ou « Choisir » (Lu à Di). Exemple : 150 g de poulet au midi les jours de séance, 2 œufs le matin le week-end. Les autres jours, le repas reste normal. Ça marche aussi avec un repas fixé sur d’autres jours.",
 "Mode cuisine : dans une recette, « Mode cuisine » passe en plein écran, une étape à la fois, en très gros, et garde l’écran allumé (si ton téléphone le permet). Gros boutons Lancer / Pause et « Fait, suivante » ; les numéros en haut montrent les étapes faites (vert), en cours (orange) et l’étape affichée. Quand un minuteur se termine, la sonnerie retentit et l’étape suivante s’affiche. « Quitter » revient à la liste des étapes.",
-"Toute ta base partout dans Courses : tes repas types (Journée → Mes repas types) et tes aliments perso sont utilisables dans les 4 endroits. Express : tes repas types apparaissent en tête de chaque repas (« mon repas »), à cocher comme un plat. Automatique : « + Autre aliment » dans chaque groupe cherche dans toute la base et tes aliments ; la section « Mes repas types » permet de mettre un repas type au matin, midi, soir ou en collation. Classique : la recherche d’un menu trouve aussi tes repas types et les repas express, et ajoute leurs aliments d’un coup. Mode magasin : « Ajouter un article » cherche dans toute la base, tes aliments et tes repas types (un repas type ajoute tous ses ingrédients) ; ces articles « en plus » s’ajoutent à la liste et se retirent avec la croix.",
-"Prix d’un aliment que tu crées : dans « Mes aliments » (Journée), indique le prix de l’étiquette et le poids du paquet, par exemple 2,49 € pour 500 g. En saisie libre, indique le prix de la portion. Pour un aliment inconnu ajouté à un menu dans Courses, le même champ prix est proposé avec ses macros. Le prix sert au budget, à la liste de courses et au mode magasin ; si un magasin est choisi, il lui est aussi associé. Ta base affiche le prix au kilo, ou « sans prix ».",
+"Toute ta base partout dans Ma semaine et Courses : tes repas types (Aujourd’hui → Mes repas types) et tes aliments perso sont utilisables dans les 4 endroits. Express : tes repas types apparaissent en tête de chaque repas (« mon repas »), à cocher comme un plat. Automatique : « + Autre aliment » dans chaque groupe cherche dans toute la base et tes aliments ; la section « Mes repas types » permet de mettre un repas type au matin, midi, soir ou en collation. Classique : la recherche d’un menu trouve aussi tes repas types et les repas express, et ajoute leurs aliments d’un coup. Mode magasin : « Ajouter un article » cherche dans toute la base, tes aliments et tes repas types (un repas type ajoute tous ses ingrédients) ; ces articles « en plus » s’ajoutent à la liste et se retirent avec la croix.",
+"Prix d’un aliment que tu crées : dans « Mes aliments » (Aujourd’hui), indique le prix de l’étiquette et le poids du paquet, par exemple 2,49 € pour 500 g. En saisie libre, indique le prix de la portion. Pour un aliment inconnu ajouté à un menu dans Ma semaine, le même champ prix est proposé avec ses macros. Le prix sert au budget, à la liste de courses et au mode magasin ; si un magasin est choisi, il lui est aussi associé. Ta base affiche le prix au kilo, ou « sans prix ».",
 "Où tu en es (mode Classique) : en haut de « Mes repas », un tableau de bord montre le total d’une journée (kcal, protéines, glucides, lipides) face à ton objectif, mis à jour à chaque aliment ajouté ou retiré. Les traits sur les barres marquent la zone visée ; vert = dans l’objectif, orange = à côté. Les boutons Lu à Di changent de jour (vert = jour OK) et le compteur indique combien de jours sur 7 atteignent l’objectif. En dessous : ce qui manque et un conseil (ex. « ajoute un féculent »). Le tableau reste visible en haut quand tu fais défiler tes menus.",
 "Grammes calculés (mode Classique) : mets juste les aliments que tu veux manger au matin, midi, soir. Laisse la case vide (« auto ») : le Système calcule les grammes de chaque aliment pour atteindre tes kcal, protéines, glucides et lipides. Ils s’affichent en bleu sous chaque aliment, pour le jour choisi dans « Où tu en es » (avec la plage de la semaine si séance et repos diffèrent). Le calcul répartit aussi les kcal entre les repas (environ 25 % matin, 35 % midi, 30 % soir, le reste en collation). Si un objectif reste hors d’atteinte, le tableau dit quel type d’aliment ajouter. Une quantité saisie dans la case est fixe.",
 "Répartition entre les repas (mode Classique) : sous tes menus, « Répartition entre les repas » règle la part des kcal du jour pour chaque repas. Choisis un modèle (Équilibré, Gros petit-déj, Dîner léger, Gros dîner) ou tape un pourcentage : les autres repas se partagent le reste. Pour chaque repas, tu vois les kcal réelles face aux kcal visées. Les grammes suivent cette répartition tant que tes objectifs du jour restent atteints ; si un repas n’a pas de féculent, il ne pourra pas grossir beaucoup.",
 "Limiter un aliment : le bouton balance à côté d’un aliment « auto » ouvre « Quantité calculée entre … et … g ». Mets un maximum (ex. pas plus de 200 g de riz), un minimum (ex. au moins 150 g de légumes) ou les deux ; laisse vide pour libre. La limite s’affiche en violet sous l’aliment et le calcul la respecte toujours.",
 "Compléter pour moi : quand le tableau « Où tu en es » signale une macro trop basse, ce bouton essaie des aliments simples (féculents, protéines, matières grasses) dans les repas du jour et ajoute le meilleur, jusqu’à 3 aliments répartis sur les repas pour éviter les quantités énormes. Il évite tes aliments exclus, préfère ceux que tu aimes et ce qui va avec le repas (flocons le matin, pâtes le midi). « Annuler » revient en arrière.",
-"Courses d’après mon journal : dans Courses → Construire ma semaine, choisis « Mon journal ». Coche une ou plusieurs journées notées dans Journée → Journal du jour (les 4 dernières semaines), choisis la durée (1, 2, 3 semaines ou 1 mois) puis « Faire ma liste ». Les rations sont exactement celles que tu as notées, sans recalcul. Une seule journée est répétée chaque jour ; avec plusieurs, chaque jour de la semaine reprend la journée du même jour, sinon à tour de rôle. Les saisies libres (sans aliment de la base) restent hors liste. « Revenir à mes menus » retrouve tes menus intacts.",
+"Courses d’après mon journal : dans Ma semaine → Construire ma semaine, choisis « Mon journal ». Coche une ou plusieurs journées notées dans Aujourd’hui → Journal du jour (les 4 dernières semaines), choisis la durée (1, 2, 3 semaines ou 1 mois) puis « Faire ma liste ». Les rations sont exactement celles que tu as notées, sans recalcul. Une seule journée est répétée chaque jour ; avec plusieurs, chaque jour de la semaine reprend la journée du même jour, sinon à tour de rôle. Les saisies libres (sans aliment de la base) restent hors liste. « Revenir à mes menus » retrouve tes menus intacts.",
 "Grammes calculés plus justes : le calcul vise ta cible exacte (par exemple 140 g de protéines) et non plus le milieu de ta zone de tolérance. Il part aussi de tes rations habituelles, lues dans ton journal des 60 derniers jours : si tu prends d’habitude 500 g de fromage blanc, le calcul s’en approche au lieu de proposer 60 g.",
-"Transformer une journée du journal en menus : Courses → « Mon journal », coche une seule journée puis « Transformer … en menus ». Chaque aliment est proposé dans un repas d’après l’heure où tu l’as noté (avant 10h30 matin, jusqu’à 15h midi, jusqu’à 18h30 collation, ensuite soir) ; touche un autre repas pour le déplacer. « Grammes ajustés » part de tes quantités et les corrige pour tes objectifs ; « Garder mes quantités » les fixe telles quelles (modifiables ensuite). Les nouveaux menus servent tous les jours, tes anciens restent dans la liste, et « Annuler » revient en arrière.",
+"Transformer une journée du journal en menus : Ma semaine → « Mon journal », coche une seule journée puis « Transformer … en menus ». Chaque aliment est proposé dans un repas d’après l’heure où tu l’as noté (avant 10h30 matin, jusqu’à 15h midi, jusqu’à 18h30 collation, ensuite soir) ; touche un autre repas pour le déplacer. « Grammes ajustés » part de tes quantités et les corrige pour tes objectifs ; « Garder mes quantités » les fixe telles quelles (modifiables ensuite). Les nouveaux menus servent tous les jours, tes anciens restent dans la liste, et « Annuler » revient en arrière.",
 "Recettes minutées : chaque plat express a sa recette pas à pas (bouton minuteur à droite du plat dans Express, « Recette » dans Repas express, « recette » dans Grammages par jour avec les grammes de ton plan). Chaque micro-tâche a son minuteur : touche ▶ pour le lancer, ⏸ pour le mettre en pause, ✓ quand c’est fait. Plusieurs minuteurs peuvent tourner en même temps (le riz au micro-ondes pendant que le steak cuit). À la fin : sonnerie, vibration et l’étape suivante est annoncée.",
 "Repas fixé certains jours seulement : dans le formulaire, choisis « Tous les jours », « Jours de séance », « Jours de repos » ou « Choisir » (Lu à Di). Les autres jours, ce repas redevient un repas express normal, en alternance. Exemple : la boisson protéinée le midi des jours de séance, un vrai plat le week-end.",
 "Remplir un repas fixé sans taper les chiffres : le menu « Remplir depuis » reprend un de tes repas types, un repas express ou un aliment (tu choisis les grammes). Protéines, kcal, glucides, lipides et prix se remplissent tout seuls ; tu peux encore les corriger.",
 "Une fois activé, le budget est aussi respecté quand tu changes le nombre de repas par jour : les menus se recomposent dans le budget.",
-"La jauge du budget (en haut des Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
-"Le mode magasin (gros bouton « Mode magasin » dans Courses) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
+"La jauge du budget (en haut de l’onglet Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
+"Le mode magasin (gros bouton « Mode magasin » en haut de l’onglet Courses, le seul) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
 "Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, une petite case te propose de noter son prix : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
 "Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
 "Le comparateur (volet Budget et prix) : dès que tu as 2 magasins, il montre combien coûterait ta liste dans chacun. Le total utilise les prix notés et les prix moyens pour le reste ; à droite, la comparaison exacte sur les aliments dont le prix est noté partout. Plus tu fais de courses, plus il est précis. Les budgets suivent le magasin choisi dans « Mon magasin ».",
@@ -324,7 +324,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "d8abd079"
+"h": "a5be2095"
 },
 {
 "id": "express-semaine",
@@ -332,15 +332,15 @@ const GUIDE = [
 "icon": "calendar-days",
 "t": "Semaine express, profils et partage",
 "p": [
-"Semaine express : touche « Express » en haut des Courses. Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
+"Semaine express : touche « Express » en haut de Ma semaine. Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
 "Tu peux ensuite tout choisir toi-même. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
-"Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Courses ».",
+"Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Ma semaine ».",
 "Selon mon programme : choisis un profil pour les jours de séance et un pour les jours de repos (par exemple 4 repas quand tu t’entraînes, 2 quand tu te reposes). Si tu changes ton planning d’entraînement, le plan suit tout seul.",
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "6fd880fe"
+"h": "d5262d5d"
 },
 {
 "id": "eau",
@@ -402,11 +402,11 @@ const GUIDE = [
 "Le repos fait partie de l’entraînement. Dans « Réglages → Pause », tu peux mettre le jeu en pause pour aujourd’hui, pour le week-end, pour 7 ou 14 jours, ou pour les dates que tu veux.",
 "Pendant une pause, pas de pénalité et ta série de jours n’est pas cassée. Si tu fais quand même du sport ou si tu notes tes repas, tu gagnes quand même ton XP et tes kinahs.",
 "Le mode souple (Réglages → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
-"La veille nutrition (Réglages → Veille nutrition, ou le lien « Souffler le week-end ? » dans Courses) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Courses ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
+"La veille nutrition (Réglages → Veille nutrition, ou le lien « Souffler le week-end ? » dans Ma semaine) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Ma semaine ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
 "Malade, blessé, en vacances, en période d’examens ? Mets le jeu en pause sans hésiter. Ce jeu est fait pour t’aider, pas pour te stresser."
 ],
 "x": [],
-"h": "b2c55222"
+"h": "56ce5a77"
 },
 {
 "id": "conseil",
@@ -1985,5 +1985,7 @@ const QUIZ = [
 {"id": "n260b", "cat": "nutri", "g": "courses", "q": "Que fait « Compléter pour moi » quand les glucides sont trop bas ?", "a": "Il ajoute le ou les aliments qui atteignent le mieux tes objectifs", "w": ["Il baisse ton objectif", "Il supprime un repas", "Il ajoute du sucre partout"], "e": "Jusqu’à 3 aliments, répartis sur les repas."},
 {"id": "n261a", "cat": "nutri", "g": "courses", "q": "Comment faire ta liste de courses avec les rations que tu manges vraiment ?", "a": "Courses → « Mon journal », puis choisir une ou plusieurs journées notées", "w": ["Recopier chaque aliment à la main", "C’est impossible", "Uniquement avec le ticket de caisse"], "e": "Les rations notées sont reprises sans recalcul, pour 1 semaine à 1 mois."},
 {"id": "n261b", "cat": "nutri", "g": "courses", "q": "En mode Classique, sur quoi le calcul des grammes se base-t-il en plus de tes objectifs ?", "a": "Tes rations habituelles notées dans ton journal", "w": ["Le prix des aliments uniquement", "Rien d’autre", "Les rations d’un autre joueur"], "e": "Il vise ta cible exacte et reste proche de ce que tu manges d’habitude."},
-{"id": "n262a", "cat": "nutri", "g": "courses", "q": "Comment le Système devine-t-il le repas d’un aliment quand tu transformes une journée du journal en menus ?", "a": "D’après l’heure où tu l’as noté", "w": ["Au hasard", "D’après son prix", "Il met tout au midi"], "e": "Tu peux ensuite déplacer chaque aliment vers un autre repas."}
+{"id": "n262a", "cat": "nutri", "g": "courses", "q": "Comment le Système devine-t-il le repas d’un aliment quand tu transformes une journée du journal en menus ?", "a": "D’après l’heure où tu l’as noté", "w": ["Au hasard", "D’après son prix", "Il met tout au midi"], "e": "Tu peux ensuite déplacer chaque aliment vers un autre repas."},
+{"id": "n263a", "cat": "nutri", "g": "courses", "q": "Dans quel onglet de Nutrition fais-tu ta liste et lances-tu le mode magasin ?", "a": "Courses", "w": ["Aujourd’hui", "Ma semaine", "Réglages"], "e": "Aujourd’hui sert à noter, Ma semaine à prévoir, Courses à acheter."},
+{"id": "n263b", "cat": "nutri", "g": "nutri", "q": "Il te manque des protéines en fin de journée : quel bouton t’aide ?", "a": "« Compléter ma journée », dans Aujourd’hui", "w": ["Le mode magasin", "La veille nutrition", "Le comparateur de prix"], "e": "Il propose un aliment à ajouter, ou de remplacer des aliments par des plus protéinés."}
 ];
