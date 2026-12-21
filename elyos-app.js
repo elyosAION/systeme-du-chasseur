@@ -2834,21 +2834,31 @@ function viewLog() {
 }
 
 /* ---------- Réglages ---------- */
+/* Réglages en 4 sous-onglets (comme « Moi » dans les applis simples) : chaque réglage a une seule place */
+const SET_TABS = [['obj', 'target', 'Objectifs'], ['prog', 'dumbbell', 'Programme'], ['rythme', 'calendar-days', 'Rythme'], ['appli', 'smartphone', 'Appli']];
+const SET_DET = { nutri: 'obj', fprefs: 'obj', program: 'prog', plog: 'prog', pause: 'rythme', soft: 'rythme', nuv: 'rythme', remind: 'rythme', ai: 'appli', install: 'appli', audio: 'appli', profile: 'appli', backup: 'appli' };
+function setFor(det) { if (SET_DET[det]) ui.setTab = SET_DET[det]; }
 function viewSettings() {
   const N = state.nutrition;
   const macroKcal = r0(4 * N.p.g + 4 * N.c.g + 9 * N.f.g);
   const diff = macroKcal - N.kcal;
+  const T = SET_TABS.some(x => x[0] === ui.setTab) ? ui.setTab : (ui.setTab = 'obj');
+  const intro = { obj: 'Tes objectifs de nourriture (calories, protéines, glucides, lipides) et tes préférences alimentaires.', prog: 'Ton programme d’entraînement : les séances, les exercices, et son historique.', rythme: 'Quand le Système te laisse souffler : pause, mode souple, veille nutrition, et tes rappels.', appli: 'Ton profil, ta sauvegarde, la discussion IA, le son et l’installation, les bilans et l’aide.' }[T];
   return `
   <section class="flex flex-col gap-4">
-    <div class="set-h">${icon('dumbbell', 'w-4 h-4')}Entraînement et nutrition</div>
-    ${viewNutritionSettings(N, macroKcal, diff)}
-    ${viewFoodPrefs()}
-    ${viewProgramEditor()}
-    ${viewProgLog()}
-    ${viewPauseSettings()}
+    ${viewSubTabs('set', SET_TABS)}
+    <p class="text-[12px] muted -mt-1">${intro}</p>
+    ${T === 'obj' ? `${viewNutritionSettings(N, macroKcal, diff)}
+    ${viewFoodPrefs()}` : ''}
+    ${T === 'prog' ? `${viewProgramEditor()}
+    ${viewProgLog()}` : ''}
+    ${T === 'rythme' ? `${viewPauseSettings()}
     ${viewSoftSettings()}
     ${viewNuVSettings()}
-    ${viewReminderSettings()}
+    ${viewReminderSettings()}` : ''}
+    ${T === 'appli' ? `<div class="set-h">${icon('user', 'w-4 h-4')}Moi</div>
+    ${viewProfileSettings()}
+    ${viewBackup()}
     <div class="set-h">${icon('calendar-days', 'w-4 h-4')}Bilans</div>
     <button type="button" class="item w-full text-left" data-a="recap-open">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rapport de la semaine</span><span class="block text-[11px] muted">Quêtes, séances, nutrition et XP, avec l’évaluation du Système</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     <button type="button" class="item w-full text-left" data-a="recap-month" data-m="${monthShift(monthKey(dk()), -1) >= monthKey(state.profile.created) ? monthShift(monthKey(dk()), -1) : monthKey(dk())}">${icon('calendar-days', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Bilan du mois</span><span class="block text-[11px] muted">Poids, 1RM, régularité, nutrition et trophées, avec l’exercice du mois</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
@@ -2860,9 +2870,7 @@ function viewSettings() {
     ${viewInstall()}
     <button type="button" class="item w-full text-left" data-a="mus-open">${icon('music', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Salle de musique</span><span class="block text-[11px] muted">Choisir la musique d’accueil, lecture en boucle, ajouter mes propres musiques.</span></span>${icon('chevron-right', 'w-4 h-4 muted')}</button>
     ${viewAudioSettings()}
-    <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>
-    ${viewProfileSettings()}
-    ${viewBackup()}
+    <label class="item w-full flex items-start gap-3 cursor-pointer">${icon('moon', 'w-5 h-5')}<span class="flex-1"><span class="f-display">Rester active en arrière-plan</span><span class="block text-[11px] muted">Désactivé : quitter l’appli la met en veille, la musique s’arrête et l’écran de connexion revient à chaque retour. Activé : la musique continue et l’appli reprend là où vous étiez.</span></span><input type="checkbox" data-mus-opt="bg" ${typeof MUS !== 'undefined' && MUS.bg ? 'checked' : ''} style="margin-top:4px;accent-color:var(--neon)"></label>` : ''}
   </section>`;
 }
 function viewCycSettings(N) {
@@ -3514,7 +3522,7 @@ const handlers = {
       /* le navigateur n'a pas (encore) proposé l'installation : après une désinstallation, Chrome attend parfois avant de la reproposer */
       const pf = platform(), how = pf === 'ios' ? 'Safari : bouton Partager → « Sur l’écran d’accueil ».' : pf === 'mac-safari' ? 'Safari : menu Fichier → « Ajouter au Dock ».' : 'Chrome : menu ⋮ en haut à droite → « Installer l’application » (ou « Ajouter à l’écran d’accueil »). Si l’option manque, ferme l’onglet, rouvre le site et réessaie.';
       toast(`${icon('download', 'w-4 h-4')}<span>${how}</span>`, 'umbra');
-      state.tab = 'settings'; ui.openInstall = true; render(); setTimeout(() => { const d = document.querySelector('[data-det=install]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); return;
+      state.tab = 'settings'; setFor('install'); ui.openInstall = true; render(); setTimeout(() => { const d = document.querySelector('[data-det=install]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); return;
     }
     deferredPrompt.prompt();
     try { await deferredPrompt.userChoice; } catch (e) {}
@@ -5921,7 +5929,7 @@ async function callDirect(id, text, history, context, cfg, extra = '') {
   return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
 }
 function chatErrorText(e) {
-  if (e.code === 'nokey') return 'Aucune clé n’est enregistrée sur cet appareil. Ouvrez Réglages → Discussion IA et suivez les 4 étapes pour créer et coller votre clé.';
+  if (e.code === 'nokey') return 'Aucune clé n’est enregistrée sur cet appareil. Ouvrez Réglages → Appli → Discussion IA et suivez les 4 étapes pour créer et coller votre clé.';
   if (e.code === 'network') return 'Impossible de joindre l’API : vérifiez votre connexion internet, puis réessayez.';
   if (e.status === 401) return 'La clé est refusée. Vérifiez qu’elle a été copiée en entier (elle commence par sk-ant-), ou créez-en une nouvelle.';
   if (e.status === 402 || /credit|balance|billing/i.test(e.msg || '')) return 'Votre compte Anthropic n’a plus de crédit. Ajoutez du crédit dans la console (Billing), puis réessayez.';
@@ -5990,7 +5998,7 @@ function viewConseil() {
       <div class="sys-title u mb-2">${icon('messages-square', 'w-4 h-4')}Conseil de la Maison</div>
       <p class="text-xs muted">Discutez avec votre mentor, le gardien du lore et les membres recrutés. Chacun connaît vos vraies données du jour.</p>
     </div>
-    ${aiCfg().key ? '' : `<div class="sys" style="border-color:rgba(0,240,255,.45)"><div class="sys-title mb-2">${icon('key-round', 'w-4 h-4')}Activer la discussion</div>${viewAiOnboarding(true)}<button type="button" class="btn sm solid mt-3" data-a="go-ai">${icon('settings', 'w-3.5 h-3.5')}Ouvrir Réglages → Discussion IA</button></div>`}
+    ${aiCfg().key ? '' : `<div class="sys" style="border-color:rgba(0,240,255,.45)"><div class="sys-title mb-2">${icon('key-round', 'w-4 h-4')}Activer la discussion</div>${viewAiOnboarding(true)}<button type="button" class="btn sm solid mt-3" data-a="go-ai">${icon('settings', 'w-3.5 h-3.5')}Ouvrir Réglages → Appli → Discussion IA</button></div>`}
     <div class="label px-1">Guides</div>
     ${card('pernos')}${card('daminu')}
     <div class="label px-1">Maison de l’Ombre — par rang de puissance</div>
@@ -6036,7 +6044,7 @@ function viewAiOnboarding(compact) {
         <li><b class="glow">1.</b> Ouvrez <a class="underline" href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> et créez un compte gratuit (une adresse e-mail suffit).</li>
         <li><b class="glow">2.</b> Ajoutez un peu de crédit : menu <b>Settings → Billing</b>, puis <b>Add credits</b>. Quelques dollars suffisent pour beaucoup de conversations. Le prix exact dépend du modèle : Haiku est le moins cher, Opus le plus cher. Daminu coûte davantage que les autres, car il relit des pages entières du récit à chaque question.</li>
         <li><b class="glow">3.</b> Menu <b>API Keys</b> → <b>Create Key</b>. Donnez-lui un nom (par exemple « Elyos System »), puis cliquez sur <b>Copy</b>. La clé commence par <span class="f-mono">sk-ant-</span>. Elle n’est affichée qu’une seule fois : collez-la tout de suite.</li>
-        <li><b class="glow">4.</b> ${compact ? 'Dans <b>Réglages → Discussion IA</b>, collez' : 'Collez'}-la dans le champ « Clé API » ${compact ? '' : 'ci-dessous '}puis appuyez sur <b>Tester la connexion</b>.</li>
+        <li><b class="glow">4.</b> ${compact ? 'Dans <b>Réglages → Appli → Discussion IA</b>, collez' : 'Collez'}-la dans le champ « Clé API » ${compact ? '' : 'ci-dessous '}puis appuyez sur <b>Tester la connexion</b>.</li>
       </ol>
       <p class="text-[11px] muted">La clé reste uniquement dans ce navigateur, sur cet appareil. Elle n’est jamais mise dans la sauvegarde ni envoyée ailleurs qu’à Anthropic. Ne la donnez à personne, ne la collez jamais dans un message ou un fichier partagé. Sur un autre appareil, il faudra la coller à nouveau. Si vous pensez qu’elle a fuité, supprimez-la dans la console et créez-en une autre.</p>
     </div>`;
@@ -6072,9 +6080,9 @@ Object.assign(handlers, {
   'chat-clear': el => { ui.armed = null; if (state.chats) delete state.chats[el.dataset.id]; save(); render(); },
   'ai-forget': () => { const c = aiCfg(); c.key = ''; aiSave(c); render(); },
   'cmp-open': () => { ui.cmpOpen = !ui.cmpOpen; render(); const c = document.getElementById('cmp-day'); if (c && ui.cmpOpen) c.scrollIntoView({ block: 'nearest' }); },
-  'go-nutri': () => { state.tab = 'settings'; ui.openNutri = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="nutri"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
-  'go-det': el => { const k = el.dataset.det; state.tab = 'settings'; render(); setTimeout(() => { const d = document.querySelector(`details[data-det="${k}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
-  'go-ai': () => { state.tab = 'settings'; ui.openAi = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="ai"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
+  'go-nutri': () => { state.tab = 'settings'; setFor('nutri'); ui.openNutri = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="nutri"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
+  'go-det': el => { const k = el.dataset.det; state.tab = 'settings'; setFor(k); render(); setTimeout(() => { const d = document.querySelector(`details[data-det="${k}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
+  'go-ai': () => { state.tab = 'settings'; setFor('ai'); ui.openAi = true; render(); setTimeout(() => { const d = document.querySelector('details[data-det="ai"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); },
   'ai-help': () => { ui.aiHelp = !ui.aiHelp; render(); const d = document.querySelector('details[data-det="ai"]'); if (d) d.open = true; },
   'ai-test': async () => {
     const cfg = aiCfg();
@@ -7641,7 +7649,7 @@ function tkOverlay() {
   const T = ui.tk || {};
   const head = `<div class="flex items-center justify-between gap-2"><div class="sys-title">${icon('camera', 'w-4 h-4')}<span>Ticket de caisse</span></div><button type="button" class="ibtn" data-a="tk-close" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>`;
   if (T.busy) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}<p class="text-sm mt-4 flex items-center gap-2">${icon('loader', 'w-4 h-4 spin')}Lecture du ticket…</p><p class="text-[11px] muted mt-1">Quelques secondes : l’IA lit les lignes et les associe à tes aliments.</p></div>`;
-  if (T.err) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}${T.err === 'nokey' ? `<p class="text-sm mt-3">La lecture du ticket utilise l’IA Claude, comme la discussion avec Daminu. Il faut d’abord enregistrer ta clé dans Réglages → Discussion IA.</p><button type="button" class="btn sm mt-3" data-a="tk-key">${icon('settings', 'w-3.5 h-3.5')}Régler la clé</button>` : `<p class="text-sm mt-3" style="color:#ff8fa3">${esc(T.err)}</p><button type="button" class="btn sm mt-3" data-a="tk-pick">Réessayer</button>`}</div>`;
+  if (T.err) return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}${T.err === 'nokey' ? `<p class="text-sm mt-3">La lecture du ticket utilise l’IA Claude, comme la discussion avec Daminu. Il faut d’abord enregistrer ta clé dans Réglages → Appli → Discussion IA.</p><button type="button" class="btn sm mt-3" data-a="tk-key">${icon('settings', 'w-3.5 h-3.5')}Régler la clé</button>` : `<p class="text-sm mt-3" style="color:#ff8fa3">${esc(T.err)}</p><button type="button" class="btn sm mt-3" data-a="tk-pick">Réessayer</button>`}</div>`;
   const L = T.lines || [], foods = foodList().slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">${head}
     <p class="text-[11.5px] muted mt-2">${L.length} ligne${L.length > 1 ? 's' : ''} lue${L.length > 1 ? 's' : ''}${T.mag ? ` · ${esc(T.mag)}` : ''}. Vérifie l’aliment et le prix au kilo, décoche ce qui ne doit pas être retenu.</p>
@@ -7674,7 +7682,7 @@ Object.assign(handlers, {
   'sm-reset': () => { shopSt().got = {}; ui.smPrice = null; save(); smRedraw(); },
   'tk-pick': () => { let i = document.getElementById('tk-file'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.id = 'tk-file'; i.hidden = true; document.body.appendChild(i); } i.click(); },
   'tk-close': () => { ui.tk = null; if (stores().length && shopSt().got && Object.keys(shopSt().got).length) showOverlay(smOverlay()); else { closeOverlay(); render(); } },
-  'tk-key': () => { ui.tk = null; closeOverlay(); state.tab = 'settings'; ui.openAi = true; save(); render(); },
+  'tk-key': () => { ui.tk = null; closeOverlay(); state.tab = 'settings'; setFor('ai'); ui.openAi = true; save(); render(); },
   'tk-store': el => { ui.tk.sid = el.dataset.s; showOverlay(tkOverlay()); },
   'tk-store-new': () => { const x = storeAdd(ui.tk.mag); if (x) ui.tk.sid = x.id; showOverlay(tkOverlay()); },
   'tk-save': () => { const T = ui.tk; if (!T || !T.sid) return; let n = 0; for (const l of T.lines) if (l.on && l.f && l.kg > 0) { storeSet(T.sid, l.f, l.kg); n++; } shopSt().store = T.sid; save(); ui.tk = null; closeOverlay(); render(); toast(`${icon('coins', 'w-4 h-4')}<span>${n} prix retenu${n > 1 ? 's' : ''} pour ${esc((stores().find(z => z.id === T.sid) || {}).name || '')}.</span>`); }
@@ -12345,7 +12353,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=267';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=268';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -14051,20 +14059,20 @@ const PLACES = [
   ['magasin', 'Mode magasin', 'Nutrition → Courses', 'magasin cocher rayon supermarche', { tab: 'food', nu: 'achats', find: 'Mode magasin' }],
   ['budget', 'Budget et prix', 'Nutrition → Courses → Budget et prix', 'budget argent euros cout economiser moins cher', { tab: 'food', nu: 'achats', set: { openCrsbud: true }, find: 'Budget et prix' }],
   ['prix', 'Prix des aliments', 'Courses → Budget et prix', 'prix etiquette kilo magasin comparateur ticket', { tab: 'food', nu: 'achats', set: { openCrsbud: true, openShopPrix: true }, find: 'Prix des aliments' }],
-  ['objectifs', 'Objectifs nutritionnels', 'Réglages', 'calories proteines glucides lipides kcal macros objectifs cycle', { tab: 'settings', find: 'Objectifs nutritionnels' }],
-  ['prefs', 'Mes préférences alimentaires', 'Réglages', 'regime vegetarien aime exclure pret en 3 min express rapide', { tab: 'settings', set: { openFprefs: true }, find: 'Mes préférences alimentaires' }],
-  ['programme', 'Programme d’entraînement', 'Réglages', 'programme semaine jours seances push pull', { tab: 'settings', find: 'Programme' }],
-  ['pause', 'Pause', 'Réglages', 'pause vacances malade blessure', { tab: 'settings', find: 'Pause' }],
-  ['souple', 'Mode souple', 'Réglages', 'souple penalites', { tab: 'settings', find: 'Mode souple' }],
-  ['veille', 'Veille nutrition', 'Réglages', 'veille week-end souffler', { tab: 'settings', find: 'Veille nutrition' }],
-  ['rappel', 'Rappel du soir', 'Réglages', 'rappel notification soir', { tab: 'settings', find: 'Rappel du soir' }],
-  ['rapport', 'Rapport de la semaine', 'Réglages → Bilans', 'bilan rapport semaine mois', { tab: 'settings', find: 'Rapport de la semaine' }],
-  ['ia', 'Discussion IA (clé)', 'Réglages', 'ia cle api intelligence artificielle daminu ticket', { tab: 'settings', find: 'Discussion IA' }],
-  ['installer', 'Installer l’application', 'Réglages → Application', 'installer ecran accueil telephone', { tab: 'settings', find: 'Installer l’application' }],
-  ['musique', 'Salle de musique', 'Réglages → Application', 'musique son chanson', { a: 'mus-open' }],
-  ['audio', 'Audio', 'Réglages → Application', 'son volume audio bruitages', { tab: 'settings', find: 'Audio' }],
-  ['profil', 'Profil', 'Réglages', 'profil nom poids taille age', { tab: 'settings', find: 'Profil' }],
-  ['sauvegarde', 'Sauvegarde', 'Réglages', 'sauvegarde exporter importer json telephone', { tab: 'settings', find: 'Sauvegarde' }],
+  ['objectifs', 'Objectifs nutritionnels', 'Réglages → Objectifs', 'calories proteines glucides lipides kcal macros objectifs cycle', { tab: 'settings', sg: 'obj', find: 'Objectifs nutritionnels' }],
+  ['prefs', 'Mes préférences alimentaires', 'Réglages → Objectifs', 'regime vegetarien aime exclure pret en 3 min express rapide', { tab: 'settings', sg: 'obj', set: { openFprefs: true }, find: 'Mes préférences alimentaires' }],
+  ['programme', 'Programme d’entraînement', 'Réglages → Programme', 'programme semaine jours seances push pull', { tab: 'settings', sg: 'prog', find: 'Programme' }],
+  ['pause', 'Pause', 'Réglages → Rythme', 'pause vacances malade blessure', { tab: 'settings', sg: 'rythme', find: 'Pause' }],
+  ['souple', 'Mode souple', 'Réglages → Rythme', 'souple penalites', { tab: 'settings', sg: 'rythme', find: 'Mode souple' }],
+  ['veille', 'Veille nutrition', 'Réglages → Rythme', 'veille week-end souffler', { tab: 'settings', sg: 'rythme', find: 'Veille nutrition' }],
+  ['rappel', 'Rappel du soir', 'Réglages → Rythme', 'rappel notification soir', { tab: 'settings', sg: 'rythme', find: 'Rappel du soir' }],
+  ['rapport', 'Rapport de la semaine', 'Réglages → Appli → Bilans', 'bilan rapport semaine mois', { tab: 'settings', sg: 'appli', find: 'Rapport de la semaine' }],
+  ['ia', 'Discussion IA (clé)', 'Réglages → Appli', 'ia cle api intelligence artificielle daminu ticket', { tab: 'settings', sg: 'appli', find: 'Discussion IA' }],
+  ['installer', 'Installer l’application', 'Réglages → Appli', 'installer ecran accueil telephone', { tab: 'settings', sg: 'appli', find: 'Installer l’application' }],
+  ['musique', 'Salle de musique', 'Réglages → Appli', 'musique son chanson', { a: 'mus-open' }],
+  ['audio', 'Audio', 'Réglages → Appli', 'son volume audio bruitages', { tab: 'settings', sg: 'appli', find: 'Audio' }],
+  ['profil', 'Profil', 'Réglages → Appli', 'profil nom poids taille age', { tab: 'settings', sg: 'appli', find: 'Profil' }],
+  ['sauvegarde', 'Sauvegarde', 'Réglages → Appli', 'sauvegarde exporter importer json telephone', { tab: 'settings', sg: 'appli', find: 'Sauvegarde' }],
   ['recit', 'Le Récit', 'Royaume → Récit', 'histoire tomes chapitres lire choix', { tab: 'realm', realm: 'story' }],
   ['conseil', 'Le Conseil (personnages)', 'Royaume → Conseil', 'parler personnages daminu discussion', { tab: 'realm', realm: 'conseil' }],
   ['expeditions', 'Expéditions et combats', 'Royaume → Expéditions', 'combat expedition monstres monarque', { tab: 'realm', realm: 'exp' }],
@@ -14076,7 +14084,7 @@ const PLACES = [
   ['monde', 'Le monde ouvert', 'Royaume', 'monde 3d vesperane explorer moto monture', { a: 'world-open' }],
   ['guide', 'Le guide complet', 'Bouton ? en haut', 'aide guide', { a: 'guide-open' }],
   ['quiz', 'Quiz du jour', 'Guide', 'quiz questions savoir', { a: 'quiz-open' }],
-  ['visite', 'Visite guidée', 'Réglages → Aide', 'visite tutoriel', { a: 'tour-start' }],
+  ['visite', 'Visite guidée', 'Réglages → Appli → Aide', 'visite tutoriel', { a: 'tour-start' }],
 ];
 const PLACE_BY = Object.fromEntries(PLACES.map(P => [P[0], P]));
 /* fiche du guide → endroit de l'appli */
@@ -14086,7 +14094,7 @@ const GUIDE_GO = { jour1: 'statut', regles: 'regles', muscu: 'seance', progressi
   boutique: 'boutique', entrer: 'monde', explorer: 'monde', arene: 'arene', eternels: 'monde', demeures: 'monde', habitants: 'monde', musique: 'musique' };
 function placeGo(id) { const P = PLACE_BY[id]; if (!P) return; const N = P[4];
   ui.guide = false; closeOverlay();
-  if (N.tab) { state.tab = N.tab; if (N.nu) ui.nuTab = N.nu; if (N.st) ui.stTab = N.st; if (N.dj) ui.djTab = N.dj; if (N.realm) state.realmTab = N.realm; if (N.set) Object.assign(ui, N.set); save(); render(); window.scrollTo({ top: 0 }); }
+  if (N.tab) { state.tab = N.tab; if (N.nu) ui.nuTab = N.nu; if (N.st) ui.stTab = N.st; if (N.sg) ui.setTab = N.sg; if (N.dj) ui.djTab = N.dj; if (N.realm) state.realmTab = N.realm; if (N.set) Object.assign(ui, N.set); save(); render(); window.scrollTo({ top: 0 }); }
   if (N.a && handlers[N.a]) { handlers[N.a]({ dataset: {} }); return; }
   if (N.find) setTimeout(() => placeFlash(N.find), 40); }
 /* vise le titre qui porte ce texte, ouvre ses volets et le fait briller */
@@ -14244,7 +14252,7 @@ function viewDqCard() {
     <button type="button" class="btn sm ${D.done ? 'ghost' : 'solid'} mt-2" data-a="dq-ask">${icon('messages-square', 'w-3.5 h-3.5')}${D.done ? 'Reprendre la discussion' : 'Répondre à Daminu'}</button>
     ${viewDqAnn()}
     ${(quizSt().dqLog || []).length ? `<button type="button" class="btn sm ghost mt-2 ml-1" data-a="dq-log">${icon('list-checks', 'w-3.5 h-3.5')}Mes réflexions (${quizSt().dqLog.length})</button>` : ''}
-    ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : <button type="button" class="underline underline-offset-2" data-a="go-ai">Réglages → Discussion IA</button>.</p>`}</div>`;
+    ${key ? '' : `<p class="text-[11px] muted mt-1">Il faut d’abord activer la discussion : <button type="button" class="underline underline-offset-2" data-a="go-ai">Réglages → Appli → Discussion IA</button>.</p>`}</div>`;
 }
 
 /* Journal des réponses à Daminu (Codex → Réflexions) */
@@ -14583,7 +14591,7 @@ const TOUR = [
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
   { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
   { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
-  { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture et tes préférences alimentaires, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
+  { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Rangés en 4 sous-onglets : Objectifs (ta nourriture, tes préférences), Programme (tes séances), Rythme (pause, mode souple, veille, rappels) et Appli (profil, sauvegarde, aide, son). La pause, c’est pour les vacances ou la maladie : aucune pénalité.' },
   { tab: 'status', sel: '[data-a="sr-open"]', t: 'Chercher partout', b: 'La loupe cherche dans toute l’appli : un aliment, un exercice, un repas, une fiche du guide ou un réglage. Touche un résultat : tu y vas directement.' },
   { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },
   { tab: 'status', sel: '.hm-go', t: 'Le bouton du moment', b: 'Ton accueil te dit quoi faire maintenant : faire ta séance, puis noter ce que tu manges. Un seul bouton, qui change au fil de la journée. Dessous, « Ma semaine » coche tes jours réussis.' },

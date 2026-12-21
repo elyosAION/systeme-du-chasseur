@@ -53,11 +53,11 @@ const GUIDE = [
 "Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
-"Réglages : ton programme, tes objectifs de nourriture, la pause, le mode souple, les rappels, la musique, la sauvegarde, l’installation de l’appli et ce guide.",
+"Réglages : 4 sous-onglets, un rôle chacun. « Objectifs » : tes objectifs de nourriture et tes préférences alimentaires. « Programme » : ton programme d’entraînement et son historique. « Rythme » : la pause, le mode souple, la veille nutrition et les rappels. « Appli » : ton profil, la sauvegarde, les bilans, l’aide, la discussion IA, la musique, le son et l’installation.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "284f9a85"
+"h": "9e1fb0ba"
 },
 {
 "id": "regles",
@@ -232,7 +232,7 @@ const GUIDE = [
 "icon": "target",
 "t": "Régler tes objectifs",
 "p": [
-"Tes objectifs se règlent dans « Réglages → Objectifs nutritionnels » : calories, protéines, glucides, lipides.",
+"Tes objectifs se règlent dans « Réglages → Objectifs » : calories, protéines, glucides, lipides.",
 "Chaque objectif a un type : « Cible » (il faut être proche du chiffre, avec un écart en % que tu choisis), « Minimum » (au moins ce chiffre) ou « Maximum » (pas plus que ce chiffre).",
 "Jours d’entraînement et de repos (facultatif) : plus de glucides les jours de séance pour avoir de l’énergie, un peu moins les jours de repos. Tu choisis l’écart en %. Si tu coches « garder la même semaine », le total de la semaine reste le même.",
 "Si tu ne sais pas quoi mettre, demande à Pernos dans le Conseil, ou à un professionnel de santé."
@@ -240,7 +240,7 @@ const GUIDE = [
 "x": [
 "Les objectifs se règlent dans « Réglages → Nutrition ». Chaque objectif a un type : « Cible » (il faut être proche du chiffre, avec un écart en % que tu choisis, jusqu’à ±250 %), « Minimum » (au moins ce chiffre), « Maximum » (pas plus que ce chiffre). Pour les protéines seulement, il existe « Cible personnalisée » : tu choisis l’écart en dessous et l’écart au-dessus séparément, par exemple −5 % et +80 %."
 ],
-"h": "5e73de7a"
+"h": "dc42a69e"
 },
 {
 "id": "proteines",
@@ -269,13 +269,13 @@ const GUIDE = [
 "Dans « Mes préférences alimentaires » (Réglages, sous tes objectifs), dis au Système ce que tu manges ou pas : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aliments aimés.",
 "Sur la fiche d’un aliment : boutons « J’aime » et « Exclure ».",
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
-"Préférence « Prêt en 3 min » (Réglages → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
+"Préférence « Prêt en 3 min » (Réglages → Objectifs → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
 "Repas express tout faits (dans Repas types) : 23 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "91aa31fe"
+"h": "aa944f60"
 },
 {
 "id": "courses",
@@ -316,7 +316,7 @@ const GUIDE = [
 "La jauge du budget (en haut de l’onglet Courses) : le coût de ta semaine face à ton budget, en vert, jaune près de la limite, rouge au-dessus. Si une modification te fait dépasser, une alerte s’affiche. « Rentrer dans le budget » ajuste tout seul : en Automatique et en Express, les menus sont recomposés dans le budget ; en Classique, les aliments les plus chers sont remplacés par moins cher, à macros égales. Toujours annulable.",
 "Le mode magasin (gros bouton « Mode magasin » en haut de l’onglet Courses, le seul) : ta liste en plein écran, rangée par rayon, en gros caractères. Touche un aliment quand il est dans ton panier : il se barre et descend dans « Dans le panier ». L’écran reste allumé tant que le mode est ouvert.",
 "Les prix par magasin : choisis ton magasin en haut du mode magasin (ou ajoute-le avec « + Magasin »). Quand tu coches un aliment, la fiche de prix (la même que dans Budget et prix) te propose de noter son prix, pour ce magasin ou en « Mon prix » : le plus simple est le prix au kilo écrit en petit sur l’étiquette (laisse « pour 1000 »), sinon le prix du paquet et son poids. « Passer » si tu n’as pas envie. Tu peux aussi le noter plus tard avec le bouton pièces à côté de l’aliment coché. Pour un aliment noté cuit (riz, poulet…), c’est le prix du produit sec ou cru acheté.",
-"Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Discussion IA (comme pour Daminu).",
+"Le ticket de caisse : bouton « Ticket de caisse » (mode magasin ou volet Budget et prix). Prends la photo bien à plat : l’IA lit chaque ligne, son prix et l’associe à tes aliments. Tu vérifies l’aliment et le prix au kilo, tu décoches ce qui ne compte pas, et tu retiens les prix pour le magasin du ticket. Il faut la clé IA enregistrée dans Réglages → Appli → Discussion IA (comme pour Daminu).",
 "Le comparateur (volet Budget et prix) : dès que tu as 2 magasins, il montre combien coûterait ta liste dans chacun. Le total utilise les prix notés et les prix moyens pour le reste ; à droite, la comparaison exacte sur les aliments dont le prix est noté partout. Plus tu fais de courses, plus il est précis. Les budgets suivent le magasin choisi dans « Mon magasin ».",
 "1. Mes repas : pour chaque moment de la journée (matin, midi, soir, collations), crée un ou plusieurs menus (A, B, C…). Laisse les quantités sur « auto » : le Système calcule les grammes pour atteindre tes objectifs. Une quantité que tu écris toi-même reste fixe (par exemple 5 g de créatine).",
 "2. Ma semaine : choisis quel menu tu manges chaque jour.",
@@ -327,7 +327,7 @@ const GUIDE = [
 "Si un aliment que tu as exclu se trouve dans ton plan, l’appli te le signale et propose des remplaçants."
 ],
 "x": [],
-"h": "dcfc7fa0"
+"h": "31c054b4"
 },
 {
 "id": "express-semaine",
@@ -375,7 +375,7 @@ const GUIDE = [
 "Bilan du mois : ton poids, tes 1RM, ta régularité, tes trophées, et « Nutrition du mois » (densité protéique, Repas d’élite, jours 4 sur 4, coût).",
 "Conseil du Système : à la fin du bilan du mois, des conseils concrets (par exemple un repas type à améliorer). Un bouton les applique, un autre les annule.",
 "Profil du Chasseur (Donjon, sous les défis) : une belle image de ton héros (rang, classe, records, trophées) à partager.",
-"Export tableur (Réglages → Sauvegarde) : ton entraînement et ton journal quotidien dans des fichiers .csv qui s’ouvrent dans Excel.",
+"Export tableur (Réglages → Appli → Sauvegarde) : ton entraînement et ton journal quotidien dans des fichiers .csv qui s’ouvrent dans Excel.",
 "Pernos et Daminu dans le Conseil : pose-leur tes questions (voir la fiche « Parler aux personnages »).",
 "Quiz du Chasseur (Statut → Aujourd’hui → Plus de détails) : chaque jour, 3 questions tirées de ce guide. +50 kinahs par bonne réponse, +100 si tout est juste. Après chaque réponse, une explication et un lien vers la fiche du guide.",
 "Réviser un thème (carte du quiz ou haut du guide) : 10 questions sur un seul thème (Nutrition, Musculation, Règles et aides, Héros et combats, Histoire, Monde ouvert), autant de fois que tu veux. Un sans-faute 10/10 rapporte 200 kinahs, une fois par jour et par thème.",
@@ -387,7 +387,7 @@ const GUIDE = [
 "Carnet d’erreurs (carte du quiz, ou « Réviser un thème ») : chaque question ratée, dans n’importe quel quiz, y est rangée. Reprends-les par séries de 10 : chaque question réussie sort du carnet et rapporte 20 kinahs.",
 "Défi du Monarque (carte du quiz) : une fois par mois, 20 questions d’affilée sans une seule erreur, dont 5 questions pièges à la fin. Un seul essai par mois : à la première erreur, le défi s’arrête. Si tu vas au bout : 2 000 kinahs et une puce Savoir Légendaire (+13 % d’XP). Tu peux fermer et reprendre plus tard dans le mois.",
 "Statistiques du savoir (bouton « Stats » de la carte du quiz, ou haut du guide) : ton pourcentage de bonnes réponses par thème, les questions déjà réussies, ta série, tes pièges et tes défis. Ton point faible (le thème où tu réussis le moins, dès 5 réponses) est mis en avant, avec un bouton pour le réviser tout de suite.",
-"La question de Daminu (Statut, sous le quiz) : chaque semaine, Daminu te pose une question ouverte sur un verset ou un choix que tu as fait dans le récit, seulement parmi ce que tu as déjà lu (rien n’est dévoilé). Il n’y a pas de bonne réponse : réponds-lui avec tes mots et discutez-en. Ta première réponse de la semaine rapporte 150 kinahs (il faut la discussion activée : Réglages → Discussion IA).",
+"La question de Daminu (Statut, sous le quiz) : chaque semaine, Daminu te pose une question ouverte sur un verset ou un choix que tu as fait dans le récit, seulement parmi ce que tu as déjà lu (rien n’est dévoilé). Il n’y a pas de bonne réponse : réponds-lui avec tes mots et discutez-en. Ta première réponse de la semaine rapporte 150 kinahs (il faut la discussion activée : Réglages → Appli → Discussion IA).",
 "Réflexions : chaque réponse que tu donnes à la question de Daminu est gardée, avec ce qu’il t’a répondu, dans Royaume → Codex → Réflexions (ou le bouton « Mes réflexions » sous la question). Tu peux les relire quand tu veux, même des mois plus tard.",
 "Ta progression : dans les statistiques du savoir, une courbe montre ton taux de bonnes réponses semaine par semaine, sur les 12 dernières semaines. Touche un point pour voir le détail.",
 "Défi entre amis : sous le quiz, « Défier un ami » te fait jouer 10 questions, puis te donne un lien et un code à envoyer. Ton ami joue les 10 mêmes questions et voit vos deux scores côte à côte ; il peut te renvoyer son propre score. Relever le défi d’un ami rapporte 50 kinahs (une fois par défi, 3 par jour au plus).",
@@ -397,7 +397,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "58d86e46"
+"h": "fa6d4188"
 },
 {
 "id": "pause",
@@ -407,12 +407,12 @@ const GUIDE = [
 "p": [
 "Le repos fait partie de l’entraînement. Dans « Réglages → Pause », tu peux mettre le jeu en pause pour aujourd’hui, pour le week-end, pour 7 ou 14 jours, ou pour les dates que tu veux.",
 "Pendant une pause, pas de pénalité et ta série de jours n’est pas cassée. Si tu fais quand même du sport ou si tu notes tes repas, tu gagnes quand même ton XP et tes kinahs.",
-"Le mode souple (Réglages → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
-"La veille nutrition (Réglages → Veille nutrition, ou le lien « Souffler le week-end ? » dans Ma semaine) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Ma semaine ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
+"Le mode souple (Réglages → Rythme → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
+"La veille nutrition (Réglages → Rythme → Veille nutrition, ou le lien « Souffler le week-end ? » dans Ma semaine) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Ma semaine ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
 "Malade, blessé, en vacances, en période d’examens ? Mets le jeu en pause sans hésiter. Ce jeu est fait pour t’aider, pas pour te stresser."
 ],
 "x": [],
-"h": "56ce5a77"
+"h": "61f8caa8"
 },
 {
 "id": "conseil",
@@ -424,14 +424,14 @@ const GUIDE = [
 "Pernos, ton mentor : un vieux maître d’armes. Il te donne de vrais conseils de musculation, de nutrition, de motivation et de récupération, en regardant tes vraies données (séances, charges, repas, eau, sommeil).",
 "Daminu, l’Arbre séculaire : il connaît TOUT. L’histoire, les secrets du lore, toutes les règles du jeu et tout ce guide. Pose-lui n’importe quelle question : « Comment marche le Repas d’élite ? », « Que veut dire ce verset ? », « Comment obtenir telle fin ? ». S’il s’agit d’un secret de l’histoire que tu n’as pas encore découvert, il te prévient d’abord et te demande si tu veux vraiment savoir.",
 "Les membres de ta Maison : une fois recrutés, tu peux leur parler. Chacun a sa personnalité et son histoire.",
-"Il faut une clé personnelle (une clé API Anthropic) : suis les 4 étapes dans « Réglages → Discussion IA ». Les messages utilisent les crédits de ton compte.",
+"Il faut une clé personnelle (une clé API Anthropic) : suis les 4 étapes dans « Réglages → Appli → Discussion IA ». Les messages utilisent les crédits de ton compte.",
 "Depuis ce guide, le bouton « Demander à Daminu » t’emmène directement vers lui.",
 "Les personnages donnent des conseils généraux : pour une douleur, une blessure ou un souci de santé, parles-en à un médecin ou à un kiné."
 ],
 "x": [
 "Conseil : discute avec Pernos (ton coach de sport et de nutrition), Daminu (il connaît toute l’histoire et toutes les règles du jeu) et les membres de ta Maison. Il faut une clé personnelle : suis les 4 étapes dans « Réglages → Discussion IA »."
 ],
-"h": "ee246146"
+"h": "198b3a64"
 },
 {
 "id": "save",
@@ -544,7 +544,7 @@ const GUIDE = [
 "Studio photo et arme : arme en main, le personnage garde sa posture de combat. Choisir une pose dans le studio range automatiquement l’arme pour que la pose s’applique.",
 "Postures dans le monde ouvert : Menu → « Position d’attente » ouvre la liste des postures en bas de l’écran, personnage visible au-dessus. Chaque appui change la posture tout de suite ; « OK » referme la liste. Même chose pour « Déplacement ».",
 "Premiers pas dans le monde (mode mobile) : un cercle montre où poser le doigt pour te déplacer. Il disparaît dès ton premier geste.",
-"Réglages : l’écran est rangé en 4 familles. Entraînement et nutrition (objectifs, programme, pause, mode souple, rappel), Bilans (semaine, mois), Aide (guide, visite, discussion IA), Application (installation, musique, son, profil, sauvegarde).",
+"Réglages : l’écran est rangé en 4 sous-onglets, comme dans les applis les plus simples. Objectifs (nourriture, préférences alimentaires), Programme (séances, exercices, historique), Rythme (pause, mode souple, veille nutrition, rappels), Appli (profil, sauvegarde, bilans, aide, discussion IA, musique, son, installation). Chaque réglage n’a qu’une seule place ; la loupe en haut t’y emmène directement.",
 "Collection de parures : dans le cadre Personnage, « Collection de parures » ouvre la vitrine des 41 parures, rangées par rareté. Touche une parure pour la voir sur ton personnage en 3D. Celles que tu n’as pas encore apparaissent en silhouette, avec l’endroit où les gagner. Celles que tu as se portent d’un geste. Le bouton « Défilé » fait passer toutes tes parures gagnées sur ton personnage, l’une après l’autre ; « Photographier » met la parure affichée et ouvre le studio photo.",
 "Défi de parure : chaque semaine, une de tes parures est mise en avant dans le cadre Personnage. Porte-la quand tu termines ta séance : tu gagnes en plus 20 % de l’XP d’une séance complète, plus 5 % par rang de rareté (une fois par jour). Si tu annules la séance, le bonus est retiré. Trois séances avec elle dans la même semaine ouvrent le coffre du défi : des kinahs, des éthers et, pour une parure Légendaire ou plus, un cœur de faille. Plus la parure est rare, plus le coffre est riche.",
 "Pose de victoire : à la fin d’une séance (« Donjon nettoyé ») et quand la quête du jour est accomplie, ton personnage apparaît ramassé, les mains jointes, puis se redresse d’un coup dans sa pose de victoire, avec un éclat de lumière et l’effet de sa parure. En fin de séance, une musique de victoire joue à ce moment-là : elle change selon la rareté de ta parure, de quelques notes simples (Commun) à une fanfare (Légendaire), un grondement (Mythique), une rafale électrique (Éternel) et un chœur cosmique (De toute éternité). Dans la Collection, « Écouter sa musique de victoire » te la fait entendre pour chaque parure. Choisis ta pose dans Collection → Poses de victoire : Bras levé et Souverain d’emblée, puis Triomphe (5 séances terminées), Bras croisés (10), Vers le ciel (20) et Salut (35), ou « Au hasard ». Ces poses se choisissent aussi comme position d’attente et dans le studio photo.",
@@ -560,7 +560,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "3538f920"
+"h": "99162b94"
 },
 {
 "id": "histoire",
@@ -816,7 +816,7 @@ const GUIDE = [
 "Lévitation en hauteur — montée en flottant : va droit sur un mur : tu t’élèves en flottant, une fois et demie plus vite qu’une escalade normale, et tu te poses en douceur sur le toit.",
 "Lévitation en hauteur — vol plané : en lévitation, tu redescends lentement après un saut ou en quittant un toit. Plane d’un toit à un autre par-dessus la rue : la distance s’affiche, avec ton record.",
 "Écran du monde allégé (téléphone) : les options (Auto, Verrou, Vol, Son, Carte, Acro, Accroupi) sont rangées derrière le bouton ⚙ sous la mini-carte ; il se replie seul après quelques secondes. Hors combat, seules Attaque, Esquive, Monture, Course et Saut restent visibles : tes compétences et le bouton Arme réapparaissent dès qu’un ennemi approche, que tu sors ton arme ou que tu touches Attaque. Sur une monture, Attaque, Esquive et Arme se cachent aussi (elles te feraient descendre) et Saut et Monture grossissent ; tout revient si un ennemi approche. Ton arme se range seule après 15 s sans combat.",
-"Sauvegarde : si tu n’as pas sauvegardé depuis 7 jours (ou jamais), un bandeau « Protège ta progression » apparaît en haut de Statut. « Sauvegarder maintenant » ouvre le partage du téléphone (sur iPhone : « Enregistrer dans Fichiers » ou iCloud Drive) ou télécharge le fichier sur ordinateur ; « Plus tard » le masque 3 jours. Réglages → Sauvegarde indique la date de ta dernière sauvegarde.",
+"Sauvegarde : si tu n’as pas sauvegardé depuis 7 jours (ou jamais), un bandeau « Protège ta progression » apparaît en haut de Statut. « Sauvegarder maintenant » ouvre le partage du téléphone (sur iPhone : « Enregistrer dans Fichiers » ou iCloud Drive) ou télécharge le fichier sur ordinateur ; « Plus tard » le masque 3 jours. Réglages → Appli → Sauvegarde indique la date de ta dernière sauvegarde.",
 "Technique des exercices : sous chaque exercice de ta séance, « Technique et variantes » ouvre une fiche : placement avant le mouvement, exécution, conseils pour plus de muscle, erreurs à éviter et variantes décrites pas à pas (par exemple kickback à la poulie en scoop ou jambes croisées). Elle est aussi accessible depuis « Efficacité par muscle » (bouton i).",
 "Bulles de découverte : dans le monde, sur téléphone, une bulle 💡 t’explique une fois chaque fonction quand tu la croises pour la première fois : options ⚙, moto, mode Racing, zone de figures, ninja, lévitation et combat. Touche OK pour la fermer.",
 "Variantes suivies à part : sous un exercice, le menu « Variante » (Standard, Scoop, Jambes croisées…) mémorise ta version. La dernière charge, le conseil de progression et les records ne comparent que les séances faites avec la même variante ; une nouvelle variante repart de zéro.",
@@ -843,7 +843,7 @@ const GUIDE = [
 "Son : le monde ouvert a désormais un moteur audio, sans aucun fichier à télécharger (tous les sons sont synthétisés). Coups d’épée et d’acier, tirs, arcs, explosions, sorts, carillons et soins, chaînes, harpes et tambours, pistons, vapeur, lasers, missiles et moteur du Mecha, alertes, fin de vague. Bouton « Son » (touche N) pour couper ou rallumer ; le choix est gardé.",
 "Le monde ouvert demande un appareil assez récent. S’il est lent, choisis le mode mobile, même sur ordinateur."
 ],
-"h": "04e10519"
+"h": "81c59775"
 },
 {
 "id": "combat-monde",
@@ -1024,12 +1024,12 @@ const GUIDE = [
 "Comment gagner plus de kinahs ? Accomplis ta quête (+100), bois assez (+75), dors assez (+75), fais un Repas d’élite (+60), et monte ton Intelligence, ta monture, tes cosmétiques et ta Maison (Odile, Gaspard).",
 "Comment avancer plus vite dans l’histoire ? En montant de niveau, donc en faisant tes séances et ta nutrition. Chaque chapitre s’ouvre à un niveau.",
 "Je perds un combat. Améliore ton équipement (optimisation automatique), place tes points, ou reviens plus fort. Frère Anselme permet de retenter tout de suite.",
-"Mon téléphone change : comment garder ma partie ? Réglages → Sauvegarde → exporte le fichier .json, puis importe-le sur le nouveau téléphone.",
+"Mon téléphone change : comment garder ma partie ? Réglages → Appli → Sauvegarde → exporte le fichier .json, puis importe-le sur le nouveau téléphone.",
 "Une question à laquelle ce guide ne répond pas ? Demande à Daminu dans le Conseil : il connaît tout le jeu et toute l’histoire.",
 "J’ai mal quelque part en faisant du sport. Arrête l’exercice. Si la douleur revient, parles-en à un médecin ou à un kiné."
 ],
 "x": [],
-"h": "0920ff12"
+"h": "9209a7cc"
 }
 ];
 /* Quiz du Chasseur : questions tirées du guide (g = fiche du guide) */
@@ -2001,5 +2001,7 @@ const QUIZ = [
 {"id": "n266a", "cat": "aides", "g": "aides", "q": "Tu ne sais plus où régler la pause. Le plus rapide ?", "a": "La loupe en haut : taper « pause »", "w": ["Parcourir tous les onglets", "Réinstaller l’appli", "Le mode magasin"], "e": "La loupe cherche dans toute l’appli et t’emmène directement au bon endroit."},
 {"id": "n266b", "cat": "nutri", "g": "prefs", "q": "Quelle préférence ne garde que des aliments prêts en 1 à 3 minutes ?", "a": "Prêt en 3 min", "w": ["Plats tout faits, 5 min", "Comme je mange", "Veille nutrition"], "e": "« Prêt en 3 min » est une préférence alimentaire (Réglages) ; « Plats tout faits » est une façon de préparer ta semaine."},
 {"id": "n267a", "cat": "aides", "g": "aides", "q": "Ta séance est faite. Que propose maintenant le gros bouton de l’accueil ?", "a": "Noter ce que je mange", "w": ["Faire ma séance", "Entrer dans le monde ouvert", "Ouvrir la boutique"], "e": "Le bouton suit ta journée : la séance, puis la nourriture, puis « Quête accomplie »."},
-{"id": "n267b", "cat": "aides", "g": "aides", "q": "Où se trouvent maintenant les quêtes de la semaine et le quiz ?", "a": "Statut → Aujourd’hui → Plus de détails", "w": ["Réglages → Aide", "Royaume → Codex", "Donjon → Suivi"], "e": "L’accueil reste court : le reste est replié dans « Plus de détails »."}
+{"id": "n267b", "cat": "aides", "g": "aides", "q": "Où se trouvent maintenant les quêtes de la semaine et le quiz ?", "a": "Statut → Aujourd’hui → Plus de détails", "w": ["Réglages → Aide", "Royaume → Codex", "Donjon → Suivi"], "e": "L’accueil reste court : le reste est replié dans « Plus de détails »."},
+{"id": "n268a", "cat": "aides", "g": "pause", "q": "Dans quel sous-onglet des Réglages se trouve la pause ?", "a": "Rythme", "w": ["Objectifs", "Programme", "Appli"], "e": "Rythme regroupe tout ce qui te laisse souffler : pause, mode souple, veille et rappels."},
+{"id": "n268b", "cat": "aides", "g": "save", "q": "Où exporter ta sauvegarde avant de changer de téléphone ?", "a": "Réglages → Appli → Sauvegarde", "w": ["Réglages → Programme", "Réglages → Rythme", "Statut → Journal"], "e": "Appli regroupe le profil, la sauvegarde, l’aide et les réglages de l’application."}
 ];
