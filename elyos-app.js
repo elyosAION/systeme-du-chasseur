@@ -6552,6 +6552,33 @@ function jrKeyFor(pos) { const L = jrSel().slice().sort(); if (!L.length) return
   return L.find(k => WEEK_ORDER.indexOf(fromKey(k).getDay()) === pos) || L[pos % L.length]; }
 function jrTot(k) { const T = { kcal: 0, p: 0, c: 0, f: 0 }; for (const e of (state.days[k] || {}).food || []) { const m = entryMacros(e); for (const x in T) T[x] += m[x] || 0; } return T; }
 function jrSkipped(k) { return ((state.days[k] || {}).food || []).filter(e => !(e.fid && getFood(e.fid)) || !(e.g > 0)); }
+/* ===== Journée du journal → menus du mode Classique ===== */
+/* heure de la saisie, lue dans l'identifiant de l'entrée (horodatage) */
+function jmTime(e) { const t = parseInt(String(e.id || '').slice(1, -4), 36); return t > 1.5e12 && t < 4.2e12 ? new Date(t) : null; }
+function jmGuess(e) { const S = fprefs().slots, d = jmTime(e), h = d ? d.getHours() + d.getMinutes() / 60 : 12.5;
+  const want = h < 10.5 ? ['matin', 'coll', 'midi'] : h < 15 ? ['midi', 'coll', 'soir'] : h < 18.5 ? ['coll', 'coll2', 'soir', 'midi'] : ['soir', 'coll3', 'coll2', 'midi'];
+  return want.find(m => S.includes(m)) || S[0]; }
+function jmOverlay() {
+  const k = ui.jmKey, d = state.days[k]; if (!d) return '<div class="sys p-4">Journée introuvable.</div>';
+  const A = ui.jmA = ui.jmA || {}, E = (d.food || []).filter(e => e.fid && getFood(e.fid) && e.g > 0), skip = (d.food || []).filter(e => !E.includes(e));
+  E.forEach(e => { if (!A[e.id] || !slotOn(A[e.id])) A[e.id] = jmGuess(e); });
+  const slots = SHOP_MEALS.filter(([m]) => slotOn(m)), r0 = x => Math.round(x).toLocaleString('fr-FR');
+  return `<div class="sys p-4 max-w-md w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('utensils', 'w-4 h-4')}${esc(jrLbl(k))} → mes menus</div>
+      <p class="text-[11px] muted mt-1">Range chaque aliment dans son repas (proposé d’après l’heure où tu l’as noté). Les repas manquants se règlent dans « Repas par jour ».</p></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x')}</button></div>
+    <div class="flex flex-col gap-2 mt-3">${E.map(e => { const m = entryMacros(e), t = jmTime(e);
+      return `<div class="jm-r"><div class="flex items-baseline justify-between gap-2"><b class="text-sm truncate">${esc(getFood(e.fid).name)}</b><span class="text-[11px] f-mono muted shrink-0">${r0(e.g)} g · ${r0(m.kcal)} kcal${t ? ` · ${t.getHours()}h${String(t.getMinutes()).padStart(2, '0')}` : ''}</span></div>
+        <div class="flex gap-1 mt-1 flex-wrap">${slots.map(([sm, l]) => `<button type="button" class="chip sm ${A[e.id] === sm ? 'on' : ''}" data-a="jm-set" data-e="${e.id}" data-m="${sm}">${l}</button>`).join('')}</div></div>`; }).join('')}</div>
+    ${skip.length ? `<p class="text-[11px] mt-2" style="color:#ffb86b">Pas repris (saisie libre, sans aliment de la base) : ${esc(skip.map(e => e.name).join(', '))}.</p>` : ''}
+    <div class="text-[10px] label mt-3 mb-1">Résultat</div>
+    <div class="text-[11px] muted">${slots.map(([sm, l]) => { const X = E.filter(e => A[e.id] === sm); return X.length ? `<div><b class="text-[var(--tx,#e8eaf0)]">${l}</b> : ${esc(X.map(e => getFood(e.fid).name).join(', '))}</div>` : ''; }).join('')}</div>
+    <button type="button" class="btn solid w-full mt-3" data-a="jm-apply" data-keep="0" ${E.length ? '' : 'disabled'}>${icon('scale', 'w-4 h-4')}Créer les menus · grammes ajustés à mes objectifs</button>
+    <button type="button" class="btn w-full mt-2" data-a="jm-apply" data-keep="1" ${E.length ? '' : 'disabled'}>${icon('pin', 'w-4 h-4')}Créer les menus · garder mes quantités</button>
+    <p class="text-[10.5px] muted mt-1">Ajustés : le Système part de tes quantités et les corrige pour tes objectifs. Gardées : quantités fixes, modifiables ensuite. Les nouveaux menus servent tous les jours ; tes anciens menus restent dans la liste.</p>
+    <button type="button" class="btn sm ghost w-full mt-2" data-a="crs-mode" data-m="journal">${icon('arrow-left', 'w-3.5 h-3.5')}Retour au choix des journées</button>
+  </div>`;
+}
 function jrOverlay() {
   const S = shopSt(), L = jrDays(28), sel = ui.jrSel || (jrSel().length ? jrSel() : L.slice(0, 1)); ui.jrSel = sel;
   const r0 = x => Math.round(x).toLocaleString('fr-FR');
@@ -6564,7 +6591,9 @@ function jrOverlay() {
       return `<button type="button" class="jr-d ${on ? 'on' : ''}" data-a="jr-tog" data-k="${k}"><span class="shop-box">${on ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left"><b>${jrLbl(k)}${k === dk() ? ' · aujourd’hui' : ''}</b><span class="block text-[11px] muted f-mono">${n} aliment${n > 1 ? 's' : ''} · ${r0(T.kcal)} kcal · P ${r0(T.p)} · G ${r0(T.c)} · L ${r0(T.f)}${sk ? ` · ${sk} hors liste` : ''}</span></span></button>`; }).join('')}</div>
     <div class="label text-[10px] mt-3 mb-1.5">Courses pour</div>
     <div class="flex gap-1.5 flex-wrap">${SHOP_SPANS.map(([n, l]) => `<button type="button" class="chip sm ${S.span === n ? 'on' : ''}" data-a="jr-span" data-n="${n}">${l}</button>`).join('')}</div>
-    <button type="button" class="btn solid w-full mt-3" data-a="jr-apply" ${sel.length ? '' : 'disabled'}>${icon('list-checks', 'w-4 h-4')}Faire ma liste (${sel.length} journée${sel.length > 1 ? 's' : ''})</button>`
+    <button type="button" class="btn solid w-full mt-3" data-a="jr-apply" ${sel.length ? '' : 'disabled'}>${icon('list-checks', 'w-4 h-4')}Faire ma liste (${sel.length} journée${sel.length > 1 ? 's' : ''})</button>
+    <button type="button" class="btn w-full mt-2" data-a="jr-menus" ${sel.length === 1 ? '' : 'disabled'}>${icon('utensils', 'w-4 h-4')}${sel.length === 1 ? `Transformer le ${jrLbl(sel[0])} en menus` : 'Transformer en menus (choisis 1 journée)'}</button>
+    <p class="text-[10.5px] muted mt-1">« Transformer en menus » range les aliments de la journée en matin, midi, soir… dans le mode Classique, pour les ajuster ensuite.</p>`
     : `<p class="text-sm muted mt-3">Ton journal est vide sur les 4 dernières semaines. Note ce que tu manges dans Journée → Journal du jour, puis reviens ici.</p>`}
   </div>`;
 }
@@ -7735,6 +7764,17 @@ Object.assign(handlers, {
     shopSnap('courses d’après le journal'); S.mode = 'journal'; S.jr = sel; ui.shopShow = true; ui.openCrsliste = true; ui.openCrsrepas = true; delete ui.mgDay; save(); closeOverlay(); render();
     const d = document.querySelector('[data-det="crs-liste"]'); if (d) d.scrollIntoView({ block: 'start' });
     const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0]; toast(`${icon('book-open', 'w-4 h-4')}<span>Liste faite d’après ${sel.length > 1 ? `${sel.length} journées` : 'ta journée'} du journal, pour ${esc(sp[1])}.</span>`); },
+  'jr-menus': () => { const sel = ui.jrSel || []; if (sel.length !== 1) return; ui.jmKey = sel[0]; ui.jmA = {}; ovRedraw(jmOverlay()); },
+  'jm-set': el => { (ui.jmA = ui.jmA || {})[el.dataset.e] = el.dataset.m; ovRedraw(jmOverlay()); },
+  'jm-apply': el => { const k = ui.jmKey, d = state.days[k], A = ui.jmA || {}, keep = el.dataset.keep === '1'; if (!d) return;
+    const E = (d.food || []).filter(e => e.fid && getFood(e.fid) && e.g > 0); if (!E.length) return;
+    shopSnap('menus d’après le journal'); const S = shopSt(), made = [];
+    for (const [m, l] of SHOP_MEALS) { if (!slotOn(m)) continue; const X = E.filter(e => (A[e.id] || jmGuess(e)) === m); if (!X.length) continue;
+      S.menus[m].push({ id: gid('mn'), items: X.map(e => ({ id: gid('it'), fid: e.fid, g: keep ? Math.round(+e.g) : null })) });
+      const i = S.menus[m].length - 1; S.grid[m] = [0, 0, 0, 0, 0, 0, 0].map(() => i); made.push([m, l, i]); }
+    S.mode = 'classic'; ui.shopShow = false; ui.openCrsrepas = true; ui.shopMeal = made[0][0]; ui.shopTo = made[0][2]; delete ui.mgDay; save(); closeOverlay(); render();
+    const dd = document.querySelector('[data-det="crs-repas"]'); if (dd) dd.scrollIntoView({ block: 'start' });
+    toast(`${icon('utensils', 'w-4 h-4')}<span>${made.length} menu${made.length > 1 ? 's' : ''} créé${made.length > 1 ? 's' : ''} d’après le ${esc(jrLbl(k))} : ${made.map(([, l, i]) => `${esc(l.toLowerCase())} (menu ${'ABCDEFGHIJKLMNOP'[i]})`).join(', ')}. ${keep ? 'Quantités gardées.' : 'Grammes ajustés à tes objectifs.'}</span>`); },
   'jr-off': () => { const S = shopSt(); shopSnap('retour aux menus'); S.mode = 'classic'; save(); shopRedraw(); },
   'mg-fill': el => { const pos = +el.dataset.p, r = shopFillBest(pos);
     if (!r) return; if (r.none) { toast('Aucun ajout simple n’aide ce jour-là : essaie de retirer ou limiter un aliment.', 'bad'); return; }
@@ -12209,7 +12249,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=261';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=262';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
