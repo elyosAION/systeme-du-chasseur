@@ -54,10 +54,10 @@ const GUIDE = [
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
 "Réglages : ton programme, tes objectifs de nourriture, la pause, le mode souple, les rappels, la musique, la sauvegarde, l’installation de l’appli et ce guide.",
-"En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪) et le bouton « ? » qui ouvre ce guide."
+"En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "8659a2dc"
+"h": "7e16b810"
 },
 {
 "id": "regles",
@@ -269,13 +269,13 @@ const GUIDE = [
 "Dans « Mes préférences alimentaires » (Réglages, sous tes objectifs), dis au Système ce que tu manges ou pas : régimes (sans porc, sans bœuf, végétarien, végétalien, sans produits laitiers, sans gluten, sans arachide…), aliments exclus et aliments aimés.",
 "Sur la fiche d’un aliment : boutons « J’aime » et « Exclure ».",
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
-"Mode « Express » : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
+"Préférence « Prêt en 3 min » (Réglages → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
 "Repas express tout faits (dans Repas types) : 23 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "7bf92a56"
+"h": "91aa31fe"
 },
 {
 "id": "courses",
@@ -365,6 +365,8 @@ const GUIDE = [
 "icon": "sparkles",
 "t": "Toutes les aides du Système",
 "p": [
+"La loupe (en haut, à côté du « ? ») : cherche dans toute l’appli. Tape un mot (« budget », « squat », « poulet », « pause »…) : tu vois les endroits de l’appli (« Aller à »), les fiches du guide, les exercices, les aliments et les repas. Touche un résultat : tu y vas directement, le bon volet s’ouvre et brille un instant. Un aliment s’ouvre prêt à noter, un exercice sur sa fiche technique, un repas express sur sa recette.",
+"Où et Ouvrir (dans chaque fiche du guide) : la ligne « Où » dit où se trouve la fonction dans l’appli (par exemple « Donjon → Livre des exercices »), et le bouton « Ouvrir » t’y emmène.",
 "Quêtes de la semaine (Statut) : trois objectifs réels, renouvelés chaque lundi (par exemple « Terminer 3 séances complètes », « Boire assez d’eau 5 jours », « Battre 1 record »). Récompense : des kinahs et des matériaux.",
 "Rappel du soir (Réglages) : une notification si ta quête du jour n’est pas encore accomplie, à l’heure que tu choisis.",
 "Rappel Repas d’élite : une notification le soir si ta journée n’est pas encore d’élite.",
@@ -394,7 +396,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "ab7facd7"
+"h": "690f2ef4"
 },
 {
 "id": "pause",
@@ -1994,5 +1996,7 @@ const QUIZ = [
 {"id": "n264a", "cat": "nutri", "g": "courses", "q": "Tu as noté ta journée d’hier dans le journal. Quelle méthode de « Préparer ma semaine » est conseillée ?", "a": "Comme je mange", "w": ["Le Système compose", "Je compose moi-même", "Veille nutrition"], "e": "Elle reprend tes vraies rations notées : la liste de courses colle à ce que tu manges vraiment."},
 {"id": "n264b", "cat": "nutri", "g": "courses", "q": "Où trouves-tu le tableau « Quel menu, quel jour » et la répartition entre les repas ?", "a": "Ma semaine → Options", "w": ["Réglages → Nutrition", "Courses → Mode magasin", "Aujourd’hui → Compléter ma journée"], "e": "Les réglages fins sont rangés dans Options, repliées par défaut."},
 {"id": "n265a", "cat": "nutri", "g": "courses", "q": "Où notes-tu le prix d’un aliment pour ton magasin, en dehors du mode magasin ?", "a": "Courses → Budget et prix → Prix des aliments", "w": ["Ma semaine → Options", "Réglages → Sauvegarde", "Aujourd’hui → Compléter ma journée"], "e": "Touche l’aliment : la même fiche de prix qu’en mode magasin s’ouvre."},
-{"id": "n265b", "cat": "nutri", "g": "courses", "q": "Tu as noté un prix chez Lidl et « Mon prix » pour le même aliment. Lidl est ton magasin choisi : quel prix compte dans ton budget ?", "a": "Celui de Lidl", "w": ["Mon prix", "Le prix moyen", "La moyenne des deux"], "e": "Ordre : prix du magasin choisi, sinon ton prix, sinon le prix moyen."}
+{"id": "n265b", "cat": "nutri", "g": "courses", "q": "Tu as noté un prix chez Lidl et « Mon prix » pour le même aliment. Lidl est ton magasin choisi : quel prix compte dans ton budget ?", "a": "Celui de Lidl", "w": ["Mon prix", "Le prix moyen", "La moyenne des deux"], "e": "Ordre : prix du magasin choisi, sinon ton prix, sinon le prix moyen."},
+{"id": "n266a", "cat": "aides", "g": "aides", "q": "Tu ne sais plus où régler la pause. Le plus rapide ?", "a": "La loupe en haut : taper « pause »", "w": ["Parcourir tous les onglets", "Réinstaller l’appli", "Le mode magasin"], "e": "La loupe cherche dans toute l’appli et t’emmène directement au bon endroit."},
+{"id": "n266b", "cat": "nutri", "g": "prefs", "q": "Quelle préférence ne garde que des aliments prêts en 1 à 3 minutes ?", "a": "Prêt en 3 min", "w": ["Plats tout faits, 5 min", "Comme je mange", "Veille nutrition"], "e": "« Prêt en 3 min » est une préférence alimentaire (Réglages) ; « Plats tout faits » est une façon de préparer ta semaine."}
 ];

@@ -471,13 +471,13 @@ function viewFoodPrefs() {
   const chip = (on, a, extra, txt) => `<button type="button" class="chip sm ${on ? 'on' : ''}" data-a="${a}" ${extra}>${txt}</button>`;
   return `<details class="sys" ${ui.openFprefs ? 'open' : ''} data-det="fprefs">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('heart', 'w-4 h-4')}Mes préférences alimentaires</span>
-      <span class="flex items-center gap-2"><span class="text-[11px] muted">${[P.diets.length ? P.diets.map(id => (DIETS.find(d => d[0] === id) || [, ''])[1]).join(', ') : '', nb ? nb + ' exclu' + (nb > 1 ? 's' : '') : '', P.quick ? '⚡ express' : '', P.only && nl ? 'mes favoris' : ''].filter(Boolean).join(' · ') || 'aucune'}</span><span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></span></summary>
+      <span class="flex items-center gap-2"><span class="text-[11px] muted">${[P.diets.length ? P.diets.map(id => (DIETS.find(d => d[0] === id) || [, ''])[1]).join(', ') : '', nb ? nb + ' exclu' + (nb > 1 ? 's' : '') : '', P.quick ? '⚡ prêt en 3 min' : '', P.only && nl ? 'mes favoris' : ''].filter(Boolean).join(' · ') || 'aucune'}</span><span class="chev muted">${icon('chevron-down', 'w-4 h-4')}</span></span></summary>
     <div class="mt-3 flex flex-col gap-3">
-      <p class="text-xs muted">Le Système en tient compte partout où il propose des aliments : « Le Système recommande », l’optimiseur de repas et de journal, les idées du soir, les économies des courses et les tris de la base. Tu peux toujours noter manuellement ce que tu veux.</p>
+      <p class="text-xs muted">Le Système en tient compte partout où il propose des aliments : « Compléter ma journée », l’optimiseur de repas et de journal, les idées du soir, les économies des courses et les tris de la base. Tu peux toujours noter manuellement ce que tu veux.</p>
       <div><div class="label text-[10px] mb-1">Régime</div><div class="fp-row">${DIETS.map(([id, l]) => chip(P.diets.includes(id), 'fp-diet', `data-v="${id}"`, l)).join('')}</div>
         ${blocked ? `<p class="text-[11px] muted mt-1">${blocked} aliment${blocked > 1 ? 's' : ''} de la base écarté${blocked > 1 ? 's' : ''} par ce régime.</p>` : ''}</div>
       <div><div class="label text-[10px] mb-1">Temps de préparation</div>
-        <div class="fp-row">${chip(P.quick, 'fp-quick', '', `${icon('zap', 'w-3 h-3')}Express uniquement`)}</div>
+        <div class="fp-row">${chip(P.quick, 'fp-quick', '', `${icon('zap', 'w-3 h-3')}Prêt en 3 min uniquement`)}</div>
         <p class="text-[11px] muted mt-1">Seulement des aliments prêts à manger, à réchauffer 1 à 3 min au micro-ondes (riz en sachet, légumes vapeur, conserves) ou à cuire 3 min à la poêle (œufs, steak haché). Badge ⚡ dans la base.</p></div>
       <div><div class="label text-[10px] mb-1">Aliments que j’aime (${nl})</div>
         ${nl ? `<div class="fp-row">${Object.keys(P.like).map(id => { const f = getFood(id); return f ? `<button type="button" class="chip sm lik" data-a="fp-like" data-f="${id}" title="Retirer">♥ ${esc(f.name)} ✕</button>` : ''; }).join('')}</div>` : `<p class="text-[11px] muted">Aucun pour l’instant : ouvre un aliment dans la base et touche « J’aime ».</p>`}
@@ -1482,6 +1482,7 @@ function viewHeader() {
       <div class="hdr-row">
         ${canInstall ? `<button type="button" class="btn sm" data-a="install">${icon('download', 'w-3.5 h-3.5')}Installer</button>` : ''}
         ${typeof musHeaderBtn === 'function' ? musHeaderBtn() : ''}
+        <button type="button" class="ibtn" data-a="sr-open" aria-label="Chercher dans l’appli" title="Chercher">${icon('search', 'w-4 h-4')}</button>
         <button type="button" class="ibtn${(() => { try { return guideNewN() ? ' has-dot' : ''; } catch (e) { return ''; } })()}" data-a="guide-open" aria-label="Guide du débutant" title="Guide du débutant">${icon('circle-help', 'w-4 h-4')}</button>
         <span class="glow font-bold f-mono hdr-lv" title="Niveau">${li.level >= LEVEL_MAX ? '∞' : 'Niv. ' + li.level}</span>
         <span class="px-1.5 py-0.5 border font-bold" style="color:${rk.color};border-color:${rk.color}">${rankBadge(rk)}</span>
@@ -2351,7 +2352,7 @@ function viewFoodAdder() {
       <div class="relative">
         <input id="food-q" class="input" placeholder="Rechercher : riz, poulet, kiwi…" autocomplete="off" value="${esc(ui.foodQuery)}">
       </div>
-      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodQuick ? 'on' : ''}" data-a="food-quick">${icon('zap', 'w-3 h-3')}Express</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
+      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodQuick ? 'on' : ''}" data-a="food-quick">${icon('zap', 'w-3 h-3')}Prêt en 3 min</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
       <div id="food-results" class="mt-1">${foodResults()}</div>
       ${f ? `
         <div class="card mt-3" style="border-color:rgba(139,92,246,.5)">
@@ -7887,7 +7888,7 @@ Object.assign(handlers, {
     const nt = [0, 1, 2, 3, 4, 5, 6].filter(isTrainPos).length;
     toast(`${icon('calendar-days', 'w-4 h-4')}<span>${nt} jour${nt > 1 ? 's' : ''} de séance en « ${esc(T.name)} », ${7 - nt} de repos en « ${esc(R.name)} ». Grammes calculés pour tes cibles.</span>`); },
   'xp-share': async el => { const P = mealProfs().find(x => x.id === el.dataset.id); if (!P) return; const link = mpLink(P), code = mpCode(P);
-    const t = `Ma semaine type Elyos « ${P.name} » (${P.slots.length} repas/jour). Ouvre ce lien pour l’ajouter à tes profils :\n${link}\n\nOu colle ce code dans « Express » (onglet Courses) : ${code}`;
+    const t = `Ma semaine type Elyos « ${P.name} » (${P.slots.length} repas/jour). Ouvre ce lien pour l’ajouter à tes profils :\n${link}\n\nOu colle ce code dans Ma semaine → Préparer ma semaine → Plats tout faits : ${code}`;
     try { if (navigator.share) { await navigator.share({ title: `Profil de repas « ${P.name} »`, text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t); toast(`${icon('copy', 'w-4 h-4 text-neon')}<span>Lien et code copiés : envoie-les à ton ami.</span>`); }
     catch (e) { toast(`<span>Code du profil : <b class="f-mono" style="word-break:break-all">${esc(code)}</b></span>`, '', 12000); } },
@@ -12304,7 +12305,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=265';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=266';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -13946,7 +13947,8 @@ function viewGuide() {
       <div class="mt-3 flex flex-col gap-2 text-[15px] leading-relaxed">${g.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>
       ${(g.x || []).length ? `<details class="gd-more mt-3"><summary class="text-[12px] glow">${icon('plus', 'w-3.5 h-3.5')} Pour aller plus loin (détails et chiffres exacts)</summary>
         <div class="mt-2 flex flex-col gap-2 text-[13.5px] leading-relaxed muted">${g.x.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>` : ''}
-      <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button type="button" class="btn sm ghost" data-a="guide-ask" data-id="${g.id}">${icon('trees', 'w-3.5 h-3.5')}Demander à Daminu</button></div>
+      ${(() => { const P = typeof GUIDE_GO !== 'undefined' && PLACE_BY[GUIDE_GO[g.id]]; return P ? `<p class="gd-where mt-3">${icon('compass', 'w-3.5 h-3.5')}<span class="flex-1"><b>Où :</b> ${esc(P[2])}</span></p>` : ''; })()}
+      <div class="flex gap-2 mt-3" style="flex-wrap:wrap">${typeof GUIDE_GO !== 'undefined' && GUIDE_GO[g.id] ? `<button type="button" class="btn sm" data-a="place-go" data-p="${GUIDE_GO[g.id]}">${icon('arrow-right', 'w-3.5 h-3.5')}Ouvrir</button>` : ''}<button type="button" class="btn sm ghost" data-a="guide-ask" data-id="${g.id}">${icon('trees', 'w-3.5 h-3.5')}Demander à Daminu</button></div>
     </details>`;
   let n = 0;
   return `<section class="flex flex-col gap-3">
@@ -13981,6 +13983,113 @@ function guideFilter(q) {
   if (N) N.hidden = !(t && !k);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'guide-q') guideFilter(e.target.value); });
+
+/* ============================================================
+   Recherche globale (loupe en haut) : endroits de l'appli, fiches du guide,
+   exercices, aliments, repas types et repas express.
+   Les mêmes « endroits » servent au « Où » et au bouton « Ouvrir » du guide.
+   ============================================================ */
+/* [id, titre, où, mots-clés, navigation] ; nav : tab, nu/dj (sous-onglet), realm, set (ui à ouvrir), find (titre à viser), a (action à lancer) */
+const PLACES = [
+  ['statut', 'Statut et quête du jour', 'Statut → Aujourd’hui', 'accueil quete jour objectifs puissance', { tab: 'status', st: 'day' }],
+  ['personnage', 'Ton personnage', 'Statut → Personnage', 'personnage heros 3d tenue parures classe', { tab: 'status', st: 'char' }],
+  ['stats', 'Statistiques et points', 'Statut → Personnage → Statistiques', 'force agilite endurance intelligence points repartir niveau rang', { tab: 'status', st: 'char', find: 'Statistiques' }],
+  ['seance', 'Séance du jour', 'Donjon → Séance', 'donjon seance series poids entrainement exercice', { tab: 'train', dj: 'ses' }],
+  ['livre', 'Livre des exercices', 'Donjon → Livre des exercices', 'exercices fiche technique muscles', { tab: 'train', dj: 'ses', a: 'bk-open' }],
+  ['journal-seances', 'Journal des séances', 'Donjon → Suivi', 'historique seances suivi', { tab: 'train', dj: 'suivi', find: 'Journal des séances' }],
+  ['defis', 'Défis personnels', 'Donjon → Suivi', 'defi record objectif', { tab: 'train', dj: 'suivi', find: 'Défis personnels' }],
+  ['charges', 'Suivi des charges', 'Donjon → Suivi', 'progression charges poids courbe double progression', { tab: 'train', dj: 'suivi', find: 'Suivi des charges' }],
+  ['regles', 'Règles du Système', 'Donjon → Suivi', 'regles quete penalites recompenses prestige', { tab: 'train', dj: 'suivi', find: 'Règles du Système' }],
+  ['nu-jour', 'Journal du jour', 'Nutrition → Aujourd’hui', 'manger noter repas calories macros journal', { tab: 'food', nu: 'jour', find: 'Journal du jour' }],
+  ['ajouter', 'Ajouter un aliment', 'Nutrition → Aujourd’hui → Ajouter', 'ajouter aliment base repas types saisie libre mes aliments creer', { tab: 'food', nu: 'jour', find: 'Ajouter' }],
+  ['completer', 'Compléter ma journée', 'Nutrition → Aujourd’hui', 'manque proteines suggestion optimiser', { tab: 'food', nu: 'jour', find: 'Compléter ma journée' }],
+  ['eau', 'Hydratation et sommeil', 'Nutrition → Aujourd’hui', 'eau boire sommeil dormir', { tab: 'food', nu: 'jour', find: 'Hydratation' }],
+  ['semaine', 'Préparer ma semaine', 'Nutrition → Ma semaine', 'menus semaine planifier composer grammes automatique express classique journal', { tab: 'food', nu: 'courses', a: 'wk-open' }],
+  ['mes-repas', 'Mes repas (menus)', 'Nutrition → Ma semaine', 'menus repas matin midi soir collation grammes', { tab: 'food', nu: 'courses', set: { openCrsrepas: true }, find: 'Mes repas' }],
+  ['options-sem', 'Options de Ma semaine', 'Nutrition → Ma semaine → Options', 'repas par jour profils quel menu quel jour repartition veille', { tab: 'food', nu: 'courses', set: { openCrsopt: true }, find: 'Options' }],
+  ['courses', 'Liste de courses', 'Nutrition → Courses', 'liste courses acheter duree partager maison', { tab: 'food', nu: 'achats', set: { openCrsliste: true }, find: 'Liste de courses' }],
+  ['magasin', 'Mode magasin', 'Nutrition → Courses', 'magasin cocher rayon supermarche', { tab: 'food', nu: 'achats', find: 'Mode magasin' }],
+  ['budget', 'Budget et prix', 'Nutrition → Courses → Budget et prix', 'budget argent euros cout economiser moins cher', { tab: 'food', nu: 'achats', set: { openCrsbud: true }, find: 'Budget et prix' }],
+  ['prix', 'Prix des aliments', 'Courses → Budget et prix', 'prix etiquette kilo magasin comparateur ticket', { tab: 'food', nu: 'achats', set: { openCrsbud: true, openShopPrix: true }, find: 'Prix des aliments' }],
+  ['objectifs', 'Objectifs nutritionnels', 'Réglages', 'calories proteines glucides lipides kcal macros objectifs cycle', { tab: 'settings', find: 'Objectifs nutritionnels' }],
+  ['prefs', 'Mes préférences alimentaires', 'Réglages', 'regime vegetarien aime exclure pret en 3 min express rapide', { tab: 'settings', set: { openFprefs: true }, find: 'Mes préférences alimentaires' }],
+  ['programme', 'Programme d’entraînement', 'Réglages', 'programme semaine jours seances push pull', { tab: 'settings', find: 'Programme' }],
+  ['pause', 'Pause', 'Réglages', 'pause vacances malade blessure', { tab: 'settings', find: 'Pause' }],
+  ['souple', 'Mode souple', 'Réglages', 'souple penalites', { tab: 'settings', find: 'Mode souple' }],
+  ['veille', 'Veille nutrition', 'Réglages', 'veille week-end souffler', { tab: 'settings', find: 'Veille nutrition' }],
+  ['rappel', 'Rappel du soir', 'Réglages', 'rappel notification soir', { tab: 'settings', find: 'Rappel du soir' }],
+  ['rapport', 'Rapport de la semaine', 'Réglages → Bilans', 'bilan rapport semaine mois', { tab: 'settings', find: 'Rapport de la semaine' }],
+  ['ia', 'Discussion IA (clé)', 'Réglages', 'ia cle api intelligence artificielle daminu ticket', { tab: 'settings', find: 'Discussion IA' }],
+  ['installer', 'Installer l’application', 'Réglages → Application', 'installer ecran accueil telephone', { tab: 'settings', find: 'Installer l’application' }],
+  ['musique', 'Salle de musique', 'Réglages → Application', 'musique son chanson', { a: 'mus-open' }],
+  ['audio', 'Audio', 'Réglages → Application', 'son volume audio bruitages', { tab: 'settings', find: 'Audio' }],
+  ['profil', 'Profil', 'Réglages', 'profil nom poids taille age', { tab: 'settings', find: 'Profil' }],
+  ['sauvegarde', 'Sauvegarde', 'Réglages', 'sauvegarde exporter importer json telephone', { tab: 'settings', find: 'Sauvegarde' }],
+  ['recit', 'Le Récit', 'Royaume → Récit', 'histoire tomes chapitres lire choix', { tab: 'realm', realm: 'story' }],
+  ['conseil', 'Le Conseil (personnages)', 'Royaume → Conseil', 'parler personnages daminu discussion', { tab: 'realm', realm: 'conseil' }],
+  ['expeditions', 'Expéditions et combats', 'Royaume → Expéditions', 'combat expedition monstres monarque', { tab: 'realm', realm: 'exp' }],
+  ['maison', 'La Maison de l’Ombre', 'Royaume → Maison', 'compagnons ombres lettres', { tab: 'realm', realm: 'house' }],
+  ['arsenal', 'L’Arsenal (équipement)', 'Royaume → Arsenal', 'equipement armes armure puces runes optimisation', { tab: 'realm', realm: 'arsenal' }],
+  ['boutique', 'La Boutique', 'Royaume → Boutique', 'acheter kinahs prestige montures cosmetiques demeures', { tab: 'realm', realm: 'shop' }],
+  ['arene', 'L’Arène', 'Royaume → Arène', 'arene chasseurs classement', { tab: 'realm', realm: 'arene' }],
+  ['codex', 'Le Codex', 'Royaume → Codex', 'encyclopedie lore archives', { tab: 'realm', realm: 'codex' }],
+  ['monde', 'Le monde ouvert', 'Royaume', 'monde 3d vesperane explorer moto monture', { a: 'world-open' }],
+  ['guide', 'Le guide complet', 'Bouton ? en haut', 'aide guide', { a: 'guide-open' }],
+  ['quiz', 'Quiz du jour', 'Guide', 'quiz questions savoir', { a: 'quiz-open' }],
+  ['visite', 'Visite guidée', 'Réglages → Aide', 'visite tutoriel', { a: 'tour-start' }],
+];
+const PLACE_BY = Object.fromEntries(PLACES.map(P => [P[0], P]));
+/* fiche du guide → endroit de l'appli */
+const GUIDE_GO = { jour1: 'statut', regles: 'regles', muscu: 'seance', progression: 'charges', donjon: 'seance', programme: 'programme', livre: 'livre', suivi: 'journal-seances',
+  nutri: 'nu-jour', journal: 'nu-jour', objectifs: 'objectifs', proteines: 'completer', prefs: 'prefs', courses: 'semaine', eau: 'eau', pause: 'pause', conseil: 'conseil', save: 'sauvegarde',
+  stats: 'stats', classes: 'personnage', perso: 'personnage', histoire: 'recit', tomes: 'recit', lire: 'recit', maison: 'maison', codex: 'codex', combats: 'expeditions', equipement: 'arsenal', stuff: 'arsenal',
+  boutique: 'boutique', entrer: 'monde', explorer: 'monde', arene: 'arene', eternels: 'monde', demeures: 'monde', habitants: 'monde', musique: 'musique' };
+function placeGo(id) { const P = PLACE_BY[id]; if (!P) return; const N = P[4];
+  ui.guide = false; closeOverlay();
+  if (N.tab) { state.tab = N.tab; if (N.nu) ui.nuTab = N.nu; if (N.st) ui.stTab = N.st; if (N.dj) ui.djTab = N.dj; if (N.realm) state.realmTab = N.realm; if (N.set) Object.assign(ui, N.set); save(); render(); window.scrollTo({ top: 0 }); }
+  if (N.a && handlers[N.a]) { handlers[N.a]({ dataset: {} }); return; }
+  if (N.find) setTimeout(() => placeFlash(N.find), 40); }
+/* vise le titre qui porte ce texte, ouvre ses volets et le fait briller */
+function placeFlash(txt, n = 0) { const t = norm(txt);
+  const L = [...document.querySelectorAll('#app .sys-title, #app summary, #app h2, #app .item .f-display, #app .set-h, #app button.btn, #app .label')];
+  const el = L.find(e => norm(e.innerText.trim()) === t) || L.find(e => norm(e.innerText.trim()).startsWith(t)); if (!el) { if (n < 8) setTimeout(() => placeFlash(txt, n + 1), 90); return; }
+  let d = el.closest('details'); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+  const box = el.closest('details, .sys, .item, .card') || el; box.scrollIntoView({ block: 'start' });
+  const sc = document.getElementById('scroll'); if (sc) sc.scrollTop = Math.max(0, sc.scrollTop - 60);
+  box.classList.remove('sr-flash'); void box.offsetWidth; box.classList.add('sr-flash'); setTimeout(() => box.classList.remove('sr-flash'), 1800); }
+/* résultats : chaque mot doit être présent ; le titre compte plus que le reste */
+function srScore(q, title, rest) { const W = q.split(/\s+/).filter(Boolean), T = norm(title), R = norm(rest || ''); let s = 0;
+  for (const w of W) { if (T.startsWith(w)) s += 4; else if (T.includes(w)) s += 3; else if (R.includes(w)) s += 1; else return 0; } return s; }
+function srResults(qRaw) { const q = norm(String(qRaw || '').trim()); if (!q) return null;
+  const top = (L, n) => L.filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n);
+  const P = top(PLACES.map(P => ({ s: srScore(q, P[1], P[2] + ' ' + P[3]), k: 'p:' + P[0], t: P[1], w: P[2], ic: 'compass' })), 6);
+  const G = typeof GUIDE !== 'undefined' ? top(GUIDE.map(g => ({ s: srScore(q, g.t, [...g.p, ...(g.x || [])].join(' ')), k: 'g:' + g.id, t: g.t, w: 'Guide', ic: g.icon })), 5) : [];
+  const X = typeof EXDB !== 'undefined' ? top(EXDB.map(x => ({ s: srScore(q, x.name, Object.keys(x.R || {}).filter(m => x.R[m] >= 6).map(m => (typeof MUSC_SHORT !== 'undefined' && MUSC_SHORT[m]) || '').join(' ') + ' ' + x.slot), k: 'x:' + x.id, t: x.name, w: 'Exercice · fiche technique', ic: 'dumbbell' })), 5) : [];
+  const F = top(foodList().filter(f => !f.fixed).map(f => ({ s: srScore(q, f.name, ''), k: 'f:' + f.id, t: f.name, w: `100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}`, ic: 'apple' })), 6);
+  const M = top((state.meals || []).map(m => ({ s: srScore(q, m.name, ''), k: 'm:' + m.id, t: m.name, w: 'Repas type', ic: 'utensils' })), 3)
+    .concat(top((typeof EXPRESS_MEALS !== 'undefined' ? EXPRESS_MEALS : []).map(x => ({ s: srScore(q, x.name, ''), k: 'e:' + x.id, t: x.name, w: 'Repas express · recette', ic: 'zap' })), 3));
+  return [['Aller à', P], ['Guide', G], ['Exercices', X], ['Aliments', F], ['Repas', M]].filter(z => z[1].length); }
+function srResHtml() { const R = srResults(ui.srQ);
+  if (!R) return `<div class="label text-[10px] mt-3 mb-1.5">Raccourcis</div><div class="flex gap-1.5 flex-wrap">${['semaine', 'courses', 'objectifs', 'livre', 'prix', 'sauvegarde', 'pause', 'conseil'].map(id => `<button type="button" class="chip sm" data-a="sr-go" data-k="p:${id}">${esc(PLACE_BY[id][1])}</button>`).join('')}</div>
+    <p class="text-[11px] muted mt-3">Cherche un aliment, un exercice, un repas, une fiche du guide ou un réglage : « budget », « squat », « poulet », « pause »…</p>`;
+  if (!R.length) return `<p class="text-sm muted mt-3">Rien trouvé. Essaie un autre mot, ou demande à Daminu dans le Conseil.</p>`;
+  return R.map(([h, L]) => `<div class="label text-[10px] mt-3 mb-1">${h}</div><div class="flex flex-col gap-1">${L.map(x => `<button type="button" class="sr-r" data-a="sr-go" data-k="${x.k}">${icon(x.ic || 'search', 'w-4 h-4 shrink-0 muted')}<span class="flex-1 min-w-0 text-left"><span class="block truncate">${esc(x.t)}</span><span class="block text-[11px] muted truncate">${esc(x.w)}</span></span>${icon('chevron-right', 'w-4 h-4 muted shrink-0')}</button>`).join('')}</div>`).join(''); }
+function srOverlay() { return `<div class="sys p-4 max-w-md w-full sr-ov" style="align-self:flex-start;margin-top:8vh;max-height:84vh;overflow-y:auto">
+    <div class="flex items-center gap-2"><div class="sr-in flex-1">${icon('search', 'w-4 h-4 muted')}<input id="sr-q" type="search" autocomplete="off" placeholder="Chercher dans toute l’appli…" value="${esc(ui.srQ || '')}" aria-label="Chercher dans toute l’appli"></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x')}</button></div>
+    <div id="sr-r">${srResHtml()}</div></div>`; }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'sr-q') { ui.srQ = e.target.value; const r = document.getElementById('sr-r'); if (r) { r.innerHTML = srResHtml(); refreshIcons(); } } });
+Object.assign(handlers, {
+  'sr-open': () => { ui.srQ = ''; showOverlay(srOverlay()); const i = document.getElementById('sr-q'); if (i) i.focus(); },
+  'sr-go': el => { const k = el.dataset.k, t = k.slice(0, 1), id = k.slice(2);
+    if (t === 'p') return placeGo(id);
+    if (t === 'g') { closeOverlay(); ui.guide = true; ui.guideQ = ''; ui.guideOpen = id; render(); guideFilter(''); setTimeout(() => { const c = document.getElementById('gd-' + id); if (c) { c.open = true; c.scrollIntoView({ block: 'start' }); } }, 40); return; }
+    if (t === 'x') { closeOverlay(); handlers['bk-sheet']({ dataset: { x: id } }); return; }
+    if (t === 'f') { closeOverlay(); ui.guide = false; state.tab = 'food'; ui.nuTab = 'jour'; ui.foodMode = 'search'; ui.selFood = id; ui.foodQuery = (getFood(id) || {}).name || ''; save(); render(); setTimeout(() => { const g = document.getElementById('sel-g') || document.getElementById('food-q'); if (g) { g.scrollIntoView({ block: 'center' }); } }, 40); return; }
+    if (t === 'm') { closeOverlay(); ui.guide = false; state.tab = 'food'; ui.nuTab = 'jour'; ui.foodMode = 'meals'; save(); render(); setTimeout(() => placeFlash('Ajouter'), 40); return; }
+    if (t === 'e') { closeOverlay(); handlers['rcp-open']({ dataset: { x: id } }); } },
+  'place-go': el => placeGo(el.dataset.p),
+});
 
 /* ---------- Quiz du Chasseur : 3 questions par jour tirées du guide ---------- */
 const QUIZ_N = 3, QUIZ_K = 50, QUIZ_BONUS = 100;
@@ -14433,6 +14542,7 @@ const TOUR = [
   { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
   { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
   { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture et tes préférences alimentaires, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
+  { tab: 'status', sel: '[data-a="sr-open"]', t: 'Chercher partout', b: 'La loupe cherche dans toute l’appli : un aliment, un exercice, un repas, une fiche du guide ou un réglage. Touche un résultat : tu y vas directement.' },
   { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },
   { tab: 'status', sel: '#quiz-card', t: 'Le Quiz du Chasseur', b: 'Chaque jour, 3 questions tirées du guide. +50 kinahs par bonne réponse, +100 si tout est juste. Une bonne façon d’apprendre le jeu.' },
   { tab: 'status', t: 'À toi de jouer', b: 'Ta première quête t’attend : regarde ta séance dans le Donjon, et note ton premier repas dans la Nutrition. Bonne chasse !' }
