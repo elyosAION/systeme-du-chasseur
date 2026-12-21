@@ -4133,18 +4133,24 @@ function enterNode(id) {
 function storyScrollTop() { const el = document.getElementById('story-node'); if (el) el.scrollIntoView({ block: 'start' }); }
 
 /* ---------- Vues du Royaume ---------- */
+/* Royaume : 4 familles de 2 volets (au lieu de 8 onglets d'un coup) ; state.realmTab garde ses 8 valeurs */
+const REALM_G = [['hist', 'book-open', 'Récit', [['story', 'L’histoire'], ['codex', 'Codex']]], ['comp', 'users', 'Compagnons', [['conseil', 'Conseil'], ['house', 'Maison']]],
+  ['comb', 'swords', 'Combats', [['exp', 'Expéditions'], ['arene', 'Arène']]], ['equip', 'backpack', 'Équipement', [['arsenal', 'Arsenal'], ['shop', 'Boutique']]]];
+function realmGrpOf(t) { return REALM_G.find(G => G[3].some(x => x[0] === t)) || REALM_G[0]; }
 function viewRealm() {
-  const tabs = [['story', 'book-open', 'Récit'], ['conseil', 'messages-square', 'Conseil'], ['exp', 'swords', 'Expéditions'], ['house', 'users', 'Maison'], ['arsenal', 'backpack', 'Arsenal'], ['shop', 'store', 'Boutique'], ['arene', 'trophy', 'Arène'], ['codex', 'library', 'Codex']];
   const unread = unreadLetters();
   if (state.realmTab === 'arch') state.realmTab = 'codex';
   const views = { story: viewStory, conseil: viewConseil, exp: viewExpeditions, house: viewHouse, arsenal: viewArsenal, shop: viewShop, arene: viewArena, codex: viewCodex };
+  if (!views[state.realmTab]) state.realmTab = 'story';
+  const G = realmGrpOf(state.realmTab), last = ui.realmLast || (ui.realmLast = {}); last[G[0]] = state.realmTab;
+  const dot = g => g === 'comp' && unread ? `<b class="st-dot" title="${unread} lettre${unread > 1 ? 's' : ''}"></b>` : '';
   return `
   <section class="flex flex-col gap-4">
-    <div class="subtabs rt">${tabs.map(([id, ic, l]) => `<button type="button" class="chip ${state.realmTab === id ? 'on' : ''} flex items-center gap-1.5" data-a="realm-tab" data-t="${id}">${icon(ic, 'w-3.5 h-3.5')}${l}${id === 'house' && unread ? `<span class="badge">${unread}</span>` : ''}</button>`).join('')}</div>
-    ${(views[state.realmTab] || viewStory)()}
+    <div class="st-tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">${REALM_G.map(([g, ic, l, L]) => `<button type="button" role="tab" class="st-tab${G[0] === g ? ' on' : ''}" data-a="realm-tab" data-t="${last[g] || L[0][0]}" aria-selected="${G[0] === g}">${icon(ic, 'w-4 h-4')}<span>${l}</span>${dot(g)}</button>`).join('')}</div>
+    <div class="rt2">${G[3].map(([t, l]) => `<button type="button" class="chip sm ${state.realmTab === t ? 'on' : ''}" data-a="realm-tab" data-t="${t}">${l}${t === 'house' && unread ? ` <span class="badge">${unread}</span>` : ''}</button>`).join('')}</div>
+    ${views[state.realmTab]()}
   </section>`;
 }
-
 function viewRealmTeaser() {
   const T = curTome(), S = TS(T.id), n = ALL_NODES[S.node];
   const ch = n ? chapOf(n) : T.chapters[0];
@@ -4286,9 +4292,8 @@ function viewHouse() {
         <span class="f-mono text-sm">${members.length} / ${cap >= 99 ? '∞' : cap} membre${cap > 1 ? 's' : ''}</span>
       </div>
       <p class="text-sm">${bh ? `Demeure : <b class="f-display" style="color:${RARITIES[bh.r].color}">${esc(bh.name)}</b>` : 'Demeure : votre chambre des Brèches (1 place).'} <button type="button" class="underline underline-offset-2 muted text-xs" data-a="shop-jump" data-c="house">Agrandir</button></p>
-      <div class="label mt-4 mb-2">Combat</div>
-      ${viewCombatSummary()}
-      <button type="button" class="btn sm mt-3" data-a="realm-go" data-t="arsenal">${icon('backpack', 'w-3.5 h-3.5')}Équipement, puces et amélioration</button>
+      <div class="flex items-center justify-between gap-2 mt-4 text-sm"><span class="label">Puissance de combat</span><b class="f-mono glow">${combatPower(playerCombat()).power.toLocaleString('fr-FR')}</b></div>
+      <button type="button" class="btn sm mt-3" data-a="realm-go" data-t="arsenal">${icon('backpack', 'w-3.5 h-3.5')}Détail, équipement, puces et amélioration</button>
     </div>
 
     ${members.length ? `<div class="label px-1">Membres</div>${members.map(viewMemberCard).join('')}` : ''}
@@ -5679,7 +5684,7 @@ function viewPowerLog() {
   return `<details class="mt-2 pw-log"><summary class="label" style="cursor:pointer">Pourquoi ma puissance a changé ${icon('chevron-down', 'w-3.5 h-3.5 inline -mt-0.5')}</summary>${L.slice(0, 3).map(x => { const d = x.to - x.from, up = d > 0; return `<div class="text-[11px] mt-1" style="border-left:2px solid ${up ? '#4ade80' : '#ff4d6d'};padding-left:6px"><b class="f-mono" style="color:${up ? '#4ade80' : '#ff8a9a'}">${fmt(x.from)} → ${fmt(x.to)} (${up ? '+' : ''}${Math.round(d / Math.max(1, x.from) * 100)} %)</b> · ${x.why.map(esc).join(' · ')}${x.comp.length ? `<div class="muted">${x.comp.map(esc).join(' · ')}</div>` : ''}</div>`; }).join('')}</details>`;
 }
 /* carte « Puissance de combat » (Statut et Royaume) */
-/* Statut : la puissance de combat repliée (le détail complet reste dans Royaume → Maison) */
+/* Statut : la puissance de combat repliée (le détail complet reste dans Royaume → Équipement → Arsenal) */
 function viewPowerFold() { const cp = combatPower(playerCombat());
   return `<details class="sys" data-det="pow" ${ui.openPow ? 'open' : ''} style="padding-top:10px;padding-bottom:10px">
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('swords', 'w-4 h-4')}Puissance de combat</span><span class="flex items-center gap-2"><b class="f-mono glow">${fmtK(cp.power)}</b><span class="chev muted">${icon('chevron-down')}</span></span></summary>
@@ -6055,7 +6060,7 @@ function viewChatSettings() {
   <details class="sys" data-det="ai" ${ui.openAi ? 'open' : ''}>
     <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('messages-square', 'w-4 h-4')}Discussion IA</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-3 text-sm">
-      <p class="muted">Le Conseil (Royaume → Conseil) vous fait parler avec Pernos, Daminu et votre Maison grâce à l’IA Claude d’Anthropic, directement depuis cet appareil.</p>
+      <p class="muted">Le Conseil (Royaume → Compagnons → Conseil) vous fait parler avec Pernos, Daminu et votre Maison grâce à l’IA Claude d’Anthropic, directement depuis cet appareil.</p>
       ${cfg.key ? '' : viewAiOnboarding(false)}
       <div><label for="ai-key" class="text-[10px] label block mb-1">Clé API Anthropic</label>
         <input id="ai-key" type="password" autocomplete="off" class="input sm f-mono" placeholder="sk-ant-…" value="${esc(cfg.key)}"></div>
@@ -12353,7 +12358,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=268';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=269';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -13619,9 +13624,9 @@ function worldOpen() {
   document.body.insertAdjacentHTML('beforeend', `<div id="wm" class="wm" role="dialog" aria-modal="true" aria-label="Monde ouvert"><div class="wm-box sys umbra">
     <div class="sys-title u">Monde ouvert · Vespérane</div>
     <p class="text-sm mt-2">Promenez-vous dans la ville du récit, sous son ciel couleur de rouille : les Brèches, Sainte-Claire, la Miséricorde, la Faille de la gare, le quai des Pêcheurs, Haute-Brume.</p>
-    <p class="text-sm mt-2">Votre arme se dégaine partout. À l’ouest de la ville, l’<b>arène des Chasseurs</b> : des vagues d’ombres à affronter avec les techniques de votre classe (${esc(d.cls.name)})${d.arenaBest ? ` · record : vague ${d.arenaBest}` : ''}. Chaque vague rapporte de l’XP, des kinahs et de la gloire ; chaque champion est l’écho d’un Chasseur tombé dont vous rendez le nom. Ligues, classement mondial, saisons, défis et chroniques : Royaume → Arène. Les vagues rapportent de plus en plus à mesure que la difficulté monte. Vous choisissez la vague de départ et pouvez rejouer la même en boucle.</p>
+    <p class="text-sm mt-2">Votre arme se dégaine partout. À l’ouest de la ville, l’<b>arène des Chasseurs</b> : des vagues d’ombres à affronter avec les techniques de votre classe (${esc(d.cls.name)})${d.arenaBest ? ` · record : vague ${d.arenaBest}` : ''}. Chaque vague rapporte de l’XP, des kinahs et de la gloire ; chaque champion est l’écho d’un Chasseur tombé dont vous rendez le nom. Ligues, classement mondial, saisons, défis et chroniques : Royaume → Combats → Arène. Les vagues rapportent de plus en plus à mesure que la difficulté monte. Vous choisissez la vague de départ et pouvez rejouer la même en boucle.</p>
     ${(() => { const E = evBoss(); if (!E) return ''; const D = evDef(); return `<div class="ev-card mt-3"><div class="ev-k">${icon('swords', 'w-3.5 h-3.5')}Événement du week-end${evState().day === dk() ? ' · vaincu aujourd’hui' : ''}</div><div class="ev-n">${esc(D.name)} <span>puissance ${E.lvl.toLocaleString('fr-FR')}</span></div><p>${esc(D.b)} Il attend ${esc(D.lieu)}, marqué en violet sur la carte. Une récompense par jour, samedi et dimanche (meilleure sans combat automatique).</p></div>`; })()}
-    <p class="text-xs muted mt-1">Régénération des PV : ${d.regen ? `+${d.regen} % toutes les 10 s (puces équipées)` : 'aucune puce « Régénération » équipée (Royaume → Arsenal → Puces)'}.</p>
+    <p class="text-xs muted mt-1">Régénération des PV : ${d.regen ? `+${d.regen} % toutes les 10 s (puces équipées)` : 'aucune puce « Régénération » équipée (Royaume → Équipement → Arsenal → Puces)'}.</p>
     <p class="text-xs muted mt-2">${d.houses.length ? `${d.houses.length} demeure${d.houses.length > 1 ? 's' : ''} à visiter` : 'Aucune demeure pour l’instant (Boutique → Demeures)'} · ${d.mounts.length ? `${d.mounts.length} monture${d.mounts.length > 1 ? 's' : ''}` : 'aucune monture (Boutique → Montures)'} · ${d.npcs.length} personnage${d.npcs.length > 1 ? 's' : ''} à qui parler</p>
     <div class="wm-modes">
       <button type="button" class="wm-mode ${last === 'mobile' ? 'on' : ''}" data-a="world-start" data-m="mobile">${icon('smartphone', 'w-6 h-6')}<b>Mode mobile</b><span>Manette tactile à gauche, attaque et techniques à droite. Se joue à la verticale ou à l’horizontale. Graphismes allégés.</span></button>
@@ -14073,14 +14078,14 @@ const PLACES = [
   ['audio', 'Audio', 'Réglages → Appli', 'son volume audio bruitages', { tab: 'settings', sg: 'appli', find: 'Audio' }],
   ['profil', 'Profil', 'Réglages → Appli', 'profil nom poids taille age', { tab: 'settings', sg: 'appli', find: 'Profil' }],
   ['sauvegarde', 'Sauvegarde', 'Réglages → Appli', 'sauvegarde exporter importer json telephone', { tab: 'settings', sg: 'appli', find: 'Sauvegarde' }],
-  ['recit', 'Le Récit', 'Royaume → Récit', 'histoire tomes chapitres lire choix', { tab: 'realm', realm: 'story' }],
-  ['conseil', 'Le Conseil (personnages)', 'Royaume → Conseil', 'parler personnages daminu discussion', { tab: 'realm', realm: 'conseil' }],
-  ['expeditions', 'Expéditions et combats', 'Royaume → Expéditions', 'combat expedition monstres monarque', { tab: 'realm', realm: 'exp' }],
-  ['maison', 'La Maison de l’Ombre', 'Royaume → Maison', 'compagnons ombres lettres', { tab: 'realm', realm: 'house' }],
-  ['arsenal', 'L’Arsenal (équipement)', 'Royaume → Arsenal', 'equipement armes armure puces runes optimisation', { tab: 'realm', realm: 'arsenal' }],
-  ['boutique', 'La Boutique', 'Royaume → Boutique', 'acheter kinahs prestige montures cosmetiques demeures', { tab: 'realm', realm: 'shop' }],
-  ['arene', 'L’Arène', 'Royaume → Arène', 'arene chasseurs classement', { tab: 'realm', realm: 'arene' }],
-  ['codex', 'Le Codex', 'Royaume → Codex', 'encyclopedie lore archives', { tab: 'realm', realm: 'codex' }],
+  ['recit', 'Le Récit', 'Royaume → Récit → L’histoire', 'histoire tomes chapitres lire choix', { tab: 'realm', realm: 'story' }],
+  ['conseil', 'Le Conseil (personnages)', 'Royaume → Compagnons → Conseil', 'parler personnages daminu discussion', { tab: 'realm', realm: 'conseil' }],
+  ['expeditions', 'Expéditions et combats', 'Royaume → Combats → Expéditions', 'combat expedition monstres monarque', { tab: 'realm', realm: 'exp' }],
+  ['maison', 'La Maison de l’Ombre', 'Royaume → Compagnons → Maison', 'compagnons ombres lettres', { tab: 'realm', realm: 'house' }],
+  ['arsenal', 'L’Arsenal (équipement)', 'Royaume → Équipement → Arsenal', 'equipement armes armure puces runes optimisation', { tab: 'realm', realm: 'arsenal' }],
+  ['boutique', 'La Boutique', 'Royaume → Équipement → Boutique', 'acheter kinahs prestige montures cosmetiques demeures', { tab: 'realm', realm: 'shop' }],
+  ['arene', 'L’Arène', 'Royaume → Combats → Arène', 'arene chasseurs classement', { tab: 'realm', realm: 'arene' }],
+  ['codex', 'Le Codex', 'Royaume → Récit → Codex', 'encyclopedie lore archives', { tab: 'realm', realm: 'codex' }],
   ['monde', 'Le monde ouvert', 'Royaume', 'monde 3d vesperane explorer moto monture', { a: 'world-open' }],
   ['guide', 'Le guide complet', 'Bouton ? en haut', 'aide guide', { a: 'guide-open' }],
   ['quiz', 'Quiz du jour', 'Guide', 'quiz questions savoir', { a: 'quiz-open' }],
@@ -14590,7 +14595,7 @@ const TOUR = [
   { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ton accueil (Aujourd’hui : la quête et ta semaine), ta fiche de héros (Personnage : niveau, statistiques, personnage en 3D, monde ouvert) et ton Journal.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
   { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
-  { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
+  { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu, en 4 groupes : Récit (l’histoire et le Codex), Compagnons (le Conseil et ta Maison), Combats (Expéditions et Arène) et Équipement (Arsenal et Boutique). Chaque groupe a 2 volets juste en dessous.' },
   { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Rangés en 4 sous-onglets : Objectifs (ta nourriture, tes préférences), Programme (tes séances), Rythme (pause, mode souple, veille, rappels) et Appli (profil, sauvegarde, aide, son). La pause, c’est pour les vacances ou la maladie : aucune pénalité.' },
   { tab: 'status', sel: '[data-a="sr-open"]', t: 'Chercher partout', b: 'La loupe cherche dans toute l’appli : un aliment, un exercice, un repas, une fiche du guide ou un réglage. Touche un résultat : tu y vas directement.' },
   { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },

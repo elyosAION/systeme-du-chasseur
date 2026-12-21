@@ -52,12 +52,12 @@ const GUIDE = [
 "Statut : ton accueil et ta fiche de héros, en 3 onglets. « Aujourd’hui » : bonjour, la quête du jour avec sa barre et LE bouton du moment, « Ma semaine » (tes jours réussis), puis « Plus de détails » replié (la quête en détail, les quêtes de la semaine, le quiz, la question de Daminu et l’astuce). « Personnage » : la carte Statut (niveau, rang, XP, prestige), puis ton personnage en 3D, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
 "Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
-"Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
+"Royaume : la partie jeu, en 4 groupes. Récit (l’histoire et le Codex, l’encyclopédie du jeu), Compagnons (le Conseil pour parler aux personnages, la Maison de tes compagnons), Combats (Expéditions et Arène), Équipement (Arsenal et Boutique). Chaque groupe a 2 volets juste en dessous, et le Royaume se souvient du dernier volet ouvert.",
 "Réglages : 4 sous-onglets, un rôle chacun. « Objectifs » : tes objectifs de nourriture et tes préférences alimentaires. « Programme » : ton programme d’entraînement et son historique. « Rythme » : la pause, le mode souple, la veille nutrition et les rappels. « Appli » : ton profil, la sauvegarde, les bilans, l’aide, la discussion IA, la musique, le son et l’installation.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "9e1fb0ba"
+"h": "5e0d8f2b"
 },
 {
 "id": "regles",
@@ -388,7 +388,7 @@ const GUIDE = [
 "Défi du Monarque (carte du quiz) : une fois par mois, 20 questions d’affilée sans une seule erreur, dont 5 questions pièges à la fin. Un seul essai par mois : à la première erreur, le défi s’arrête. Si tu vas au bout : 2 000 kinahs et une puce Savoir Légendaire (+13 % d’XP). Tu peux fermer et reprendre plus tard dans le mois.",
 "Statistiques du savoir (bouton « Stats » de la carte du quiz, ou haut du guide) : ton pourcentage de bonnes réponses par thème, les questions déjà réussies, ta série, tes pièges et tes défis. Ton point faible (le thème où tu réussis le moins, dès 5 réponses) est mis en avant, avec un bouton pour le réviser tout de suite.",
 "La question de Daminu (Statut, sous le quiz) : chaque semaine, Daminu te pose une question ouverte sur un verset ou un choix que tu as fait dans le récit, seulement parmi ce que tu as déjà lu (rien n’est dévoilé). Il n’y a pas de bonne réponse : réponds-lui avec tes mots et discutez-en. Ta première réponse de la semaine rapporte 150 kinahs (il faut la discussion activée : Réglages → Appli → Discussion IA).",
-"Réflexions : chaque réponse que tu donnes à la question de Daminu est gardée, avec ce qu’il t’a répondu, dans Royaume → Codex → Réflexions (ou le bouton « Mes réflexions » sous la question). Tu peux les relire quand tu veux, même des mois plus tard.",
+"Réflexions : chaque réponse que tu donnes à la question de Daminu est gardée, avec ce qu’il t’a répondu, dans Royaume → Récit → Codex → Réflexions (ou le bouton « Mes réflexions » sous la question). Tu peux les relire quand tu veux, même des mois plus tard.",
 "Ta progression : dans les statistiques du savoir, une courbe montre ton taux de bonnes réponses semaine par semaine, sur les 12 dernières semaines. Touche un point pour voir le détail.",
 "Défi entre amis : sous le quiz, « Défier un ami » te fait jouer 10 questions, puis te donne un lien et un code à envoyer. Ton ami joue les 10 mêmes questions et voit vos deux scores côte à côte ; il peut te renvoyer son propre score. Relever le défi d’un ami rapporte 50 kinahs (une fois par défi, 3 par jour au plus).",
 "Défi à thème et revanche : avant de créer un défi, tu peux choisir un thème (Nutrition, Histoire…) ou garder tous les thèmes. Quand ton ami te renvoie son score, l’appli affiche directement la comparaison, sans te faire rejouer. Le bouton « Revanche » lance 10 nouvelles questions contre le même ami, et le compte de vos victoires (par exemple « Toi 3 – 2 ») reste dans « Tes rivalités ».",
@@ -397,7 +397,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "fa6d4188"
+"h": "7cc0341d"
 },
 {
 "id": "pause",
@@ -420,7 +420,7 @@ const GUIDE = [
 "icon": "messages-square",
 "t": "Parler aux personnages (le Conseil)",
 "p": [
-"Dans Royaume → Conseil, tu peux discuter avec des personnages animés par une intelligence artificielle.",
+"Dans Royaume → Compagnons → Conseil, tu peux discuter avec des personnages animés par une intelligence artificielle.",
 "Pernos, ton mentor : un vieux maître d’armes. Il te donne de vrais conseils de musculation, de nutrition, de motivation et de récupération, en regardant tes vraies données (séances, charges, repas, eau, sommeil).",
 "Daminu, l’Arbre séculaire : il connaît TOUT. L’histoire, les secrets du lore, toutes les règles du jeu et tout ce guide. Pose-lui n’importe quelle question : « Comment marche le Repas d’élite ? », « Que veut dire ce verset ? », « Comment obtenir telle fin ? ». S’il s’agit d’un secret de l’histoire que tu n’as pas encore découvert, il te prévient d’abord et te demande si tu veux vraiment savoir.",
 "Les membres de ta Maison : une fois recrutés, tu peux leur parler. Chacun a sa personnalité et son histoire.",
@@ -431,7 +431,7 @@ const GUIDE = [
 "x": [
 "Conseil : discute avec Pernos (ton coach de sport et de nutrition), Daminu (il connaît toute l’histoire et toutes les règles du jeu) et les membres de ta Maison. Il faut une clé personnelle : suis les 4 étapes dans « Réglages → Discussion IA »."
 ],
-"h": "198b3a64"
+"h": "025e0370"
 },
 {
 "id": "save",
@@ -535,7 +535,7 @@ const GUIDE = [
 "Journal de parure : sur la fiche d’une parure, dans la Collection, « Journal de la parure » retrace ses grands moments, du plus récent au plus ancien : obtention ou fusion qui l’a forgée, première séance, éveils, objectifs, record de volume, Sceau d’honneur et fusions auxquelles elle a servi.",
 "Rareté du mois : chaque mois, une rareté de parure est mise à l’honneur, choisie parmi celles que tu possèdes. Elle s’affiche dans le cadre Personnage. Chaque séance terminée avec une parure de cette rareté compte double pour son éveil.",
 "Salle des Sceaux : en haut de la Vitrine, dans la Collection, chaque Sceau d’honneur gagné accroche une médaille au mur, avec sa date. Touche une médaille pour revoir la photo souvenir prise pendant la remise du sceau et la partager.",
-"Forge de Maître Hrold : dans le Royaume, onglet Arsenal, le forgeron t’indique si 2 de tes parures sont prêtes à fusionner. « Entrer dans la forge » ouvre directement l’onglet Fusion de la Collection.",
+"Forge de Maître Hrold : dans le Royaume, groupe Équipement, volet Arsenal, le forgeron t’indique si 2 de tes parures sont prêtes à fusionner. « Entrer dans la forge » ouvre directement l’onglet Fusion de la Collection.",
 "Parure : une parure habille ton personnage d’effets plutôt que de changer son vêtement : teinte et motif du tissu, aura, flammes, pièces en orbite, traînées et halo de lumière. Plus elle est rare, plus elle brille. Le nom de chaque parure (Manteau, Robe, Armure…) évoque son style.",
 "Vêtement selon la rareté : le vêtement de ton personnage prend nettement la teinte de sa parure, ombres comprises. À partir de Légendaire, un liseré lumineux de la couleur de la parure souligne ses contours et pulse doucement (sauf en qualité des effets Faible).",
 "Brassards d’éveil : une parure éveillée ★★★ offre à ton personnage 2 brassards lumineux à ses couleurs, aux poignets, avec une gemme.",
@@ -560,7 +560,7 @@ const GUIDE = [
 "Pseudo et titre : Statut → Personnage → Affichage, pour montrer ou cacher votre pseudo et votre titre au-dessus de votre personnage.",
 "Titres : le titre porté s’affiche au-dessus de ton personnage, avec ton nom, dans sa fiche et dans le monde ouvert (il se masque avec « Affichage »)."
 ],
-"h": "99162b94"
+"h": "959e7fe7"
 },
 {
 "id": "histoire",
@@ -607,7 +607,7 @@ const GUIDE = [
 "icon": "scroll",
 "t": "Lire le récit, faire des choix",
 "p": [
-"Royaume → Récit. Lis le passage, puis choisis. Certains choix mènent à des combats.",
+"Royaume → Récit → L’histoire. Lis le passage, puis choisis. Certains choix mènent à des combats.",
 "Tes choix comptent : ils changent la fin. Le Tome I a 12 fins, les autres tomes 4 issues chacun. Pour tout voir, il faut rejouer avec d’autres choix.",
 "« Relire depuis le début » te fait relire ce que tu as déjà lu (sans changer tes choix). Le bouton « Aa » change la police, la taille du texte et le papier.",
 "Lecture immersive : le texte s’écrit sous tes yeux, en plein écran, avec cinq ambiances. Touche l’écran pour avancer.",
@@ -617,7 +617,7 @@ const GUIDE = [
 "Récit : une histoire dont tu es le héros, découpée en tomes. Chaque chapitre s’ouvre à un certain niveau : plus tu t’entraînes, plus tu avances. Tes choix changent la fin. Le bouton « Relire depuis le début » te fait relire tout ce que tu as lu, sans pouvoir changer tes choix. Le bouton « Aa » change la police, la taille du texte et le papier (clair ou sombre). Le petit nombre en % en haut à droite montre ton avancée dans le tome.",
 "Lecture immersive : dans le Récit, le bouton « Lecture immersive » ouvre le texte en plein écran. Il s’écrit sous tes yeux, paragraphe après paragraphe. Touche l’écran (ou Espace) pour finir le paragraphe puis passer au suivant ; ← revient en arrière. À la fin du passage, les choix apparaissent dans le même cadre. En haut : avance automatique, vitesse d’écriture, petit son de frappe et cinq ambiances (Système, Nuit, Sable, Parchemin, Céleste). Les combats se jouent dans la vue normale."
 ],
-"h": "68868fcc"
+"h": "b02c669a"
 },
 {
 "id": "maison",
@@ -625,7 +625,7 @@ const GUIDE = [
 "icon": "users",
 "t": "La Maison de l’Ombre (tes compagnons)",
 "p": [
-"Dans le récit, tu rencontres des personnages. Une fois rencontrés, tu peux les recruter dans ta Maison (Royaume → Maison) avec des kinahs.",
+"Dans le récit, tu rencontres des personnages. Une fois rencontrés, tu peux les recruter dans ta Maison (Royaume → Compagnons → Maison) avec des kinahs.",
 "Chacun t’apporte un bonus et t’écrit 3 lettres quand votre lien grandit (le lien monte avec tes quêtes accomplies). Leurs lettres racontent leur passé.",
 "Mira, espionne : montre la faiblesse de chaque ennemi et tes chances de victoire. Théo Brasse, forgeron : −15 % sur les équipements et montures. Hélène Varenne, archiviste : indique les conditions des fins. Séraphine Roch, lame : +15 de puissance (Force).",
 "Frère Anselme, aumônier : après une défaite, tu peux retenter un combat tout de suite. Nour, chantre : chaque quête accomplie compte double pour les liens. Kaël, éclaireur : +15 de puissance (Agilité). Dame Odile Fauré, intendante : +10 % de kinahs.",
@@ -635,7 +635,7 @@ const GUIDE = [
 "x": [
 "Maison : recrute les personnages rencontrés dans le récit. Chacun te donne un bonus et t’écrit des lettres quand votre lien grandit."
 ],
-"h": "60444bc6"
+"h": "03ea467e"
 },
 {
 "id": "codex",
@@ -643,7 +643,7 @@ const GUIDE = [
 "icon": "library",
 "t": "Le Codex : l’encyclopédie du jeu",
 "p": [
-"Royaume → Codex rassemble tout ce que tu as découvert.",
+"Royaume → Récit → Codex rassemble tout ce que tu as découvert.",
 "Bible du lore : les secrets découverts dans l’histoire et les liens entre eux. Personnages : les fiches des gens rencontrés. Bestiaire : les monstres. Monarques. Fins : celles que tu as vues. Archives : les documents trouvés.",
 "Exploration : tout ce que tu as ramassé dans le monde ouvert (affiches, lettres, livres, photos, vins rares). Cosmétiques : pour porter tes parures, auras, titres, ailes. Trophées : tes succès.",
 "Classement de puissance : tous les personnages du jeu, toi compris, rangés par force."
@@ -651,7 +651,7 @@ const GUIDE = [
 "x": [
 "Codex : le bestiaire, les Monarques, les fins, les archives, les cosmétiques, les trophées, la Bible du lore (les secrets que tu as découverts et les liens entre eux) et le classement de puissance de tous les personnages, toi compris."
 ],
-"h": "766c1e57"
+"h": "9ccf7602"
 },
 {
 "id": "combats",
@@ -660,7 +660,7 @@ const GUIDE = [
 "t": "Combats et expéditions",
 "p": [
 "Dans le récit et les expéditions, les combats se jouent au tour par tour : tu choisis tes compétences. Les compétences ultimes se chargent pendant le combat et font d’énormes dégâts.",
-"Expéditions (Royaume → Expéditions) : dépense une clé de Faille pour combattre et gagner des objets, des matériaux et des kinahs. Si ça tourne mal, « Battre en retraite » ne coûte pas de clé.",
+"Expéditions (Royaume → Combats → Expéditions) : dépense une clé de Faille pour combattre et gagner des objets, des matériaux et des kinahs. Si ça tourne mal, « Battre en retraite » ne coûte pas de clé.",
 "Six zones, du rang E au rang S : Faille de la gare et égouts des Brèches (niveau 1), galeries des Murmures et cimetière Saint-Roch (6), Clairval en cendres et forêt de Vaumoise (12), Pont-de-l’Est et observatoire des Vents (20), col de Haute-Brume et catacombes de Sainte-Claire (30), fond de la Miséricorde et Mer de verre (42).",
 "Il y a aussi des Calamités (S+), puis les Failles hors norme des neuf Monarques (3 clés chacune, dans l’ordre) et enfin l’Être absolu (5 clés, niveau 70 et les neuf Monarques vaincus).",
 "Les combats ne donnent jamais d’XP, seulement du butin. L’XP, c’est pour tes efforts réels."
@@ -669,7 +669,7 @@ const GUIDE = [
 "Combats : au tour par tour. Tu choisis tes compétences. Les compétences ultimes se chargent pendant le combat : quand la jauge est pleine, elles font d’énormes dégâts. De nouvelles compétences se débloquent avec ton niveau, différentes pour chaque classe.",
 "Expéditions : dépense une clé de Faille pour combattre des monstres et gagner des objets, des matériaux et des kinahs. Tu gagnes des clés en accomplissant tes quêtes."
 ],
-"h": "9131b9c1"
+"h": "9841477e"
 },
 {
 "id": "equipement",
@@ -733,7 +733,7 @@ const GUIDE = [
 "icon": "store",
 "t": "Boutique, marchands et prestige",
 "p": [
-"Boutique (Royaume → Boutique) : armes et armures (Armurerie), puces, runes, matériaux, cosmétiques, montures, instruments de musique et demeures, à acheter avec tes kinahs.",
+"Boutique (Royaume → Équipement → Boutique) : armes et armures (Armurerie), puces, runes, matériaux, cosmétiques, montures, instruments de musique et demeures, à acheter avec tes kinahs.",
 "Marchand itinérant : le samedi et le dimanche seulement, quelques offres spéciales qui changent chaque semaine. Encore moins cher si tu as fini ta quête de la semaine « séances ».",
 "Boutique du prestige : avec tes points de prestige (gagnés au Donjon et à la Nutrition) : sceaux d’Ysolde (qui absorbent une pénalité), titres, aura, ailes, lettres inédites, skin d’arme et armure De toute éternité.",
 "Le marchand louche : caché dans les galeries souterraines du monde ouvert, derrière un rideau rouge. Quatre objets introuvables ailleurs, chaque jour.",
@@ -748,7 +748,7 @@ const GUIDE = [
 "Le marchand louche : quelque part dans les galeries souterraines, derrière un rideau rouge. Quatre objets par jour, introuvables ailleurs : runes De toute éternité contre des kinahs, une armure De toute éternité par semaine, l’orgue de Barbarie, une aura, un titre, une boussole qui montre les trésors sur la carte, un passe-partout.",
 "Les montures et les cosmétiques augmentent aussi tes gains d’XP et de kinahs : +10 % pour un Commun jusqu’à +1000 % pour un Éternel. Tu peux porter une monture et un cosmétique de chaque sorte (aura, titre, tenue, accessoire)."
 ],
-"h": "23dc9b95"
+"h": "57a7b5ea"
 },
 {
 "id": "trophees",
@@ -1292,7 +1292,7 @@ const QUIZ = [
 {"id": "l35", "cat": "lore", "g": "lire", "q": "Que fait « Relire depuis le début » ?", "a": "Tu relis ce que tu as lu, sans changer tes choix", "w": ["Tu effaces ta partie", "Tu changes tous tes choix", "Tu sautes au dernier tome"], "e": "Pour revivre l’histoire."},
 {"id": "l36", "cat": "lore", "g": "lire", "q": "Que change le bouton « Aa » du récit ?", "a": "La police, la taille du texte et le papier", "w": ["Ta classe", "Ta monture", "Tes objectifs"], "e": "Papier clair ou sombre."},
 {"id": "l37", "cat": "lore", "g": "lire", "q": "Que fait la lecture immersive ?", "a": "Le texte s’écrit sous tes yeux, en plein écran", "w": ["Elle lit l’histoire à voix haute d’une star", "Elle résume tout", "Elle saute les choix"], "e": "Avec cinq ambiances : Système, Nuit, Sable, Parchemin, Céleste."},
-{"id": "l38", "cat": "lore", "g": "maison", "q": "Où recrute-t-on les compagnons rencontrés dans le récit ?", "a": "Royaume → Maison", "w": ["Dans la Nutrition", "Dans l’arène", "Dans les Réglages"], "e": "Avec des kinahs."},
+{"id": "l38", "cat": "lore", "g": "maison", "q": "Où recrute-t-on les compagnons rencontrés dans le récit ?", "a": "Royaume → Compagnons → Maison", "w": ["Dans la Nutrition", "Dans l’arène", "Dans les Réglages"], "e": "Avec des kinahs."},
 {"id": "l39", "cat": "lore", "g": "maison", "q": "Combien de lettres écrit chaque compagnon ?", "a": "3", "w": ["1", "10", "Aucune"], "e": "Elles s’ouvrent quand votre lien grandit."},
 {"id": "l40", "cat": "lore", "g": "maison", "q": "Quelle compagne montre la faiblesse de chaque ennemi ?", "a": "Mira, l’espionne", "w": ["Hélène", "Ysolde", "Odile"], "e": "Et tes chances de victoire."},
 {"id": "l41", "cat": "lore", "g": "maison", "q": "Quel compagnon permet de retenter un combat juste après une défaite ?", "a": "Frère Anselme", "w": ["Kaël", "Zacharie", "Théo"], "e": "L’aumônier."},
@@ -1365,7 +1365,7 @@ const QUIZ = [
 {"id": "r114", "cat": "regles", "g": "onglets", "q": "Dans quel onglet règles-tu la pause et les rappels ?", "a": "Réglages", "w": ["Royaume", "Donjon", "Statut"], "e": "Avec le programme, les objectifs et la sauvegarde."},
 {"id": "r115", "cat": "regles", "g": "onglets", "q": "Que fait le bouton « ? » en haut de l’écran ?", "a": "Il ouvre le guide", "w": ["Il efface la partie", "Il lance un combat", "Il ouvre l’arène"], "e": "Le guide complet d’Elyos."},
 {"id": "r116", "cat": "regles", "g": "onglets", "q": "Que représente l’icône ♪ en haut de l’écran ?", "a": "La Salle de musique", "w": ["Le Codex", "La pause", "Les trophées"], "e": "Pour choisir ta musique."},
-{"id": "r117", "cat": "regles", "g": "onglets", "q": "Où se trouvent les Expéditions ?", "a": "Dans Royaume", "w": ["Dans Nutrition", "Dans Réglages", "Dans Statut"], "e": "Royaume → Expéditions."},
+{"id": "r117", "cat": "regles", "g": "onglets", "q": "Où se trouvent les Expéditions ?", "a": "Dans Royaume", "w": ["Dans Nutrition", "Dans Réglages", "Dans Statut"], "e": "Royaume → Combats → Expéditions."},
 {"id": "r118", "cat": "regles", "g": "onglets", "q": "Qu’affiche le haut de l’écran à côté de tes kinahs ?", "a": "Ton prestige", "w": ["Ton poids", "La météo", "L’heure du repas"], "e": "Kinahs, prestige, ♪ et « ? »."},
 {"id": "r119", "cat": "regles", "g": "onglets", "q": "Où se trouvent la base d’aliments et les repas types ?", "a": "Dans Nutrition", "w": ["Dans Royaume", "Dans Donjon", "Dans Statut"], "e": "Avec l’eau, le sommeil et les courses."},
 {"id": "r120", "cat": "regles", "g": "onglets", "q": "Où se trouve le minuteur de repos ?", "a": "Dans le Donjon", "w": ["Dans la Nutrition", "Dans le Codex", "Dans la Boutique"], "e": "Il se lance quand tu coches une série."},
@@ -1384,14 +1384,14 @@ const QUIZ = [
 {"id": "r133", "cat": "regles", "g": "regles", "q": "Ce record d’arène redescend-il les jours où tu ne vas pas à l’arène ?", "a": "Non", "w": ["Oui, chaque jour", "Oui, chaque semaine", "Oui, de moitié"], "e": "Il ne redescend pas.", "d": 1},
 {"id": "r134", "cat": "regles", "g": "regles", "q": "Le record d’arène change-t-il les kinahs de la séance ?", "a": "Non, les kinahs gardent leur barème", "w": ["Oui, il les double", "Oui, il les annule", "Oui, il les multiplie par 10"], "e": "Seule l’XP en profite.", "d": 1},
 {"id": "r135", "cat": "regles", "g": "regles", "q": "Combien d’XP de prestige gagnes-tu au Donjon et à la Nutrition ?", "a": "Autant que d’XP de base", "w": ["Aucune", "Le double de tes kinahs", "1 par jour"], "e": "Jusqu’à 60 points par jour, et autant d’XP de prestige que d’XP de base.", "d": 1},
-{"id": "r136", "cat": "regles", "g": "regles", "q": "Comment ouvrir vite la Boutique du prestige ?", "a": "En touchant le compteur de prestige en haut", "w": ["En secouant le téléphone", "En allant à l’arène", "En ouvrant la Nutrition"], "e": "Ou Royaume → Boutique → Prestige.", "d": 1},
+{"id": "r136", "cat": "regles", "g": "regles", "q": "Comment ouvrir vite la Boutique du prestige ?", "a": "En touchant le compteur de prestige en haut", "w": ["En secouant le téléphone", "En allant à l’arène", "En ouvrant la Nutrition"], "e": "Ou Royaume → Équipement → Boutique → Prestige.", "d": 1},
 {"id": "r137", "cat": "regles", "g": "regles", "q": "Où voir le niveau de ton prestige ?", "a": "Dans le Statut", "w": ["Dans la Nutrition", "Dans le Codex", "Dans l’arène"], "e": "Le compteur est en haut, le niveau dans le Statut.", "d": 1},
 {"id": "r138", "cat": "regles", "g": "regles", "q": "Une quête est ratée si…", "a": "La séance prévue n’est pas finie ou la nourriture n’est pas à 4 sur 4", "w": ["Tu ne vas pas à l’arène", "Tu n’ouvres pas le Codex", "Tu ne lis pas le récit"], "e": "Ou si aucun repas n’est noté."},
 {"id": "r139", "cat": "regles", "g": "pause", "q": "Malade ou en période d’examens, que conseille le guide ?", "a": "Mettre le jeu en pause sans hésiter", "w": ["Forcer quand même", "Supprimer l’appli", "Ignorer ses quêtes"], "e": "Le jeu est fait pour t’aider, pas pour te stresser."},
 {"id": "r140", "cat": "regles", "g": "pause", "q": "En mode souple, tu n’atteins pas tes macros. Que se passe-t-il ?", "a": "Tu ne gagnes rien, mais tu ne perds rien", "w": ["Tu perds 400 XP", "Ta série est cassée", "Le jeu s’arrête"], "e": "Et ta série continue."},
 {"id": "r141", "cat": "regles", "g": "pause", "q": "En mode souple, tu atteins tes macros. Que gagnes-tu ?", "a": "Les récompenses habituelles", "w": ["Rien", "Une pénalité", "Seulement de la gloire"], "e": "Si tu notes tes repas et atteins tes macros."},
 {"id": "r142", "cat": "regles", "g": "pause", "q": "Le mode souple est-il obligatoire ?", "a": "Non, il est facultatif", "w": ["Oui", "Oui, le week-end", "Oui, au rang S"], "e": "Réglages → Mode souple."},
-{"id": "r143", "cat": "regles", "g": "pause", "q": "Où se règle le mode souple ?", "a": "Réglages → Mode souple", "w": ["Royaume → Maison", "Codex → Trophées", "Donjon → Bibliothèque"], "e": "Il est facultatif."},
+{"id": "r143", "cat": "regles", "g": "pause", "q": "Où se règle le mode souple ?", "a": "Réglages → Mode souple", "w": ["Royaume → Compagnons → Maison", "Codex → Trophées", "Donjon → Bibliothèque"], "e": "Il est facultatif."},
 {"id": "r144", "cat": "regles", "g": "pause", "q": "Le repos, pour le guide, c’est…", "a": "Une partie de l’entraînement", "w": ["Une faiblesse", "Une pénalité", "Interdit"], "e": "Le repos fait partie de l’entraînement."},
 {"id": "m101", "cat": "muscu", "g": "muscu", "q": "Combien de minutes de marche ou de vélo pour s’échauffer ?", "a": "5", "w": ["30", "0", "60"], "e": "Puis une ou deux séries très légères."},
 {"id": "m102", "cat": "muscu", "g": "muscu", "q": "Après 5 minutes de cardio, comment finir l’échauffement ?", "a": "Une ou deux séries très légères du premier exercice", "w": ["Le poids maximum directement", "Une heure d’étirements", "Rentrer chez soi"], "e": "Échauffe-toi toujours."},
@@ -1568,7 +1568,7 @@ const QUIZ = [
 {"id": "a122", "cat": "aides", "g": "conseil", "q": "Combien d’étapes pour régler la clé de discussion ?", "a": "4", "w": ["1", "10", "20"], "e": "Réglages → Discussion IA.", "d": 1},
 {"id": "a123", "cat": "aides", "g": "conseil", "q": "Quel type de clé faut-il pour parler aux personnages ?", "a": "Une clé API Anthropic", "w": ["Une clé USB", "Une clé de Faille", "Une clé de coffre"], "e": "Les messages utilisent les crédits de ton compte.", "d": 1},
 {"id": "a124", "cat": "aides", "g": "conseil", "q": "Que fait le bouton « Demander à Daminu » d’une fiche du guide ?", "a": "Il t’emmène directement vers Daminu", "w": ["Il ferme l’appli", "Il lance un combat", "Il ouvre la Boutique"], "e": "Avec la fiche en contexte."},
-{"id": "a125", "cat": "aides", "g": "conseil", "q": "Où discuter avec les personnages ?", "a": "Royaume → Conseil", "w": ["Nutrition → Journal", "Donjon → Bibliothèque", "Réglages → Pause"], "e": "Pernos, Daminu et ta Maison."},
+{"id": "a125", "cat": "aides", "g": "conseil", "q": "Où discuter avec les personnages ?", "a": "Royaume → Compagnons → Conseil", "w": ["Nutrition → Journal", "Donjon → Bibliothèque", "Réglages → Pause"], "e": "Pernos, Daminu et ta Maison."},
 {"id": "a126", "cat": "aides", "g": "save", "q": "Quel bouton exporte ta sauvegarde ?", "a": "« Fichier .json »", "w": ["« Fichier .mp3 »", "« Imprimer »", "« Effacer »"], "e": "Réglages → Sauvegarde."},
 {"id": "a127", "cat": "aides", "g": "save", "q": "Quand faut-il surtout exporter une sauvegarde ?", "a": "Avant de changer de téléphone", "w": ["Jamais", "Après chaque repas", "Pendant une séance"], "e": "Et de temps en temps."},
 {"id": "a128", "cat": "aides", "g": "save", "q": "Qu’est-ce qui quitte ton appareil ?", "a": "Seulement les messages aux personnages du Conseil", "w": ["Tout ton journal", "Tes photos", "Ton poids chaque jour"], "e": "Tes données restent chez toi."},
@@ -1578,7 +1578,7 @@ const QUIZ = [
 {"id": "a131", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une aura ?", "a": "Un effet lumineux autour de ton héros", "w": ["Une boisson", "Un muscle", "Un rang"], "e": "Un cosmétique."},
 {"id": "a132", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que la gloire ?", "a": "La monnaie de l’arène", "w": ["Un muscle", "Un aliment", "Un tome"], "e": "Elle se gagne à chaque vague."},
 {"id": "a133", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une puce ?", "a": "Un petit bonus en % à équiper", "w": ["Un insecte du monde", "Un repas", "Un chapitre"], "e": "XP, kinahs, attaque, critique…"},
-{"id": "a134", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que le Codex ?", "a": "L’encyclopédie du jeu", "w": ["Un code secret", "Un monstre", "Une boutique"], "e": "Royaume → Codex."},
+{"id": "a134", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que le Codex ?", "a": "L’encyclopédie du jeu", "w": ["Un code secret", "Un monstre", "Une boutique"], "e": "Royaume → Récit → Codex."},
 {"id": "a135", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que la décharge ?", "a": "Une semaine plus légère pour récupérer", "w": ["Une pénalité", "Un combat", "Une batterie vide"], "e": "Après environ 6 semaines d’affilée."},
 {"id": "a136", "cat": "aides", "g": "lexique", "q": "Qu’est-ce qu’une rune ?", "a": "Une pierre puissante sertie pour toujours", "w": ["Une recette", "Un muscle", "Une musique"], "e": "Dans un objet Légendaire ou mieux."},
 {"id": "a137", "cat": "aides", "g": "lexique", "q": "Qu’est-ce que l’Arsenal ?", "a": "L’endroit où tu équipes tes objets", "w": ["Une salle de sport", "Un marchand", "Un tome"], "e": "Arme, armure, bijou, ceinture, puces."},
@@ -1724,7 +1724,7 @@ const QUIZ = [
 {"id": "l160", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome IX ?", "a": "42 à 49", "w": ["34 à 41", "50 à 57", "10 à 18"], "e": "… VIII 34–41, IX 42–49, X 50–57.", "d": 1},
 {"id": "l161", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome X ?", "a": "50 à 57", "w": ["42 à 49", "58 à 65", "30 à 37"], "e": "… IX 42–49, X 50–57, XI 58–65.", "d": 1},
 {"id": "l162", "cat": "lore", "g": "tomes", "q": "Quels niveaux couvre le Tome VII ?", "a": "30 à 37", "w": ["26 à 33", "34 à 41", "14 à 22"], "e": "… VI 26–33, VII 30–37, VIII 34–41.", "d": 1},
-{"id": "l163", "cat": "lore", "g": "lire", "q": "Où lire le récit ?", "a": "Royaume → Récit", "w": ["Nutrition → Journal", "Donjon → Suivi", "Réglages → Pause"], "e": "Lis, puis choisis."},
+{"id": "l163", "cat": "lore", "g": "lire", "q": "Où lire le récit ?", "a": "Royaume → Récit → L’histoire", "w": ["Nutrition → Journal", "Donjon → Suivi", "Réglages → Pause"], "e": "Lis, puis choisis."},
 {"id": "l164", "cat": "lore", "g": "lire", "q": "Certains choix du récit mènent à…", "a": "Des combats", "w": ["Des repas", "Des pénalités", "La fin du jeu"], "e": "Au tour par tour."},
 {"id": "l165", "cat": "lore", "g": "lire", "q": "Qui t’indique les conditions des fins ?", "a": "Hélène, l’archiviste (et Daminu)", "w": ["Théo, le forgeron", "Kaël, l’éclaireur", "Pernos"], "e": "Si Hélène est dans ta Maison."},
 {"id": "l166", "cat": "lore", "g": "lire", "q": "Que montre le petit % en haut à droite du récit ?", "a": "Ton avancée dans le tome", "w": ["Ta batterie", "Ta vie", "Tes kinahs"], "e": "Ta progression.", "d": 1},
@@ -1734,7 +1734,7 @@ const QUIZ = [
 {"id": "l170", "cat": "lore", "g": "lire", "q": "Comment voir toutes les fins ?", "a": "Rejouer avec d’autres choix", "w": ["Payer des kinahs", "Demander au marchand", "C’est impossible"], "e": "Tes choix changent la fin."},
 {"id": "l171", "cat": "lore", "g": "lire", "q": "Comment avancer dans la lecture immersive ?", "a": "Toucher l’écran", "w": ["Secouer le téléphone", "Attendre une semaine", "Crier"], "e": "Ou la touche Espace."},
 {"id": "l172", "cat": "lore", "g": "lire", "q": "Quels papiers propose le bouton « Aa » ?", "a": "Clair ou sombre", "w": ["Rouge ou vert", "Bois ou métal", "Aucun"], "e": "Et la police et la taille.", "d": 1},
-{"id": "l173", "cat": "lore", "g": "maison", "q": "Comment recruter un compagnon ?", "a": "Avec des kinahs, une fois rencontré", "w": ["Avec des clés de Faille", "Avec de la gloire seulement", "C’est impossible"], "e": "Royaume → Maison."},
+{"id": "l173", "cat": "lore", "g": "maison", "q": "Comment recruter un compagnon ?", "a": "Avec des kinahs, une fois rencontré", "w": ["Avec des clés de Faille", "Avec de la gloire seulement", "C’est impossible"], "e": "Royaume → Compagnons → Maison."},
 {"id": "l174", "cat": "lore", "g": "maison", "q": "Avec quoi monte le lien avec tes compagnons ?", "a": "Tes quêtes accomplies", "w": ["Tes combats perdus", "Tes achats", "Le temps qui passe seulement"], "e": "Et ils t’écrivent des lettres."},
 {"id": "l175", "cat": "lore", "g": "maison", "q": "Que donne Théo Brasse, le forgeron ?", "a": "−15 % sur les équipements et montures", "w": ["+15 de Force", "+10 % de kinahs", "Rien"], "e": "Le forgeron."},
 {"id": "l176", "cat": "lore", "g": "maison", "q": "Que donne Séraphine Roch ?", "a": "+15 de puissance (Force)", "w": ["+15 d’Agilité", "−15 % sur les achats", "+30 kinahs"], "e": "La lame."},
@@ -2001,7 +2001,9 @@ const QUIZ = [
 {"id": "n266a", "cat": "aides", "g": "aides", "q": "Tu ne sais plus où régler la pause. Le plus rapide ?", "a": "La loupe en haut : taper « pause »", "w": ["Parcourir tous les onglets", "Réinstaller l’appli", "Le mode magasin"], "e": "La loupe cherche dans toute l’appli et t’emmène directement au bon endroit."},
 {"id": "n266b", "cat": "nutri", "g": "prefs", "q": "Quelle préférence ne garde que des aliments prêts en 1 à 3 minutes ?", "a": "Prêt en 3 min", "w": ["Plats tout faits, 5 min", "Comme je mange", "Veille nutrition"], "e": "« Prêt en 3 min » est une préférence alimentaire (Réglages) ; « Plats tout faits » est une façon de préparer ta semaine."},
 {"id": "n267a", "cat": "aides", "g": "aides", "q": "Ta séance est faite. Que propose maintenant le gros bouton de l’accueil ?", "a": "Noter ce que je mange", "w": ["Faire ma séance", "Entrer dans le monde ouvert", "Ouvrir la boutique"], "e": "Le bouton suit ta journée : la séance, puis la nourriture, puis « Quête accomplie »."},
-{"id": "n267b", "cat": "aides", "g": "aides", "q": "Où se trouvent maintenant les quêtes de la semaine et le quiz ?", "a": "Statut → Aujourd’hui → Plus de détails", "w": ["Réglages → Aide", "Royaume → Codex", "Donjon → Suivi"], "e": "L’accueil reste court : le reste est replié dans « Plus de détails »."},
+{"id": "n267b", "cat": "aides", "g": "aides", "q": "Où se trouvent maintenant les quêtes de la semaine et le quiz ?", "a": "Statut → Aujourd’hui → Plus de détails", "w": ["Réglages → Aide", "Royaume → Récit → Codex", "Donjon → Suivi"], "e": "L’accueil reste court : le reste est replié dans « Plus de détails »."},
 {"id": "n268a", "cat": "aides", "g": "pause", "q": "Dans quel sous-onglet des Réglages se trouve la pause ?", "a": "Rythme", "w": ["Objectifs", "Programme", "Appli"], "e": "Rythme regroupe tout ce qui te laisse souffler : pause, mode souple, veille et rappels."},
-{"id": "n268b", "cat": "aides", "g": "save", "q": "Où exporter ta sauvegarde avant de changer de téléphone ?", "a": "Réglages → Appli → Sauvegarde", "w": ["Réglages → Programme", "Réglages → Rythme", "Statut → Journal"], "e": "Appli regroupe le profil, la sauvegarde, l’aide et les réglages de l’application."}
+{"id": "n268b", "cat": "aides", "g": "save", "q": "Où exporter ta sauvegarde avant de changer de téléphone ?", "a": "Réglages → Appli → Sauvegarde", "w": ["Réglages → Programme", "Réglages → Rythme", "Statut → Journal"], "e": "Appli regroupe le profil, la sauvegarde, l’aide et les réglages de l’application."},
+{"id": "n269a", "cat": "aides", "g": "aides", "q": "Dans le Royaume, où se trouve la Boutique maintenant ?", "a": "Équipement → Boutique", "w": ["Combats → Boutique", "Récit → Boutique", "Compagnons → Boutique"], "e": "Le Royaume a 4 groupes : Récit, Compagnons, Combats, Équipement. L’Arsenal et la Boutique sont dans Équipement."},
+{"id": "n269b", "cat": "aides", "g": "aides", "q": "Tu ouvres le Codex, puis tu vas ailleurs. Que s’ouvre-t-il quand tu reviens sur Récit ?", "a": "Le Codex, le dernier volet ouvert", "w": ["Toujours L’histoire", "La Bibliothèque des tomes vide", "Le Conseil"], "e": "Chaque groupe du Royaume se souvient de son dernier volet."}
 ];
