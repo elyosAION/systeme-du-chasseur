@@ -30,7 +30,7 @@ const GUIDE = [
 "icon": "footprints",
 "t": "Ta première journée, pas à pas",
 "p": [
-"1. Ouvre l’onglet « Statut ». Tu vois ta quête du jour : la séance prévue et tes objectifs de nourriture.",
+"1. Ouvre l’onglet « Statut » : c’est ton accueil. Un gros bouton te dit quoi faire maintenant (« Faire ma séance… », puis « Noter ce que je mange »). Il suffit de le suivre.",
 "2. Va dans « Donjon ». C’est ta séance. Pour chaque exercice, fais tes séries, coche chaque série faite, écris le poids utilisé. Quand tous les exercices sont validés, la séance est réussie.",
 "3. Va dans « Nutrition ». À chaque repas, ajoute ce que tu manges avec le poids en grammes. Les barres se remplissent. Le but : finir la journée avec les 4 barres dans le vert.",
 "4. Toujours dans « Nutrition », note l’eau que tu bois et tes heures de sommeil : ce sont des bonus de kinahs.",
@@ -40,7 +40,7 @@ const GUIDE = [
 "x": [
 "4. Toujours dans « Nutrition », note l’eau que tu bois et tes heures de sommeil. Entre 2,5 et 3 litres d’eau : +75 kinahs. 8 heures de sommeil ou plus : +75 kinahs. Tes bonus de kinahs en % (Maison, équipement, puces) s’ajoutent aussi à ces primes."
 ],
-"h": "2962c0cd"
+"h": "0af41c56"
 },
 {
 "id": "onglets",
@@ -49,7 +49,7 @@ const GUIDE = [
 "t": "Les 5 onglets de l’appli",
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
-"Statut : ta fiche de héros (niveau, rang, XP), rangée en 3 onglets pour ne pas te perdre. « Aujourd’hui » : la quête du jour, les quêtes de la semaine, puis le quiz, la question de Daminu et l’astuce, qui s’ouvrent quand tu les touches. « Personnage » : ton personnage en 3D tout en haut, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
+"Statut : ton accueil et ta fiche de héros, en 3 onglets. « Aujourd’hui » : bonjour, la quête du jour avec sa barre et LE bouton du moment, « Ma semaine » (tes jours réussis), puis « Plus de détails » replié (la quête en détail, les quêtes de la semaine, le quiz, la question de Daminu et l’astuce). « Personnage » : la carte Statut (niveau, rang, XP, prestige), puis ton personnage en 3D, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
 "Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu. Le Récit (l’histoire), le Conseil (parler aux personnages), les Expéditions (combats), la Maison (tes compagnons), l’Arsenal (ton équipement), la Boutique, l’Arène et le Codex (l’encyclopédie du jeu).",
@@ -57,7 +57,7 @@ const GUIDE = [
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "7e16b810"
+"h": "284f9a85"
 },
 {
 "id": "regles",
@@ -367,7 +367,8 @@ const GUIDE = [
 "p": [
 "La loupe (en haut, à côté du « ? ») : cherche dans toute l’appli. Tape un mot (« budget », « squat », « poulet », « pause »…) : tu vois les endroits de l’appli (« Aller à »), les fiches du guide, les exercices, les aliments et les repas. Touche un résultat : tu y vas directement, le bon volet s’ouvre et brille un instant. Un aliment s’ouvre prêt à noter, un exercice sur sa fiche technique, un repas express sur sa recette.",
 "Où et Ouvrir (dans chaque fiche du guide) : la ligne « Où » dit où se trouve la fonction dans l’appli (par exemple « Donjon → Livre des exercices »), et le bouton « Ouvrir » t’y emmène.",
-"Quêtes de la semaine (Statut) : trois objectifs réels, renouvelés chaque lundi (par exemple « Terminer 3 séances complètes », « Boire assez d’eau 5 jours », « Battre 1 record »). Récompense : des kinahs et des matériaux.",
+"L’accueil (Statut → Aujourd’hui), inspiré des applis les plus simples : en haut, « Bonjour » et ton niveau ; puis la quête du jour avec une barre et un seul gros bouton qui change au fil de la journée : « Faire ma séance Push · 0/6 », puis « Noter ce que je mange · 2/4 », puis « Quête accomplie ✓ » (il ouvre ton Journal). Un jour de repos, il passe directement à la nourriture ; en pause, il te le rappelle. « Ma semaine » montre les 7 jours : une case séance et une case nutrition, cochées en vert quand c’est fait, une lune pour le repos ou la veille. Tout le reste est dans « Plus de détails ».",
+"Quêtes de la semaine (Statut → Aujourd’hui → Plus de détails) : trois objectifs réels, renouvelés chaque lundi (par exemple « Terminer 3 séances complètes », « Boire assez d’eau 5 jours », « Battre 1 record »). Récompense : des kinahs et des matériaux.",
 "Rappel du soir (Réglages) : une notification si ta quête du jour n’est pas encore accomplie, à l’heure que tu choisis.",
 "Rappel Repas d’élite : une notification le soir si ta journée n’est pas encore d’élite.",
 "Rapport de la semaine : chaque lundi, le bilan de ta semaine passée (séances, nourriture, XP). Tu peux le rouvrir dans les Réglages.",
@@ -376,7 +377,7 @@ const GUIDE = [
 "Profil du Chasseur (Donjon, sous les défis) : une belle image de ton héros (rang, classe, records, trophées) à partager.",
 "Export tableur (Réglages → Sauvegarde) : ton entraînement et ton journal quotidien dans des fichiers .csv qui s’ouvrent dans Excel.",
 "Pernos et Daminu dans le Conseil : pose-leur tes questions (voir la fiche « Parler aux personnages »).",
-"Quiz du Chasseur (Statut) : chaque jour, 3 questions tirées de ce guide. +50 kinahs par bonne réponse, +100 si tout est juste. Après chaque réponse, une explication et un lien vers la fiche du guide.",
+"Quiz du Chasseur (Statut → Aujourd’hui → Plus de détails) : chaque jour, 3 questions tirées de ce guide. +50 kinahs par bonne réponse, +100 si tout est juste. Après chaque réponse, une explication et un lien vers la fiche du guide.",
 "Réviser un thème (carte du quiz ou haut du guide) : 10 questions sur un seul thème (Nutrition, Musculation, Règles et aides, Héros et combats, Histoire, Monde ouvert), autant de fois que tu veux. Un sans-faute 10/10 rapporte 200 kinahs, une fois par jour et par thème.",
 "Trophées du savoir : « Apprenti érudit » (7 jours de quiz), « Érudit du Système » (30 jours), « Mémoire de Daminu » (chaque question réussie au moins une fois), « Flamme éternelle » (100 jours de quiz d’affilée), « Déjoueur de pièges » (10 questions pièges de la semaine réussies) et « Monarque du savoir » (12 Défis du Monarque remportés, un an sans faute). Chacun donne son titre. « Couronne du Monarque » (3 Défis du Monarque remportés) donne une aura dorée.",
 "Astuce du jour (en haut de Statut) : une phrase de ce guide, avec un lien vers sa fiche. « une autre » en affiche une nouvelle.",
@@ -396,7 +397,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "690f2ef4"
+"h": "58d86e46"
 },
 {
 "id": "pause",
@@ -1998,5 +1999,7 @@ const QUIZ = [
 {"id": "n265a", "cat": "nutri", "g": "courses", "q": "Où notes-tu le prix d’un aliment pour ton magasin, en dehors du mode magasin ?", "a": "Courses → Budget et prix → Prix des aliments", "w": ["Ma semaine → Options", "Réglages → Sauvegarde", "Aujourd’hui → Compléter ma journée"], "e": "Touche l’aliment : la même fiche de prix qu’en mode magasin s’ouvre."},
 {"id": "n265b", "cat": "nutri", "g": "courses", "q": "Tu as noté un prix chez Lidl et « Mon prix » pour le même aliment. Lidl est ton magasin choisi : quel prix compte dans ton budget ?", "a": "Celui de Lidl", "w": ["Mon prix", "Le prix moyen", "La moyenne des deux"], "e": "Ordre : prix du magasin choisi, sinon ton prix, sinon le prix moyen."},
 {"id": "n266a", "cat": "aides", "g": "aides", "q": "Tu ne sais plus où régler la pause. Le plus rapide ?", "a": "La loupe en haut : taper « pause »", "w": ["Parcourir tous les onglets", "Réinstaller l’appli", "Le mode magasin"], "e": "La loupe cherche dans toute l’appli et t’emmène directement au bon endroit."},
-{"id": "n266b", "cat": "nutri", "g": "prefs", "q": "Quelle préférence ne garde que des aliments prêts en 1 à 3 minutes ?", "a": "Prêt en 3 min", "w": ["Plats tout faits, 5 min", "Comme je mange", "Veille nutrition"], "e": "« Prêt en 3 min » est une préférence alimentaire (Réglages) ; « Plats tout faits » est une façon de préparer ta semaine."}
+{"id": "n266b", "cat": "nutri", "g": "prefs", "q": "Quelle préférence ne garde que des aliments prêts en 1 à 3 minutes ?", "a": "Prêt en 3 min", "w": ["Plats tout faits, 5 min", "Comme je mange", "Veille nutrition"], "e": "« Prêt en 3 min » est une préférence alimentaire (Réglages) ; « Plats tout faits » est une façon de préparer ta semaine."},
+{"id": "n267a", "cat": "aides", "g": "aides", "q": "Ta séance est faite. Que propose maintenant le gros bouton de l’accueil ?", "a": "Noter ce que je mange", "w": ["Faire ma séance", "Entrer dans le monde ouvert", "Ouvrir la boutique"], "e": "Le bouton suit ta journée : la séance, puis la nourriture, puis « Quête accomplie »."},
+{"id": "n267b", "cat": "aides", "g": "aides", "q": "Où se trouvent maintenant les quêtes de la semaine et le quiz ?", "a": "Statut → Aujourd’hui → Plus de détails", "w": ["Réglages → Aide", "Royaume → Codex", "Donjon → Suivi"], "e": "L’accueil reste court : le reste est replié dans « Plus de détails »."}
 ];

@@ -1534,6 +1534,45 @@ function viewAwakening() {
   </section>`;
 }
 
+/* ---------- Accueil « Aujourd'hui » : bonjour, LE bouton du moment, ma semaine, puis le reste replié ---------- */
+function homeNext(r) {
+  if (pauseActive()) return { t: 'Jeu en pause : profite du repos', a: 'place-go', d: 'data-p="pause"', ic: 'pause', ghost: 1 };
+  if (r.plan.sid && r.n && !r.workoutDone) return { t: `${r.exDone ? 'Continuer' : 'Faire'} ma séance ${esc(r.plan.name)} · ${r.exDone}/${r.n}`, a: 'tab', d: 'data-tab="train"', ic: 'swords' };
+  if (!r.nutritionDone && !r.nuOff) return { t: `Noter ce que je mange · ${r.nu.metCount}/4`, a: 'home-food', d: '', ic: 'utensils' };
+  if (r.success) return { t: 'Quête accomplie ✓ · voir ma progression', a: 'st-tab', d: 'data-t="log"', ic: 'trophy', ghost: 1 };
+  return { t: 'Voir ma quête du jour', a: 'home-more', d: '', ic: 'list-checks', ghost: 1 };
+}
+function homeWeek() { const mon = weekMon(dk()), t = dk(); let ok = 0;
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => { const k = addDays(mon, i), fut = k > t, r = fut ? null : dayResult(k), pl = planOf(k);
+    if (r && r.success && k < t) ok++; if (r && r.success && k === t) ok++;
+    const se = fut ? (pl.sid ? 'à venir' : 'repos') : !pl.sid ? 'repos' : r.workoutDone ? 'ok' : k < t ? 'raté' : '';
+    const nu = fut ? '' : r.nuOff ? 'veille' : r.nutritionDone ? 'ok' : k < t ? 'raté' : '';
+    return { k, i, fut, today: k === t, se, nu, pause: isPaused(k) }; });
+  const mark = (v, ic) => `<span class="hw-m ${v === 'ok' ? 'ok' : v === 'raté' ? 'ko' : ''}" title="${v}">${v === 'ok' ? icon('check', 'w-3 h-3') : v === 'repos' || v === 'veille' ? icon('moon', 'w-3 h-3') : v === 'raté' ? '·' : icon(ic, 'w-3 h-3')}</span>`;
+  return `<div class="sys hm-week"><div class="flex items-center justify-between gap-2"><div class="label">Ma semaine</div><span class="text-[11px] muted">${ok} quête${ok > 1 ? 's' : ''} réussie${ok > 1 ? 's' : ''}</span></div>
+    <div class="hw-g">${days.map(D => `<div class="hw-d${D.today ? ' today' : ''}${D.fut ? ' fut' : ''}${D.pause ? ' pz' : ''}"><b>${'LMMJVSD'[D.i]}</b>${mark(D.se, 'dumbbell')}${mark(D.nu, 'utensils')}</div>`).join('')}</div>
+    <p class="text-[10.5px] muted mt-1.5">${icon('dumbbell', 'w-3 h-3 inline -mt-0.5')} séance · ${icon('utensils', 'w-3 h-3 inline -mt-0.5')} nutrition · ${icon('moon', 'w-3 h-3 inline -mt-0.5')} repos ou veille. Une quête réussie = la séance prévue et tes 4 objectifs.</p></div>`; }
+function viewHome() {
+  const t = totals(), li = levelInfo(t.xp), rk = rankOf(li.level), r = dayResult(dk()), N = homeNext(r);
+  const parts = (r.plan.sid && r.n ? 1 : 0) + (r.nuOff ? 0 : 1), got = (r.plan.sid && r.n ? r.exDone / r.n : 0) + (r.nuOff ? 0 : r.nu.metCount / 4);
+  const pct = parts ? Math.round(got / parts * 100) : 100, reward = (r.plan.sid && r.n ? fullXP() : 0) + fullXP();
+  const cls = CLASSES[state.profile.cls] || CLASSES.shadow, sk = streak();
+  return `<div class="sys hm-hero">
+      <div class="hm-ic"><button type="button" class="icon-btn" data-a="world-open" aria-label="Entrer dans le monde ouvert" title="Monde ouvert">${icon('globe', 'w-4 h-4')}</button><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
+      <div class="text-[11px] muted">${sk ? `${icon('flame', 'w-3.5 h-3.5 inline -mt-0.5')} ${sk} jour${sk > 1 ? 's' : ''} de série` : 'Une nouvelle journée de chasse'}</div>
+      <h1 class="f-display text-2xl font-bold mt-0.5">Bonjour ${esc(state.profile.name)}</h1>
+      <div class="text-[12px] mt-0.5"><span class="glow f-mono">${li.max ? '∞' : 'Niv. ' + li.level}</span> · <span style="color:${rk.color}">rang ${esc(rankBadge(rk))}</span> · <span class="muted">${esc(cls.name)}</span></div>
+      <div class="flex items-center justify-between text-[11px] mt-3 mb-1"><span class="label">Quête du jour</span><span class="f-mono ${r.success ? 'glow' : 'muted'}">${r.success ? 'accomplie' : pct + ' %'}</span></div>
+      <div class="bar"><i style="width:${r.success ? 100 : pct}%"></i></div>
+      <button type="button" class="btn ${N.ghost ? '' : 'solid'} w-full mt-3 hm-go" data-a="${N.a}" ${N.d}>${icon(N.ic, 'w-4 h-4')}${N.t}</button>
+      <div class="flex items-center justify-between gap-2 text-[11px] mt-2 flex-wrap"><span class="muted">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5')} <span id="hm-cd">--:--:--</span></span><span class="muted">Récompense <b class="glow f-mono">${fmtK(xpK(reward))} XP</b></span></div>
+    </div>
+    ${viewWanderer(true)}
+    ${homeWeek()}
+    <details class="sys hm-more" data-det="hmmore" ${ui.openHmmore ? 'open' : ''}><summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('list-checks', 'w-4 h-4')}Plus de détails</span><span class="text-[11px] muted">quête, semaine, quiz</span></summary>
+      <p class="text-[11px] muted mt-2">La quête du jour en détail (primes, pénalité), les quêtes de la semaine et leur coffre, le quiz, la question de Daminu et l’astuce du jour.</p>
+      <div class="flex flex-col gap-4 mt-3">${viewQuest()}${viewWeekQuests()}${viewActRows()}</div></details>`;
+}
 /* ---------- Statut ---------- */
 function viewStatus() {
   const t = totals(), li = levelInfo(t.xp), rk = rankOf(li.level), vals = statValues(t), pts = availablePoints(powerLvl(t.xp)), PR = prestigeInfo();
@@ -1543,7 +1582,8 @@ function viewStatus() {
   return `
   <section class="flex flex-col gap-4">
     ${viewBackupNudge()}
-    <div class="sys">
+    ${viewStTabs(pts)}
+    ${stT === 'char' ? `<div class="sys">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
         <div class="flex items-center gap-2"><span class="text-xs muted f-mono">${streak()} j. de série</span><button type="button" class="icon-btn" data-a="world-open" aria-label="Entrer dans le monde ouvert" title="Monde ouvert">${icon('globe', 'w-4 h-4')}</button><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
@@ -1571,9 +1611,8 @@ function viewStatus() {
         <div class="bar"><i style="width:${PR.need ? Math.min(100, PR.into / PR.need * 100) : 100}%;background:linear-gradient(90deg,#b8860b,#ffd56a);box-shadow:0 0 10px rgba(255,213,106,.5)"></i></div>
         <div class="text-xs muted mt-1.5"><span class="f-mono" style="color:${PR.pts < 0 ? '#ff4d6d' : '#ffd56a'}">${fmtK(PR.pts)}</span> points de prestige · gagnés seulement au Donjon et en Nutrition, perdus à chaque pénalité</div>
       </div>
-    </div>
-    ${viewStTabs(pts)}
-    ${stT === 'day' ? viewQuest() + viewWanderer(true) + viewWeekQuests() + viewActRows() : ''}
+    </div>` : ''}
+    ${stT === 'day' ? viewHome() : ''}
     ${stT === 'char' ? (typeof viewHeroCard === 'function' ? viewHeroCard() : '') + (typeof viewPowerCard === 'function' ? viewPowerFold() : '') + viewStatsCard(pts, vals) + (typeof viewSocialCard === 'function' ? viewSocialCard() : '') : ''}
     ${stT === 'log' ? viewStLog() : ''}
   </section>`;
@@ -3395,11 +3434,11 @@ function drawTimer() {
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && timer.end) { timerWake(true); drawTimer(); } });
 function updateCountdown() {
-  const el = document.getElementById('countdown');
-  if (!el) return;
+  const L = ['countdown', 'hm-cd'].map(id => document.getElementById(id)).filter(Boolean);
+  if (!L.length) return;
   const now = new Date(), mid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const s = Math.floor((mid - now) / 1000);
-  el.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  for (const el of L) el.textContent = `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /* ==========================================================================
@@ -3788,6 +3827,7 @@ document.addEventListener('toggle', ev => {
   if (!(t instanceof HTMLDetailsElement)) return;
   if (t.dataset.sess) { if (t.open) ui.openSessions.add(t.dataset.sess); else ui.openSessions.delete(t.dataset.sess); }
   if (t.dataset.det === 'xhow') ui.xHow = t.open;
+  if (t.dataset.det === 'hmmore') ui.openHmmore = t.open;
   if (t.dataset.det === 'smx') ui.smX = t.open;
   if (t.dataset.det === 'msplit') ui.mSplit = t.open;
   if (t.dataset.det === 'program') ui.openProgram = t.open;
@@ -12305,7 +12345,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=266';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=267';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -13991,7 +14031,7 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'guide
    ============================================================ */
 /* [id, titre, où, mots-clés, navigation] ; nav : tab, nu/dj (sous-onglet), realm, set (ui à ouvrir), find (titre à viser), a (action à lancer) */
 const PLACES = [
-  ['statut', 'Statut et quête du jour', 'Statut → Aujourd’hui', 'accueil quete jour objectifs puissance', { tab: 'status', st: 'day' }],
+  ['statut', 'Accueil : quête du jour et ma semaine', 'Statut → Aujourd’hui', 'accueil quete jour semaine bouton bonjour quiz astuce', { tab: 'status', st: 'day' }],
   ['personnage', 'Ton personnage', 'Statut → Personnage', 'personnage heros 3d tenue parures classe', { tab: 'status', st: 'char' }],
   ['stats', 'Statistiques et points', 'Statut → Personnage → Statistiques', 'force agilite endurance intelligence points repartir niveau rang', { tab: 'status', st: 'char', find: 'Statistiques' }],
   ['seance', 'Séance du jour', 'Donjon → Séance', 'donjon seance series poids entrainement exercice', { tab: 'train', dj: 'ses' }],
@@ -14089,6 +14129,8 @@ Object.assign(handlers, {
     if (t === 'm') { closeOverlay(); ui.guide = false; state.tab = 'food'; ui.nuTab = 'jour'; ui.foodMode = 'meals'; save(); render(); setTimeout(() => placeFlash('Ajouter'), 40); return; }
     if (t === 'e') { closeOverlay(); handlers['rcp-open']({ dataset: { x: id } }); } },
   'place-go': el => placeGo(el.dataset.p),
+  'home-food': () => { state.tab = 'food'; ui.nuTab = 'jour'; save(); render(); window.scrollTo({ top: 0 }); },
+  'home-more': () => { ui.openHmmore = true; render(); const d = document.querySelector('[data-det="hmmore"]'); if (d) d.scrollIntoView({ block: 'start' }); },
 });
 
 /* ---------- Quiz du Chasseur : 3 questions par jour tirées du guide ---------- */
@@ -14537,14 +14579,15 @@ const TOUR = [
   { tab: 'status', t: 'Bienvenue, Chasseur', b: 'Elyos transforme ton sport et ton alimentation en jeu vidéo. Cette visite te montre l’essentiel en quelques étapes. Tu pourras la revoir dans les Réglages.' },
   { tab: 'status', sel: '.hdr-lv', t: 'Ton niveau et ton rang', b: 'Ton niveau monte avec l’XP, et l’XP ne vient que de tes vrais efforts : une séance complète = 375 XP de base, tes 4 objectifs de nourriture aussi, plus tes bonus d’XP (Intelligence, puces…). Le rang (E, D, C…) suit ton niveau.' },
   { tab: 'status', sel: '[data-a="go-shop"]', t: 'Kinahs et prestige', b: 'Les kinahs sont la monnaie du jeu (équipement, parures, montures, maisons). Le prestige se gagne au Donjon et à la Nutrition, et c’est la seule chose qu’une quête ratée fait baisser.' },
-  { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ta fiche de héros : la quête du jour, les quêtes de la semaine, le quiz, tes statistiques, ton personnage en 3D et l’entrée du monde ouvert.' },
+  { tab: 'status', sel: '#nav [data-tab="status"]', t: 'Statut', b: 'Ton accueil (Aujourd’hui : la quête et ta semaine), ta fiche de héros (Personnage : niveau, statistiques, personnage en 3D, monde ouvert) et ton Journal.' },
   { tab: 'train', sel: '#nav [data-tab="train"]', t: 'Donjon', b: 'Ta séance de sport. Fais tes séries, coche chacune (le minuteur de repos se lance tout seul) et note le poids. Quand tout est coché, la séance est validée.' },
   { tab: 'food', sel: '#nav [data-tab="food"]', t: 'Nutrition', b: 'Note ce que tu manges, en grammes. Le but : finir la journée avec les 4 barres (calories, protéines, glucides, lipides) dans le vert. Note aussi ton eau et ton sommeil pour des bonus. 1, 2, 3 repas ou plus : seul le total compte. 3 onglets : Aujourd’hui (noter), Ma semaine (prévoir), Courses (acheter).' },
   { tab: 'realm', sel: '#nav [data-tab="realm"]', t: 'Royaume', b: 'La partie jeu : l’histoire en tomes (elle avance avec ton niveau), les combats, ta Maison de compagnons, ton équipement, la boutique, l’arène et le Conseil, où Pernos et Daminu répondent à tes questions.' },
   { tab: 'settings', sel: '#nav [data-tab="settings"]', t: 'Réglages', b: 'Ton programme d’entraînement, tes objectifs de nourriture et tes préférences alimentaires, la pause (vacances, maladie : aucune pénalité), le mode souple, les rappels, la musique et la sauvegarde.' },
   { tab: 'status', sel: '[data-a="sr-open"]', t: 'Chercher partout', b: 'La loupe cherche dans toute l’appli : un aliment, un exercice, un repas, une fiche du guide ou un réglage. Touche un résultat : tu y vas directement.' },
   { tab: 'status', sel: '[data-a="guide-open"]', t: 'Le guide complet', b: 'Une question ? Ce bouton ouvre le guide : tout est expliqué simplement, même si tu n’as jamais mis les pieds dans une salle. Et Daminu peut répondre au reste.' },
-  { tab: 'status', sel: '#quiz-card', t: 'Le Quiz du Chasseur', b: 'Chaque jour, 3 questions tirées du guide. +50 kinahs par bonne réponse, +100 si tout est juste. Une bonne façon d’apprendre le jeu.' },
+  { tab: 'status', sel: '.hm-go', t: 'Le bouton du moment', b: 'Ton accueil te dit quoi faire maintenant : faire ta séance, puis noter ce que tu manges. Un seul bouton, qui change au fil de la journée. Dessous, « Ma semaine » coche tes jours réussis.' },
+  { tab: 'status', sel: '[data-det="hmmore"]', t: 'Plus de détails', b: 'La quête en détail, les quêtes de la semaine, le Quiz du Chasseur (3 questions par jour, +50 kinahs par bonne réponse), la question de Daminu et l’astuce du jour.' },
   { tab: 'status', t: 'À toi de jouer', b: 'Ta première quête t’attend : regarde ta séance dans le Donjon, et note ton premier repas dans la Nutrition. Bonne chasse !' }
 ];
 let tourI = -1;
