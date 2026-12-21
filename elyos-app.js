@@ -7439,7 +7439,6 @@ function viewCourses(part = 'plan') {
     ${mealProfs().length ? `${optLbl('bookmark', 'Mes profils de repas')}${mealProfs().length ? `<div class="flex gap-1.5 mt-2 items-center" style="flex-wrap:wrap">${mealProfs().map(P => `<button type="button" class="chip sm ${S.prof === P.id ? 'on' : ''}" data-a="xp-apply" data-id="${P.id}">${esc(P.name)}</button>`).join('')}</div>` : ''}${viewMealDay()}` : ''}
     ${!empty && !JR ? `${optLbl('calendar-days', 'Quel menu, quel jour')}${grid}` : ''}
     ${!empty && !JR ? viewSplit(P) : ''}
-    ${!empty && !JR ? viewSwaps() : ''}
     ${optLbl('moon', 'Veille nutrition')}${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="nuv-open">Régler</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="nuv-open">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition</button></div>`}`;
   const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, nOn = 7 - nuVPos().length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
   return `<div class="sys umbra">
@@ -7462,22 +7461,46 @@ ${BUY ? '' : `${viewCrsPlan()}${viewMpInbox()}`}
       + sec('bud', 'coins', 'Budget et prix', `${eur(Bw.wk, 0)} / sem.`, viewShopBudget(P, sp), !!(bud && Bw.wk > bud))}`;
 }
 function viewShopBudget(P, sp) {
-  const S = shopSt(), B = shopBudget(P, sp[2]), bud = +S.budget || 0, over = bud && B.wk > bud, sav = shopSavings(P, 7);
+  const S = shopSt(), B = shopBudget(P, sp[2]), bud = +S.budget || 0, over = bud && B.wk > bud;
   const pct = bud ? Math.min(100, B.wk / bud * 100) : 0;
   const foods = [...new Map(P.days.flatMap(D => D.items.map(x => [x.f.id, x.f]))).values()];
-  return `${viewStoreCompare()}<div class="shop-bud mt-3">
+  return `<div class="label text-[10px] mt-1 mb-1.5">${icon('coins', 'w-3.5 h-3.5 inline -mt-0.5')} Mon budget</div><div class="shop-bud">
       <div class="flex items-end justify-between gap-3"><div><div class="text-[10px] label">Ton alimentation</div><b class="f-mono text-xl">${eur(B.wk, 0)}</b><span class="muted text-xs"> / semaine</span><div class="text-[11px] muted">${eur(B.day)} par jour · ${eur(B.wk * 30 / 7, 0)} par mois</div></div>
         <label class="w-28 shrink-0"><span class="text-[10px] label block mb-1">Budget / semaine</span><input type="number" inputmode="decimal" min="0" step="5" class="input sm f-mono" data-shbud="1" value="${bud || ''}" placeholder="— €"></label></div>
-      ${bud ? `<div class="bar mt-2"><i style="width:${pct}%;${over ? 'background:#ff4d6d' : ''}"></i></div><p class="text-[11px] mt-1 ${over ? '' : 'muted'}" style="${over ? 'color:#ff8fa3' : ''}">${over ? `Dépassement de ${eur(B.wk - bud)} par semaine. Regarde les idées d’économie ci-dessous.` : `Reste ${eur(bud - B.wk)} par semaine dans ton budget.`}</p>` : ''}
+      ${bud ? `<div class="bar mt-2"><i style="width:${pct}%;${over ? 'background:#ff4d6d' : ''}"></i></div><p class="text-[11px] mt-1 ${over ? '' : 'muted'}" style="${over ? 'color:#ff8fa3' : ''}">${over ? `Dépassement de ${eur(B.wk - bud)} par semaine. Regarde « Moins cher, mêmes macros » ci-dessous.` : `Reste ${eur(bud - B.wk)} par semaine dans ton budget.`}</p>` : ''}
       <p class="text-[11px] muted mt-2">Liste actuelle (${sp[1]}, après ce que tu as déjà) : <b class="f-mono">${eur(B.list)}</b>.</p>
-      ${B.noPrice.length ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Sans prix, pas compté : ${esc(B.noPrice.map(f => f.name).join(', '))}. Ajoute leur prix ci-dessous.</p>` : ''}
+      ${B.noPrice.length ? `<p class="text-[11px] mt-1" style="color:#ffb86b">Sans prix, pas compté : ${esc(B.noPrice.map(f => f.name).join(', '))}. Ajoute leur prix dans « Prix des aliments » ci-dessous.</p>` : ''}
     </div>
-    ${sav.length ? `<div class="label mt-3 mb-1.5">${over ? 'Pour rentrer dans ton budget' : 'Idées pour économiser'}</div><div class="flex flex-col gap-1.5">${sav.map(x => `<div class="swp"><div class="min-w-0 flex-1 text-sm">${esc(x.f.name)} → <b>${esc(x.a.name)}</b><div class="text-[11px] muted">Même apport en ${x.f.grp === 'prot' || x.f.grp === 'lait' ? 'protéines' : x.f.grp === 'gras' ? 'lipides' : x.f.grp === 'leg' ? 'quantité' : 'glucides'} · <span style="color:#4ade80">−${eur(x.save)} / semaine</span></div></div><button type="button" class="btn sm shrink-0" data-a="shop-swap" data-f="${x.f.id}" data-to="${x.a.id}">Remplacer</button></div>`).join('')}</div>` : ''}
-    <details class="card mt-3" style="padding:8px 10px" data-det="shopprix" ${ui.openShopPrix || B.noPrice.length ? 'open' : ''}><summary class="flex items-center justify-between" style="list-style:none;cursor:pointer"><span class="text-sm f-display">Prix des aliments</span><span class="text-[11px] muted">modifiables</span></summary>
-      <p class="text-[11px] muted mt-1.5">Prix moyens en supermarché, à ajuster avec ceux de ton magasin. Pour un aliment noté cuit, le prix est celui du produit sec ou cru acheté.</p>
-      <div class="flex flex-col mt-1">${foods.map(f => { const pr = priceOf(f.id), mine = state.prices && state.prices[f.id] != null; return `<label class="shop-have"><span class="flex-1 min-w-0 truncate">${esc(f.name)}${mine ? ' <span class="text-[10px] glow">perso</span>' : ''}</span>${f.u >= 50 && pr != null ? `<span class="text-[10px] muted f-mono">${eur(pr * f.u / 1000)}/${esc(f.un)}</span>` : ''}<input type="number" inputmode="decimal" min="0" step="0.1" class="input sm f-mono" style="width:70px" data-shprice="${f.id}" value="${pr ?? ''}" placeholder="?"><span class="text-[10px] muted w-14">${priceUnit(f)}</span></label>`; }).join('')}</div>
+    ${viewSwaps()}
+    <div class="label text-[10px] mt-4 mb-1.5">${icon('store', 'w-3.5 h-3.5 inline -mt-0.5')} Magasins et comparateur</div>${viewStoreCompare()}
+    <details class="card mt-3" style="padding:8px 10px" data-det="shopprix" ${ui.openShopPrix || B.noPrice.length ? 'open' : ''}><summary class="flex items-center justify-between" style="list-style:none;cursor:pointer"><span class="text-sm f-display">${icon('coins', 'w-3.5 h-3.5 inline -mt-0.5')} Prix des aliments</span><span class="text-[11px] muted">${foods.length} · touche pour modifier</span></summary>
+      <p class="text-[11px] muted mt-1.5">Le prix utilisé pour tes budgets : celui de ton magasin s’il est noté, sinon ton prix, sinon le prix moyen en supermarché. Touche un aliment pour noter son prix.</p>
+      <div class="flex flex-col mt-1">${foods.map(f => { const pr = priceOf(f.id), src = priceSrc(f.id); return `<button type="button" class="pr-row" data-a="pr-open" data-f="${f.id}"><span class="flex-1 min-w-0 truncate text-left">${esc(f.name)}</span><span class="pr-src ${src.k}">${esc(src.l)}</span><b class="f-mono text-[12px] shrink-0">${pr != null ? `${eur(pr)}<span class="muted text-[10px]"> ${priceUnit(f).replace('€', '')}</span>` : '<span style="color:#ffb86b">? €</span>'}</b>${icon('pencil', 'w-3.5 h-3.5 muted shrink-0')}</button>`; }).join('')}</div>
     </details>`;
 }
+/* ---------- Une seule fiche pour noter un prix : Prix des aliments, mode magasin ---------- */
+function priceSrc(fid) { const st = storeCur(); if (st && storePrice(fid) != null) return { k: 'st', l: st.name }; if (state.prices && state.prices[fid] != null) return { k: 'me', l: 'mon prix' }; return PRICE_DB[fid] != null ? { k: 'avg', l: 'moyen' } : { k: 'no', l: 'sans prix' }; }
+function prUnitQ(f) { return /^lait|boisson/i.test(f.name) ? 'ml' : 'g'; }
+/* où va le prix noté : un magasin, ou « mon prix » (tous magasins) ; par défaut, le magasin choisi */
+function prTarget() { const t = ui.prTo; if (t === '') return null; const x = t && stores().find(z => z.id === t); return x || storeCur(); }
+function priceForm(fid, ctx) { const f = getFood(fid), u = prUnitQ(f), st = prTarget(), cur = st ? storePrice(fid, st.id) : (state.prices || {})[fid];
+  const to = `<div class="flex gap-1.5 flex-wrap items-center"><span class="text-[10px] label">Pour</span><button type="button" class="chip sm${!st ? ' on' : ''}" data-a="pf-to" data-s="" data-f="${fid}" data-c="${ctx}">Mon prix</button>${stores().map(x => `<button type="button" class="chip sm${st && st.id === x.id ? ' on' : ''}" data-a="pf-to" data-s="${x.id}" data-f="${fid}" data-c="${ctx}">${esc(x.name)}</button>`).join('')}</div>`;
+  return `<div class="sm-pb">${to}
+    <div class="text-[12px] mt-2">${st ? `Prix chez <b>${esc(st.name)}</b>` : 'Ton prix, pour tous les magasins'}${cur != null ? ` · noté : ${eur(cur)}/${u === 'ml' ? 'L' : 'kg'}` : ''}</div>
+    <div class="sm-pr"><label><span>Prix</span><input id="pf-p-${ctx}" type="text" inputmode="decimal" autocomplete="off" placeholder="2,49"><i>€</i></label><label><span>pour</span><input id="pf-q-${ctx}" type="text" inputmode="decimal" autocomplete="off" value="1000"><i>${u}</i></label></div>
+    <p class="text-[10.5px] muted">Le plus simple : le prix au kilo (ou au litre) écrit en petit sur l’étiquette, avec « pour 1000 ». Sinon le prix du paquet et son poids.</p>
+    <div class="flex gap-2 mt-1.5"><button type="button" class="btn sm flex-1" data-a="pf-ok" data-f="${fid}" data-c="${ctx}">${icon('check', 'w-3.5 h-3.5')}Retenir</button>${cur != null ? `<button type="button" class="btn sm ghost" data-a="pf-del" data-f="${fid}" data-c="${ctx}">Effacer</button>` : ''}<button type="button" class="btn sm ghost" data-a="pf-skip" data-c="${ctx}">${ctx === 'sm' ? 'Passer' : 'Fermer'}</button></div></div>`; }
+function prOverlay(fid) { const f = getFood(fid), pr = priceOf(fid), src = priceSrc(fid), u = prUnitQ(f) === 'ml' ? 'L' : 'kg';
+  const rows = [['Prix moyen en supermarché', PRICE_DB[fid]], ['Mon prix', (state.prices || {})[fid]], ...stores().map(x => [x.name, storePrice(fid, x.id)])].filter(r => r[1] != null);
+  return `<div class="sys p-4 max-w-md w-full max-h-[88vh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('coins', 'w-4 h-4')}Prix</div><div class="f-display text-lg mt-1">${esc(f.name)}</div>
+      <p class="text-[11.5px] muted mt-0.5">${pr != null ? `Pour tes budgets : <b class="f-mono">${eur(pr)}/${u}</b> (${esc(src.l)})${f.u >= 50 ? ` · ${eur(pr * f.u / 1000)} par ${esc(f.un)}` : ''}` : 'Pas encore de prix : il n’est pas compté dans ton budget.'}</p></div>
+      <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x')}</button></div>
+    ${rows.length ? `<div class="label text-[10px] mt-3 mb-1">Prix notés</div>${rows.map(r => `<div class="flex justify-between text-[12.5px] py-0.5"><span class="muted">${esc(r[0])}</span><span class="f-mono">${eur(r[1])}/${u}</span></div>`).join('')}` : ''}
+    <div class="label text-[10px] mt-3 mb-1">Noter un prix</div>${priceForm(fid, 'pr')}
+  </div>`; }
+function prSave(fid, v) { const st = prTarget(); if (st) storeSet(st.id, fid, v); else { state.prices = state.prices || {}; if (v > 0) state.prices[fid] = Math.round(v * 100) / 100; else delete state.prices[fid]; } return st; }
+function prAfter(ctx, fid) { save(); if (ctx === 'sm') { ui.smPrice = null; smRedraw(); } else { ovRedraw(prOverlay(fid)); shopRedraw(); } }
 
 /* ============================================================
    Mode magasin : la liste en plein écran, rangée par rayon, à cocher en marchant.
@@ -7510,14 +7533,7 @@ function withExtras(L) { const E = extraNeeds(), out = L.map(x => E[x.f.id] ? { 
   return out; }
 function smItems() { const S = shopSt(), sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0]; return withExtras(shopNeeds(shopPlan(), sp[2])).filter(x => x.left > 0); }
 function smGrp(f) { return SHOP_GRP.some(z => z[0] === f.grp) ? f.grp : 'perso'; }
-function smPriceBox(x) {
-  const st = storeCur(), p = storePrice(x.f.id), u = /^lait|boisson/i.test(x.f.name) ? 'ml' : 'g';
-  return `<div class="sm-pb"><div class="text-[12px]">${st ? `Prix chez <b>${esc(st.name)}</b>` : 'Prix sur l’étiquette'}${p != null ? ` · noté : ${eur(p)}/${u === 'ml' ? 'L' : 'kg'}` : ''}</div>
-    <div class="sm-pr"><label><span>Prix</span><input id="sm-p" type="text" inputmode="decimal" autocomplete="off" placeholder="2,49"><i>€</i></label><label><span>pour</span><input id="sm-q" type="text" inputmode="decimal" autocomplete="off" value="1000"><i>${u}</i></label></div>
-    <p class="text-[10.5px] muted">Le plus simple : le prix au kilo (ou au litre) écrit en petit sur l’étiquette, avec « pour 1000 ». Sinon le prix du paquet et son poids.</p>
-    <div class="flex gap-2 mt-1.5"><button type="button" class="btn sm flex-1" data-a="sm-price-ok" data-f="${x.f.id}">${icon('check', 'w-3.5 h-3.5')}Retenir</button><button type="button" class="btn sm ghost" data-a="sm-price-skip">Passer</button></div>
-    ${st ? '' : '<p class="text-[10.5px] mt-1" style="color:#ffb86b">Choisis d’abord ton magasin en haut, pour que le prix lui soit associé.</p>'}</div>`;
-}
+function smPriceBox(x) { return priceForm(x.f.id, 'sm'); }
 function smRow(x, got) {
   const ck = shopCookedTxt(x.f, x.left), p = storePrice(x.f.id), open = ui.smPrice === x.f.id;
   return `<div class="sm-it${got ? ' got' : ''}"><button type="button" class="sm-r" data-a="sm-got" data-f="${x.f.id}"><span class="sm-box">${got ? icon('check', 'w-4 h-4') : ''}</span><span class="flex-1 min-w-0 text-left"><span class="sm-n">${esc(x.f.name)}${x.extra ? ' <span class="text-[10px] glow-umbra">+ en plus</span>' : ''}</span>${ck ? `<span class="sm-c">${esc(ck)}</span>` : ''}</span><b class="sm-q">${shopQty(x.f, x.left)}</b></button>
@@ -7601,7 +7617,13 @@ Object.assign(handlers, {
   'sm-open': () => { ui.smPrice = null; showOverlay(smOverlay()); smWake(true); },
   'sm-close': () => { ui.smPrice = null; ui.smAdd = false; closeOverlay(); smWake(false); render(); },
   'sm-got': el => { const S = shopSt(), f = el.dataset.f; if (S.got[f]) { delete S.got[f]; if (ui.smPrice === f) ui.smPrice = null; } else { S.got[f] = 1; ui.smPrice = ui.smAsk === false ? null : f; } save(); smRedraw(); },
-  'sm-price': el => { ui.smPrice = el.dataset.f; smRedraw(); },
+  'sm-price': el => { ui.smPrice = el.dataset.f; ui.prTo = undefined; smRedraw(); },
+  'pr-open': el => { ui.prTo = undefined; showOverlay(prOverlay(el.dataset.f)); },
+  'pf-to': el => { ui.prTo = el.dataset.s; if (el.dataset.c === 'sm') smRedraw(); else ovRedraw(prOverlay(el.dataset.f)); },
+  'pf-ok': el => { const c = el.dataset.c, f = el.dataset.f, p = smNum('pf-p-' + c), q = smNum('pf-q-' + c) || 1000; if (!(p > 0)) { toast('Indique le prix (ex. 2,49).'); return; }
+    const v = p / q * 1000, st = prSave(f, v); prAfter(c, f); toast(`${icon('coins', 'w-4 h-4')}<span>${esc(getFood(f).name)} : ${eur(v)}/${prUnitQ(getFood(f)) === 'ml' ? 'L' : 'kg'}${st ? ` chez ${esc(st.name)}` : ' (mon prix)'}</span>`); },
+  'pf-del': el => { const c = el.dataset.c, f = el.dataset.f; prSave(f, 0); prAfter(c, f); toast('Prix effacé.'); },
+  'pf-skip': el => { if (el.dataset.c === 'sm') { ui.smPrice = null; smRedraw(); } else closeOverlay(); },
   'sm-price-skip': () => { ui.smPrice = null; smRedraw(); },
   'sm-price-ok': el => { const p = smNum('sm-p'), q = smNum('sm-q') || 1000, st = storeCur(), f = el.dataset.f; if (!(p > 0)) { toast('Indique le prix (ex. 2,49).'); return; } if (!st) { toast('Choisis ou ajoute ton magasin en haut.'); return; }
     storeSet(st.id, f, p / q * 1000); ui.smPrice = null; save(); smRedraw(); toast(`${icon('coins', 'w-4 h-4')}<span>${esc(getFood(f).name)} : ${eur(p / q * 1000)}/kg chez ${esc(st.name)}</span>`); },
@@ -12282,7 +12304,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=264';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=265';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
