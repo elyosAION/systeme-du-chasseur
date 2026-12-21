@@ -2408,6 +2408,7 @@ function viewFoodAdder() {
         <input id="fr-save" type="checkbox" checked class="w-4 h-4" style="accent-color: var(--umbra)">
         <span>Enregistrer dans ma base pour le réutiliser</span>
       </label>
+      <div class="mt-2"><label for="fr-pr" class="text-[10px] label block mb-1">Prix de cette portion (€, facultatif)</label><input id="fr-pr" type="text" inputmode="decimal" autocomplete="off" class="input sm f-mono" style="width:100px" placeholder="1,20"></div>
       <p class="text-[11px] muted mt-1">Avec le poids de la portion, l’aliment est enregistré pour 100 g et se dose ensuite au gramme. Sans poids, il est enregistré comme « 1 portion ».</p>
       <div class="flex justify-end mt-3"><button type="button" class="btn u" data-a="add-free">${icon('plus')}Ajouter</button></div>`;
   } else {
@@ -2423,6 +2424,7 @@ function viewFoodAdder() {
         <div><label for="cf-u" class="text-[10px] label block mb-1">Poids d’une unité (g, facultatif)</label><input id="cf-u" type="number" inputmode="decimal" min="0" class="input sm f-mono" value="${ef && ef.u ? esc(ef.u) : ''}"></div>
         <div><label for="cf-un" class="text-[10px] label block mb-1">Nom de l’unité</label><input id="cf-un" class="input sm" value="${ef && ef.un ? esc(ef.un) : ''}" placeholder="Ex. barre"></div>
       </div>
+      ${priceFields('cf', ef ? ef.id : null, 'Le prix sur l’étiquette et le poids du paquet, par exemple 2,49 € pour 500 g. Sans poids : prix d’une unité si tu l’as renseignée, sinon prix au kilo. Il sert au budget et à la liste de courses.')}
       <div class="mt-2"><label for="cf-prep" class="text-[10px] label block mb-1">Préparation</label>
         <select id="cf-prep" class="input sm">${[['', 'Plus de 3 min / à cuisiner'], ['pret', 'Prêt à manger'], ['micro', 'Micro-ondes 1 à 3 min'], ['poele', '3 min à la poêle ou à la casserole']].map(([v, l]) => `<option value="${v}" ${(ef ? prepOf(ef) || '' : '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="flex justify-end gap-2 mt-3 flex-wrap">
@@ -3559,6 +3561,7 @@ const handlers = {
     if (saveIt) {
       const food = foodFromTotals(name, m, grams);
       state.foods.push(food);
+      { const pk = priceRead('fr', food.u); if (pk) priceStore(food.id, pk); }
       act(() => { dayEntry(dk()).food.push(mkEntry(food, food.u)); });
       toast(`${icon('bookmark-check', 'w-4 h-4')}<span>${esc(name)} ajouté à ta base.</span>`, 'umbra');
     } else {
@@ -3588,6 +3591,7 @@ const handlers = {
     if (isFinite(u) && u > 0) { food.u = u; food.un = un || 'unité'; }
     { const pe = document.getElementById('cf-prep'); if (pe) { const v = pe.value; if (v !== (FOOD_PREP[food.id] || '')) food.prep = v; } }
     state.foods = state.foods.filter(f => f.id !== food.id).concat(food);
+    { const pk = priceRead('cf', food.u); if (pk) priceStore(food.id, pk); }
     ui.editFoodId = null; ui.foodMode = 'search'; ui.selFood = food.id; ui.selGrams = food.u ? String(food.u) : '100';
     save(); render();
     toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(name)} enregistré.</span>`);
@@ -3926,6 +3930,14 @@ for (let i = SHOP.length - 1; i >= 0; i--) if (['weapon', 'armor', 'talisman'].i
 delete SHOP_CATS.weapon; delete SHOP_CATS.armor; delete SHOP_CATS.talisman;
 
 /* ---------- Aliments personnels ---------- */
+/* prix d'achat saisi à la création d'un aliment : « 2,49 € pour 500 g » → enregistré en €/kg (Courses, budget, magasins) */
+function priceFields(pre, fid, note) { const P = fid != null ? priceOf(fid) : null, u = fid && getFood(fid) && /^lait|boisson/i.test(getFood(fid).name) ? 'ml' : 'g';
+  return `<div class="pr-f mt-2"><span class="text-[10px] label block mb-1">Prix d’achat (facultatif)</span>
+    <div class="flex items-center gap-1.5 flex-wrap"><input id="${pre}-pr" type="text" inputmode="decimal" autocomplete="off" class="input sm f-mono" style="width:84px" placeholder="2,49" value="${P != null ? String(Math.round(P * 100) / 100).replace('.', ',') : ''}"><span class="text-[12px]">€ pour</span><input id="${pre}-pq" type="text" inputmode="decimal" autocomplete="off" class="input sm f-mono" style="width:76px" value="${P != null ? 1000 : ''}" placeholder="500"><span class="text-[12px]">${u}</span></div>
+    <p class="text-[10.5px] muted mt-1">${note || 'Le prix sur l’étiquette et le poids du paquet, par exemple 2,49 € pour 500 g. Il sert au budget et à la liste de courses.'}</p></div>`; }
+function priceRead(pre, defQ) { const n = id => { const el = document.getElementById(id); return el ? parseFloat(String(el.value).replace(',', '.').replace(/[^\d.]/g, '')) : NaN; };
+  const pr = n(pre + '-pr'); if (!(pr > 0)) return null; const q = n(pre + '-pq'), g = q > 0 ? q : defQ > 0 ? defQ : 1000; return pr / g * 1000; }
+function priceStore(fid, perKg) { if (!(perKg > 0)) return; const v = Math.round(perKg * 100) / 100; state.prices = state.prices || {}; state.prices[fid] = v; const st = storeCur(); if (st) storeSet(st.id, fid, v); }
 function foodFromTotals(name, m, grams) {
   const g = isFinite(grams) && grams > 0 ? grams : 100;
   const r = 100 / g, round1 = v => Math.round(v * 10) / 10;
@@ -3939,7 +3951,7 @@ function viewMyFoods() {
     <div class="flex items-center gap-2 py-2 border-t border-[#22222a]">
       <div class="flex-1 min-w-0">
         <div class="truncate">${esc(f.name)}</div>
-        <div class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}${f.u ? ` · 1 ${esc(f.un || 'unité')} = ${f.u} g` : ''}</div>${pqBadge(f)}
+        <div class="text-[11px] muted f-mono">100 g : ${f.k} kcal · P ${f.p} · G ${f.c} · L ${f.f}${f.u ? ` · 1 ${esc(f.un || 'unité')} = ${f.u} g` : ''}${priceOf(f.id) != null ? ` · ${eur(priceOf(f.id))}/kg` : ' · <span style="color:#ffb86b">sans prix</span>'}</div>${pqBadge(f)}
       </div>
       <button type="button" class="ibtn" data-a="edit-my-food" data-f="${f.id}" aria-label="Modifier ${esc(f.name)}">${icon('pencil', 'w-4 h-4')}</button>
     </div>`;
@@ -7182,6 +7194,7 @@ function viewCourses() {
   const missBox = miss.length ? `<div class="rest-w mt-3">${icon('info', 'w-3.5 h-3.5')}<div class="min-w-0 flex-1"><b>Macros manquantes</b> : ${miss.length > 1 ? 'ces aliments ne sont' : 'cet aliment n’est'} pas dans la base. Renseigne les valeurs de l’étiquette (pour 100 g) pour qu’ils comptent dans le calcul.
     ${miss.map(x => `<div class="shop-miss"><div class="font-semibold">${esc(x.it.name)} <span class="muted font-normal">· ${x.ml}, menu ${'ABCDEFGHIJKLMNOP'[x.menu]}</span></div>
       <div class="shop-mg mt-1">${[['k', 'kcal'], ['p', 'Prot.'], ['c', 'Gluc.'], ['f', 'Lip.'], ['u', 'g/unité']].map(([k, l]) => `<label class="min-w-0"><span class="text-[9.5px] label block">${l}</span><input id="sm-${k}-${x.it.id}" type="number" inputmode="decimal" min="0" class="input sm f-mono" ${k === 'u' ? 'placeholder="—"' : ''}></label>`).join('')}</div>
+      ${priceFields('smp-' + x.it.id, null)}
       <button type="button" class="btn sm mt-1.5" data-a="shop-macros" data-it="${x.it.id}">${icon('check', 'w-3.5 h-3.5')}Enregistrer</button></div>`).join('')}</div></div>` : '';
   const grid = `<div class="shop-grid"><span></span>${SHOP_DAYS.map(d => `<b>${d}</b>`).join('')}
     ${SHOP_MEALS.filter(([m]) => S.menus[m].length && slotOn(m)).map(([m, l]) => `<i>${l}</i>${SHOP_DAYS.map((d, p) => { const v = S.grid[m][p], n = S.menus[m].length; return `<button type="button" class="${v < 0 ? 'off' : ''}" data-a="shop-cell" data-m="${m}" data-p="${p}">${v < 0 ? '—' : 'ABCDEFGHIJKLMNOP'[v % n]}</button>`; }).join('')}`).join('')}</div>
@@ -7571,6 +7584,7 @@ Object.assign(handlers, {
     let it = null; for (const [ml] of SHOP_MEALS) for (const mn of shopSt().menus[ml]) for (const x of mn.items) if (x.id === id) it = x; if (!it) return;
     const food = { id: gid('f'), name: it.name, k: m.k, p: m.p, c: m.c, f: m.f, grp: 'perso' }; if (u > 0) { food.u = u; food.un = 'unité'; }
     state.foods.push(food);
+    { const pk = priceRead('smp-' + id, 1000); if (pk) priceStore(food.id, pk); }
     for (const [ml] of SHOP_MEALS) for (const mn of shopSt().menus[ml]) for (const x of mn.items) if (!x.fid && norm(x.name) === norm(it.name)) { x.fid = food.id; delete x.name; }
     save(); shopRedraw(); toast(`${icon('check', 'w-4 h-4 text-neon')}<span>${esc(food.name)} ajouté à ta base d’aliments.</span>`);
   },
@@ -12008,7 +12022,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=256';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=257';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
