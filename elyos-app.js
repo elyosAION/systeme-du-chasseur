@@ -2245,7 +2245,7 @@ function viewEliteFix(E) {
   const O = eliteFix();
   return `<div class="elite-fix"><div class="text-[11px] label mb-1">${eliteEvening() ? 'Ce soir, pour valider' : 'Pour valider'} : une seule de ces options suffit</div>
     ${O.length ? O.map(o => `<div class="elite-o"><div class="flex-1 min-w-0"><div class="text-sm">${esc(eliteFixTxt(o))}</div>
-      <div class="text-[10px] muted f-mono">→ ${Math.round(o.T.kcal)} kcal · ${(Math.round(o.T.p / o.T.kcal * 1000) / 10).toLocaleString('fr-FR')} g / 100 kcal</div></div>
+      <div class="text-[11px] muted f-mono">→ ${Math.round(o.T.kcal)} kcal · ${(Math.round(o.T.p / o.T.kcal * 1000) / 10).toLocaleString('fr-FR')} g / 100 kcal</div></div>
       <button type="button" class="btn sm" data-a="elite-add" data-x="${o.items.map(x => x.f.id + ':' + x.g).join(',')}" data-m="${o.meal ? o.meal.id : ''}">${icon('plus', 'w-3 h-3')}Ajouter</button></div>`).join('')
       : `<p class="text-xs muted">Trop d’écart pour rattraper raisonnablement aujourd’hui. Demain, commence la journée par une source très protéinée (skyr, blanc de poulet, thon).</p>`}
     ${ui.eliteFix ? `<button type="button" class="btn sm ghost mt-1" data-a="elite-fix">Masquer</button>` : ''}</div>`;
@@ -2261,7 +2261,7 @@ function viewElite() {
     <div class="flex items-center justify-between gap-2"><span class="f-display font-semibold text-sm">${icon('trending-up', 'w-3.5 h-3.5 inline -mt-0.5')} Repas d’élite</span><span class="text-[11px] f-mono ${E.ok ? 'glow' : 'muted'}">+${K} kinahs</span></div>
     <div class="elite-r"><span>Densité</span><div class="elite-b"><i style="width:${pr}%"></i></div><span class="f-mono">${r1(E.ratio)} / ${ELITE_RATIO}</span></div>
     <div class="elite-r"><span>Calories</span><div class="elite-b"><i style="width:${pk}%"></i></div><span class="f-mono">${Math.round(E.kcal)} / ${Math.round(E.need)}</span></div>
-    <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div>${viewEliteFix(E)}</div>`;
+    <div class="text-[11px] mt-1 ${E.ok ? 'glow' : 'muted'}">${msg}</div>${!E.kcal && viewEliteFix(E) ? `<details class="el-more mt-1" data-det="elmore" ${ui.openElmore ? 'open' : ''}><summary class="text-[12px] glow">${icon('sparkles', 'w-3.5 h-3.5 inline -mt-0.5')} Voir des idées de repas d’élite</summary>${viewEliteFix(E)}</details>` : viewEliteFix(E)}</div>`;
 }
 /* ---------- Optimiseur de repas type : même famille d'aliments, plus de protéines pour les mêmes calories ---------- */
 function mealTot(items) { const T = { kcal: 0, p: 0, c: 0, f: 0 }; for (const it of items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; T.kcal += f.k * r; T.p += f.p * r; T.c += f.c * r; T.f += f.f * r; } } return T; }
@@ -2566,6 +2566,7 @@ function viewNutrition() {
       <div class="flex flex-col gap-3 mt-4">${MACRO_KEYS.map(k => macroBar(k, nu)).join('')}</div>
       <button type="button" class="text-[11px] muted mt-3 underline underline-offset-2" data-a="go-nutri">Changer d’objectifs ou de phase</button>
     </div>
+    ${list.length ? '' : viewFoodAdder()}
 
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -2590,7 +2591,7 @@ function viewNutrition() {
 
     ${viewCompleteDay(nu, sg, list)}
 
-    ${viewFoodAdder()}
+    ${list.length ? viewFoodAdder() : ''}
     ${viewWaterSleep()}
   </section>`;
 }
@@ -3837,6 +3838,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.sess) { if (t.open) ui.openSessions.add(t.dataset.sess); else ui.openSessions.delete(t.dataset.sess); }
   if (t.dataset.det === 'xhow') ui.xHow = t.open;
   if (t.dataset.det === 'hmmore') ui.openHmmore = t.open;
+  if (t.dataset.det === 'elmore') ui.openElmore = t.open;
   if (t.dataset.det === 'smx') ui.smX = t.open;
   if (t.dataset.det === 'msplit') ui.mSplit = t.open;
   if (t.dataset.det === 'program') ui.openProgram = t.open;
@@ -12359,7 +12361,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=270';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=271';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

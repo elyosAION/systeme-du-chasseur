@@ -213,7 +213,7 @@ const GUIDE = [
 "icon": "utensils",
 "t": "Noter ce que tu manges",
 "p": [
-"Dans « Nutrition », appuie sur « Ajouter » et cherche ton aliment. Indique le poids en grammes : l’appli calcule tout.",
+"Dans « Nutrition », le bloc « Ajouter » permet de chercher ton aliment. Indique le poids en grammes : l’appli calcule tout. Tant que rien n’est noté, « Ajouter » est juste sous tes 4 barres ; dès le premier aliment, ton journal du jour passe au-dessus.",
 "Certains aliments se comptent à l’unité (un œuf, une banane, une tranche de pain) : l’appli connaît le poids d’une unité.",
 "Ton aliment n’existe pas ? Crée-le : son nom et ses valeurs pour 100 g (elles sont sur l’étiquette). Tu peux aussi indiquer son temps de préparation. Il sera gardé pour la prochaine fois.",
 "Les barres de couleur montrent où tu en es pour chaque objectif. Vert : c’est bon.",
@@ -224,7 +224,7 @@ const GUIDE = [
 "x": [
 "En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés."
 ],
-"h": "dfc33096"
+"h": "f135c4d1"
 },
 {
 "id": "objectifs",
@@ -252,13 +252,14 @@ const GUIDE = [
 "Repères : à partir de 8, c’est excellent (blanc de poulet, thon, skyr, blanc d’œuf). Entre 4 et 8, c’est bien. En dessous de 4, l’aliment apporte surtout de l’énergie (pâtes, riz, huile).",
 "Le coût de 100 g de protéines : l’appli calcule combien te coûtent 100 g de protéines avec chaque aliment. Pratique pour bien manger sans se ruiner.",
 "Dans la recherche, deux tris : « Plus protéiné » et « Protéine la moins chère ».",
+"Les idées de repas d’élite sont repliées tant que rien n’est noté : touche « Voir des idées de repas d’élite ».",
 "Repas d’élite : une journée où ta densité protéique est d’au moins 8 g pour 100 kcal, en mangeant au moins 85 % de tes calories. Récompense : +60 kinahs. Il y a des trophées pour 3, 7 et 30 jours d’élite.",
 "Le soir, si ta journée n’est pas encore d’élite, le Système te propose des idées pour y arriver. Tu peux aussi activer un rappel à l’heure de ton choix.",
 "Compléter ma journée (onglet Aujourd’hui) : une seule aide. S’il te manque des calories ou des macros, elle propose un aliment à ajouter (une option suffit). Elle propose aussi « Mêmes calories, plus de protéines » : sur ton journal (ou sur un repas type, avec le bouton Optimiser), le Système remplace des aliments par d’autres de la même famille, plus protéinés, pour les mêmes calories. Tu acceptes ou non chaque changement.",
 "Un graphique montre ta densité protéique semaine par semaine."
 ],
 "x": [],
-"h": "0223d40e"
+"h": "3e2157a7"
 },
 {
 "id": "prefs",
@@ -2007,5 +2008,6 @@ const QUIZ = [
 {"id": "n269a", "cat": "aides", "g": "aides", "q": "Dans le Royaume, où se trouve la Boutique maintenant ?", "a": "Équipement → Boutique", "w": ["Combats → Boutique", "Récit → Boutique", "Compagnons → Boutique"], "e": "Le Royaume a 4 groupes : Récit, Compagnons, Combats, Équipement. L’Arsenal et la Boutique sont dans Équipement."},
 {"id": "n269b", "cat": "aides", "g": "aides", "q": "Tu ouvres le Codex, puis tu vas ailleurs. Que s’ouvre-t-il quand tu reviens sur Récit ?", "a": "Le Codex, le dernier volet ouvert", "w": ["Toujours L’histoire", "La Bibliothèque des tomes vide", "Le Conseil"], "e": "Chaque groupe du Royaume se souvient de son dernier volet."},
 {"id": "n270a", "cat": "aides", "g": "regles", "q": "Où relire les « Règles du Système » (double progression, pauses) ?", "a": "Statut → Journal, sous le Registre des pénalités", "w": ["Donjon → Suivi", "Réglages → Rythme", "Royaume → Récit → Codex"], "e": "Les règles sont rangées avec le Registre des pénalités, dans le Journal du Statut."},
-{"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."}
+{"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."},
+{"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."}
 ];
