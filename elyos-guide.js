@@ -410,11 +410,11 @@ const GUIDE = [
 "Le repos fait partie de l’entraînement. Dans « Réglages → Pause », tu peux mettre le jeu en pause pour aujourd’hui, pour le week-end, pour 7 ou 14 jours, ou pour les dates que tu veux.",
 "Pendant une pause, pas de pénalité et ta série de jours n’est pas cassée. Si tu fais quand même du sport ou si tu notes tes repas, tu gagnes quand même ton XP et tes kinahs.",
 "Le mode souple (Réglages → Rythme → Mode souple, facultatif) : les jours sans séance obligatoire (seulement le week-end, ou tous les jours de repos, au choix), tu manges plus librement. Si tu notes tes repas et atteins tes macros, tu gagnes les récompenses habituelles. Sinon tu ne gagnes rien, mais tu ne perds rien et ta série continue.",
-"La veille nutrition (Réglages → Rythme → Veille nutrition, ou le lien « Souffler le week-end ? » dans Ma semaine) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Ma semaine ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
+"La veille nutrition (Réglages → Rythme → Veille nutrition, ou le lien « Souffler le week-end ? » dans les Options de Ma semaine, qui t’y emmène) : les jours choisis (le week-end par défaut), tes macros ne sont plus exigées. Pas de pénalité, ta série continue. Si tu tiens quand même tes macros, tu gagnes les récompenses. Une séance prévue ces jours-là reste exigée. Elle compte à partir du jour où tu l’actives, jamais sur les jours passés. Par défaut, Ma semaine ne prévoit pas de repas ces jours-là (tu manges librement) ; une case permet de les garder.",
 "Malade, blessé, en vacances, en période d’examens ? Mets le jeu en pause sans hésiter. Ce jeu est fait pour t’aider, pas pour te stresser."
 ],
 "x": [],
-"h": "61f8caa8"
+"h": "0df9c856"
 },
 {
 "id": "conseil",
@@ -2014,5 +2014,6 @@ const QUIZ = [
 {"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."},
 {"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."},
 {"id": "n273a", "cat": "nutri", "g": "express-semaine", "q": "Dans « Plats tout faits », comment changer ton nombre de repas par jour ?", "a": "Toucher « Modifier » sur la ligne « N repas par jour »", "w": ["Retourner dans Réglages → Rythme", "Ce n’est plus possible une fois la semaine commencée", "Fermer et rouvrir l’application"], "e": "Le nombre de repas choisi à l’étape 1 est rappelé en une ligne ; « Modifier » rouvre le choix."},
-{"id": "n274a", "cat": "nutri", "g": "nutri", "q": "Dans Repas express, que fait le bouton « Repas type » sous un plat ?", "a": "Il garde le plat dans tes repas types", "w": ["Il l’ajoute à ton journal d’aujourd’hui", "Il ouvre la recette minutée", "Il le retire de la liste"], "e": "« Aujourd’hui » l’ajoute au journal, « Repas type » le garde, « Recette » ouvre les étapes."}
+{"id": "n274a", "cat": "nutri", "g": "nutri", "q": "Dans Repas express, que fait le bouton « Repas type » sous un plat ?", "a": "Il garde le plat dans tes repas types", "w": ["Il l’ajoute à ton journal d’aujourd’hui", "Il ouvre la recette minutée", "Il le retire de la liste"], "e": "« Aujourd’hui » l’ajoute au journal, « Repas type » le garde, « Recette » ouvre les étapes."},
+{"id": "n275a", "cat": "aides", "g": "aides", "q": "Le lien « Veille nutrition » des Options de Ma semaine t’emmène où ?", "a": "Dans Réglages → Rythme", "w": ["Dans le Donjon", "Dans Statut → Journal", "Il ouvre la liste de courses"], "e": "La veille nutrition se règle à un seul endroit : Réglages → Rythme."}
 ];
