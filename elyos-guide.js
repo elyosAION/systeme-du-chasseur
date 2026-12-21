@@ -50,14 +50,14 @@ const GUIDE = [
 "p": [
 "En bas de l’écran, il y a 5 onglets. Voici à quoi sert chacun.",
 "Statut : ton accueil et ta fiche de héros, en 3 onglets. « Aujourd’hui » : bonjour, la quête du jour avec sa barre et LE bouton du moment, « Ma semaine » (tes jours réussis), puis « Plus de détails » replié (la quête en détail, les quêtes de la semaine, le quiz, la question de Daminu et l’astuce). « Personnage » : la carte Statut (niveau, rang, XP, prestige), puis ton personnage en 3D, ta Garde-robe (parures, défi de la semaine, rareté du mois, collection), puis la puissance et les statistiques, qui se déplient d’un geste (un point jaune t’avertit quand il reste des points à placer). « Journal » : le message du Système, le Livre de l’Ombre, ta progression, ton année d’entraînement et les pénalités.",
-"Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis, le suivi des charges et les règles. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
+"Donjon : tes séances de musculation, en 2 onglets. « Séance » : la semaine, la séance du jour et le livre des exercices. « Suivi » : le journal des séances, tes défis et le suivi des charges. Les règles sont dans Statut → Journal, et le « Programme sur mesure » dans Réglages → Programme. Sur chaque exercice, la cible ouvre la technique, le i l’efficacité par muscle, les flèches un remplaçant. La séance du jour, le minuteur de repos, le suivi de tes charges, tes records et tes défis.",
 "Nutrition : ce que tu manges, en 3 onglets, un rôle chacun. « Aujourd’hui » : manger et noter (tes 4 objectifs, le journal du jour, « Compléter ma journée », l’ajout d’aliments, l’eau et le sommeil). « Ma semaine » : prévoir (tes menus, les grammes calculés, et en bas ta semaine alimentaire). « Courses » : acheter (la liste, le mode magasin, le budget et les prix). Tes objectifs et tes préférences alimentaires sont dans Réglages.",
 "Royaume : la partie jeu, en 4 groupes. Récit (l’histoire et le Codex, l’encyclopédie du jeu), Compagnons (le Conseil pour parler aux personnages, la Maison de tes compagnons), Combats (Expéditions et Arène), Équipement (Arsenal et Boutique). Chaque groupe a 2 volets juste en dessous, et le Royaume se souvient du dernier volet ouvert.",
 "Réglages : 4 sous-onglets, un rôle chacun. « Objectifs » : tes objectifs de nourriture et tes préférences alimentaires. « Programme » : ton programme d’entraînement et son historique. « Rythme » : la pause, le mode souple, la veille nutrition et les rappels. « Appli » : ton profil, la sauvegarde, les bilans, l’aide, la discussion IA, la musique, le son et l’installation.",
 "En haut de l’écran : tes kinahs, ton prestige, la Salle de musique (♪), la loupe qui cherche dans toute l’appli et le bouton « ? » qui ouvre ce guide."
 ],
 "x": [],
-"h": "5e0d8f2b"
+"h": "b021ff65"
 },
 {
 "id": "regles",
@@ -112,10 +112,10 @@ const GUIDE = [
 "Étape 2 : à chaque séance, essaie de faire une répétition de plus.",
 "Étape 3 : quand tu arrives en haut de la fourchette (12) sur toutes tes séries, ajoute un peu de poids (1 à 2 kg) et repars à 8.",
 "Exemple : semaine 1, 50 kg, 12/11/10. Semaine 2, 50 kg, 13/12/11. Semaine 3, 50 kg, 15/14/12. Semaine 4, 52 kg, 12/11/10. C’est simple, et ça marche.",
-"Ce tableau est rappelé dans le Donjon, dans « Règles du Système »."
+"Ce tableau est rappelé dans Statut → Journal, dans « Règles du Système », juste sous le Registre des pénalités."
 ],
 "x": [],
-"h": "b442148b"
+"h": "56d94a1b"
 },
 {
 "id": "donjon",
@@ -141,7 +141,7 @@ const GUIDE = [
 "icon": "list-checks",
 "t": "Ton programme d’entraînement",
 "p": [
-"Ton programme, c’est la liste de tes séances et le jour où tombe chacune. Il se règle dans « Réglages → Programme », et le Donjon a aussi un bouton « Programme sur mesure ».",
+"Ton programme, c’est la liste de tes séances et le jour où tombe chacune. Il se règle dans « Réglages → Programme », où se trouve aussi le bouton « Programme sur mesure ».",
 "Le plus simple : « Programme sur mesure ». Tu choisis ton objectif (Galbe des fessiers et cuisses, Masse « Push / Pull / Legs », Force, ou Remise en forme), ton nombre de jours de salle (2 à 6), ton niveau (débutant ou confirmé) et si tu veux travailler les pectoraux. Le Système choisit les exercices et vérifie que chaque muscle a 48 h de repos.",
 "Tu peux aussi partir d’un modèle tout prêt, ou tout faire toi-même : créer des séances, choisir les jours, régler séries et répétitions.",
 "Pour ajouter un exercice, ouvre une séance et appuie sur « Bibliothèque » : les exercices y sont rangés par muscle (dos, pectoraux, triceps, biceps, épaules, cuisses, fessiers), 7 par muscle, choisis parce qu’ils sont simples et efficaces.",
@@ -151,7 +151,7 @@ const GUIDE = [
 "Pour changer ton programme : va dans « Réglages → Programme ». Tu peux choisir un programme d’exemple : le programme d’origine (PPL 5 jours), un programme Jambes (3 séances par semaine) ou un programme Fessiers (5 séances par semaine).",
 "Tu peux aussi tout faire toi-même : créer des séances, choisir quelle séance tombe quel jour de la semaine, régler les séries et les répétitions de chaque exercice."
 ],
-"h": "89e8959c"
+"h": "83d91c93"
 },
 {
 "id": "livre",
@@ -159,7 +159,7 @@ const GUIDE = [
 "icon": "book-open",
 "t": "Le livre des exercices",
 "p": [
-"Dans le Donjon, la carte « Livre des exercices » ouvre tous les exercices connus du Système (98), rangés par famille : squat, fentes, développés, tirages, curls, gainage…",
+"Dans le Donjon, onglet Séance, la carte « Livre des exercices » ouvre tous les exercices connus du Système (98), rangés par famille : squat, fentes, développés, tirages, curls, gainage…",
 "Tape un mot dans la barre de recherche (« poulie », « hip thrust », « fessiers », « haltère »…) ou touche un filtre (Pectoraux, Dos, Épaules, Bras, Jambes, Fessiers, Abdos) pour réduire la liste.",
 "Touche un exercice pour lire sa fiche : placement, exécution, conseils pour plus de muscle, erreurs à éviter, variantes, avec un schéma animé. « Efficacité par muscle » montre quels muscles il travaille vraiment.",
 "L’étoile le met en favori. Le filtre « Favoris » retrouve tes exercices gardés pour plus tard.",
@@ -168,7 +168,7 @@ const GUIDE = [
 "« Ajouter au programme » le place à la fin de la séance de ton choix, avec des séries et répétitions conseillées. Tes favoris apparaissent aussi en haut de la « Bibliothèque » quand tu modifies une séance dans Réglages."
 ],
 "x": [],
-"h": "cc1a27d4"
+"h": "3e0c7bdc"
 },
 {
 "id": "suivi",
@@ -176,7 +176,7 @@ const GUIDE = [
 "icon": "trending-up",
 "t": "Suivre tes progrès",
 "p": [
-"Suivi des charges (en bas du Donjon) : pour chaque exercice, ta dernière charge, ton record (★), ta progression depuis le début et tes 10 dernières séances.",
+"Suivi des charges (Donjon → Suivi) : pour chaque exercice, ta dernière charge, ton record (★), ta progression depuis le début et tes 10 dernières séances.",
 "1RM estimé : le poids que tu pourrais soulever une seule fois, calculé à partir de tes séries (formule d’Epley). Tu n’as jamais besoin de le tester pour de vrai !",
 "Charges de travail : à partir de ton 1RM estimé, l’appli te propose le poids à utiliser selon le nombre de répétitions.",
 "Défis personnels (Donjon) : choisis un exercice et un objectif (par exemple 60 kg au développé couché). L’appli suit ta progression et estime en combien de semaines tu y arriveras.",
@@ -187,7 +187,7 @@ const GUIDE = [
 "x": [
 "En bas du Donjon, « Suivi des charges » garde la charge notée à chaque séance, exercice par exercice : dernière charge, record (★), progression depuis le début et historique des 10 dernières séances."
 ],
-"h": "94bb3eda"
+"h": "c0a5d654"
 },
 {
 "id": "nutri",
@@ -366,7 +366,7 @@ const GUIDE = [
 "t": "Toutes les aides du Système",
 "p": [
 "La loupe (en haut, à côté du « ? ») : cherche dans toute l’appli. Tape un mot (« budget », « squat », « poulet », « pause »…) : tu vois les endroits de l’appli (« Aller à »), les fiches du guide, les exercices, les aliments et les repas. Touche un résultat : tu y vas directement, le bon volet s’ouvre et brille un instant. Un aliment s’ouvre prêt à noter, un exercice sur sa fiche technique, un repas express sur sa recette.",
-"Où et Ouvrir (dans chaque fiche du guide) : la ligne « Où » dit où se trouve la fonction dans l’appli (par exemple « Donjon → Livre des exercices »), et le bouton « Ouvrir » t’y emmène.",
+"Où et Ouvrir (dans chaque fiche du guide) : la ligne « Où » dit où se trouve la fonction dans l’appli (par exemple « Donjon → Séance → Livre des exercices »), et le bouton « Ouvrir » t’y emmène.",
 "L’accueil (Statut → Aujourd’hui), inspiré des applis les plus simples : en haut, « Bonjour » et ton niveau ; puis la quête du jour avec une barre et un seul gros bouton qui change au fil de la journée : « Faire ma séance Push · 0/6 », puis « Noter ce que je mange · 2/4 », puis « Quête accomplie ✓ » (il ouvre ton Journal). Un jour de repos, il passe directement à la nourriture ; en pause, il te le rappelle. « Ma semaine » montre les 7 jours : une case séance et une case nutrition, cochées en vert quand c’est fait, une lune pour le repos ou la veille. Tout le reste est dans « Plus de détails ».",
 "Quêtes de la semaine (Statut → Aujourd’hui → Plus de détails) : trois objectifs réels, renouvelés chaque lundi (par exemple « Terminer 3 séances complètes », « Boire assez d’eau 5 jours », « Battre 1 record »). Récompense : des kinahs et des matériaux.",
 "Rappel du soir (Réglages) : une notification si ta quête du jour n’est pas encore accomplie, à l’heure que tu choisis.",
@@ -397,7 +397,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "7cc0341d"
+"h": "17d76a10"
 },
 {
 "id": "pause",
@@ -1169,7 +1169,7 @@ const QUIZ = [
 {"id": "m17", "cat": "muscu", "g": "muscu", "q": "Faut-il aller jusqu’à l’échec complet à chaque série ?", "a": "Non, les dernières répétitions doivent être dures mais propres", "w": ["Oui, toujours", "Oui, sinon la séance ne compte pas", "Il faut s’arrêter à la première répétition"], "e": "L’échec complet n’est pas obligatoire."},
 {"id": "m18", "cat": "muscu", "g": "progression", "q": "Dans la double progression, que fait-on d’abord ?", "a": "Ajouter des répétitions", "w": ["Ajouter du poids", "Retirer des séries", "Changer d’exercice"], "e": "Le poids augmente seulement quand le haut de la fourchette est atteint."},
 {"id": "m19", "cat": "muscu", "g": "progression", "q": "Combien de poids ajouter quand on monte de charge ?", "a": "Un peu : 1 à 2 kg", "w": ["Le double", "20 kg d’un coup", "Rien"], "e": "Puis on repart vers le bas de la fourchette."},
-{"id": "m20", "cat": "muscu", "g": "progression", "q": "Où trouver le tableau de la double progression dans l’appli ?", "a": "Dans le Donjon, « Règles du Système »", "w": ["Dans la Boutique", "Dans la Salle de musique", "Dans le Codex"], "e": "Avec un exemple sur 4 semaines."},
+{"id": "m20", "cat": "muscu", "g": "progression", "q": "Où trouver le tableau de la double progression dans l’appli ?", "a": "Dans Statut → Journal, « Règles du Système »", "w": ["Dans la Boutique", "Dans la Salle de musique", "Dans le Codex"], "e": "Avec un exemple sur 4 semaines."},
 {"id": "m21", "cat": "muscu", "g": "donjon", "q": "Que sont les « vraies séries » ?", "a": "Les séries que tu coches une par une dès qu’elles sont faites", "w": ["Des séries imaginaires", "Des séries offertes", "Des séries sans poids"], "e": "Le minuteur de repos se lance à chaque série cochée."},
 {"id": "m22", "cat": "muscu", "g": "donjon", "q": "Quand une séance est-elle validée ?", "a": "Quand tous les exercices sont validés", "w": ["Après 5 minutes", "Dès le premier exercice", "Quand on ouvre l’appli"], "e": "Un résumé de fin de séance s’affiche alors."},
 {"id": "m23", "cat": "muscu", "g": "donjon", "q": "Que signifie l’étoile ★ dans le suivi ?", "a": "Un record", "w": ["Un exercice raté", "Un jour de pause", "Une rune"], "e": "Les records battus apparaissent aussi dans le résumé de fin de séance."},
@@ -1446,7 +1446,7 @@ const QUIZ = [
 {"id": "m151", "cat": "muscu", "g": "programme", "q": "Qu’est-ce que ton programme ?", "a": "La liste de tes séances et le jour de chacune", "w": ["Ta liste de courses", "Ton classement d’arène", "Ta collection de montures"], "e": "Il se règle dans Réglages → Programme."},
 {"id": "m152", "cat": "muscu", "g": "programme", "q": "L’objectif « Galbe » vise surtout…", "a": "Les fessiers et les cuisses", "w": ["Les bras", "La nuque", "Les mains"], "e": "Galbe des fessiers et cuisses."},
 {"id": "m153", "cat": "muscu", "g": "programme", "q": "L’objectif « Force » sert à…", "a": "Soulever plus lourd", "w": ["Courir un marathon", "Perdre 10 kg en une semaine", "Se reposer"], "e": "Un des quatre objectifs du Programme sur mesure."},
-{"id": "m154", "cat": "muscu", "g": "programme", "q": "Où trouver un bouton « Programme sur mesure » en plus des Réglages ?", "a": "Dans le Donjon", "w": ["Dans la Boutique", "Dans l’arène", "Dans le Codex"], "e": "Le Donjon a aussi le bouton."},
+{"id": "m154", "cat": "muscu", "g": "programme", "q": "Où trouver le bouton « Programme sur mesure » ?", "a": "Dans Réglages → Programme", "w": ["Dans le Donjon → Suivi", "Dans la Boutique", "Dans le Codex"], "e": "Il est rangé avec le reste de ton programme."},
 {"id": "m155", "cat": "muscu", "g": "suivi", "q": "Quelle formule l’appli utilise-t-elle pour estimer ton 1RM ?", "a": "La formule d’Epley", "w": ["Le théorème de Pythagore", "La loi de Newton", "La formule d’Euler"], "e": "À partir de tes séries.", "d": 1},
 {"id": "m156", "cat": "muscu", "g": "suivi", "q": "Où sont les défis personnels ?", "a": "Dans le Donjon", "w": ["Dans la Nutrition", "Dans l’arène", "Dans la Boutique"], "e": "Choisis un exercice et un objectif."},
 {"id": "m157", "cat": "muscu", "g": "suivi", "q": "Dans « Ton année d’entraînement », une case plus colorée veut dire…", "a": "Plus de séries faites ce jour-là", "w": ["Plus de repas", "Plus de sommeil", "Plus de kinahs dépensés"], "e": "Une case par jour."},
@@ -2005,5 +2005,7 @@ const QUIZ = [
 {"id": "n268a", "cat": "aides", "g": "pause", "q": "Dans quel sous-onglet des Réglages se trouve la pause ?", "a": "Rythme", "w": ["Objectifs", "Programme", "Appli"], "e": "Rythme regroupe tout ce qui te laisse souffler : pause, mode souple, veille et rappels."},
 {"id": "n268b", "cat": "aides", "g": "save", "q": "Où exporter ta sauvegarde avant de changer de téléphone ?", "a": "Réglages → Appli → Sauvegarde", "w": ["Réglages → Programme", "Réglages → Rythme", "Statut → Journal"], "e": "Appli regroupe le profil, la sauvegarde, l’aide et les réglages de l’application."},
 {"id": "n269a", "cat": "aides", "g": "aides", "q": "Dans le Royaume, où se trouve la Boutique maintenant ?", "a": "Équipement → Boutique", "w": ["Combats → Boutique", "Récit → Boutique", "Compagnons → Boutique"], "e": "Le Royaume a 4 groupes : Récit, Compagnons, Combats, Équipement. L’Arsenal et la Boutique sont dans Équipement."},
-{"id": "n269b", "cat": "aides", "g": "aides", "q": "Tu ouvres le Codex, puis tu vas ailleurs. Que s’ouvre-t-il quand tu reviens sur Récit ?", "a": "Le Codex, le dernier volet ouvert", "w": ["Toujours L’histoire", "La Bibliothèque des tomes vide", "Le Conseil"], "e": "Chaque groupe du Royaume se souvient de son dernier volet."}
+{"id": "n269b", "cat": "aides", "g": "aides", "q": "Tu ouvres le Codex, puis tu vas ailleurs. Que s’ouvre-t-il quand tu reviens sur Récit ?", "a": "Le Codex, le dernier volet ouvert", "w": ["Toujours L’histoire", "La Bibliothèque des tomes vide", "Le Conseil"], "e": "Chaque groupe du Royaume se souvient de son dernier volet."},
+{"id": "n270a", "cat": "aides", "g": "regles", "q": "Où relire les « Règles du Système » (double progression, pauses) ?", "a": "Statut → Journal, sous le Registre des pénalités", "w": ["Donjon → Suivi", "Réglages → Rythme", "Royaume → Récit → Codex"], "e": "Les règles sont rangées avec le Registre des pénalités, dans le Journal du Statut."},
+{"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."}
 ];

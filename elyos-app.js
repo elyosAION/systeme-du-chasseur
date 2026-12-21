@@ -1873,7 +1873,7 @@ function viewTraining() {
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="sys-title">Semaine</div>
-        <span class="flex items-center gap-2 min-w-0"><span class="text-xs muted truncate">${esc(prog.name)}</span><button type="button" class="chip sm shrink-0 inline-flex items-center gap-1" data-a="gen-open">${icon('target', 'w-3 h-3')}Sur mesure</button></span>
+        <span class="text-xs muted truncate min-w-0">${esc(prog.name)}</span>
       </div>
       ${viewWeekStrip()}
       ${viewRestWeek()}
@@ -1882,7 +1882,7 @@ function viewTraining() {
       ${scheduled && prog.sessions[scheduled] && plan.sid !== scheduled ? `<p class="text-xs muted mt-2">Prévu par le programme : ${esc(prog.sessions[scheduled].name)}.</p>` : ''}
     </div>
     ${viewSubTabs('dj', [['ses', 'dumbbell', 'Séance'], ['suivi', 'trending-up', 'Suivi']])}
-    ${djT === 'suivi' ? viewSessionLog() + viewGoals() + viewLoadTracker() + viewBookCard() + viewRules() : body + viewBookCard()}
+    ${djT === 'suivi' ? viewSessionLog() + viewGoals() + viewLoadTracker() : body + viewBookCard()}
   </section>`;
 }
 /* ---------- Suivi des charges par exercice ---------- */
@@ -2830,6 +2830,7 @@ function viewLog() {
           <ul class="text-xs muted mt-0.5">${p.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         </div>`).join('') : `<p class="text-sm muted">Aucune. Le Système n’a rien à vous reprocher pour l’instant.</p>`}
     </div>
+    ${viewRules()}
   </section>`;
 }
 
@@ -12358,7 +12359,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=269';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=270';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -14048,11 +14049,11 @@ const PLACES = [
   ['personnage', 'Ton personnage', 'Statut → Personnage', 'personnage heros 3d tenue parures classe', { tab: 'status', st: 'char' }],
   ['stats', 'Statistiques et points', 'Statut → Personnage → Statistiques', 'force agilite endurance intelligence points repartir niveau rang', { tab: 'status', st: 'char', find: 'Statistiques' }],
   ['seance', 'Séance du jour', 'Donjon → Séance', 'donjon seance series poids entrainement exercice', { tab: 'train', dj: 'ses' }],
-  ['livre', 'Livre des exercices', 'Donjon → Livre des exercices', 'exercices fiche technique muscles', { tab: 'train', dj: 'ses', a: 'bk-open' }],
+  ['livre', 'Livre des exercices', 'Donjon → Séance → Livre des exercices', 'exercices fiche technique muscles', { tab: 'train', dj: 'ses', a: 'bk-open' }],
   ['journal-seances', 'Journal des séances', 'Donjon → Suivi', 'historique seances suivi', { tab: 'train', dj: 'suivi', find: 'Journal des séances' }],
   ['defis', 'Défis personnels', 'Donjon → Suivi', 'defi record objectif', { tab: 'train', dj: 'suivi', find: 'Défis personnels' }],
   ['charges', 'Suivi des charges', 'Donjon → Suivi', 'progression charges poids courbe double progression', { tab: 'train', dj: 'suivi', find: 'Suivi des charges' }],
-  ['regles', 'Règles du Système', 'Donjon → Suivi', 'regles quete penalites recompenses prestige', { tab: 'train', dj: 'suivi', find: 'Règles du Système' }],
+  ['regles', 'Règles du Système', 'Statut → Journal', 'regles quete penalites recompenses prestige double progression', { tab: 'status', st: 'log', find: 'Règles du Système' }],
   ['nu-jour', 'Journal du jour', 'Nutrition → Aujourd’hui', 'manger noter repas calories macros journal', { tab: 'food', nu: 'jour', find: 'Journal du jour' }],
   ['ajouter', 'Ajouter un aliment', 'Nutrition → Aujourd’hui → Ajouter', 'ajouter aliment base repas types saisie libre mes aliments creer', { tab: 'food', nu: 'jour', find: 'Ajouter' }],
   ['completer', 'Compléter ma journée', 'Nutrition → Aujourd’hui', 'manque proteines suggestion optimiser', { tab: 'food', nu: 'jour', find: 'Compléter ma journée' }],
@@ -14066,6 +14067,7 @@ const PLACES = [
   ['prix', 'Prix des aliments', 'Courses → Budget et prix', 'prix etiquette kilo magasin comparateur ticket', { tab: 'food', nu: 'achats', set: { openCrsbud: true, openShopPrix: true }, find: 'Prix des aliments' }],
   ['objectifs', 'Objectifs nutritionnels', 'Réglages → Objectifs', 'calories proteines glucides lipides kcal macros objectifs cycle', { tab: 'settings', sg: 'obj', find: 'Objectifs nutritionnels' }],
   ['prefs', 'Mes préférences alimentaires', 'Réglages → Objectifs', 'regime vegetarien aime exclure pret en 3 min express rapide', { tab: 'settings', sg: 'obj', set: { openFprefs: true }, find: 'Mes préférences alimentaires' }],
+  ['sur-mesure', 'Programme sur mesure', 'Réglages → Programme → Programme sur mesure', 'sur mesure generateur creer programme objectif jours salle', { tab: 'settings', sg: 'prog', a: 'gen-open' }],
   ['programme', 'Programme d’entraînement', 'Réglages → Programme', 'programme semaine jours seances push pull', { tab: 'settings', sg: 'prog', find: 'Programme' }],
   ['pause', 'Pause', 'Réglages → Rythme', 'pause vacances malade blessure', { tab: 'settings', sg: 'rythme', find: 'Pause' }],
   ['souple', 'Mode souple', 'Réglages → Rythme', 'souple penalites', { tab: 'settings', sg: 'rythme', find: 'Mode souple' }],
