@@ -213,7 +213,7 @@ const GUIDE = [
 "icon": "utensils",
 "t": "Noter ce que tu manges",
 "p": [
-"Dans « Nutrition », le bloc « Ajouter » permet de chercher ton aliment. Indique le poids en grammes : l’appli calcule tout. Tant que rien n’est noté, « Ajouter » est juste sous tes 4 barres ; dès le premier aliment, ton journal du jour passe au-dessus.",
+"Dans « Nutrition », le bloc « Ajouter » permet de chercher ton aliment : tape son nom dans la barre de recherche (la liste reste vide tant que tu n’as rien tapé, ou choisi un tri comme « Les plus protéinés »). Indique le poids en grammes : l’appli calcule tout. Tant que rien n’est noté, « Ajouter » est juste sous tes 4 barres ; dès le premier aliment, ton journal du jour passe au-dessus.",
 "Certains aliments se comptent à l’unité (un œuf, une banane, une tranche de pain) : l’appli connaît le poids d’une unité.",
 "Ton aliment n’existe pas ? Crée-le : son nom et ses valeurs pour 100 g (elles sont sur l’étiquette). Tu peux aussi indiquer son temps de préparation. Il sera gardé pour la prochaine fois.",
 "Les barres de couleur montrent où tu en es pour chaque objectif. Vert : c’est bon.",
@@ -224,7 +224,7 @@ const GUIDE = [
 "x": [
 "En bas de la Nutrition, « Semaine alimentaire » montre ce que tu as mangé chaque jour de la semaine. Tu peux reprendre un aliment ou toute une journée en un geste. Le bilan des macros de la semaine (kcal, protéines, glucides, lipides comparés à 7 fois l’objectif) s’affiche seulement quand les 7 jours sont renseignés."
 ],
-"h": "f135c4d1"
+"h": "36140f3a"
 },
 {
 "id": "objectifs",
@@ -2015,5 +2015,6 @@ const QUIZ = [
 {"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."},
 {"id": "n273a", "cat": "nutri", "g": "express-semaine", "q": "Dans « Plats tout faits », comment changer ton nombre de repas par jour ?", "a": "Toucher « Modifier » sur la ligne « N repas par jour »", "w": ["Retourner dans Réglages → Rythme", "Ce n’est plus possible une fois la semaine commencée", "Fermer et rouvrir l’application"], "e": "Le nombre de repas choisi à l’étape 1 est rappelé en une ligne ; « Modifier » rouvre le choix."},
 {"id": "n274a", "cat": "nutri", "g": "nutri", "q": "Dans Repas express, que fait le bouton « Repas type » sous un plat ?", "a": "Il garde le plat dans tes repas types", "w": ["Il l’ajoute à ton journal d’aujourd’hui", "Il ouvre la recette minutée", "Il le retire de la liste"], "e": "« Aujourd’hui » l’ajoute au journal, « Repas type » le garde, « Recette » ouvre les étapes."},
-{"id": "n275a", "cat": "aides", "g": "aides", "q": "Le lien « Veille nutrition » des Options de Ma semaine t’emmène où ?", "a": "Dans Réglages → Rythme", "w": ["Dans le Donjon", "Dans Statut → Journal", "Il ouvre la liste de courses"], "e": "La veille nutrition se règle à un seul endroit : Réglages → Rythme."}
+{"id": "n275a", "cat": "aides", "g": "aides", "q": "Le lien « Veille nutrition » des Options de Ma semaine t’emmène où ?", "a": "Dans Réglages → Rythme", "w": ["Dans le Donjon", "Dans Statut → Journal", "Il ouvre la liste de courses"], "e": "La veille nutrition se règle à un seul endroit : Réglages → Rythme."},
+{"id": "n276a", "cat": "nutri", "g": "nutri", "q": "Dans « Base d’aliments », que s’affiche-t-il avant que tu tapes quoi que ce soit ?", "a": "Rien : tu cherches ton aliment dans la barre", "w": ["Les 8 aliments les plus courants", "Tous les aliments de la base", "Tes repas types"], "e": "La liste n’apparaît qu’à la recherche, ou si tu choisis un tri (Les plus protéinés, Prêt en 3 min, Protéines les moins chères)."}
 ];

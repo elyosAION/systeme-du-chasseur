@@ -2348,6 +2348,8 @@ function pqBadge(f, long) {
 }
 function foodResults() {
   const q = norm(ui.foodQuery.trim());
+  /* rien tant que le joueur n'a ni tapé un mot ni choisi un tri */
+  if (!q && !ui.foodQuick && !ui.foodSortP) return '';
   let list = foodList().filter(f => !q || norm(f.name).includes(q));
   if (ui.foodQuick) list = list.filter(f => prepOf(f));
   if (ui.foodSortP) list = list.filter(f => !foodBlock(f));
@@ -2391,7 +2393,7 @@ function viewFoodAdder() {
       <div class="relative">
         <input id="food-q" class="input" placeholder="Rechercher : riz, poulet, kiwi…" autocomplete="off" value="${esc(ui.foodQuery)}">
       </div>
-      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés pour leurs calories</button><button type="button" class="chip sm ${ui.foodQuick ? 'on' : ''}" data-a="food-quick">${icon('zap', 'w-3 h-3')}Prêt en 3 min</button><button type="button" class="chip sm ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
+      <div class="flex items-center gap-2 mt-1.5" style="flex-wrap:wrap;gap:6px"><button type="button" class="chip sm inline-flex items-center gap-1 ${ui.foodSortP === true ? 'on' : ''}" data-a="food-sortp">${icon('trending-up', 'w-3 h-3')}Les plus protéinés</button><button type="button" class="chip sm inline-flex items-center gap-1 ${ui.foodQuick ? 'on' : ''}" data-a="food-quick">${icon('zap', 'w-3 h-3')}Prêt en 3 min</button><button type="button" class="chip sm inline-flex items-center gap-1 ${ui.foodSortP === 'eur' ? 'on' : ''}" data-a="food-sortp" data-v="eur">${icon('shopping-cart', 'w-3 h-3')}Protéines les moins chères</button></div>
       <div id="food-results" class="mt-1">${foodResults()}</div>
       ${f ? `
         <div class="card mt-3" style="border-color:rgba(139,92,246,.5)">
@@ -12371,7 +12373,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=275';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=276';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
