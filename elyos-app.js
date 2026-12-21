@@ -7167,6 +7167,24 @@ function xCarteOverlay() {
     ${has ? '<p class="text-[11px] muted mt-1 text-center">Remplace les menus actuels de l’onglet Courses.</p>' : ''}
   </div>`;
 }
+/* jauges : où en est la journée (grammes calculés par le Système) face aux objectifs, mises à jour à chaque ajout */
+function viewMacroGauge(P, meal) {
+  if (!P || !P.days.some(D => D.items.length)) return '';
+  const used = P.days.filter(D => D.items.some(x => x.m === meal)).map(D => D.pos);
+  let pos = ui.mgDay; if (pos == null || !P.days[pos] || P.days[pos].off) pos = used.length ? used[0] : P.days.findIndex(D => D.items.length);
+  const D = P.days[pos], r0 = x => Math.round(x).toLocaleString('fr-FR'), nOn = P.days.filter(x => !x.off).length, okD = P.days.filter(x => x.items.length && x.ok).length;
+  const bar = (k, l, u) => { const aim = shopAim(D.tg, k), b = bounds(D.tg, k), v = D.tot[k], st = D.items.length ? D.met[k] : -1, col = st === 0 ? '#4ade80' : st < 0 ? '#f59e0b' : '#f87171', hi = isFinite(b.hi) ? b.hi : aim * 1.25, max = Math.max(hi, v) * 1.05;
+    return `<div class="mg-r"><span class="mg-l">${l}</span><span class="mg-b"><i style="width:${Math.min(100, v / max * 100)}%;background:${col}"></i>${b.lo != null ? `<em style="left:${b.lo / max * 100}%"></em>` : ''}<em style="left:${hi / max * 100}%"></em></span><span class="mg-v f-mono" style="color:${col}">${r0(v)}<i>/${r0(aim)}${u}</i></span></div>`; };
+  const ML = D.items.filter(x => x.m === meal), MT = ML.reduce((a, x) => { const r = x.g / 100; a.k += x.f.k * r; a.p += x.f.p * r; return a; }, { k: 0, p: 0 }), ml = (SHOP_MEALS.find(x => x[0] === meal) || [])[1] || meal;
+  const miss = MACRO_KEYS.filter(k => D.met[k]), hint = D.items.length && !D.ok ? shopHint(D.met) : '';
+  return `<div class="mg">
+    <div class="flex items-center justify-between gap-2"><span class="text-[10px] label">Où tu en es · ${SHOP_DAYS[pos]}${D.tg.cyc ? ` (${D.tg.cyc === 'train' ? 'séance' : 'repos'})` : ''}</span><b class="text-[11px]" style="color:${okD >= nOn ? '#4ade80' : '#f59e0b'}">${okD}/${nOn} jours OK</b></div>
+    <div class="mg-d">${SHOP_DAYS.map((d, p) => { const X = P.days[p]; return `<button type="button" class="${p === pos ? 'on' : ''}" data-a="mg-day" data-p="${p}" ${X.off ? 'disabled' : ''} style="color:${X.off ? '#3a3a44' : !X.items.length ? '#5c606c' : X.ok ? '#4ade80' : '#f59e0b'}">${d}</button>`; }).join('')}</div>
+    ${D.items.length ? bar('kcal', 'Kcal', '') + bar('p', 'Prot.', ' g') + bar('c', 'Gluc.', ' g') + bar('f', 'Lip.', ' g') : '<p class="text-[11px] muted mt-1">Aucun repas ce jour-là.</p>'}
+    <div class="text-[11px] mt-1.5">${D.items.length ? (D.ok ? `<span style="color:#4ade80">${icon('check', 'w-3.5 h-3.5 inline -mt-0.5')} Objectifs atteints ce jour-là.</span>` : `<span style="color:#ffb86b">${miss.map(k => `${({ kcal: 'kcal', p: 'protéines', c: 'glucides', f: 'lipides' })[k]} ${D.met[k] < 0 ? 'trop bas' : 'trop haut'}`).join(' · ')}.</span> <span class="muted">${esc(hint)}.</span>`) : ''}</div>
+    ${ML.length ? `<div class="text-[10.5px] muted mt-1">${esc(ml)} ce jour-là : ≈ ${r0(MT.k)} kcal · P ${r0(MT.p)} g (grammes calculés pour tes objectifs).</div>` : ''}
+  </div>`;
+}
 function shopResults() {
   const q = norm((ui.shopQ || '').trim()); if (!q) return '';
   const L = foodList().filter(f => !f.fixed && norm(f.name).includes(q)).slice(0, 8);
@@ -7179,7 +7197,7 @@ function viewCourses() {
   const S = shopSt(), meal = slotOn(ui.shopMeal || 'matin') ? (ui.shopMeal || 'matin') : (ui.shopMeal = fprefs().slots[0]), menus = S.menus[meal], miss = shopMissing(), empty = SHOP_MEALS.every(([m]) => !S.menus[m].length);
   const P = shopPlan(), r0_ = x => Math.round(x).toLocaleString('fr-FR'), tg = P.tg;
   const sp = SHOP_SPANS.find(x => x[0] === S.span) || SHOP_SPANS[0];
-  const editor = `
+  const editor = `${viewMacroGauge(P, meal)}
     <div class="flex gap-1.5 flex-wrap">${SHOP_MEALS.filter(([m]) => slotOn(m)).map(([m, l]) => `<button type="button" class="chip sm ${meal === m ? 'on' : ''}" data-a="shop-meal" data-m="${m}">${l}${S.menus[m].length ? ` · ${S.menus[m].length}` : ''}</button>`).join('')}</div>
     <div class="flex flex-col gap-2 mt-2">${menus.map((mn, i) => `<div class="shop-mn ${(ui.shopTo || 0) === i ? 'on' : ''}" data-a="shop-to" data-i="${i}">
       <div class="flex items-center justify-between gap-2"><button type="button" class="f-display font-semibold text-sm" data-a="shop-to" data-i="${i}">Menu ${'ABCDEFGHIJKLMNOP'[i]}${mn.fix ? ' <span class="text-[10px] glow">🔒 repas fixé</span>' : ''}${mn.impVar || mn.impOnly ? ' <span class="text-[10px] glow">🔒 avec tes aliments imposés</span>' : ''}${mn.pin ? ' <span class="text-[10px] glow">📌 épinglé</span>' : ''}${mn.xid && EXPRESS_MEALS.find(x => x.id === mn.xid) ? ` <span class="text-[10px]" style="color:#fcd34d">⚡ ${esc(EXPRESS_MEALS.find(x => x.id === mn.xid).name)}</span>` : ''}${(ui.shopTo || 0) === i ? ' <span class="text-[10px] glow">· en cours de modification</span>' : ' <span class="text-[10px] muted">· touche pour modifier</span>'}</button>${(() => { let c = 0, n = 0; for (const D of P.days) { const X = D.items.filter(x => x.m === meal && x.menu === i); if (!X.length) continue; n++; for (const x of X) c += costOf(x.f.id, x.g) || 0; } return n ? `<span class="text-[11px] muted f-mono ml-auto mr-2">≈ ${eur(c / n)} / repas</span>` : ''; })()}<button type="button" class="ibtn sm mn-pin ${mn.pin ? 'on' : ''}" data-a="shop-pin" data-i="${i}" aria-label="${mn.pin ? 'Désépingler' : 'Épingler'} le menu" title="${mn.pin ? 'Épinglé : gardé quand la semaine est recomposée' : 'Épingler : garder ce menu quand la semaine est recomposée'}">${icon('pin', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm danger" data-a="shop-menu-del" data-i="${i}" aria-label="Supprimer le menu">${icon('trash-2', 'w-3.5 h-3.5')}</button></div>
@@ -7565,9 +7583,11 @@ function shopFindMenu(meal, i) { return shopSt().menus[meal][i]; }
 Object.assign(handlers, {
   'shop-example': () => { shopSnap('exemple'); shopExample(); ui.shopMeal = 'matin'; ui.shopTo = 0; save(); shopRedraw(); },
   'shop-meal': el => { ui.shopMeal = el.dataset.m; ui.shopTo = 0; ui.shopQ = ''; shopRedraw(); },
+  'mg-day': el => { ui.mgDay = +el.dataset.p; shopRedraw(); },
   'shop-to': (el, ev) => { if (ev && ev.target && ev.target.closest && ev.target.closest('input,select,textarea,a')) return; const i = +el.dataset.i; if ((ui.shopTo || 0) === i) return; ui.shopTo = i; ui.shopQ = ''; shopRedraw(); },
   'shop-menu-add': () => { const S = shopSt(), m = ui.shopMeal || 'matin'; S.menus[m].push({ id: gid('mn'), items: [] }); ui.shopTo = S.menus[m].length - 1;
-    if (S.menus[m].length > 1) S.grid[m] = S.grid[m].map((v, p) => v < 0 ? v : p % S.menus[m].length); save(); shopRedraw(); },
+    if (S.menus[m].length > 1) S.grid[m] = S.grid[m].map((v, p) => v < 0 ? v : p % S.menus[m].length);
+    else if (S.grid[m].every(v => v < 0)) S.grid[m] = S.grid[m].map(() => 0); save(); shopRedraw(); },
   'shop-menu-del': el => { shopSnap('suppression d’un menu'); const S = shopSt(), m = ui.shopMeal || 'matin', i = +el.dataset.i; S.menus[m].splice(i, 1); const n = S.menus[m].length;
     S.grid[m] = S.grid[m].map(v => v < 0 || !n ? v : v === i ? 0 : v > i ? v - 1 : v); ui.shopTo = 0; save(); shopRedraw(); },
   'shop-add': el => { const m = ui.shopMeal || 'matin', mn = shopFindMenu(m, ui.shopTo || 0); if (!mn) return; const f = getFood(el.dataset.f);
@@ -12022,7 +12042,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=257';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=258';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
