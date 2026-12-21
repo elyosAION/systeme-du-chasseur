@@ -272,11 +272,12 @@ const GUIDE = [
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
 "Préférence « Prêt en 3 min » (Réglages → Objectifs → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
 "Repas express tout faits (dans Repas types) : 23 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
+"Sous chaque repas express, 3 boutons côte à côte : « Aujourd’hui » (l’ajoute à ton journal du jour), « Repas type » (le garde dans tes repas types ; il devient « Gardé ») et « Recette ».",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "aa944f60"
+"h": "6569ce71"
 },
 {
 "id": "courses",
@@ -2012,5 +2013,6 @@ const QUIZ = [
 {"id": "n270b", "cat": "aides", "g": "programme", "q": "Où créer un « Programme sur mesure » ?", "a": "Réglages → Programme", "w": ["Donjon → Séance", "Donjon → Suivi", "Statut → Aujourd’hui"], "e": "Le Donjon sert à faire ta séance ; le programme se construit dans Réglages → Programme."},
 {"id": "n271a", "cat": "nutri", "g": "nutri", "q": "Tu n’as encore rien noté aujourd’hui. Qu’est-ce qui apparaît juste sous tes 4 barres ?", "a": "Le bloc « Ajouter »", "w": ["Le Repas d’élite et ses idées", "Hydratation et sommeil", "Compléter ma journée"], "e": "Le premier geste de la journée est d’ajouter un aliment : l’appli le met en premier."},
 {"id": "n272a", "cat": "aides", "g": "equipement", "q": "Où voir le détail de ta puissance de combat (dégâts par seconde, critiques…) ?", "a": "Royaume → Équipement → Arsenal", "w": ["Statut → Journal", "Réglages → Appli", "Donjon → Suivi"], "e": "Le Statut n’affiche plus que le chiffre : le toucher t’emmène au détail, dans l’Arsenal."},
-{"id": "n273a", "cat": "nutri", "g": "express-semaine", "q": "Dans « Plats tout faits », comment changer ton nombre de repas par jour ?", "a": "Toucher « Modifier » sur la ligne « N repas par jour »", "w": ["Retourner dans Réglages → Rythme", "Ce n’est plus possible une fois la semaine commencée", "Fermer et rouvrir l’application"], "e": "Le nombre de repas choisi à l’étape 1 est rappelé en une ligne ; « Modifier » rouvre le choix."}
+{"id": "n273a", "cat": "nutri", "g": "express-semaine", "q": "Dans « Plats tout faits », comment changer ton nombre de repas par jour ?", "a": "Toucher « Modifier » sur la ligne « N repas par jour »", "w": ["Retourner dans Réglages → Rythme", "Ce n’est plus possible une fois la semaine commencée", "Fermer et rouvrir l’application"], "e": "Le nombre de repas choisi à l’étape 1 est rappelé en une ligne ; « Modifier » rouvre le choix."},
+{"id": "n274a", "cat": "nutri", "g": "nutri", "q": "Dans Repas express, que fait le bouton « Repas type » sous un plat ?", "a": "Il garde le plat dans tes repas types", "w": ["Il l’ajoute à ton journal d’aujourd’hui", "Il ouvre la recette minutée", "Il le retire de la liste"], "e": "« Aujourd’hui » l’ajoute au journal, « Repas type » le garde, « Recette » ouvre les étapes."}
 ];

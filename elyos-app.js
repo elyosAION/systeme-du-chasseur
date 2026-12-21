@@ -460,8 +460,8 @@ function expressOverlay() {
         <span class="xm-t">⚡ ${M.min ? M.min + ' min' : 'immédiat'}</span></div>
       <div class="text-[11px] muted mt-1">${esc(M.how)}</div>
       <div class="flex items-center gap-1.5 mt-1" style="flex-wrap:wrap"><span class="text-[11px] f-mono muted">${macroLine(M.T)}</span>${pqBadge(M.T)}${M.cost != null ? `<span class="pq pqc">≈ ${eur(M.cost)}</span>` : ''}${M.notLiked.length ? `<span class="pq blk">hors favoris : ${M.notLiked.map(x => esc(x.f.name.toLowerCase())).join(', ')}</span>` : ''}</div>
-      <div class="flex gap-2 mt-2" style="flex-wrap:wrap"><button type="button" class="btn sm u" data-a="xm-add" data-x="${M.id}">${icon('plus', 'w-3 h-3')}Ajouter aujourd’hui</button>
-        <button type="button" class="btn sm ghost" data-a="xm-save" data-x="${M.id}" ${saved.has(M.id) ? 'disabled' : ''}>${icon('bookmark-plus', 'w-3 h-3')}${saved.has(M.id) ? 'Dans mes repas types' : 'Garder comme repas type'}</button>${RECIPES[M.id] ? `<button type="button" class="btn sm ghost" data-a="rcp-open" data-x="${M.id}" data-back="express">${icon('timer', 'w-3 h-3')}Recette</button>` : ''}</div>
+      <div class="xm-act mt-2"><button type="button" class="btn sm u" data-a="xm-add" data-x="${M.id}">${icon('plus', 'w-3 h-3')}Aujourd’hui</button>
+        <button type="button" class="btn sm ghost" data-a="xm-save" data-x="${M.id}" ${saved.has(M.id) ? 'disabled' : ''}>${icon('bookmark-plus', 'w-3 h-3')}${saved.has(M.id) ? 'Gardé' : 'Repas type'}</button>${RECIPES[M.id] ? `<button type="button" class="btn sm ghost" data-a="rcp-open" data-x="${M.id}" data-back="express">${icon('timer', 'w-3 h-3')}Recette</button>` : ''}</div>
     </div>`).join('') : `<p class="text-sm muted mt-3">Aucun repas express ne passe tes filtres actuels. Assouplis un régime ou retire une exclusion.</p>`}
   </div>`;
 }
@@ -8545,7 +8545,7 @@ function exSwapOverlay(sid, eid) {
     <div class="flex flex-col gap-2 mt-3">${alts.length ? alts.map(o => `<div class="swp">
       <div class="min-w-0 flex-1"><div class="text-sm font-semibold">${esc(o.x.name)}${o.x.lv === 2 ? ' <span class="exi-tag warn">Technique</span>' : ''}</div>
         <div class="text-[11px] muted">${exTop(o.x.R, 3, 5).map(k => `${esc(MUSC_SHORT[k])} ${o.x.R[k]}`).join(' · ')}</div>
-        <div class="swp-sim"><i style="width:${Math.round(o.c * 100)}%"></i></div><div class="text-[10px] muted f-mono">${Math.round(o.c * 100)} % similaire${o.same ? ' · même mouvement' : ''}</div>${o.rest.length ? `<div class="text-[10.5px] mt-0.5" style="color:#ffb86b">Casse les 48 h : ${esc(o.rest.map(k => `${MUSC[k]} (${nb[k]})`).join(', '))}</div>` : ''}</div>
+        <div class="swp-sim"><i style="width:${Math.round(o.c * 100)}%"></i></div><div class="text-[11px] muted f-mono">${Math.round(o.c * 100)} % similaire${o.same ? ' · même mouvement' : ''}</div>${o.rest.length ? `<div class="text-[10.5px] mt-0.5" style="color:#ffb86b">Casse les 48 h : ${esc(o.rest.map(k => `${MUSC[k]} (${nb[k]})`).join(', '))}</div>` : ''}</div>
       <div class="flex flex-col gap-1 shrink-0"><button type="button" class="btn sm" data-a="swap-do" data-sid="${sid}" data-eid="${eid}" data-x="${o.x.id}">Choisir</button><button type="button" class="btn sm ghost" data-a="ex-info" data-n="${esc(o.x.name)}" data-back="1" data-sid="${sid}" data-eid="${eid}">${icon('info', 'w-3.5 h-3.5')}Notes</button></div></div>`).join('')
       : '<p class="text-sm muted">Aucune alternative trouvée avec ce filtre.</p>'}</div>
     ${me ? `<button type="button" class="swp-ban ${banned ? 'on' : ''}" data-a="swap-ban" data-x="${me.id}" data-sid="${sid}" data-eid="${eid}">${icon(banned ? 'check' : 'x', 'w-3.5 h-3.5')}<span>${banned ? `« ${esc(me.name)} » ne sera plus proposé dans les programmes générés` : `Ne plus me proposer « ${esc(me.name)} » dans les programmes générés`}</span></button>` : ''}
@@ -11748,7 +11748,7 @@ if (typeof document !== 'undefined' && document.head) document.head.insertAdjace
 @keyframes imm-pulse{50%{opacity:.35}}
 @keyframes imm-glitch{0%{transform:translate(0,0);clip-path:inset(0 0 0 0)}20%{transform:translate(-6px,1px);clip-path:inset(12% 0 58% 0)}40%{transform:translate(5px,-1px);clip-path:inset(62% 0 8% 0)}60%{transform:translate(-2px,0);clip-path:inset(30% 0 35% 0)}100%{transform:translate(0,0);clip-path:inset(0 0 0 0)}}
 @keyframes imm-split{0%{text-shadow:3px 0 0 var(--n-line),-3px 0 0 var(--n-shadow)}100%{text-shadow:none}}
-@media (max-width:640px){.imm-top{padding:12px 14px 6px}.imm-stage{padding:10px 14px}.imm-box{padding:12px 16px 20px;box-shadow:4px 4px 0 var(--n-shadow)}.imm-foot{padding:6px 14px 14px}.imm-keys{display:none}.imm-history{display:none}.imm-btn{font-size:10px;padding:4px 7px;letter-spacing:.1em}}
+@media (max-width:640px){.imm-top{padding:12px 14px 6px}.imm-stage{padding:10px 14px}.imm-box{padding:12px 16px 20px;box-shadow:4px 4px 0 var(--n-shadow)}.imm-foot{padding:6px 14px 14px}.imm-keys{display:none}.imm-history{display:none}.imm-btn{font-size:11px;padding:8px 9px;letter-spacing:.08em;min-width:34px}}
 @media (prefers-reduced-motion:reduce){.imm-box.glitch,.imm-box.glitch .imm-text,.imm-hint,.imm-cursor{animation:none !important}}
 .imm .hidden{display:none !important}
 .imm.theme-celeste{--n-bg:#f4f7fc;--n-ink:#2c3a55;--n-box:rgba(255,255,255,.55);--n-shadow:rgba(201,162,79,.18);--n-line:rgba(201,162,79,.35);--n-acc:#8a6a26;background:radial-gradient(ellipse 120% 70% at 50% -10%,#fffaf0 0%,#fdf3dc 18%,#eaf1fb 48%,#d9e6f7 75%,#c9dbf2 100%)}
@@ -12371,7 +12371,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=273';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=274';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
