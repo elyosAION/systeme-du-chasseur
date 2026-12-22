@@ -486,14 +486,18 @@ function qtyTxt(f, g) {
 }
 /* mes repas types, vus comme des plats (id « m:… ») : utilisables en Express et en Automatique */
 /* à quel repas va un repas type : celui choisi à sa création, sinon d'après son nom ; une « journée type » n'est pas un repas (null) */
-function mineWhen(M) { if (Array.isArray(M.when) && M.when.length) return M.when; const n = norm(M.name || '');
+const MEAL_TAGS = [['matin', 'Matin', ['matin']], ['midi', 'Midi', ['midi']], ['soir', 'Soir', ['soir']], ['coll', 'Collation', ['coll']], ['day', 'Journée entière', 'day'], ['all', 'Tous les repas', ['matin', 'midi', 'soir', 'coll']]];
+/* étiquette d'un repas type : choisie par le joueur (M.tag) ou devinée d'après le nom */
+function mealTagOf(M) { if (M.tag) return M.tag; const w = mineWhen0(M); if (!w) return 'day'; if (w.length > 2) return 'all'; return w[0] === 'coll' ? 'coll' : w[0]; }
+function mineWhen(M) { if (M.tag) { const T = MEAL_TAGS.find(x => x[0] === M.tag); return !T || T[2] === 'day' ? null : T[2]; } return mineWhen0(M); }
+function mineWhen0(M) { if (Array.isArray(M.when) && M.when.length) return M.when; const n = norm(M.name || '');
   if (/journee|jour type|toute la journee|day/.test(n)) return null;
   if (/petit.?dej|matin|breakfast|brunch/.test(n)) return ['matin'];
   if (/collation|gouter|snack|en.?cas|boisson|shake|barre/.test(n)) return ['coll', 'matin'];
   if (/diner|soir|souper/.test(n)) return ['soir', 'midi'];
   if (/dejeuner|midi|lunch/.test(n)) return ['midi', 'soir'];
   return ['matin', 'midi', 'soir', 'coll']; }
-function mineDayLike(M) { const T = mealTot(M.items.filter(i => i.fid && i.g > 0)); let K = 0; try { K = snapTargets().kcal || 0; } catch (e) {} return K > 0 && T.kcal >= K * 0.7; }
+function mineDayLike(M) { if (M.tag) return false; const T = mealTot(M.items.filter(i => i.fid && i.g > 0)); let K = 0; try { K = snapTargets().kcal || 0; } catch (e) {} return K > 0 && T.kcal >= K * 0.7; }
 function mineRaw() { return (state.meals || []).filter(M => M && M.items && M.items.length && mineWhen(M) && !mineDayLike(M)).map(M => ({ id: 'm:' + M.id, mine: 1, name: M.name, when: mineWhen(M), min: null, how: '', items: M.items.filter(i => i.fid && i.g > 0).map(i => [i.fid, i.g]) })).filter(X => X.items.length); }
 function xRaw(id) { return EXPRESS_MEALS.find(x => x.id === id) || (String(id).startsWith('m:') ? mineRaw().find(x => x.id === id) : null) || null; }
 function expressMeals(withMine) {
@@ -2644,12 +2648,16 @@ function viewFoodAdder() {
           for (const it of m.items) { const f = getFood(it.fid); if (f) { const r = it.g / 100; tot.kcal += f.k * r; tot.p += f.p * r; tot.c += f.c * r; tot.f += f.f * r; } }
           return `<div class="res" style="cursor:default">
             <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${esc(m.name)}</span>
+            ${(() => { const t = mealTagOf(m), T = MEAL_TAGS.find(x => x[0] === t), fx = SHOP_MEALS.find(([x]) => { const F = fixOf(x); return F && F.src === 'm:' + m.id; });
+              return `<button type="button" class="mt-tag ${t === 'day' ? 'day' : ''}" data-a="mt-open" data-m="${m.id}" aria-label="Choisir à quel repas sert ${esc(m.name)}">${icon(t === 'day' ? 'calendar-days' : t === 'coll' ? 'apple' : t === 'soir' ? 'moon' : t === 'matin' ? 'sunrise' : 'utensils', 'w-3 h-3')}${T ? T[1] : ''}${fx ? ' · fixée chaque jour' : m.tag ? '' : ' <i>(deviné)</i>'}${icon('chevron-down', 'w-3 h-3')}</button>`; })()}
             <span class="text-[11px] muted f-mono block">${macroLine(tot)}</span>${pqBadge(tot)}
             <span class="text-[11px] muted block truncate">${m.items.map(it => { const f = getFood(it.fid); return f ? `${it.g} g ${f.name.toLowerCase()}` : ''; }).filter(Boolean).join(', ')}</span></span>
             <button type="button" class="ibtn" data-a="mopt-open" data-m="${m.id}" aria-label="Optimiser ${esc(m.name)}" title="Optimiser les protéines">${icon('sparkles', 'w-4 h-4')}</button>
             <button type="button" class="ibtn danger" data-a="del-meal" data-m="${m.id}" aria-label="Supprimer ${esc(m.name)}">${icon('trash-2', 'w-4 h-4')}</button>
             <button type="button" class="btn sm u" data-a="add-meal" data-m="${m.id}">${icon('plus', 'w-3 h-3')}Ajouter</button>
-          </div>`;
+          </div>${ui.mtOpen === m.id ? `<div class="mt-pick"><div class="text-[11px] muted mb-1.5">À quel moment de la journée sert « ${esc(m.name)} » ?</div><div class="flex gap-1.5" style="flex-wrap:wrap">${MEAL_TAGS.map(([k, l]) => `<button type="button" class="chip sm mf-c ${mealTagOf(m) === k ? 'like' : ''}" data-a="mt-set" data-m="${m.id}" data-k="${k}">${l}</button>`).join('')}</div>
+              ${mealTagOf(m) === 'coll' ? `<button type="button" class="btn sm mt-2 w-full" data-a="mt-fixcoll" data-m="${m.id}">${icon('lock', 'w-3.5 h-3.5')}Fixer chaque jour, quantités gardées</button><div class="text-[10.5px] muted mt-1">Tu la prends tous les jours telle quelle : tes autres repas sont calculés autour.</div>` : ''}
+              <div class="text-[10.5px] muted mt-1.5">${mealTagOf(m) === 'day' ? 'Une journée entière n’est jamais proposée comme menu.' : 'Dans les menus tout faits, ce repas n’est proposé qu’à ce moment-là.'}</div></div>` : ''}`;
         }).join('') : `<p class="text-sm muted py-2">Aucun repas type.</p>`}
       </div>
       <div class="mt-3 border-t border-[#24242c] pt-3">
@@ -8257,6 +8265,15 @@ Object.assign(handlers, {
   'xm-open': () => { ui.xmSlot = null; ui.menuOv = 'xm'; ui.mfOpen = null; showOverlay(expressOverlay()); },
   'xm-slot': el => { ui.xmSlot = el.dataset.m; ovRedraw(expressOverlay()); },
   'menu-sort': el => { ui.menuSort = el.dataset.k; menuOvRedraw(); },
+  'mt-open': el => { ui.mtOpen = ui.mtOpen === el.dataset.m ? null : el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
+  'mt-set': el => { const M = (state.meals || []).find(x => x.id === el.dataset.m); if (!M) return; M.tag = el.dataset.k; delete M.when; _calMemo.clear(); save(); const y = scrY(); render(); window.scrollTo(0, y); },
+  /* collation gardée telle quelle chaque jour (repas fixé) : les autres repas sont calculés autour */
+  'mt-fixcoll': el => { const M = (state.meals || []).find(x => x.id === el.dataset.m); if (!M) return; const T = mealTot(M.items);
+    let price = 0, ok = true; for (const i of M.items) { const c = costOf(i.fid, i.g); if (c == null) ok = false; else price += c; }
+    M.tag = 'coll'; const P = fprefs(); if (!P.slots.includes('coll')) P.slots = SHOP_MEALS.map(x => x[0]).filter(x => x === 'coll' || P.slots.includes(x));
+    fixSave('coll', { name: M.name, p: T.p, k: T.kcal, c: T.c, f: T.f, price: ok ? Math.round(price * 100) / 100 : '', days: 'all', src: 'm:' + M.id }); _calMemo.clear(); ui.mtOpen = null; save();
+    const y = scrY(); render(); window.scrollTo(0, y);
+    toast(`${icon('lock', 'w-4 h-4')}<span>« ${esc(M.name)} » est ta collation de chaque jour (${Math.round(T.kcal)} kcal · P ${Math.round(T.p)} g). Tes autres repas sont calculés autour.</span>`); },
   'mk-slot': el => { ui.xmSlot = el.dataset.m; ui.mkOpen = true; menuOvRedraw(); },
   'mk-all': () => { ui.mkAll = !ui.mkAll; ui.mkOpen = true; menuOvRedraw(); },
   'mk-tog': el => { const f = el.dataset.f, L = ui.mkSel = ui.mkSel || [], i = L.indexOf(f); ui.mkOpen = true;
@@ -12645,7 +12662,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=288';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=289';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
