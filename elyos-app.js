@@ -328,7 +328,21 @@ const FOOD_DB = [
   { id: 'wrap', name: 'Galette de blé (wrap)', k: 310, p: 8.5, c: 52, f: 7, grp: 'fec', u: 60, un: 'wrap' },
   { id: 'pain_mie', name: 'Pain de mie complet', k: 250, p: 9, c: 43, f: 4, grp: 'fec', u: 25, un: 'tranche' },
   { id: 'houmous', name: 'Houmous', k: 300, p: 7.5, c: 14, f: 24, grp: 'gras' },
-  { id: 'boisson_soja', name: 'Boisson au soja (sans sucre)', k: 36, p: 3.4, c: 0.6, f: 2, grp: 'lait' }
+  { id: 'boisson_soja', name: 'Boisson au soja (sans sucre)', k: 36, p: 3.4, c: 0.6, f: 2, grp: 'lait' },
+  /* pour les menus tout faits (v285) */
+  { id: 'sauce_tomate', name: 'Sauce tomate (coulis)', k: 40, p: 1.5, c: 7, f: 0.5, grp: 'leg' },
+  { id: 'haricots_rouges', name: 'Haricots rouges en conserve (égouttés)', k: 110, p: 8, c: 15, f: 0.5, grp: 'fec' },
+  { id: 'mais', name: 'Maïs doux en conserve', k: 85, p: 2.8, c: 15, f: 1.3, grp: 'leg' },
+  { id: 'mozza_light', name: 'Mozzarella allégée', k: 165, p: 19, c: 1, f: 9, grp: 'lait' },
+  { id: 'feta', name: 'Feta', k: 265, p: 14, c: 1, f: 21, grp: 'gras' },
+  { id: 'crevettes', name: 'Crevettes cuites décortiquées', k: 95, p: 21, c: 0, f: 1.2, grp: 'prot' },
+  { id: 'maquereau', name: 'Maquereau (conserve, égoutté)', k: 200, p: 19, c: 0, f: 14, grp: 'prot' },
+  { id: 'fruits_rouges', name: 'Fruits rouges surgelés', k: 45, p: 1, c: 8, f: 0.3, grp: 'fruit' },
+  { id: 'granola', name: 'Granola', k: 450, p: 9, c: 62, f: 17, grp: 'fec' },
+  { id: 'gnocchi', name: 'Gnocchi', k: 150, p: 3.5, c: 32, f: 0.4, grp: 'fec' },
+  { id: 'pita', name: 'Pain pita', k: 275, p: 9, c: 55, f: 1.5, grp: 'fec', u: 70, un: 'pita' },
+  { id: 'lait_coco', name: 'Lait de coco allégé', k: 75, p: 0.8, c: 2, f: 7, grp: 'gras' },
+  { id: 'prot_pois', name: 'Protéine végétale en poudre (pois)', k: 370, p: 78, c: 4, f: 6, grp: 'prot', u: 30, un: 'dose' }
 ];
 
 /* ---------- Préférences alimentaires : régimes, aliments exclus ou aimés, préparation express ---------- */
@@ -337,7 +351,8 @@ const FOOD_TAGS = { jambon: ['porc'], steak5: ['boeuf'], steak15: ['boeuf'], pou
   thon: ['poisson'], saumon: ['poisson'], oeuf: ['oeuf'], blanc_oeuf: ['oeuf'], fb0: ['lait'], fb3: ['lait'], skyr: ['lait'], yaourt: ['lait'], lait_demi: ['lait'],
   lait_ecreme: ['lait'], emmental: ['lait'], whey: ['lait'], beurre: ['lait'], cacahuetes: ['arachide'], beurre_cacahuete: ['arachide'], amandes: ['fruitcoque'],
   pain: ['gluten'], pain_complet: ['gluten'], pates_cuites: ['gluten'], pates_crues: ['gluten'], semoule: ['gluten'], cereales: ['gluten'], avoine: ['gluten'], miel: ['miel'], chocolat_noir: ['lait'],
-  poulet_roti: ['volaille'], saumon_fume: ['poisson'], sardines: ['poisson'], surimi: ['poisson', 'oeuf', 'gluten'], cottage: ['lait'], barre_prot: ['lait'], wrap: ['gluten'], pain_mie: ['gluten'] };
+  poulet_roti: ['volaille'], saumon_fume: ['poisson'], sardines: ['poisson'], surimi: ['poisson', 'oeuf', 'gluten'], cottage: ['lait'], barre_prot: ['lait'], wrap: ['gluten'], pain_mie: ['gluten'],
+  mozza_light: ['lait'], feta: ['lait'], crevettes: ['poisson'], maquereau: ['poisson'], granola: ['gluten'], gnocchi: ['gluten'], pita: ['gluten'] };
 const DIETS = [['porc', 'Sans porc', ['porc']], ['boeuf', 'Sans bœuf', ['boeuf']], ['poisson', 'Sans poisson', ['poisson']],
   ['vege', 'Végétarien', ['porc', 'boeuf', 'volaille', 'poisson']], ['vegan', 'Végétalien', ['porc', 'boeuf', 'volaille', 'poisson', 'oeuf', 'lait', 'miel']],
   ['lactose', 'Sans produits laitiers', ['lait']], ['gluten', 'Sans gluten', ['gluten']], ['arachide', 'Sans arachide', ['arachide']], ['noix', 'Sans fruits à coque', ['fruitcoque']]];
@@ -347,7 +362,8 @@ const FOOD_PREP = { avoine: 'pret', cereales: 'pret', pain: 'pret', pain_complet
   cacahuetes: 'pret', beurre_cacahuete: 'pret', amandes: 'pret', avocat: 'pret', huile_olive: 'pret', beurre: 'pret', miel: 'pret', chocolat_noir: 'pret',
   riz_cuit: 'micro', quinoa: 'micro', lentilles: 'micro', legumes: 'micro', brocoli: 'micro', haricots_verts: 'micro', nuggets: 'micro', semoule: 'micro',
   steak5: 'poele', steak15: 'poele', oeuf: 'poele', blanc_oeuf: 'poele',
-  poulet_roti: 'pret', saumon_fume: 'pret', sardines: 'pret', surimi: 'pret', soja_emince: 'poele', cottage: 'pret', barre_prot: 'pret', pois_chiches: 'pret', wrap: 'pret', pain_mie: 'pret', houmous: 'pret', boisson_soja: 'pret' };
+  poulet_roti: 'pret', saumon_fume: 'pret', sardines: 'pret', surimi: 'pret', soja_emince: 'poele', cottage: 'pret', barre_prot: 'pret', pois_chiches: 'pret', wrap: 'pret', pain_mie: 'pret', houmous: 'pret', boisson_soja: 'pret',
+  sauce_tomate: 'micro', haricots_rouges: 'micro', mais: 'pret', mozza_light: 'pret', feta: 'pret', crevettes: 'pret', maquereau: 'pret', fruits_rouges: 'pret', granola: 'pret', gnocchi: 'poele', pita: 'pret', lait_coco: 'micro', prot_pois: 'pret' };
 const PREP_TXT = { pret: 'prêt à manger', micro: 'micro-ondes 1–3 min', poele: '3 min poêle' };
 const PREP_HINT = { riz_cuit: 'sachet micro-ondes, 2 min', quinoa: 'sachet micro-ondes, 2 min', lentilles: 'conserve ou sachet, 2 min (ou froid)', legumes: 'sachet vapeur surgelé, 3 min',
   brocoli: 'surgelé vapeur, 3 min', haricots_verts: 'conserve, 2 min', nuggets: 'précuits, 1 min 30 au micro-ondes', semoule: 'eau chaude de la bouilloire, couvrir 5 min',
@@ -397,7 +413,24 @@ const EXPRESS_MEALS = [
   { id: 'x_steakpates', eco: 1, when: ['midi', 'soir'], name: 'Steak haché, pâtes et légumes', min: 5, how: 'Steak 4 min à la poêle pendant que pâtes cuites d’avance et légumes surgelés passent au micro-ondes.', items: [['steak15', 100], ['pates_cuites', 220], ['legumes', 150]] },
   { id: 'x_poischiches', eco: 1, when: ['midi'], name: 'Salade pois chiches, thon et œuf', min: 3, how: 'Pois chiches rincés, thon égoutté, un œuf dur (cuit d’avance), crudités et un filet d’huile.', items: [['pois_chiches', 150], ['thon', 100], ['oeuf', 60], ['legumes', 80], ['huile_olive', 10]] },
   { id: 'x_fbbanane', eco: 1, when: ['coll'], name: 'Collation : fromage blanc, banane, amandes', min: 1, how: 'Dans un bol, sans cuisson. Les amandes en vrac reviennent moins cher.', items: [['fb3', 250], ['banane', 120], ['amandes', 15]] },
-  { id: 'x_collation', when: ['coll'], name: 'Collation : barre protéinée et pomme', min: 0, how: 'À emporter.', items: [['barre_prot', 50], ['pomme', 150]] }
+  { id: 'x_collation', when: ['coll'], name: 'Collation : barre protéinée et pomme', min: 0, how: 'À emporter.', items: [['barre_prot', 50], ['pomme', 150]] },
+  /* v285 : plus de choix, pour tous les goûts (sans porc ni viande rouge pour la plupart) */
+  { id: 'x_pancake', when: ['matin'], name: 'Pancakes avoine et banane', min: 5, how: 'Avoine, œufs, blancs et banane écrasée mélangés, petites crêpes 2 min par face.', items: [['avoine', 50], ['oeuf', 120], ['blanc_oeuf', 100], ['banane', 120]] },
+  { id: 'x_shakeveg', when: ['matin', 'coll'], name: 'Shake végétal soja, avoine, banane', min: 1, how: 'Au mixeur : boisson de soja, protéine de pois, avoine et banane.', items: [['boisson_soja', 300], ['prot_pois', 30], ['avoine', 40], ['banane', 120]] },
+  { id: 'x_granola', when: ['matin', 'coll'], name: 'Skyr, granola et fruits rouges', min: 1, how: 'Tout dans un bol, sans cuisson.', items: [['skyr', 250], ['granola', 40], ['fruits_rouges', 100]] },
+  { id: 'x_oeufavocat', when: ['matin'], name: 'Tartines œufs et avocat', min: 4, how: 'Avocat écrasé sur le pain grillé, œufs brouillés 3 min par-dessus.', items: [['pain_complet', 80], ['oeuf', 120], ['blanc_oeuf', 100], ['avocat', 60]] },
+  { id: 'x_tofubrouille', when: ['matin', 'soir'], name: 'Tofu brouillé sur pain complet', min: 4, how: 'Tofu émietté 3 min à la poêle avec épices et légumes, sur le pain.', items: [['tofu', 200], ['pain_complet', 80], ['legumes', 60]] },
+  { id: 'x_pastathon', when: ['midi', 'soir'], name: 'Pâtes au thon, sauce tomate', min: 4, how: 'Pâtes cuites d’avance et sauce tomate au micro-ondes, thon égoutté, un filet d’huile.', items: [['pates_cuites', 220], ['thon', 120], ['sauce_tomate', 120], ['huile_olive', 5]] },
+  { id: 'x_chili', when: ['midi', 'soir'], name: 'Chili sin carne express', min: 5, how: 'Haricots rouges, maïs, émincés de soja et sauce tomate 4 min à la poêle, riz minute à côté.', items: [['haricots_rouges', 180], ['soja_emince', 90], ['sauce_tomate', 120], ['mais', 50], ['riz_cuit', 150]] },
+  { id: 'x_couscous', when: ['midi', 'soir'], name: 'Semoule, poulet et pois chiches', min: 5, how: 'Semoule 5 min à l’eau chaude, poulet cuit, pois chiches et légumes au micro-ondes, épices.', items: [['semoule', 200], ['poulet', 130], ['pois_chiches', 80], ['legumes', 100]] },
+  { id: 'x_poke', when: ['midi', 'soir'], name: 'Poke bowl saumon fumé, riz, avocat', min: 3, how: 'Riz minute tiède, saumon fumé en lanières, avocat et crudités, un trait de sauce soja.', items: [['riz_cuit', 200], ['saumon_fume', 100], ['avocat', 60], ['legumes', 60]] },
+  { id: 'x_crevettes', when: ['midi', 'soir'], name: 'Riz sauté aux crevettes et légumes', min: 5, how: 'Légumes surgelés 3 min à la poêle, riz minute et crevettes 1 min de plus, sauce soja.', items: [['riz_cuit', 220], ['crevettes', 150], ['legumes', 150], ['huile_olive', 5]] },
+  { id: 'x_gnocchi', when: ['midi', 'soir'], name: 'Gnocchi poêlés, dinde, sauce tomate', min: 5, how: 'Gnocchi 4 min à la poêle, dinde cuite en lamelles et sauce tomate la dernière minute.', items: [['gnocchi', 220], ['dinde', 120], ['sauce_tomate', 100]] },
+  { id: 'x_pita', when: ['midi', 'soir'], name: 'Pita poulet, feta et crudités', min: 3, how: 'Pita tiédie, poulet cuit, feta émiettée et crudités dedans.', items: [['pita', 70], ['poulet', 120], ['feta', 30], ['legumes', 80]] },
+  { id: 'x_curry', when: ['midi', 'soir'], name: 'Curry poulet, pois chiches et coco', min: 5, how: 'Poulet cuit, pois chiches, légumes et lait de coco 4 min à la poêle avec du curry, riz minute à côté.', items: [['riz_cuit', 180], ['poulet', 120], ['pois_chiches', 80], ['lait_coco', 80], ['legumes', 80]] },
+  { id: 'x_maquereau', when: ['midi', 'soir'], name: 'Maquereau, pommes de terre vapeur, salade', min: 4, how: 'Pommes de terre en sachet vapeur au micro-ondes, maquereau en boîte, crudités.', items: [['maquereau', 125], ['pdt', 250], ['legumes', 100]] },
+  { id: 'x_mozza', when: ['midi', 'soir'], name: 'Pâtes tomate, lentilles et mozzarella', min: 4, how: 'Pâtes cuites d’avance, lentilles et sauce tomate au micro-ondes, mozzarella fondue par-dessus.', items: [['pates_cuites', 180], ['lentilles', 120], ['sauce_tomate', 100], ['mozza_light', 80]] },
+  { id: 'x_dinderiz', when: ['midi', 'soir'], name: 'Dinde, riz minute, haricots verts', min: 4, how: 'Riz et haricots verts au micro-ondes, dinde cuite en lamelles, un filet d’huile.', items: [['dinde', 150], ['riz_cuit', 220], ['haricots_verts', 150], ['huile_olive', 5]] }
 ];
 /* Recettes pas à pas des repas express : [consigne, secondes du minuteur (0 = sans minuteur)] */
 const RECIPES = {
@@ -423,7 +456,23 @@ const RECIPES = {
   x_steakpates: [['Chauffe la poêle à feu vif.', 60], ['Pâtes et légumes au micro-ondes (en même temps que le steak).', 150], ['Steak : première face.', 120], ['Retourne le steak : deuxième face.', 120], ['Sel, poivre, et dresse l’assiette.', 0]],
   x_poischiches: [['Pas d’œuf dur prêt ? Plonge l’œuf dans l’eau bouillante (sinon passe l’étape).', 600], ['Rince et égoutte les pois chiches.', 0], ['Égoutte le thon.', 0], ['Écale et coupe l’œuf dur.', 0], ['Crudités, filet d’huile, mélange.', 0]],
   x_fbbanane: [['Fromage blanc dans un bol.', 0], ['Banane en rondelles.', 0], ['Les amandes par-dessus.', 0]],
-  x_collation: [['Rien à préparer : la barre et la pomme, à emporter.', 0]]
+  x_collation: [['Rien à préparer : la barre et la pomme, à emporter.', 0]],
+  x_pancake: [['Écrase la banane, ajoute avoine, œufs et blancs, mélange.', 30], ['Chauffe la poêle avec une goutte d’huile.', 45], ['Petites crêpes : première face.', 120], ['Retourne : deuxième face.', 90]],
+  x_shakeveg: [['Tout dans le mixeur : boisson de soja, protéine, avoine, banane.', 0], ['Mixe.', 30]],
+  x_granola: [['Skyr dans un bol.', 0], ['Fruits rouges (ils décongèlent en 1 min).', 0], ['Granola par-dessus au dernier moment.', 0]],
+  x_oeufavocat: [['Fais griller le pain.', 120], ['Écrase l’avocat sur le pain, sel et citron.', 0], ['Œufs et blancs brouillés à la poêle en remuant.', 150], ['Pose-les sur les tartines.', 0]],
+  x_tofubrouille: [['Émiette le tofu à la fourchette.', 0], ['Poêle chaude, un filet d’huile, tofu et légumes.', 180], ['Curcuma, sel, poivre, et sur le pain.', 0]],
+  x_pastathon: [['Pâtes et sauce tomate au micro-ondes.', 120], ['Égoutte le thon.', 0], ['Mélange, filet d’huile, basilic ou origan.', 0]],
+  x_chili: [['Haricots rouges rincés, maïs, soja et sauce tomate à la poêle.', 240], ['En même temps : riz minute au micro-ondes.', 120], ['Cumin, paprika, et sers.', 0]],
+  x_couscous: [['Semoule dans un bol, eau bouillante à hauteur, couvre.', 300], ['Poulet, pois chiches et légumes au micro-ondes.', 120], ['Égrène la semoule, assemble, ras-el-hanout.', 0]],
+  x_poke: [['Riz minute au micro-ondes, laisse tiédir.', 120], ['Coupe l’avocat et le saumon en lanières.', 0], ['Dresse le bol avec les crudités, sauce soja.', 0]],
+  x_crevettes: [['Légumes surgelés à la poêle avec l’huile.', 180], ['Ajoute riz et crevettes.', 60], ['Sauce soja, et sers.', 0]],
+  x_gnocchi: [['Gnocchi à la poêle chaude, sans eau.', 240], ['Ajoute la dinde et la sauce tomate.', 60], ['Sel, poivre, basilic.', 0]],
+  x_pita: [['Tiédis la pita (grille-pain ou poêle).', 30], ['Ouvre-la : poulet, feta, crudités.', 0], ['Un trait de citron ou de yaourt.', 0]],
+  x_curry: [['Riz minute au micro-ondes.', 120], ['Poulet, pois chiches, légumes et lait de coco à la poêle avec le curry.', 240], ['Sers sur le riz.', 0]],
+  x_maquereau: [['Pommes de terre en sachet vapeur au micro-ondes.', 240], ['Ouvre et égoutte le maquereau.', 0], ['Crudités à côté, moutarde si tu aimes.', 0]],
+  x_mozza: [['Pâtes, lentilles et sauce tomate au micro-ondes.', 120], ['Mozzarella en dés par-dessus, encore un peu.', 30], ['Origan, poivre.', 0]],
+  x_dinderiz: [['Riz et haricots verts au micro-ondes.', 120], ['Dinde cuite en lamelles.', 0], ['Assemble, filet d’huile, sel, poivre.', 0]]
 };
 /* « 3 œufs », « 1 boîte de sardines… », « 150 g de cottage cheese » */
 function qtyTxt(f, g) {
@@ -447,6 +496,66 @@ function expressMeals(withMine) {
     .map(M => ({ ...M, nLike: likes ? M.items.filter(x => P.like[x.fid]).length : 0 }))
     .filter(M => !M.blocked).sort((a, b) => ((b.mine ? 1 : 0) - (a.mine ? 1 : 0)) || (a.notLiked.length - b.notLiked.length) || (b.nLike - a.nLike) || (b.r - a.r));
 }
+/* ---------- Menus calibrés : tous les menus d'un même repas apportent la même chose (kcal, protéines) ----------
+   On répartit les objectifs du jour entre les repas choisis, puis on calcule les grammes de chaque menu pour tomber pile sur la part
+   de son repas : le joueur peut changer de menu autant qu'il veut, la journée reste juste. */
+function xSlotTargets() {
+  const tg = snapTargets(), sp = shopSplit(), R = fixRest(), act = fprefs().slots.filter(m => !fixFull(m));
+  const tot = act.reduce((a, m) => a + (sp[m] || 10), 0) || 1, K0 = Math.max(1, shopAim(tg, 'kcal'));
+  const K = R ? Math.max(0, R.k) : K0, P = R ? Math.max(0, R.p) : shopAim(tg, 'p');
+  const C = Math.max(0, shopAim(tg, 'c')) * K / K0, F = Math.max(0, shopAim(tg, 'f')) * K / K0, out = {};
+  const tl = k => { const b = bounds(tg, k); return b.mode === 'target' && b.lo != null && isFinite(b.hi) ? Math.max(0.04, (b.hi - b.lo) / 2 / Math.max(1, shopAim(tg, k)) * 0.85) : 0.3; };
+  xTolC = tl('c'); xTolF = tl('f');
+  for (const m of act) { const s = (sp[m] || 10) / tot; out[m] = { k: K * s, p: P * s, c: C * s, f: F * s }; }
+  return out;
+}
+const _calMemo = new Map();
+/* compléments d'un menu quand le plat seul ne peut pas atteindre la part du repas (gros appétit, peu de repas) : dessert ou accompagnement */
+const MENU_COMP = [[['huile_olive', 10]], [['amandes', 20]], [['banane', 120]], [['pain_complet', 60]], [['skyr', 150]], [['skyr', 150], ['banane', 120]], [['fb3', 200], ['fruits_rouges', 100]], [['pain_complet', 60], ['pomme', 150]], [['amandes', 20], ['pomme', 150]], [['skyr', 150], ['amandes', 20]], [['yaourt', 125], ['pomme', 150]], [['boisson_soja', 250], ['banane', 120]], [['prot_pois', 30], ['banane', 120]], [['beurre_cacahuete', 15], ['banane', 120]], [['huile_olive', 10], ['pain_complet', 60]], [['prot_pois', 30], ['amandes', 20]]];
+/* tolérances des glucides et lipides d'un menu : celles de la journée (un menu dans la tolérance → la journée aussi, quels que soient les menus choisis) */
+let xTolC = 0.1, xTolF = 0.15;
+function menuCal(X, T) {
+  const it = X.items.map(x => Array.isArray(x) ? { fid: x[0], g: x[1], f: getFood(x[0]) } : x).filter(x => x.f && x.g > 0);
+  const key = X.id + '|' + it.map(x => x.fid + ':' + x.g + ':' + x.f.k + ':' + x.f.p).join(',') + '|' + [T.k, T.p, T.c, T.f].map(v => Math.round(v)).join(',') + '|' + JSON.stringify(fprefs().diets) + Object.keys(fprefs().ban).join(',') + '|' + xTolC.toFixed(3) + xTolF.toFixed(3);
+  if (_calMemo.has(key)) return _calMemo.get(key);
+  let r = menuCal0(it, T);
+  const sweet = (X.when || []).some(w => w === 'matin' || w === 'coll');   /* pas d'huile d'olive avec un bol ou un shake */
+  if (!r.ok) for (const C of MENU_COMP) { if (sweet && C.some(([fid]) => fid === 'huile_olive')) continue; const add = C.map(([fid, g]) => ({ fid, g, f: getFood(fid), comp: 1 })).filter(x => !it.some(y => y.fid === x.fid)); if (!add.length || add.some(x => !x.f || foodBlock(x.f))) continue;
+    const r2 = menuCal0(it.concat(add), T); if (r2.ok) { r = r2; r.comp = add.map(x => x.fid); break; } }
+  if (_calMemo.size > 600) _calMemo.clear(); _calMemo.set(key, r); return r;
+}
+function menuCal0(it, T) {
+  const n = it.length, A = it.map(x => [x.f.k || 0, x.f.p || 0, x.f.c || 0, x.f.f || 0].map(v => v / 100)), TG = [T.k, T.p, T.c, T.f].map(v => Math.max(1, v)), W = [500, 500, 150, 150];
+  const k0 = it.reduce((a, x, i) => a + A[i][0] * x.g, 0) || 1, s = T.k / k0;
+  const R = it.map(x => x.f.grp === 'leg' ? x.g * clamp(s, 0.7, 1.6) : Math.max(2, x.g * s));
+  const cap = x => ['lait_ecreme', 'lait_demi', 'boisson_soja'].includes(x.fid) ? 600 : x.f.grp === 'gras' || x.f.grp === 'sucre' ? 60 : x.f.grp === 'fruit' ? Math.max(x.g * 2, 150) : x.fid === 'oeuf' ? 360 : ['pain', 'pain_complet', 'pain_mie', 'wrap', 'pita'].includes(x.fid) ? 280 : x.f.grp === 'leg' ? 400 : 550;
+  const lo = it.map((x, i) => x.comp ? x.g * 0.6 : x.f.grp === 'leg' ? x.g * 0.5 : R[i] * 0.25), hi = it.map((x, i) => Math.max(lo[i], Math.min(cap(x), x.f.grp === 'leg' ? x.g * 2.2 : R[i] * 2.5)));
+  const unitOf = x => x.f.un && x.f.u >= 50 ? (['fruit', 'gras'].includes(x.f.grp) ? x.f.u / 2 : ['prot', 'fec'].includes(x.f.grp) ? x.f.u : 0) : 0;
+  const solve = (g, fixed) => { for (let sw = 0; sw < 120; sw++) for (let i = 0; i < n; i++) { if (fixed[i]) continue;
+      const tot = [0, 1, 2, 3].map(j => it.reduce((a, _, q) => a + A[q][j] * g[q], 0) - A[i][j] * g[i]);
+      let num = 0.4 / R[i], den = 0.4 / (R[i] * R[i]);
+      for (let j = 0; j < 4; j++) { num += W[j] * A[i][j] * (TG[j] - tot[j]) / (TG[j] * TG[j]); den += W[j] * A[i][j] * A[i][j] / (TG[j] * TG[j]); }
+      g[i] = clamp(num / den, lo[i], hi[i]); } return g; };
+  const cost = g => { const t = [0, 1, 2, 3].map(j => it.reduce((a, _, q) => a + A[q][j] * g[q], 0)); return t.reduce((a, v, j) => a + W[j] * (v - TG[j]) * (v - TG[j]) / (TG[j] * TG[j]), 0) + it.reduce((a, _, q) => a + 0.4 * (g[q] - R[q]) * (g[q] - R[q]) / (R[q] * R[q]), 0); };
+  const g0 = solve(R.slice(), []);
+  /* portions à l'unité (œufs, steak, wrap, banane…) : on essaie l'arrondi en dessous et au-dessus, le reste s'ajuste */
+  const U = it.map((x, i) => i).filter(i => unitOf(it[i]) > 0), combos = [];
+  for (let b = 0; b < 1 << U.length && b < 16; b++) combos.push(U.map((i, z) => { const u = unitOf(it[i]); return Math.max(u, (b >> z & 1 ? Math.ceil : Math.floor)(g0[i] / u) * u); }));
+  if (!combos.length) combos.push([]);
+  let best = null;
+  for (const cb of combos) { const g = g0.slice(), fx = []; U.forEach((i, z) => { g[i] = cb[z]; fx[i] = 1; }); solve(g, fx);
+    for (let i = 0; i < n; i++) if (!fx[i]) g[i] = Math.max(5, Math.round(g[i] / (g[i] < 40 ? 5 : g[i] < 200 ? 5 : 10)) * (g[i] < 40 ? 5 : g[i] < 200 ? 5 : 10));
+    const c = cost(g); if (!best || c < best.c) best = { g, c }; }
+  const items = it.map((x, i) => ({ fid: x.fid, f: x.f, g: best.g[i], comp: x.comp || 0 })), Tt = mealTot(items);
+  let price = 0, priced = true; for (const x of items) { const c = costOf(x.fid, x.g); if (c == null) priced = false; else price += c; }
+  const r = { items, T: Tt, ok: Math.abs(Tt.kcal - T.k) <= Math.max(25, T.k * 0.035) && Math.abs(Tt.p - T.p) <= Math.max(3, T.p * 0.05) && (!(T.c > 0) || Math.abs(Tt.c - T.c) <= T.c * xTolC) && (!(T.f > 0) || Math.abs(Tt.f - T.f) <= T.f * xTolF), cost: priced ? price : null };
+  return r;
+}
+function menuCalSlot(X, m) { const T = xSlotTargets()[m]; return T && T.k > 0 ? menuCal(X, T) : null; }
+function xCalOk(X, m) { const C = menuCalSlot(X, m); return !C || C.ok; }
+/* menu du plan avec les grammes calibrés (fixes ; avec le cycle glucidique, ils servent de base et s'ajustent chaque jour) */
+function xMenuC(X, m) { const C = menuCalSlot(X, m); if (!C || !C.ok) return xMenu(X); const cyc = cycSt().on;
+  return { id: gid('mn'), xid: X.id, cal: 1, items: C.items.map(x => cyc ? { id: gid('it'), fid: x.fid, g: null, ref: x.g } : { id: gid('it'), fid: x.fid, g: x.g }) }; }
 function expressOverlay() {
   const L = expressMeals(), P = fprefs(), hid = EXPRESS_MEALS.length - L.length, saved = new Set((state.meals || []).map(m => m.xid).filter(Boolean));
   const r1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
@@ -994,6 +1103,8 @@ function lineOfDay() {
   return lines[n % lines.length];
 }
 function fmtC(n) { return Math.abs(n) >= 1e7 ? fmtShort(n) : fmtK(n); }
+/* nombre lisible dans une petite case : au-delà de 10 millions, forme courte (« 1,5 Md ») */
+function nbS(n) { n = +n || 0; return Math.abs(n) >= 1e7 ? fmtShort(n) : Math.round(n).toLocaleString('fr-FR'); }
 function fmtK(n) { return Math.abs(n) >= 1e12 ? fmtShort(n) : Math.round(n).toLocaleString('fr-FR'); }
 function macroLine(m) { return `${r0(m.kcal)} kcal · P ${r0(m.p)} · G ${r0(m.c)} · L ${r0(m.f)}`; }
 
@@ -5744,9 +5855,9 @@ function viewPowerCard(c) {
   return `<div class="card mt-3" style="border-color:rgba(0,240,255,.45)"><div class="flex items-center justify-between gap-2"><div><div class="label">Puissance de combat</div><div class="f-mono text-3xl glow" style="overflow-wrap:anywhere">${cp.power.toLocaleString('fr-FR')}</div></div><div class="text-right text-[11px] muted">même échelle que les vagues d’arène<br>et les Éternels (puissance 200 à 100 000)</div></div>
     <div class="grid grid-cols-2 gap-2 mt-2 text-[12px] pw-grid">
       <div><div class="label">Dégâts par seconde</div><b class="f-mono glow" style="font-size:15px" title="${dpsRaw.toLocaleString('fr-FR')} dégâts/s">${dpsRaw >= 1e7 ? fmtShort(dpsRaw) : dpsRaw.toLocaleString('fr-FR')}</b> dégâts/s<br>+ ${pc(pctSec)} % des PV de la cible par seconde (${pc(fpct)} % par attaque)${o.exec ? ` · exécution sous ${pc(o.exec)} %` : ''}${o.rico ? ' · ricochet' : ''}${kps ? `<br>à votre puissance : ${kps} ennemi${kps === '1' ? '' : 's'} abattu${kps === '1' ? '' : 's'} par seconde` : ''}</div>
-      <div><div class="label">Coups critiques</div>${pc(o.crit)} % de chance · dégâts ×${String(o.cdm).replace('.', ',')}${o.fr ? ` · Fracture +${o.fr} %` : ''}</div>
+      <div><div class="label">Coups critiques</div>${pc(o.crit)} % de chance · dégâts ×${o.cdm >= 1e4 ? nbS(o.cdm) : String(o.cdm).replace('.', ',')}${o.fr ? ` · Fracture +${o.fr} %` : ''}</div>
       <div><div class="label">Vitesse d’attaque</div>${String(o.aps).replace('.', ',')} parts de dégâts par seconde (classe et ceinture : l’arme ne change pas ce chiffre)</div>
-      <div><div class="label">Résistance</div>ténacité ×${String(o.tough).replace('.', ',')} · ${c.hp.toLocaleString('fr-FR')} PV · esquive ${pc(o.dodge)} %</div>
+      <div><div class="label">Résistance</div>ténacité ×${o.tough >= 1e4 ? nbS(o.tough) : String(o.tough).replace('.', ',')} · ${nbS(c.hp)} PV · esquive ${pc(o.dodge)} %</div>
     </div>
     <div class="text-[11px] muted mt-2">Vous tenez la vague ${cp.power.toLocaleString('fr-FR')} de l’arène. ${below ? `Plus puissant que ${below} Éternel${below > 1 ? 's' : ''} sur 16.` : 'Plus faible que tous les Éternels.'}${next ? ` Prochain : ${esc(next.n)} (${next.lvl.toLocaleString('fr-FR')}).` : ''} Le combat automatique et l’esquive ne sont pas comptés : ils peuvent faire tomber plus fort que soi.</div>${viewPowerLog()}</div>`;
 }
@@ -5755,13 +5866,13 @@ function viewCombatSummary() {
   const cell = (ic, label, val, sub) => `<div class="border border-[#26262f] py-2 px-1 min-w-0 text-center"><div class="glow flex justify-center">${icon(ic, 'w-4 h-4')}</div><div class="f-mono text-base mt-0.5">${val}</div><div class="text-[10px] muted truncate">${label}</div>${sub ? `<div class="text-[10px] muted truncate">${sub}</div>` : ''}</div>`;
   const b = boosts();
   return `<details data-det="pow" ${ui.openPow ? 'open' : ''}><summary class="flex items-center justify-between gap-2 border border-[#26262f] px-3 py-2"><span class="label">Puissance de combat</span><span class="flex items-center gap-2"><b class="f-mono glow">${fmtK(combatPower(c).power)}</b><span class="text-[11px] muted">détail</span><span class="chev muted">${icon('chevron-down')}</span></span></summary><div class="mt-2">${viewPowerCard(c)}</div></details>` + `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-      ${cell('swords', 'Attaque (Force)', c.atk, `Force ${c.F}`)}
-      ${cell('heart-pulse', 'PV (Endurance)', c.hp, `défense ${c.def} · ténacité ×${String(c.tough).replace('.', ',')}`)}
-      ${cell('zap', 'Critique (Agilité)', Math.round(c.crit * 100) + ' %', `×${c.critDmg.toFixed(2)} · esquive ${Math.round(c.dodge * 100)} %`)}
-      ${cell('brain', 'Gains (Intel.)', '+' + b.xp + ' %', `XP et kinahs`)}
+      ${cell('swords', 'Attaque (Force)', nbS(c.atk), `Force ${nbS(c.F)}`)}
+      ${cell('heart-pulse', 'PV (Endurance)', nbS(c.hp), `défense ${nbS(c.def)} · ténacité ×${c.tough >= 1e4 ? nbS(c.tough) : String(c.tough).replace('.', ',')}`)}
+      ${cell('zap', 'Critique (Agilité)', Math.round(c.crit * 100) + ' %', `×${c.critDmg >= 1e4 ? nbS(c.critDmg) : c.critDmg.toFixed(2)} · esquive ${Math.round(c.dodge * 100)} %`)}
+      ${cell('brain', 'Gains (Intel.)', '+' + nbS(b.xp) + ' %', `XP et kinahs`)}
     </div>
     <details class="mt-2" data-det="powhow" ${ui.openPowhow ? 'open' : ''}><summary class="text-[12px] muted" style="cursor:pointer">${icon('circle-help', 'w-3.5 h-3.5 inline -mt-0.5')} Ténacité et bonus de gains, expliqués</summary>
-    <div class="text-[11px] muted mt-2">Ténacité ×${String(c.tough).replace('.', ',')} : un coup ennemi ne retire qu’une part de vos PV max ; vous encaissez environ <b class="glow">${Math.floor(12 * c.tough)} coups à la vague 1000</b> et ${Math.floor(6 * c.tough)} à la vague 2500 (davantage plus tôt). Elle monte avec la rareté et l’amélioration du casque, du plastron et des jambières, un bouclier, et votre Endurance (comparée à votre niveau).</div>
+    <div class="text-[11px] muted mt-2">Ténacité ×${c.tough >= 1e4 ? nbS(c.tough) : String(c.tough).replace('.', ',')} : un coup ennemi ne retire qu’une part de vos PV max ; vous encaissez environ <b class="glow">${nbS(Math.floor(12 * c.tough))} coups à la vague 1000</b> et ${nbS(Math.floor(6 * c.tough))} à la vague 2500 (davantage plus tôt). Elle monte avec la rareté et l’amélioration du casque, du plastron et des jambières, un bouclier, et votre Endurance (comparée à votre niveau).</div>
     <div class="text-[11px] muted mt-2">Bonus de gains : Intelligence +${b.parts ? b.parts.int : 0} %, monture +${b.parts ? b.parts.mount : 0} %, cosmétiques +${b.parts ? b.parts.cosm : 0} %, puces et trophées inclus.${cosmStatPct() ? ` · cosmétiques, monture et reliques : <b class="glow">+${cosmStatPct()} %</b> sur toutes les statistiques` : ''}</div></details>`;
 }
 
@@ -6854,6 +6965,7 @@ const PRICE_DB = { avoine: 2, cereales: 4, riz_cuit: 2, riz_cru: 2, pates_cuites
   fb0: 2.8, fb3: 2.8, skyr: 4.5, yaourt: 2.5, lait_demi: 1.1, lait_ecreme: 1, emmental: 9, whey: 25, creatine: 30, poulet: 11, dinde: 11, nuggets: 9, steak5: 12, steak15: 9, thon: 14, saumon: 22,
   jambon: 13, oeuf: 5, blanc_oeuf: 6, tofu: 8, legumes: 3, brocoli: 3.5, haricots_verts: 3.5, kiwi: 4, banane: 2, pomme: 2.5, orange: 2.5, cacahuetes: 7, beurre_cacahuete: 9, amandes: 15,
   avocat: 6, huile_olive: 10, beurre: 10, miel: 10, chocolat_noir: 12,
+  sauce_tomate: 3, haricots_rouges: 3, mais: 3.5, mozza_light: 10, feta: 12, crevettes: 20, maquereau: 12, fruits_rouges: 7, granola: 8, gnocchi: 4, pita: 5, lait_coco: 6, prot_pois: 28,
   poulet_roti: 12, saumon_fume: 35, sardines: 12, surimi: 8, soja_emince: 16, cottage: 9, barre_prot: 28, pois_chiches: 3, wrap: 6, pain_mie: 4, houmous: 11, boisson_soja: 1.8 };
 function priceOf(fid) { const sp = storePrice(fid); if (sp != null) return sp; const P = state.prices || {}; return P[fid] != null ? P[fid] : PRICE_DB[fid] != null ? PRICE_DB[fid] : null; }
 /* magasins : prix relevés au fil des courses (en €/kg ou €/L du produit acheté) */
@@ -6947,13 +7059,13 @@ function viewShopBlocked() {
 function xDefaultSel() {
   /* avec des repas fixés : les plats dont la part de protéines colle le mieux à ce qu'il reste à couvrir */
   const R = fixRest(), need = R && R.k > 0 ? Math.max(0, R.p) / R.k * 100 : null;
-  const L = need == null ? expressMeals() : expressMeals().map((X, i) => ({ X, i })).sort((a, b) => (Math.abs(a.X.r - need) - Math.abs(b.X.r - need)) || (a.i - b.i)).map(z => z.X), pick = (when, n, not = []) => L.filter(X => (X.when || []).includes(when) && !not.includes(X.id)).slice(0, n).map(X => X.id);
+  const L = need == null ? expressMeals() : expressMeals().map((X, i) => ({ X, i })).sort((a, b) => (Math.abs(a.X.r - need) - Math.abs(b.X.r - need)) || (a.i - b.i)).map(z => z.X), pick = (when, n, not = [], m) => L.filter(X => (X.when || []).includes(when) && !not.includes(X.id) && (!m || xCalOk(X, m))).slice(0, n).map(X => X.id);
   /* seulement les créneaux que le joueur prend vraiment (2 repas par jour, c'est possible : les grammes s'adaptent) */
   const on = m => fprefs().slots.includes(m), out = {}, used = [];
   for (const [m] of SHOP_MEALS) { if (!on(m) || fixFull(m) || impMacros(m, true).kcal >= 350) { out[m] = []; continue; } /* aliments imposés qui font déjà un repas : pas de plat en plus */
-    const k = slotKind(m), n = k === 'coll' ? 1 : 2; let L = pick(k, n, used);
-    if (!L.length) L = pick(k, n); /* plus assez de repas différents : on réutilise */
-    if (!L.length && k === 'soir') L = pick('midi', n); out[m] = L; used.push(...L); }
+    const k = slotKind(m), n = k === 'coll' ? 1 : 3; let L = pick(k, n, used, m);
+    if (!L.length) L = pick(k, n, [], m); /* plus assez de menus différents : on réutilise */
+    if (!L.length && k === 'soir') L = pick('midi', n, [], m); if (!L.length) L = pick(k, n); out[m] = L; used.push(...L); }
   return out;
 }
 function xMenu(X) { return { id: gid('mn'), xid: X.id, items: X.items.filter(([fid]) => getFood(fid)).map(([fid, g]) => { const f = getFood(fid); return f && f.grp === 'gras' ? { id: gid('it'), fid, g: null } : { id: gid('it'), fid, g: null, ref: g }; }) }; }
@@ -6963,7 +7075,7 @@ function shopDayFill(T, R) {
   const S = shopSt(), a = mpClean(T.sel, T.slots), b = mpClean(R.sel, R.slots);
   for (const [m] of SHOP_MEALS) {
     const u = [...new Set([...(a.sel[m] || []), ...(b.sel[m] || [])])].slice(0, 6), lt = (a.sel[m] || []).filter(id => u.includes(id)), lr = (b.sel[m] || []).filter(id => u.includes(id));
-    S.menus[m] = u.map(id => xRaw(id)).filter(Boolean).map(xMenu); const off = m === 'soir' ? 1 : 0, ct = { t: 0, r: 0 };
+    S.menus[m] = u.map(id => xRaw(id)).filter(Boolean).map(X => xMenuC(X, m)); const off = m === 'soir' ? 1 : 0, ct = { t: 0, r: 0 };
     S.grid[m] = [0, 1, 2, 3, 4, 5, 6].map(pos => { const tr = isTrainPos(pos), L = tr ? lt : lr; if (!L.length) return -1; const k = tr ? ct.t++ : ct.r++; return u.indexOf(L[(k + off) % L.length]); });
   }
   applyFixes(S);
@@ -6995,8 +7107,8 @@ function viewMpInbox() { const R = state.mpInbox; if (!R) return ''; const nm = 
   return `<div class="xp-in"><div class="text-[10px] label">${icon('gift', 'w-3.5 h-3.5')} Profil de repas reçu</div><div class="text-sm mt-1">« ${esc(R.name)} » · ${R.slots.length} repas/jour</div><div class="text-[10.5px] muted">${esc(nm)}</div>
     <div class="flex gap-1.5 mt-2"><button type="button" class="btn sm" data-a="xp-inbox-add">${icon('plus', 'w-3.5 h-3.5')}Ajouter à mes profils</button><button type="button" class="btn sm ghost" data-a="xp-inbox-no">Ignorer</button></div></div>`; }
 function shopExpressFill(sel = xDefaultSel()) {
-  const S = shopSt(), M = xMenu;
-  for (const [m] of SHOP_MEALS) {
+  const S = shopSt();
+  for (const [m] of SHOP_MEALS) { const M = X => xMenuC(X, m);
     const keep = slotOn(m) ? (S.menus[m] || []).filter(mn => mn.pin) : [], L = (sel[m] || []).map(id => xRaw(id)).filter(Boolean).filter(X => !keep.some(k => k.xid === X.id)).slice(0, 6 - keep.length);
     S.menus[m] = keep.concat(L.map(M)); const n = S.menus[m].length, off = m === 'soir' ? 1 : 0;
     S.grid[m] = n ? [0, 1, 2, 3, 4, 5, 6].map(p => (p + off) % n) : [-1, -1, -1, -1, -1, -1, -1];
@@ -7271,7 +7383,7 @@ function slotSum(a) { const sl = fprefs().slots; return `<div class="xc-sum"><sp
 function viewSlotPick(ctx) { const sl = fprefs().slots;
   return `<div class="slp"><div class="flex gap-1.5 items-center" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Nombre</span>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${sl.length === n ? 'on' : ''}" data-a="crs-n" data-n="${n}" data-c="${ctx}">${n}</button>`).join('')}</div>
     <div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Lesquels</span>${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${sl.includes(m) ? 'on' : ''}" data-a="crs-slot" data-m="${m}" data-c="${ctx}">${sl.includes(m) ? '✓ ' : ''}${l}</button>`).join('')}</div></div>`; }
-const CRS_MODES = [['auto', 'sparkles', 'Automatique', 'Avec les aliments que tu choisis'], ['express', 'zap', 'Express', 'Repas tout faits, 5 min max'], ['classic', 'utensils', 'Classique', 'Tu composes tes menus'], ['journal', 'book-open', 'Mon journal', 'Tes vraies rations notées']];
+const CRS_MODES = [['auto', 'sparkles', 'Automatique', 'Avec les aliments que tu choisis'], ['express', 'zap', 'Express', 'Menus tout faits, 5 min max'], ['classic', 'utensils', 'Classique', 'Tu composes tes menus'], ['journal', 'book-open', 'Mon journal', 'Tes vraies rations notées']];
 function viewBudGauge(wk) { const S = shopSt(), bud = +S.budget || 0;
   if (!bud) return `<button type="button" class="bud-g none" data-a="bud-open">${icon('coins', 'w-4 h-4')}<span class="flex-1 text-left">Fixer un budget par semaine</span><span class="text-[11px] muted">≈ ${eur(wk, 0)} aujourd’hui</span></button>`;
   const over = wk > bud + 0.01, pct = Math.min(100, wk / bud * 100), warn = !over && pct > 90;
@@ -7284,7 +7396,7 @@ function viewBudGauge(wk) { const S = shopSt(), bud = +S.budget || 0;
     ${over ? `<div class="flex items-center gap-2 mt-1.5"><span class="text-[11px] flex-1" style="color:#ff8fa3">Dépassement de ${eur(wk - bud)} par semaine.</span><button type="button" class="btn sm" data-a="bud-fix">${icon('sparkles', 'w-3.5 h-3.5')}Rentrer dans le budget</button></div>`
       : `<div class="text-[11px] muted mt-1">Reste ${eur(bud - wk)} par semaine${S.budFit ? ' · respecté automatiquement' : ''}.</div>`}</div>`; }
 /* méthode de la semaine, en mots simples */
-const PS_NAMES = { journal: 'Comme je mange', auto: 'Le Système compose · aliments que j’aime', express: 'Le Système compose · plats tout faits', classic: 'Je compose moi-même' };
+const PS_NAMES = { journal: 'Comme je mange', auto: 'Le Système compose · aliments que j’aime', express: 'Le Système compose · menus tout faits', classic: 'Je compose moi-même' };
 function viewCrsPlan() { const S = shopSt(), H = shopHist[shopHist.length - 1], empty = !jrOn() && SHOP_MEALS.every(([m]) => !S.menus[m].length), n = fprefs().slots.length;
   return `<div class="crs-plan mt-3">
     <button type="button" class="btn solid w-full" data-a="wk-open">${icon('wand-2', 'w-4 h-4')}${empty ? 'Préparer ma semaine' : 'Refaire ma semaine'}</button>
@@ -7304,7 +7416,7 @@ function psOverlay() { const S = shopSt(), nJ = jrDays(28).length, cur = S.mode;
       ${card('journal', 'book-open', 'Comme je mange', 'D’après les journées notées dans ton journal : tes vraies rations, repas par repas.', nJ ? 'conseillé' : '',
         nJ ? `<button type="button" class="btn sm mt-2" data-a="wk-go" data-k="journal">${icon('arrow-right', 'w-3.5 h-3.5')}Choisir mes journées</button>` : `<p class="text-[11px] mt-1.5" style="color:#ffb86b">Note d’abord une journée dans Aujourd’hui.</p>`)}
       ${card('sys', 'sparkles', 'Le Système compose', 'Il choisit les aliments et calcule les grammes. Tu dis juste ce que tu aimes.', '',
-        `<div class="flex gap-1.5 mt-2 flex-wrap"><button type="button" class="btn sm" data-a="wk-go" data-k="auto">${icon('heart', 'w-3.5 h-3.5')}Aliments que j’aime</button><button type="button" class="btn sm" data-a="wk-go" data-k="express">${icon('zap', 'w-3.5 h-3.5')}Plats tout faits, 5 min</button></div>`)}
+        `<div class="flex gap-1.5 mt-2 flex-wrap"><button type="button" class="btn sm" data-a="wk-go" data-k="auto">${icon('heart', 'w-3.5 h-3.5')}Aliments que j’aime</button><button type="button" class="btn sm" data-a="wk-go" data-k="express">${icon('zap', 'w-3.5 h-3.5')}Menus tout faits, 5 min</button></div>`)}
       ${card('classic', 'utensils', 'Je compose moi-même', 'Tu choisis tes aliments pour chaque repas, le Système calcule les grammes.', '',
         `<button type="button" class="btn sm mt-2" data-a="wk-go" data-k="classic">${icon('arrow-right', 'w-3.5 h-3.5')}Composer mes menus</button>`)}
     </div>
@@ -7358,22 +7470,23 @@ function xCarteOverlay() {
   const slot = ([m, l]) => { if (!slots.includes(m)) return '';
     if (ui.fixEdit === m) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">repas fixé</span></div>${viewFixForm(m)}</div>`;
     if (fixFull(m)) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">${icon('lock', 'w-3 h-3 inline -mt-0.5')} fixé</span></div>${viewFixCard(m)}</div>`;
-    const cand = L.filter(X => all || (X.when || []).includes(slotKind(m))), chosen = sel[m] || [], part = fixOf(m);
-    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} repas · en alternance` : impOf(m).length ? 'seulement tes aliments imposés' : 'aucun : créneau sauté'}${part ? ' les autres jours' : ''}</span>${part ? '' : `<button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button>`}</span></div>${viewImpRow(m)}${part ? viewFixCard(m) + `<div class="text-[10.5px] muted mt-1.5 mb-1">Les autres jours (${esc(fixDaysTxt(fixPos(part).map((x, p) => x ? -1 : p).filter(p => p >= 0)))}) :</div>` : ''}
-      ${cand.map(X => { const k = chosen.indexOf(X.id), on = k >= 0;
+    const T = xSlotTargets()[m], cand0 = L.filter(X => all || (X.when || []).includes(slotKind(m))), CM = {}; cand0.forEach(X => CM[X.id] = menuCalSlot(X, m));
+    const cand = cand0.filter(X => !CM[X.id] || CM[X.id].ok), nOut = cand0.length - cand.length, chosen = sel[m] || [], part = fixOf(m);
+    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} menu${chosen.length > 1 ? 's' : ''} · en alternance` : impOf(m).length ? 'seulement tes aliments imposés' : 'aucun : créneau sauté'}${part ? ' les autres jours' : ''}</span>${part ? '' : `<button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button>`}</span></div>${T && T.k > 0 ? `<div class="xc-tg">Chaque menu : <b>≈ ${Math.round(T.k).toLocaleString('fr-FR')} kcal · P ${Math.round(T.p)} g</b></div>` : ''}${viewImpRow(m)}${part ? viewFixCard(m) + `<div class="text-[10.5px] muted mt-1.5 mb-1">Les autres jours (${esc(fixDaysTxt(fixPos(part).map((x, p) => x ? -1 : p).filter(p => p >= 0)))}) :</div>` : ''}
+      ${cand.map(X => { const k = chosen.indexOf(X.id), on = k >= 0, C = CM[X.id], TT = C ? C.T : X.T, co = C ? C.cost : X.cost;
         return `<div class="xc-row"><button type="button" class="xc-it ${on ? 'on' : ''}" data-a="xc-tog" data-m="${m}" data-x="${X.id}"><span class="xc-ck">${on ? 'ABCDEFGHIJKLMNOP'[k] : ''}</span>
-          <span class="flex-1 min-w-0 text-left"><span class="block text-sm truncate">${X.mine ? '<span class="text-[10px] glow-umbra">mon repas · </span>' : ''}${esc(X.name)}</span><span class="text-[10.5px] muted f-mono">${X.mine ? '' : `⚡ ${X.min ? X.min + ' min' : 'immédiat'} · `}${Math.round(X.T.kcal)} kcal · P ${Math.round(X.T.p)}${X.cost != null ? ' · ' + eur(X.cost) : ''}</span>${X.eco ? '<span class="x-eco">€ éco</span>' : ''}</span>${pqBadge(X.T)}</button>${RECIPES[X.id] ? `<button type="button" class="xc-rcp" data-a="rcp-open" data-x="${X.id}" data-back="carte" aria-label="Recette : ${esc(X.name)}">${icon('timer', 'w-4 h-4')}<i>recette</i></button>` : ''}</div>`; }).join('') || '<p class="text-[11px] muted">Aucun repas express ne passe tes préférences pour ce créneau.</p>'}</div>`; };
+          <span class="flex-1 min-w-0 text-left"><span class="block text-sm">${X.mine ? '<span class="text-[10px] glow-umbra">mon repas · </span>' : ''}${esc(X.name)}</span>${C && C.comp ? `<span class="block text-[10.5px] glow truncate">+ ${esc(C.comp.map(id => getFood(id).name.replace(/\s*\(.*\)$/, '').toLowerCase()).join(' et '))}</span>` : ''}<span class="text-[10.5px] muted f-mono">${X.mine ? '' : `⚡ ${X.min ? X.min + ' min' : 'immédiat'} · `}${Math.round(TT.kcal)} kcal · P ${Math.round(TT.p)}${co != null ? ' · ' + eur(co) : ''}</span>${X.eco ? '<span class="x-eco">€ éco</span>' : ''}</span></button>${RECIPES[X.id] ? `<button type="button" class="xc-rcp" data-a="rcp-open" data-x="${X.id}" data-cm="${m}" data-back="carte" aria-label="Recette : ${esc(X.name)}">${icon('timer', 'w-4 h-4')}<i>recette</i></button>` : ''}</div>`; }).join('') || '<p class="text-[11px] muted">Aucun menu ne passe tes préférences pour ce repas.</p>'}${nOut ? `<p class="text-[10.5px] muted mt-1">${nOut} menu${nOut > 1 ? 's' : ''} écarté${nOut > 1 ? 's' : ''} : impossible d’atteindre la cible de ce repas avec ${nOut > 1 ? 'eux' : 'lui'}.</p>` : ''}</div>`; };
   return `<div class="sys pop w-full max-w-md" style="padding:18px 16px">
-    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Plats tout faits</div>
-      <p class="text-[11px] muted mt-1">Choisis les repas de chaque créneau : ils alternent d’un jour à l’autre (A, B, C…). Le Système calcule ensuite les grammes pour tes cibles.</p></div>
+    <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="sys-title">${icon('zap', 'w-4 h-4')}Menus tout faits</div>
+      <p class="text-[11px] muted mt-1">Tous les menus d’un même repas apportent la même chose (kcal et protéines) : prends ceux que tu préfères, change quand tu veux, ta journée reste dans tes objectifs. Ils alternent d’un jour à l’autre (A, B, C…).</p></div>
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
     <details class="xc-how mt-2" ${ui.xHow ? 'open' : ''} data-det="xhow"><summary class="text-[12px] glow" style="cursor:pointer">${icon('info', 'w-3.5 h-3.5 inline -mt-0.5')} Comment ça marche ?</summary>
       <ol class="text-[11.5px] mt-1.5 flex flex-col gap-1" style="list-style:decimal;padding-left:18px">
-        <li><b>Coche 1 à 3 plats par repas</b> (matin, midi…). Ils alternent d’un jour à l’autre : A lundi, B mardi, A mercredi…</li>
+        <li><b>Coche les menus que tu aimes</b> pour chaque repas (matin, midi, soir…). Chaque menu est déjà calculé pour ta part du jour : un menu du matin plus un menu du soir (ou matin, midi, soir) = tes macros, quels que soient ceux que tu prends. Ils alternent d’un jour à l’autre : A lundi, B mardi, C mercredi…</li>
         <li><b>Un aliment que tu veux absolument manger ?</b> « + Aliment imposé » sous le repas : choisis l’aliment et ses grammes. Il sera à ce repas tous les jours, sans jamais changer ; les plats et les autres repas s’ajustent autour. Tu peux en imposer plusieurs. Sans plat coché, le repas contient seulement tes aliments imposés.</li>
         <li><b>Toujours la même chose à un repas</b> (ex. boisson protéinée) ? « Fixer » : tu donnes ses macros, tous les jours ou certains jours.</li>
         <li><b>L’aperçu en bas</b> te dit si tes objectifs sont tenus et le prix de la semaine. « Appliquer » crée ta semaine, tes grammes et ta liste de courses.</li>
-        <li><b>Chaque plat a sa recette</b> (bouton minuteur à droite) : les étapes, et un minuteur par étape.</li>
+        <li><b>Chaque menu a sa recette</b> (bouton minuteur à droite) : les étapes, et un minuteur par étape.</li>
       </ol></details>
     ${viewMealProfs()}
     <details class="mt-2" data-det="xpimp" ${ui.openXpimp ? 'open' : ''}><summary class="text-[12px] glow" style="cursor:pointer">${icon('download', 'w-3.5 h-3.5 inline -mt-0.5')} Recevoir les repas d’un ami</summary><div class="flex gap-1.5 mt-2"><input id="xp-code" type="text" autocomplete="off" class="flex-1 min-w-0" placeholder="Code ou lien reçu d’un ami (ER1.…)" aria-label="Importer un profil de repas"><button type="button" class="btn sm ghost" data-a="xp-import">${icon('download', 'w-3.5 h-3.5')}Importer</button></div></details>
@@ -7829,6 +7942,8 @@ Object.assign(handlers, {
     for (const x of IT) mn.items.push({ id: gid('it'), fid: x.fid, g: null, ref: x.g }); ui.shopQ = ''; save(); shopRedraw(); },
   'rcp-open': el => { const D = el.dataset; let items = null;
     if (D.p != null && D.m) { const P = shopPlan(), Dd = P.days[+D.p]; items = Dd ? Dd.items.filter(x => x.m === D.m).map(x => ({ fid: x.f.id, g: x.g })) : null; }
+    /* menu calibré : la recette donne les grammes du menu pour ce repas (dessert ou complément compris) */
+    if (!items && D.cm) { const X = xRaw(D.x), C = X && menuCalSlot(X, D.cm); if (C && C.ok) items = C.items.map(x => ({ fid: x.fid, g: x.g })); }
     rcpOpen(D.x, items, D.back || null); },
   'rcp-go': el => { const R = ui.rcp, i = +el.dataset.i; if (!R) return;
     if (R.t[i]) { R.pz[i] = Math.max(0, R.t[i] - Date.now()); delete R.t[i]; }
@@ -8028,7 +8143,7 @@ Object.assign(handlers, {
     toast(`${icon('zap', 'w-4 h-4')}<span>Plan rempli : ${n} repas express. Grammes calculés pour tes cibles.</span>`); },
   'shop-express': () => { const S = shopSt(), has = SHOP_MEALS.some(([m]) => S.menus[m].length);
     shopSnap('semaine express'); S.mode = 'express'; ui.armed = null; let sel = xDefaultSel(), home = []; if (budOn()) { const B = xBudgetSel(sel); if (B) { sel = B.sel; home = B.home; } } const n = xFill(sel, home); ui.openShop = true; ui.nuTab = 'courses'; ui.shopShow = false; const y = scrY(); save(); render(); window.scrollTo(0, y);
-    toast(n ? `${icon('zap', 'w-4 h-4')}<span>Semaine prête : ${n} plats tout faits, grammes calculés pour tes cibles.</span>` : `${icon('info', 'w-4 h-4')}<span>Aucun repas express ne passe tes préférences.</span>`, n ? '' : 'redt'); },
+    toast(n ? `${icon('zap', 'w-4 h-4')}<span>Semaine prête : ${n} menus tout faits, chacun calculé pour ta part du repas.</span>` : `${icon('info', 'w-4 h-4')}<span>Aucun repas express ne passe tes préférences.</span>`, n ? '' : 'redt'); },
   'shop-repl': el => { const S = shopSt(), mn = (S.menus[el.dataset.m] || [])[+el.dataset.i], it = mn && mn.items.find(x => x.id === el.dataset.it), a = getFood(el.dataset.f); if (!it || !a) return;
     const f0 = shopFood(it); if (it.g > 0 && f0 && f0.k > 0 && a.k > 0) it.g = Math.round(it.g * f0.k / a.k / 5) * 5; it.fid = a.id; delete it.name;
     const y = scrY(); save(); render(); window.scrollTo(0, y); toast(`${icon('check', 'w-4 h-4')}<span>${esc(f0 ? f0.name : '')} → ${esc(a.name)}</span>`); },
@@ -8888,7 +9003,7 @@ function optMetrics(B, x, chips) {
   const gain = Math.sqrt((1 + xp / 100) * (1 + kin / 100)) * Math.pow((1 + (b.rar || 0) / 100) * (1 + (b.mat || 0) / 100) * (1 + (b.echo || 0) / 100), 0.25);
   /* puissance de combat (même calcul que le Statut) et ennemis abattus par seconde à votre niveau */
   const pro = { atk, aps: B.aps, crit, cdm, hpp: B.hpPct / 100, fr: B.fr, exec: B.exec, tough: toughness(F, A, E, B.L, true), dodge, rico: B.rico };
-  const power = cpWaveR(pro), N = cpHits(B.nRef, pro), kps = isFinite(N) ? B.aps / (4 * N) * (B.rico ? 2.5 : 1) : 1e-9 * dps;
+  const power = cpWaveR(pro), N = cpHits(B.nRef, pro), kps = isFinite(N) ? B.aps / (4 * N) * (B.rico ? 2.5 : 1) : 1e-12 * Math.log10(10 + dps);   /* ennemi impossible à abattre : toujours sous n'importe quel build qui y arrive, même avec des dégâts géants */
   return { dps, tank, gain, power, kps, kpsR: kps * rot, rot, hp: Math.round(hp), xp: Math.round(xp), kin: Math.round(kin), crit };
 }
 function optScore(goal, m) {
@@ -12404,7 +12519,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=283';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=285';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

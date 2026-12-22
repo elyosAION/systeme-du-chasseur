@@ -272,13 +272,13 @@ const GUIDE = [
 "Sur la fiche d’un aliment : boutons « J’aime » et « Exclure ».",
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
 "Préférence « Prêt en 3 min » (Réglages → Objectifs → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
-"Repas express tout faits (dans Repas types) : 23 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
+"Repas express tout faits (dans Repas types) : 39 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
 "Sous chaque repas express, 3 boutons côte à côte : « Aujourd’hui » (l’ajoute à ton journal du jour), « Repas type » (le garde dans tes repas types ; il devient « Gardé ») et « Recette ».",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "6569ce71"
+"h": "19dd9be7"
 },
 {
 "id": "courses",
@@ -336,9 +336,12 @@ const GUIDE = [
 "id": "express-semaine",
 "part": "nutri",
 "icon": "calendar-days",
-"t": "Plats tout faits, profils et partage",
+"t": "Menus tout faits, profils et partage",
 "p": [
-"Plats tout faits : Ma semaine → Préparer ma semaine → Le Système compose → « Plats tout faits, 5 min ». En haut de la fenêtre, une ligne rappelle ton nombre de repas par jour (déjà choisi à l’étape 1) : « Modifier » pour le changer. Un code reçu d’un ami se colle dans « Recevoir les repas d’un ami ». Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
+"Menus calibrés : tous les menus d’un même repas apportent la même chose. Exemple avec 2 repas : chaque menu du matin ≈ 1 180 kcal et 71 g de protéines, chaque menu du soir ≈ 1 420 kcal et 85 g. N’importe quel menu du matin + n’importe quel menu du soir = tes objectifs du jour (kcal, protéines, glucides et lipides). Avec 3 repas, pareil pour matin, midi et soir. Change de menu autant que tu veux.",
+"La ligne « Chaque menu : ≈ … kcal · P … g » sous chaque repas donne sa part. Quand le plat seul ne suffit pas (gros appétit, peu de repas), le Système ajoute un dessert ou un accompagnement, écrit en bleu sous le nom (« + skyr et banane », « + amandes »). La recette donne les grammes exacts du menu.",
+"Pour tous les goûts : 39 menus de 5 minutes au plus (pancakes, poke bowl, curry coco, chili sin carne, pâtes au thon, crevettes sautées…). La plupart sont sans porc ni viande rouge, et les régimes de tes Préférences (sans porc, sans bœuf, végétarien, végétalien…) retirent les autres.",
+"Menus tout faits : Ma semaine → Préparer ma semaine → Le Système compose → « Menus tout faits, 5 min ». En haut de la fenêtre, une ligne rappelle ton nombre de repas par jour (déjà choisi à l’étape 1) : « Modifier » pour le changer. Un code reçu d’un ami se colle dans « Recevoir les repas d’un ami ». Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
 "Tu peux ensuite tout choisir toi-même. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
 "Profils de repas : sauvegarde ta sélection avec un nom (par exemple « Semaine 2 repas »). Jusqu’à 8 profils. Un toucher les recharge, dans la fenêtre ou directement dans l’onglet « Ma semaine ».",
@@ -346,7 +349,7 @@ const GUIDE = [
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "de9eabe7"
+"h": "f547291d"
 },
 {
 "id": "eau",
@@ -686,7 +689,8 @@ const GUIDE = [
 "Amélioration : chaque objet monte jusqu’à +4 avec des matériaux (ferraille, éther, cœur de Faille, cendre de Monarque).",
 "Puces : de petits bonus en % (XP, kinahs, attaque, critique, régénération…). Fusionne-les pour en faire de meilleures.",
 "Runes : très chères, elles se sertissent pour toujours dans un objet Légendaire ou mieux. Conseil important : mets-les sur l’armure, jamais sur l’arme (l’arme change si tu changes de classe).",
-"Le plus simple : « Optimisation automatique » équipe tout seul ce que tu as de mieux, et propose d’acheter ce qui manque."
+"Le plus simple : « Optimisation automatique » équipe tout seul ce que tu as de mieux, et propose d’acheter ce qui manque.",
+"Quel que soit l’objectif (Équilibrée, Dégâts, Progression…), l’optimisation garde toujours ta meilleure arme : même avec des statistiques géantes, elle ne fait plus chuter ta puissance de combat. Les très grands nombres s’affichent en forme courte (« 10,5 Qi ») pour tenir dans leur case."
 ],
 "x": [
 "Arsenal : équipe tes armes, armures et puces. Améliore-les jusqu’à +4 avec des matériaux. Fusionne les puces pour en faire de meilleures.",
@@ -702,7 +706,7 @@ const GUIDE = [
 "Fracture : les dégâts en % des PV deviennent critiques avec ton critique, mais d’un bonus fixe (+5 % en Commun, +60 % en Éternel, +100 % en De toute éternité, 150 % au plus avec plusieurs runes), sans tenir compte de tes dégâts critiques. Écho : chaque critique réduit les recharges. Égide : un bouclier égal à une part des dégâts infligés. Ricochet : chaque attaque rebondit sur tous les ennemis autour de la cible (monde ouvert). Lacération : les classes de corps à corps lancent aussi leurs attaques à distance, comme une lame d’éther (monde ouvert). Céleste : on peut combattre en vol, intouchable par les ennemis de corps à corps, avec des dégâts en plus dans les airs (monde ouvert).",
 "Parures de rareté : plus un équipement est rare, plus il est somptueux. Épique : éclats violets. Légendaire : poussière et halo d’or. Mythique : flammes. Éternel : lumière céleste, auréole, étoiles, et des ailes de lumière pour le plastron. C’est visible sur le personnage et sur les images des objets."
 ],
-"h": "4473ec23"
+"h": "615504a3"
 },
 {
 "id": "stuff",
@@ -2024,5 +2028,8 @@ const QUIZ = [
 {"id": "n280a", "cat": "nutri", "g": "nutri", "q": "Combien d’XP rapportent tes 4 objectifs de nutrition atteints, d’après l’en-tête de Nutrition ?", "a": "Autant qu’une séance complète", "w": ["Rien, seules les séances comptent", "La moitié d’une séance", "Le double d’une séance"], "e": "L’en-tête « Ravitaillement » le rappelle : 4 objectifs atteints = l’XP d’une séance complète."},
 {"id": "n281a", "cat": "aides", "g": "aides", "q": "Dans le Donjon, que se passe-t-il quand tu valides toutes les séries d’un exercice ?", "a": "L’exercice suivant s’ouvre tout seul", "w": ["La séance se termine", "Rien, il faut tout rouvrir à la main", "Le programme change de séance"], "e": "Les exercices sont repliés sur une ligne ; celui à faire est ouvert. Une fois validé, le suivant s’ouvre. Touche une ligne pour en ouvrir un autre."},
 {"id": "n282a", "cat": "aides", "g": "aides", "q": "Dans le Donjon, où changer la séance du jour (Push, Pull, Legs…) ?", "a": "Dans la ligne « Semaine et séance », à déplier", "w": ["Dans Statut → Journal", "Dans le Livre des exercices", "Ce n’est pas possible"], "e": "La ligne « Semaine et séance » en haut du Donjon montre la séance du jour ; dépliée, elle donne la semaine et les boutons pour changer de séance."},
-{"id": "n283a", "cat": "aides", "g": "aides", "q": "Sur un écran d’Elyos, combien de cartes gardent les coins lumineux du Système ?", "a": "Une seule, la carte principale", "w": ["Toutes", "Aucune", "Celles qui sont ouvertes"], "e": "Pour garder l’écran lisible, seule la carte principale (ou la fenêtre ouverte par-dessus) garde ses coins lumineux ; les autres sont unies."}
+{"id": "n283a", "cat": "aides", "g": "aides", "q": "Sur un écran d’Elyos, combien de cartes gardent les coins lumineux du Système ?", "a": "Une seule, la carte principale", "w": ["Toutes", "Aucune", "Celles qui sont ouvertes"], "e": "Pour garder l’écran lisible, seule la carte principale (ou la fenêtre ouverte par-dessus) garde ses coins lumineux ; les autres sont unies."},
+{"id": "n284a", "cat": "aides", "g": "aides", "q": "Avec l’objectif « Équilibrée », que garde toujours l’optimisation automatique ?", "a": "Ta meilleure arme, pour ne pas faire chuter ta puissance de combat", "w": ["Ta plus vieille arme", "L’arme la moins chère", "Aucune arme"], "e": "L’optimisation compare les builds sur la puissance, les dégâts et les gains ; elle garde la meilleure arme même quand tes statistiques sont géantes."},
+{"id": "n285a", "cat": "nutri", "g": "nutri", "q": "Avec les menus tout faits et 2 repas par jour, que donne n’importe quel menu du matin plus n’importe quel menu du soir ?", "a": "Tes objectifs du jour (kcal et protéines)", "w": ["Toujours trop de calories", "Seulement les protéines", "Rien de prévu"], "e": "Chaque menu d’un même repas est calculé pour la même part du jour : tu peux changer de menu sans sortir de tes objectifs."},
+{"id": "n285b", "cat": "nutri", "g": "nutri", "q": "Que signifie « + skyr et banane » sous le nom d’un menu ?", "a": "Un dessert ajouté pour atteindre la part de ce repas", "w": ["Un aliment interdit", "Une option payante", "Une erreur de recette"], "e": "Quand le plat seul ne peut pas atteindre la part du repas, le Système complète le menu par un dessert ou un accompagnement ; la recette donne les grammes."}
 ];
