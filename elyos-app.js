@@ -370,7 +370,18 @@ const PREP_HINT = { riz_cuit: 'sachet micro-ondes, 2 min', quinoa: 'sachet micro
   poulet: 'émincés déjà cuits, froid ou 1 min au micro-ondes', thon: 'boîte', avoine: 'dans du lait ou du fromage blanc, sans cuisson', oeuf: 'au plat ou brouillé, 3 min',
   blanc_oeuf: 'blancs en brique, omelette 3 min', poulet_roti: 'acheté rôti, froid ou 1 min au micro-ondes', pois_chiches: 'conserve rincée, froid ou 2 min au micro-ondes',
   soja_emince: '3 min à la poêle', wrap: 'garni à froid ou 30 s à la poêle', sardines: 'boîte, sur du pain', steak5: '3–4 min à la poêle', steak15: '3–4 min à la poêle', tofu: 'tel quel ou 3 min à la poêle' };
-function fprefs() { state.foodPrefs = Object.assign({ diets: [], ban: {}, like: {}, only: false, quick: false, slots: ['matin', 'midi', 'soir', 'coll'] }, state.foodPrefs || {}); return state.foodPrefs; }
+function fprefs() { state.foodPrefs = Object.assign({ diets: [], ban: {}, like: {}, only: false, quick: false, slots: ['matin', 'midi', 'soir', 'coll'] }, state.foodPrefs || {}); try { slotOrderApply(state.foodPrefs); } catch (e) {} return state.foodPrefs; }
+/* moment des collations : leur nom et leur place dans la journée (entre les repas) */
+const COLL_AT = [['am', 'de 10 h', 10, 'Matinée'], ['midi', 'du midi', 12.5, 'Midi'], ['pm', 'de 16 h', 16, '16 h'], ['nuit', 'du soir', 22, 'Soirée']];
+const SLOT_H = { matin: 8, midi: 12.4, soir: 19.5 };
+function collAtOf(m, P) { const a = ((P || state.foodPrefs || {}).collAt || {})[m]; return COLL_AT.find(x => x[0] === a) || null; }
+function slotHour(m, P) { if (SLOT_H[m] != null) return SLOT_H[m]; const A = collAtOf(m, P); return A ? A[2] : 20.5 + (+(m.slice(4)) || 1) * 0.1; }
+function slotOrderApply(P) { if (typeof SHOP_MEALS === 'undefined') return;
+  const base = { coll: 'Collation', coll2: 'Collation 2', coll3: 'Collation 3' };
+  for (const x of SHOP_MEALS) if (base[x[0]]) { const A = collAtOf(x[0], P); x[1] = A ? 'Collation ' + A[1] : base[x[0]]; }
+  SHOP_MEALS.sort((a, b) => slotHour(a[0], P) - slotHour(b[0], P));
+  if (Array.isArray(P.slots)) P.slots.sort((a, b) => slotHour(a, P) - slotHour(b, P)); }
+function slotLabel(m) { const x = typeof SHOP_MEALS !== 'undefined' && SHOP_MEALS.find(y => y[0] === m); return x ? x[1] : m; }
 function prepOf(f) { return !f ? null : f.prep !== undefined ? (f.prep || null) : FOOD_PREP[f.id] || null; }
 function foodTags(f) { return (f && (f.tags || FOOD_TAGS[f.id])) || []; }
 /* raison d'exclusion (texte) ou null si l'aliment peut être proposé */
@@ -570,7 +581,10 @@ function xCalOk(X, m) { const C = menuCalSlot(X, m); return !C || C.ok; }
 function xMenuC(X, m) { const C = menuCalSlot(X, m); if (!C || !C.ok) return xMenu(X); const cyc = cycSt().on;
   return { id: gid('mn'), xid: X.id, cal: 1, items: C.items.map(x => cyc ? { id: gid('it'), fid: x.fid, g: null, ref: x.g } : { id: gid('it'), fid: x.fid, g: x.g }) }; }
 /* repas visé par défaut dans « Repas express » : selon l'heure, parmi les repas que le joueur prend */
-function xmSlotDef() { const sl = fprefs().slots, h = new Date().getHours(), want = h < 11 ? 'matin' : h < 16 ? 'midi' : 'soir';
+function xmSlotDef() { const sl = fprefs().slots, h = new Date().getHours() + new Date().getMinutes() / 60;
+  /* le créneau dont l'heure est la plus proche de maintenant, collations datées comprises */
+  const near = sl.filter(m => !/^coll/.test(m) || collAtOf(m)).map(m => [m, Math.abs(slotHour(m) - h)]).sort((a, b) => a[1] - b[1])[0]; if (near && near[1] <= 2.5) return near[0];
+  const want = h < 11 ? 'matin' : h < 16 ? 'midi' : 'soir';
   return sl.includes(want) ? want : sl.find(m => slotKind(m) === want) || (want === 'midi' && sl.includes('soir') ? 'soir' : want === 'soir' && sl.includes('midi') ? 'midi' : sl[0]) || 'midi'; }
 function xmSlot() { const sl = fprefs().slots; if (!ui.xmSlot || !sl.includes(ui.xmSlot)) ui.xmSlot = xmSlotDef(); return ui.xmSlot; }
 /* ---------- Tes aliments (facultatif) : ♥ j'aime, ✕ je n'aime pas, avant de choisir ses menus ---------- */
@@ -2649,13 +2663,14 @@ function viewFoodAdder() {
           return `<div class="res" style="cursor:default">
             <span class="flex-1 min-w-0"><span class="block f-display font-semibold truncate">${esc(m.name)}</span>
             ${(() => { const t = mealTagOf(m), T = MEAL_TAGS.find(x => x[0] === t), fx = SHOP_MEALS.find(([x]) => { const F = fixOf(x); return F && F.src === 'm:' + m.id; });
-              return `<button type="button" class="mt-tag ${t === 'day' ? 'day' : ''}" data-a="mt-open" data-m="${m.id}" aria-label="Choisir à quel repas sert ${esc(m.name)}">${icon(t === 'day' ? 'calendar-days' : t === 'coll' ? 'apple' : t === 'soir' ? 'moon' : t === 'matin' ? 'sunrise' : 'utensils', 'w-3 h-3')}${T ? T[1] : ''}${fx ? ' · fixée chaque jour' : m.tag ? '' : ' <i>(deviné)</i>'}${icon('chevron-down', 'w-3 h-3')}</button>`; })()}
+              return `<button type="button" class="mt-tag ${t === 'day' ? 'day' : ''}" data-a="mt-open" data-m="${m.id}" aria-label="Choisir à quel repas sert ${esc(m.name)}">${icon(t === 'day' ? 'calendar-days' : t === 'coll' ? 'apple' : t === 'soir' ? 'moon' : t === 'matin' ? 'sunrise' : 'utensils', 'w-3 h-3')}${t === 'coll' ? slotLabel('coll') : T ? T[1] : ''}${fx ? ' · fixée chaque jour' : m.tag ? '' : ' <i>(deviné)</i>'}${icon('chevron-down', 'w-3 h-3')}</button>`; })()}
             <span class="text-[11px] muted f-mono block">${macroLine(tot)}</span>${pqBadge(tot)}
             <span class="text-[11px] muted block truncate">${m.items.map(it => { const f = getFood(it.fid); return f ? `${it.g} g ${f.name.toLowerCase()}` : ''; }).filter(Boolean).join(', ')}</span></span>
             <button type="button" class="ibtn" data-a="mopt-open" data-m="${m.id}" aria-label="Optimiser ${esc(m.name)}" title="Optimiser les protéines">${icon('sparkles', 'w-4 h-4')}</button>
             <button type="button" class="ibtn danger" data-a="del-meal" data-m="${m.id}" aria-label="Supprimer ${esc(m.name)}">${icon('trash-2', 'w-4 h-4')}</button>
             <button type="button" class="btn sm u" data-a="add-meal" data-m="${m.id}">${icon('plus', 'w-3 h-3')}Ajouter</button>
           </div>${ui.mtOpen === m.id ? `<div class="mt-pick"><div class="text-[11px] muted mb-1.5">À quel moment de la journée sert « ${esc(m.name)} » ?</div><div class="flex gap-1.5" style="flex-wrap:wrap">${MEAL_TAGS.map(([k, l]) => `<button type="button" class="chip sm mf-c ${mealTagOf(m) === k ? 'like' : ''}" data-a="mt-set" data-m="${m.id}" data-k="${k}">${l}</button>`).join('')}</div>
+              ${mealTagOf(m) === 'coll' ? `<div class="text-[11px] muted mt-2.5 mb-1.5">Tu la prends quand ?</div><div class="flex gap-1.5" style="flex-wrap:wrap">${COLL_AT.map(([k, , , l]) => `<button type="button" class="chip sm mf-c ${(fprefs().collAt || {}).coll === k ? 'like' : ''}" data-a="coll-at" data-s="coll" data-k="${k}" data-r="mt">${l}</button>`).join('')}</div>` : ''}
               ${mealTagOf(m) === 'coll' ? `<button type="button" class="btn sm mt-2 w-full" data-a="mt-fixcoll" data-m="${m.id}">${icon('lock', 'w-3.5 h-3.5')}Fixer chaque jour, quantités gardées</button><div class="text-[10.5px] muted mt-1">Tu la prends tous les jours telle quelle : tes autres repas sont calculés autour.</div>` : ''}
               <div class="text-[10.5px] muted mt-1.5">${mealTagOf(m) === 'day' ? 'Une journée entière n’est jamais proposée comme menu.' : 'Dans les menus tout faits, ce repas n’est proposé qu’à ce moment-là.'}</div></div>` : ''}`;
         }).join('') : `<p class="text-sm muted py-2">Aucun repas type.</p>`}
@@ -7495,7 +7510,11 @@ function undoToast(txt) { toast(`${icon('check', 'w-4 h-4')}<span>${txt}</span><
 function slotSum(a) { const sl = fprefs().slots; return `<div class="xc-sum"><span class="min-w-0"><b>${sl.length} repas par jour</b><span class="block text-[11px] muted">${SHOP_MEALS.filter(([m]) => sl.includes(m)).map(([, l]) => l).join(', ')}</span></span><button type="button" class="chip sm" data-a="${a}">Modifier</button></div>`; }
 function viewSlotPick(ctx) { const sl = fprefs().slots;
   return `<div class="slp"><div class="flex gap-1.5 items-center" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Nombre</span>${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${sl.length === n ? 'on' : ''}" data-a="crs-n" data-n="${n}" data-c="${ctx}">${n}</button>`).join('')}</div>
-    <div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Lesquels</span>${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${sl.includes(m) ? 'on' : ''}" data-a="crs-slot" data-m="${m}" data-c="${ctx}">${sl.includes(m) ? '✓ ' : ''}${l}</button>`).join('')}</div></div>`; }
+    <div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">Lesquels</span>${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${sl.includes(m) ? 'on' : ''}" data-a="crs-slot" data-m="${m}" data-c="${ctx}">${sl.includes(m) ? '✓ ' : ''}${l}</button>`).join('')}</div>
+    ${collAtRows(ctx)}</div>`; }
+/* « Collation : quand ? » pour chaque collation prise */
+function collAtRows(ctx) { const P = fprefs(), B = { coll: 'Collation', coll2: 'Collation 2', coll3: 'Collation 3' };
+  return P.slots.filter(m => /^coll/.test(m)).map(m => `<div class="flex gap-1.5 items-center mt-1.5" style="flex-wrap:wrap"><span class="text-[10px] label" style="min-width:58px">${B[m]} : quand ?</span>${COLL_AT.map(([k, , , l]) => `<button type="button" class="chip sm mf-c ${(P.collAt || {})[m] === k ? 'like' : ''}" data-a="coll-at" data-s="${m}" data-k="${k}" data-r="${ctx}">${l}</button>`).join('')}</div>`).join(''); }
 const CRS_MODES = [['auto', 'sparkles', 'Automatique', 'Avec les aliments que tu choisis'], ['express', 'zap', 'Express', 'Menus tout faits, 5 min max'], ['classic', 'utensils', 'Classique', 'Tu composes tes menus'], ['journal', 'book-open', 'Mon journal', 'Tes vraies rations notées']];
 function viewBudGauge(wk) { const S = shopSt(), bud = +S.budget || 0;
   if (!bud) return `<button type="button" class="bud-g none" data-a="bud-open">${icon('coins', 'w-4 h-4')}<span class="flex-1 text-left">Fixer un budget par semaine</span><span class="text-[11px] muted">≈ ${eur(wk, 0)} aujourd’hui</span></button>`;
@@ -7607,7 +7626,7 @@ function xCarteOverlay() {
     ${ui.xcSlots ? `<div class="label text-[10px] mt-3 mb-1">Combien de repas par jour ?</div>
     <div class="flex gap-1.5" style="flex-wrap:wrap">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip sm ${slots.length === n ? 'on' : ''}" data-a="crs-n" data-c="xc" data-n="${n}">${n}${n === 6 ? ' ou +' : ''}</button>`).join('')}</div>
     <div class="label text-[10px] mt-2 mb-1">Lesquels ?</div>
-    <div class="flex gap-1.5" style="flex-wrap:wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${slots.includes(m) ? 'on' : ''}" data-a="crs-slot" data-c="xc" data-m="${m}">${l}</button>`).join('')}</div>
+    <div class="flex gap-1.5" style="flex-wrap:wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${slots.includes(m) ? 'on' : ''}" data-a="crs-slot" data-c="xc" data-m="${m}">${l}</button>`).join('')}</div>${collAtRows('xc')}
     <p class="text-[11px] muted mt-1">${slots.length} repas par jour. Un, deux, quatre ou plus : c’est toi qui choisis, le seul but est d’atteindre tes macros. Chaque repas garde ses proportions et grandit (ou rapetisse) d’un bloc selon leur nombre.</p>` : ''}
     ${viewMenuFoods()}${viewMkMenus()}
     <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap"><button type="button" class="chip sm ${all ? 'on' : ''}" data-a="xc-all">Tous les menus dans chaque repas</button><button type="button" class="chip sm" data-a="xc-reset">Sélection conseillée</button><button type="button" class="chip sm" data-a="xc-clear">Tout décocher</button></div>
@@ -8265,6 +8284,12 @@ Object.assign(handlers, {
   'xm-open': () => { ui.xmSlot = null; ui.menuOv = 'xm'; ui.mfOpen = null; showOverlay(expressOverlay()); },
   'xm-slot': el => { ui.xmSlot = el.dataset.m; ovRedraw(expressOverlay()); },
   'menu-sort': el => { ui.menuSort = el.dataset.k; menuOvRedraw(); },
+  'coll-at': el => { const P = fprefs(), A = P.collAt = Object.assign({}, P.collAt), m = el.dataset.s, k = el.dataset.k;
+    if (A[m] === k) delete A[m]; else { for (const o of Object.keys(A)) if (o !== m && A[o] === k) delete A[o]; A[m] = k; }
+    slotOrderApply(P); _calMemo.clear(); save();
+    const r = el.dataset.r, A2 = collAtOf(m); if (A2) toast(`${icon('timer', 'w-4 h-4')}<span>${esc(slotLabel(m))} : placée entre tes repas.</span>`);
+    if (r === 'xc') { ovRedraw(xCarteOverlay()); return; } if (r === 'ps') { ovRedraw(psOverlay()); shopRedraw(); return; } if (r === 'auto') { ovRedraw(autoOverlay()); return; }
+    if (r === 'mt') { const y = scrY(); render(); window.scrollTo(0, y); return; } shopRedraw(); },
   'mt-open': el => { ui.mtOpen = ui.mtOpen === el.dataset.m ? null : el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
   'mt-set': el => { const M = (state.meals || []).find(x => x.id === el.dataset.m); if (!M) return; M.tag = el.dataset.k; delete M.when; _calMemo.clear(); save(); const y = scrY(); render(); window.scrollTo(0, y); },
   /* collation gardée telle quelle chaque jour (repas fixé) : les autres repas sont calculés autour */
@@ -12662,7 +12687,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=289';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=290';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
