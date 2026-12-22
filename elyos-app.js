@@ -1007,7 +1007,7 @@ function toast(html, kind = '') {
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2600);
   while (box.children.length > 4) box.firstChild.remove();
 }
-function showOverlay(html) { if (typeof VIT !== 'undefined' && VIT.id && !html.includes('id="vit-cv"')) vitDispose(); $('#overlay').innerHTML = `<div class="overlay" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
+function showOverlay(html) { if (typeof VIT !== 'undefined' && VIT.id && !html.includes('id="vit-cv"')) vitDispose(); $('#overlay').innerHTML = `<div class="overlay sob" data-a="overlay-bg">${html}</div>`; refreshIcons(); }
 function closeOverlay() { if (typeof VIT !== 'undefined' && (VIT.view || VIT.eng || VIT.id)) vitDispose(); $('#overlay').innerHTML = ''; if (typeof ui !== 'undefined') ui.bkCtx = 0; }
 
 /* ---------- Effets de récompense (purement visuels) ---------- */
@@ -12404,7 +12404,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=282';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=283';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);

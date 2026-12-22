@@ -361,18 +361,20 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .pg-k { font: 600 11px var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--neon); }
   .pg-t { font: 600 28px/1.15 var(--font-display); color: #f2f4f8; margin-top: 6px; letter-spacing: .01em; }
   .pg-s { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 6px; }
-  .sob .sys:not(.danger):not(.hero):not(.hm-hero) { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 6px; }
+  .sob .sys:not(.danger):not(.hero):not(.hm-hero):not(.overlay > .sys) { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 6px; }
   .sob .sys.danger { border-radius: 6px; }
   .sob .btn.u { border-color: rgba(0, 240, 255, .45); color: var(--neon); background: rgba(0, 240, 255, .06); }
   .sob .rt2 { display: flex; gap: 22px; margin-top: -4px; border-bottom: 1px solid var(--line); padding: 0 4px; }
   .sob .rt2 .chip { border: 0; border-bottom: 2px solid transparent; background: none; box-shadow: none; padding: 8px 0; min-height: 40px; border-radius: 0; margin-bottom: -1px; font-size: 12px; }
   .sob .rt2 .chip.on { border-bottom-color: var(--neon); color: var(--neon); box-shadow: none; }
-  .sob .sys:not(.danger):not(.hero):not(.hm-hero)::before { display: none; }
+  .sob .sys:not(.danger):not(.hero):not(.hm-hero):not(.overlay > .sys)::before { display: none; }
   .sob .sys.hero .sys-title { border: 1px solid rgba(0, 240, 255, .4); padding: 3px 10px; text-shadow: 0 0 10px rgba(0, 240, 255, .6); font-size: 12px; }
   .sob .sys-title, .sob .sys-title.u { border: 0; padding: 0; text-shadow: none; color: var(--neon); font-size: 11px; letter-spacing: .16em; }
   .sob details.sys > summary .sys-title { color: #eef1f6; font: 600 15px var(--font-display); letter-spacing: .01em; text-transform: none; gap: 10px; }
   .sob details.sys > summary .sys-title svg { color: var(--neon); width: 38px; height: 38px; padding: 9px; flex: none; border-radius: 6px; background: rgba(0, 240, 255, .08); }
   .sob .set-h svg { display: none; }
+  .overlay.sob > .sys > :first-child .sys-title, .overlay.sob > .sys > .sys-title:first-child { font-size: 13px; }
+  .sm-st .chip { display: inline-flex; align-items: center; gap: 5px; }
   .ex.ex-row { padding: 0; }
   .ex-hd { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 14px; text-align: left; background: none; border: 0; color: inherit; cursor: pointer; }
   .ex-ok { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--neon); background: rgba(0, 240, 255, .12); flex: none; }
@@ -1156,12 +1158,12 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-moto.js?v=282"></script>
-<script src="elyos-data.js?v=282"></script>
-<script src="elyos-guide.js?v=282"></script>
-<script src="elyos-tech.js?v=282"></script>
-<script src="elyos-anim.js?v=282"></script>
-<script src="elyos-app.js?v=282"></script>
+<script src="elyos-moto.js?v=283"></script>
+<script src="elyos-data.js?v=283"></script>
+<script src="elyos-guide.js?v=283"></script>
+<script src="elyos-tech.js?v=283"></script>
+<script src="elyos-anim.js?v=283"></script>
+<script src="elyos-app.js?v=283"></script>
 
 </body>
 </html>
