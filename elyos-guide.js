@@ -273,12 +273,13 @@ const GUIDE = [
 "« Ne me proposer que mes favoris » : le Système ne propose plus que ce que tu aimes.",
 "Préférence « Prêt en 3 min » (Réglages → Objectifs → Mes préférences alimentaires) : seulement des aliments prêts vite, 1 à 3 minutes au micro-ondes ou à la poêle, ou à manger tels quels (badge ⚡). Parfait si tu n’aimes pas cuisiner.",
 "Repas express tout faits (dans Repas types) : 39 repas de 5 minutes au plus, riches en protéines, filtrés selon ton régime, dont 8 repas « € éco » à petit prix (lentilles et riz, omelette aux pâtes, thon et pommes de terre…). Ajoute-les au journal ou garde-les comme repas type.",
+"Repas express calibrés (Aujourd’hui → Repas express) : choisis en haut le repas (Matin, Midi, Soir…), l’appli propose son heure par défaut. Chaque menu affiché est déjà calculé pour ta part du jour à ce repas (« Chaque menu : ≈ … kcal · P … g ») : « Aujourd’hui » l’ajoute au journal avec ces grammes, dessert ou complément compris. La recette donne les mêmes grammes.",
 "Sous chaque repas express, 3 boutons côte à côte : « Aujourd’hui » (l’ajoute à ton journal du jour), « Repas type » (le garde dans tes repas types ; il devient « Gardé ») et « Recette ».",
 "Le Système tient compte de tes préférences partout : suggestions, optimiseur, idées du soir, courses.",
 "Dans la recherche, taper « thon » ou « wrap » montre aussi les repas qui en contiennent."
 ],
 "x": [],
-"h": "19dd9be7"
+"h": "884371ee"
 },
 {
 "id": "courses",
@@ -341,6 +342,8 @@ const GUIDE = [
 "Menus calibrés : tous les menus d’un même repas apportent la même chose. Exemple avec 2 repas : chaque menu du matin ≈ 1 180 kcal et 71 g de protéines, chaque menu du soir ≈ 1 420 kcal et 85 g. N’importe quel menu du matin + n’importe quel menu du soir = tes objectifs du jour (kcal, protéines, glucides et lipides). Avec 3 repas, pareil pour matin, midi et soir. Change de menu autant que tu veux.",
 "La ligne « Chaque menu : ≈ … kcal · P … g » sous chaque repas donne sa part. Quand le plat seul ne suffit pas (gros appétit, peu de repas), le Système ajoute un dessert ou un accompagnement, écrit en bleu sous le nom (« + skyr et banane », « + amandes »). La recette donne les grammes exacts du menu.",
 "Pour tous les goûts : 39 menus de 5 minutes au plus (pancakes, poke bowl, curry coco, chili sin carne, pâtes au thon, crevettes sautées…). La plupart sont sans porc ni viande rouge, et les régimes de tes Préférences (sans porc, sans bœuf, végétarien, végétalien…) retirent les autres.",
+"Tes aliments (facultatif), en haut des menus tout faits et des Repas express : touche un aliment une fois pour ♥ (j’aime), deux fois pour ✕ (je n’aime pas : retiré de tous les menus, compléments compris), trois fois pour revenir. Les menus avec tes ♥ passent en tête ; « Seulement les menus faits avec ce que j’aime » cache les autres (légumes et huile ne comptent pas). Sans choix, tous les menus restent proposés. « Tout remettre à neutre » efface ces choix.",
+"Rien n’est coché d’avance : tu choisis toi-même tes menus pour chaque repas (le bouton « Sélection conseillée » coche une proposition si tu veux). Les menus sont rangés par goûts : le matin, sucré puis salé ; le midi et le soir, volaille, poisson et fruits de mer, œufs, végétarien, puis bœuf et porc. « Trier » propose aussi Rapidité (du plus rapide au plus lent) et Prix (du moins cher au plus cher). Même rangement dans Aujourd’hui → Repas express.",
 "Menus tout faits : Ma semaine → Préparer ma semaine → Le Système compose → « Menus tout faits, 5 min ». En haut de la fenêtre, une ligne rappelle ton nombre de repas par jour (déjà choisi à l’étape 1) : « Modifier » pour le changer. Un code reçu d’un ami se colle dans « Recevoir les repas d’un ami ». Le Système propose des repas express adaptés à tes objectifs, en mettant devant ceux qui contiennent les aliments que tu as cochés (♥).",
 "Tu peux ensuite tout choisir toi-même. D’abord « Combien de repas par jour ? » (1, 2, 3, 4, 5 ou 6 et plus) et lesquels (matin, midi, soir, collations). Puis les repas de chaque moment : ils alternent d’un jour à l’autre (A, B, C…). Un aperçu montre combien de jours atteignent tes objectifs, les calories par repas et le prix de la semaine.",
 "Moins de repas = des portions plus grosses. C’est ton choix : l’important, ce sont les macros.",
@@ -349,7 +352,7 @@ const GUIDE = [
 "Partager un profil : le bouton Partager crée un lien et un code (« ER1.… ») à envoyer à un ami. En ouvrant le lien, ou en collant le code dans « Importer », ton ami ajoute ta semaine type. Les grammes sont recalculés pour SES objectifs."
 ],
 "x": [],
-"h": "f547291d"
+"h": "d7e60c8f"
 },
 {
 "id": "eau",
@@ -2031,5 +2034,8 @@ const QUIZ = [
 {"id": "n283a", "cat": "aides", "g": "aides", "q": "Sur un écran d’Elyos, combien de cartes gardent les coins lumineux du Système ?", "a": "Une seule, la carte principale", "w": ["Toutes", "Aucune", "Celles qui sont ouvertes"], "e": "Pour garder l’écran lisible, seule la carte principale (ou la fenêtre ouverte par-dessus) garde ses coins lumineux ; les autres sont unies."},
 {"id": "n284a", "cat": "aides", "g": "aides", "q": "Avec l’objectif « Équilibrée », que garde toujours l’optimisation automatique ?", "a": "Ta meilleure arme, pour ne pas faire chuter ta puissance de combat", "w": ["Ta plus vieille arme", "L’arme la moins chère", "Aucune arme"], "e": "L’optimisation compare les builds sur la puissance, les dégâts et les gains ; elle garde la meilleure arme même quand tes statistiques sont géantes."},
 {"id": "n285a", "cat": "nutri", "g": "nutri", "q": "Avec les menus tout faits et 2 repas par jour, que donne n’importe quel menu du matin plus n’importe quel menu du soir ?", "a": "Tes objectifs du jour (kcal et protéines)", "w": ["Toujours trop de calories", "Seulement les protéines", "Rien de prévu"], "e": "Chaque menu d’un même repas est calculé pour la même part du jour : tu peux changer de menu sans sortir de tes objectifs."},
-{"id": "n285b", "cat": "nutri", "g": "nutri", "q": "Que signifie « + skyr et banane » sous le nom d’un menu ?", "a": "Un dessert ajouté pour atteindre la part de ce repas", "w": ["Un aliment interdit", "Une option payante", "Une erreur de recette"], "e": "Quand le plat seul ne peut pas atteindre la part du repas, le Système complète le menu par un dessert ou un accompagnement ; la recette donne les grammes."}
+{"id": "n285b", "cat": "nutri", "g": "nutri", "q": "Que signifie « + skyr et banane » sous le nom d’un menu ?", "a": "Un dessert ajouté pour atteindre la part de ce repas", "w": ["Un aliment interdit", "Une option payante", "Une erreur de recette"], "e": "Quand le plat seul ne peut pas atteindre la part du repas, le Système complète le menu par un dessert ou un accompagnement ; la recette donne les grammes."},
+{"id": "n286a", "cat": "nutri", "g": "nutri", "q": "Dans Aujourd’hui → Repas express, à quoi servent les boutons Matin, Midi, Soir en haut ?", "a": "À calculer chaque menu pour la part du jour de ce repas", "w": ["À changer l’heure du rappel", "À trier par prix", "À masquer les recettes"], "e": "Chaque menu est recalculé pour le repas choisi : en l’ajoutant au journal, tu as les bons grammes pour tes objectifs."},
+{"id": "n287a", "cat": "nutri", "g": "nutri", "q": "Comment ranger les menus tout faits du moins cher au plus cher ?", "a": "Avec « Trier : Prix »", "w": ["Avec « Sélection conseillée »", "Avec « Tout décocher »", "Ce n’est pas possible"], "e": "« Trier » range les menus par goûts (familles de saveurs), par rapidité ou par prix."},
+{"id": "n287b", "cat": "nutri", "g": "nutri", "q": "Dans « Tes aliments », que fait un deuxième appui sur un aliment ?", "a": "Il le marque ✕ : retiré de tous les menus", "w": ["Il l’ajoute deux fois", "Il le met en favori", "Il ouvre sa recette"], "e": "Un appui = ♥ j’aime, deux = ✕ je n’aime pas (retiré des menus), trois = retour au neutre."}
 ];
