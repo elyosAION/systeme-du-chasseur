@@ -369,7 +369,7 @@ const GUIDE = [
 "p": [
 "La loupe (en haut, à côté du « ? ») : cherche dans toute l’appli. Tape un mot (« budget », « squat », « poulet », « pause »…) : tu vois les endroits de l’appli (« Aller à »), les fiches du guide, les exercices, les aliments et les repas. Touche un résultat : tu y vas directement, le bon volet s’ouvre et brille un instant. Un aliment s’ouvre prêt à noter, un exercice sur sa fiche technique, un repas express sur sa recette.",
 "Où et Ouvrir (dans chaque fiche du guide) : la ligne « Où » dit où se trouve la fonction dans l’appli (par exemple « Donjon → Séance → Livre des exercices »), et le bouton « Ouvrir » t’y emmène.",
-"L’accueil (Statut → Aujourd’hui), inspiré des applis les plus simples : en haut, « Bonjour » et ton niveau ; puis la quête du jour avec une barre et un seul gros bouton qui change au fil de la journée : « Faire ma séance Push · 0/6 », puis « Noter ce que je mange · 2/4 », puis « Quête accomplie ✓ » (il ouvre ton Journal). Un jour de repos, il passe directement à la nourriture ; en pause, il te le rappelle. « Ma semaine » montre les 7 jours : une case séance et une case nutrition, cochées en vert quand c’est fait, une lune pour le repos ou la veille. Tout le reste est dans « Plus de détails ».",
+"L’accueil (Statut → Aujourd’hui), inspiré des applis les plus simples : en haut, l’en-tête « Bonjour » (ou « Bonsoir » après 18 h) avec ta série de jours ; puis la carte de la quête du jour avec ton niveau ; puis la quête du jour avec une barre et un seul gros bouton qui change au fil de la journée : « Faire ma séance Push · 0/6 », puis « Noter ce que je mange · 2/4 », puis « Quête accomplie ✓ » (il ouvre ton Journal). Un jour de repos, il passe directement à la nourriture ; en pause, il te le rappelle. « Ma semaine » montre les 7 jours : une case séance et une case nutrition, cochées en vert quand c’est fait, une lune pour le repos ou la veille. Tout le reste est dans « Plus de détails ».",
 "Quêtes de la semaine (Statut → Aujourd’hui → Plus de détails) : trois objectifs réels, renouvelés chaque lundi (par exemple « Terminer 3 séances complètes », « Boire assez d’eau 5 jours », « Battre 1 record »). Récompense : des kinahs et des matériaux.",
 "Rappel du soir (Réglages) : une notification si ta quête du jour n’est pas encore accomplie, à l’heure que tu choisis.",
 "Rappel Repas d’élite : une notification le soir si ta journée n’est pas encore d’élite.",
@@ -399,7 +399,7 @@ const GUIDE = [
 "Visite guidée : au premier lancement, des bulles présentent chaque onglet. Pour la revoir : Réglages → « Revoir la visite guidée », ou le bouton en haut de ce guide."
 ],
 "x": [],
-"h": "17d76a10"
+"h": "c33a1d7f"
 },
 {
 "id": "pause",
@@ -2018,5 +2018,6 @@ const QUIZ = [
 {"id": "n275a", "cat": "aides", "g": "aides", "q": "Le lien « Veille nutrition » des Options de Ma semaine t’emmène où ?", "a": "Dans Réglages → Rythme", "w": ["Dans le Donjon", "Dans Statut → Journal", "Il ouvre la liste de courses"], "e": "La veille nutrition se règle à un seul endroit : Réglages → Rythme."},
 {"id": "n276a", "cat": "nutri", "g": "nutri", "q": "Dans « Base d’aliments », que s’affiche-t-il avant que tu tapes quoi que ce soit ?", "a": "Rien : tu cherches ton aliment dans la barre", "w": ["Les 8 aliments les plus courants", "Tous les aliments de la base", "Tes repas types"], "e": "La liste n’apparaît qu’à la recherche, ou si tu choisis un tri (Les plus protéinés, Prêt en 3 min, Protéines les moins chères)."},
 {"id": "n277a", "cat": "aides", "g": "aides", "q": "Dans Réglages, que dit la phrase sous le grand titre ?", "a": "Ce que tu trouves dans ce sous-onglet", "w": ["Ton niveau de chasseur", "La dernière séance", "Le message du Système du jour"], "e": "Chaque écran de Réglages commence par un en-tête : nom de l’onglet, titre, puis une phrase qui résume son contenu."},
-{"id": "n278a", "cat": "royaume", "g": "aides", "q": "Dans le Royaume, comment passer de l’Arsenal à la Boutique ?", "a": "Toucher « Boutique », souligné sous Équipement", "w": ["Aller dans Réglages", "Ouvrir le Codex", "Toucher le niveau en haut"], "e": "Chaque groupe du Royaume a 2 écrans, affichés comme des onglets soulignés sous la barre des groupes."}
+{"id": "n278a", "cat": "royaume", "g": "aides", "q": "Dans le Royaume, comment passer de l’Arsenal à la Boutique ?", "a": "Toucher « Boutique », souligné sous Équipement", "w": ["Aller dans Réglages", "Ouvrir le Codex", "Toucher le niveau en haut"], "e": "Chaque groupe du Royaume a 2 écrans, affichés comme des onglets soulignés sous la barre des groupes."},
+{"id": "n279a", "cat": "aides", "g": "aides", "q": "Sur Statut → Aujourd’hui, quelle carte garde les coins lumineux du Système ?", "a": "La quête du jour", "w": ["Ma semaine", "Plus de détails", "Aucune"], "e": "Une seule carte principale par écran garde les coins lumineux : sur Aujourd’hui, c’est la quête du jour ; sur Personnage, la carte Statut."}
 ];

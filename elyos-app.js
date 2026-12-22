@@ -1559,10 +1559,9 @@ function viewHome() {
   const cls = CLASSES[state.profile.cls] || CLASSES.shadow, sk = streak();
   return `<div class="sys hm-hero">
       <div class="hm-ic"><button type="button" class="icon-btn" data-a="world-open" aria-label="Entrer dans le monde ouvert" title="Monde ouvert">${icon('globe', 'w-4 h-4')}</button><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
-      <div class="text-[11px] muted">${sk ? `${icon('flame', 'w-3.5 h-3.5 inline -mt-0.5')} ${sk} jour${sk > 1 ? 's' : ''} de série` : 'Une nouvelle journée de chasse'}</div>
-      <h1 class="f-display text-2xl font-bold mt-0.5">Bonjour ${esc(state.profile.name)}</h1>
-      <div class="text-[12px] mt-0.5"><span class="glow f-mono">${li.max ? '∞' : 'Niv. ' + li.level}</span> · <span style="color:${rk.color}">rang ${esc(rankBadge(rk))}</span> · <span class="muted">${esc(cls.name)}</span></div>
-      <div class="flex items-center justify-between text-[11px] mt-3 mb-1"><span class="label">Quête du jour</span><span class="f-mono ${r.success ? 'glow' : 'muted'}">${r.success ? 'accomplie' : pct + ' %'}</span></div>
+      <div class="label">Quête du jour</div>
+      <div class="text-[13px] mt-1.5 hm-lv"><span class="glow f-mono">${li.max ? '∞' : 'Niv. ' + li.level}</span> · <span style="color:${rk.color}">rang ${esc(rankBadge(rk))}</span> · <span class="muted">${esc(cls.name)}</span></div>
+      <div class="flex items-center justify-between text-[11px] mt-4 mb-1"><span class="muted">Avancement</span><span class="f-mono ${r.success ? 'glow' : 'muted'}">${r.success ? 'accomplie' : pct + ' %'}</span></div>
       <div class="bar"><i style="width:${r.success ? 100 : pct}%"></i></div>
       <button type="button" class="btn ${N.ghost ? '' : 'solid'} w-full mt-3 hm-go" data-a="${N.a}" ${N.d}>${icon(N.ic, 'w-4 h-4')}${N.t}</button>
       <div class="flex items-center justify-between gap-2 text-[11px] mt-2 flex-wrap"><span class="muted">${icon('timer', 'w-3.5 h-3.5 inline -mt-0.5')} <span id="hm-cd">--:--:--</span></span><span class="muted">Récompense <b class="glow f-mono">${fmtK(xpK(reward))} XP</b></span></div>
@@ -1579,11 +1578,16 @@ function viewStatus() {
   const cls = CLASSES[state.profile.cls] || CLASSES.shadow;
   const nextRank = RANKS.find(r => r.min > li.level);
   const stT = ['day', 'char', 'log'].includes(ui.stTab) ? ui.stTab : 'day';
+  const sk = streak(), hi = new Date().getHours() >= 18 ? 'Bonsoir' : 'Bonjour';
+  const H = stT === 'day' ? ['Aujourd’hui', `${hi} ${state.profile.name}`, `${sk ? `${sk} jour${sk > 1 ? 's' : ''} de série. ` : 'Une nouvelle journée de chasse. '}Ta quête du jour et ta semaine, en un coup d’œil.`]
+    : stT === 'char' ? ['Statut', 'Personnage', 'Ton chasseur : rang, niveau, apparence et statistiques.']
+    : ['Statut', 'Journal', 'Ton récit, ta progression, ton année d’entraînement et les règles du Système.'];
   return `
-  <section class="flex flex-col gap-4">
+  <section class="flex flex-col gap-4 sob">
+    ${pageHead(H[0], H[1], H[2])}
     ${viewBackupNudge()}
     ${viewStTabs(pts)}
-    ${stT === 'char' ? `<div class="sys">
+    ${stT === 'char' ? `<div class="sys hero">
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="sys-title"><span class="bang">!</span>Statut</div>
         <div class="flex items-center gap-2"><span class="text-xs muted f-mono">${streak()} j. de série</span><button type="button" class="icon-btn" data-a="world-open" aria-label="Entrer dans le monde ouvert" title="Monde ouvert">${icon('globe', 'w-4 h-4')}</button><button type="button" class="icon-btn" data-a="hc-open" aria-label="Partager mon profil de Chasseur" title="Partager mon profil">${icon('share-2', 'w-4 h-4')}</button></div>
@@ -12390,7 +12394,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=278';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=279';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
