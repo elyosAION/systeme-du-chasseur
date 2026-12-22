@@ -810,6 +810,20 @@ function freshStory() {
 function mkEntry(food, g) {
   return { id: gid('e'), fid: food.id, name: food.name, g, per: { k: food.k, p: food.p, c: food.c, f: food.f } };
 }
+/* ---------- Journal rangé par repas ---------- */
+/* repas où va le prochain ajout : celui choisi, sinon le plus proche de l'heure */
+function logSlotNow() { const sl = fprefs().slots; if (ui.jSlot && sl.includes(ui.jSlot)) return ui.jSlot;
+  const h = new Date().getHours() + new Date().getMinutes() / 60; let best = sl[0], d = 99;
+  for (const m of sl) { const x = Math.abs(slotHour(m) - h); if (x < d) { d = x; best = m; } } return best || 'midi'; }
+/* entrées du jour sans repas : rangées dans le repas en cours (ajout d'aujourd'hui) */
+function logSlotFill(list) { const sl = fprefs().slots; let ch = false; for (const e of list) if (!e.slot || !sl.includes(e.slot) && !SHOP_MEALS.some(([m]) => m === e.slot)) { e.slot = logSlotNow(); ch = true; } return ch; }
+/* objectif de chaque repas aujourd'hui : un repas fixé garde ses chiffres, les autres se partagent le reste selon leur part */
+function logSlotTargets(tg) { const P = fprefs(), sl = P.slots, sp = shopSplit(), dow = (new Date().getDay() + 6) % 7, out = {};
+  let K = shopAim(tg, 'kcal'), Pr = shopAim(tg, 'p'); const free = [];
+  for (const m of sl) { const F = fixOf(m); let on = false; try { on = !!F && !!fixPos(F)[dow]; } catch (e) {} if (on) { out[m] = { k: +F.k || 0, p: +F.p || 0, fix: 1 }; K -= +F.k || 0; Pr -= +F.p || 0; } else free.push(m); }
+  const tot = free.reduce((a, m) => a + (sp[m] || 10), 0) || 1;
+  for (const m of free) { const r = (sp[m] || 10) / tot; out[m] = { k: Math.max(0, K) * r, p: Math.max(0, Pr) * r }; }
+  return out; }
 function migrateV1(old) {
   const s = freshState();
   s.profile = old.profile || null;
@@ -2827,18 +2841,16 @@ function viewNutrition() {
       </div>
       ${list.length ? (() => { const T = { kcal: 0, p: 0 }; for (const e of list) { const m = entryMacros(e); T.kcal += m.kcal; T.p += m.p; } return T.kcal > 0 ? `<div class="text-[11px] muted mb-1">Densité protéique de la journée : ${pqBadge(T, true)}</div>` : ''; })() : ''}
       ${viewElite()}
-      ${list.length ? list.map(e => {
-        const m = entryMacros(e);
-        return `<div class="flex items-center gap-2 py-2 border-t border-[#22222a] first:border-0">
-          <div class="flex-1 min-w-0">
-            <div class="truncate">${esc(e.name)}</div>
-            <div class="text-[11px] muted f-mono">${macroLine(m)}</div>${pqBadge(m)}
-          </div>
-          ${e.per ? `<input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:76px" id="eg-${e.id}" data-eg="${e.id}" value="${esc(e.g)}" aria-label="Grammes de ${esc(e.name)}"><span class="text-xs muted">g</span>`
-                  : `<button type="button" class="ibtn" data-a="entry-to-base" data-e="${e.id}" aria-label="Enregistrer ${esc(e.name)} dans ma base" title="Enregistrer dans ma base">${icon('bookmark-plus', 'w-4 h-4')}</button>`}
-          <button type="button" class="ibtn danger" data-a="del-entry" data-e="${e.id}" aria-label="Retirer ${esc(e.name)}">${icon('x', 'w-4 h-4')}</button>
-        </div>`;
-      }).join('') : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
+      ${(() => { const sl = fprefs().slots, cur = logSlotNow();
+        return `<div class="flex items-center gap-1.5 mt-1 mb-1" style="flex-wrap:wrap"><span class="text-[11px] muted">Tes ajouts vont dans :</span>${sl.map(m => `<button type="button" class="chip sm mf-c ${m === cur ? 'like' : ''}" data-a="j-slot" data-m="${m}">${esc(slotLabel(m))}</button>`).join('')}</div>`; })()}
+      ${list.length ? (() => { logSlotFill(list); const sl = fprefs().slots, tgD = dayTargets(dk()), TS = logSlotTargets(tgD), keys = [...sl, ...SHOP_MEALS.map(x => x[0]).filter(m => !sl.includes(m) && list.some(e => e.slot === m))];
+        return keys.map(m => { const L = list.filter(e => e.slot === m), E = { kcal: 0, p: 0 }; for (const e of L) { const x = entryMacros(e); E.kcal += x.kcal; E.p += x.p; }
+          const T = TS[m], rk = T ? Math.round(T.k - E.kcal) : null, rp = T ? Math.round(T.p - E.p) : null;
+          const st = !T ? `<span class="muted">hors de tes repas</span>` : !L.length ? `<span class="muted">à manger : ≈ ${Math.round(T.k)} kcal · P ${Math.round(T.p)} g</span>`
+            : Math.abs(rk) <= Math.max(40, T.k * 0.06) && rp <= Math.max(4, T.p * 0.08) ? `<span style="color:#5ef0a0">${icon('check', 'w-3 h-3 inline -mt-0.5')} dans l’objectif</span>`
+            : rk > 0 || rp > 0 ? `<span style="color:#ffd27a">reste ${rk > 0 ? `≈ ${rk} kcal` : ''}${rk > 0 && rp > 0 ? ' · ' : ''}${rp > 0 ? `P ${rp} g` : ''}</span>` : `<span style="color:#ff9b9b">+${-rk} kcal de plus que prévu</span>`;
+          return `<div class="jl-h"><span class="label text-[10px]">${esc(slotLabel(m))}${T && T.fix ? ' · fixée' : ''}</span><span class="text-[11px] f-mono">${L.length ? `${Math.round(E.kcal)} kcal · P ${Math.round(E.p)} · ` : ''}${st}</span></div>`
+            + L.map(e => jlRow(e, keys)).join(''); }).join(''); })() : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
 
     ${viewCompleteDay(nu, sg, list)}
@@ -2846,6 +2858,18 @@ function viewNutrition() {
     ${list.length ? viewFoodAdder() : ''}
     ${viewWaterSleep()}
   </section>`;
+}
+function jlRow(e, keys) {
+        const m = entryMacros(e);
+        return `<div class="flex items-center gap-2 py-2 border-t border-[#22222a] first:border-0">
+          <div class="flex-1 min-w-0">
+            <div class="truncate">${esc(e.name)}</div>
+            <div class="text-[11px] muted f-mono">${macroLine(m)}</div>${pqBadge(m)}<select class="jl-mv" data-es="${e.id}" aria-label="Changer de repas : ${esc(e.name)}" title="Changer de repas">${keys.map(k => `<option value="${k}" ${k === e.slot ? 'selected' : ''}>↳ ${esc(slotLabel(k))}</option>`).join('')}</select>
+          </div>
+          ${e.per ? `<input type="number" inputmode="decimal" min="0" class="input sm f-mono" style="width:76px" id="eg-${e.id}" data-eg="${e.id}" value="${esc(e.g)}" aria-label="Grammes de ${esc(e.name)}"><span class="text-xs muted">g</span>`
+                  : `<button type="button" class="ibtn" data-a="entry-to-base" data-e="${e.id}" aria-label="Enregistrer ${esc(e.name)} dans ma base" title="Enregistrer dans ma base">${icon('bookmark-plus', 'w-4 h-4')}</button>`}
+          <button type="button" class="ibtn danger" data-a="del-entry" data-e="${e.id}" aria-label="Retirer ${esc(e.name)}">${icon('x', 'w-4 h-4')}</button>
+        </div>`;
 }
 
 /* ---------- Semaine alimentaire : ce qu'on a mangé, reprise des aliments, bilan des macros ---------- */
@@ -3850,7 +3874,9 @@ const handlers = {
     toast(`${icon('check', 'w-4 h-4')}<span>${m.journal ? 'Journal' : 'Repas'} optimisé : +${Math.round(p1 - p0)} g de protéines.</span>`); },
   'add-meal': el => {
     const m = state.meals.find(x => x.id === el.dataset.m); if (!m) return;
-    act(() => { const d = dayEntry(dk()); for (const it of m.items) { const f = getFood(it.fid); if (f) d.food.push(mkEntry(f, it.g)); } });
+    /* un repas type étiqueté (Matin, Collation…) va dans ce repas du journal */
+    const sl = fprefs().slots, tg = mealTagOf(m), slot = sl.includes(tg) ? tg : tg === 'coll' ? sl.find(x => /^coll/.test(x)) : null;
+    act(() => { const d = dayEntry(dk()); for (const it of m.items) { const f = getFood(it.fid); if (f) { const e = mkEntry(f, it.g); if (slot) e.slot = slot; d.food.push(e); } } });
   },
   'del-meal': el => {
     if (ui.armed !== 'meal-' + el.dataset.m) { ui.armed = 'meal-' + el.dataset.m; toast(`${icon('triangle-alert', 'w-4 h-4')}<span>Touche à nouveau la corbeille pour supprimer ce repas type.</span>`, 'redt'); return; }
@@ -4174,6 +4200,7 @@ document.addEventListener('change', ev => {
       if (prev > 0 && kg > prev && d.prN !== id + ':' + kg) { d.prN = id + ':' + kg; save(); prAnnounce(t, id, kg, prev); } }
     return;
   }
+  if (t.dataset.es) { const e = dayEntry(today).food.find(x => x.id === t.dataset.es); if (e) { e.slot = t.value; save(); const y = scrY(); render(); window.scrollTo(0, y); } return; }
   if (t.dataset.eg) {
     const v = parseFloat(String(t.value).replace(',', '.'));
     act(() => { const e = dayEntry(today).food.find(x => x.id === t.dataset.eg); if (e && isFinite(v) && v >= 0) e.g = v; });
@@ -8290,6 +8317,7 @@ Object.assign(handlers, {
     const r = el.dataset.r, A2 = collAtOf(m); if (A2) toast(`${icon('timer', 'w-4 h-4')}<span>${esc(slotLabel(m))} : placée entre tes repas.</span>`);
     if (r === 'xc') { ovRedraw(xCarteOverlay()); return; } if (r === 'ps') { ovRedraw(psOverlay()); shopRedraw(); return; } if (r === 'auto') { ovRedraw(autoOverlay()); return; }
     if (r === 'mt') { const y = scrY(); render(); window.scrollTo(0, y); return; } shopRedraw(); },
+  'j-slot': el => { ui.jSlot = el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
   'mt-open': el => { ui.mtOpen = ui.mtOpen === el.dataset.m ? null : el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
   'mt-set': el => { const M = (state.meals || []).find(x => x.id === el.dataset.m); if (!M) return; M.tag = el.dataset.k; delete M.when; _calMemo.clear(); save(); const y = scrY(); render(); window.scrollTo(0, y); },
   /* collation gardée telle quelle chaque jour (repas fixé) : les autres repas sont calculés autour */
@@ -8317,7 +8345,8 @@ Object.assign(handlers, {
   'xm-add': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; const d = dayEntry(dk()), inOv = !!el.closest('#overlay');
     /* depuis la fenêtre Repas express : les grammes du menu calibré pour le repas choisi */
     const C = el.dataset.m ? menuCalSlot(M, el.dataset.m) : null, its = C && C.ok ? C.items.map(x => [x.fid, x.g]) : M.items;
-    for (const [fid, g] of its) { const f = getFood(fid); if (f) d.food.push(mkEntry(f, g)); } const y = scrY(); save(); render(); if (inOv) ovRedraw(expressOverlay()); else window.scrollTo(0, y);
+    const slot = el.dataset.m && fprefs().slots.includes(el.dataset.m) ? el.dataset.m : null;
+    for (const [fid, g] of its) { const f = getFood(fid); if (f) { const e = mkEntry(f, g); if (slot) e.slot = slot; d.food.push(e); } } const y = scrY(); save(); render(); if (inOv) ovRedraw(expressOverlay()); else window.scrollTo(0, y);
     toast(`${icon('check', 'w-4 h-4')}<span>${esc(M.name)} ajouté au journal${C && C.ok ? ` (grammes calculés pour ce repas : ≈ ${Math.round(C.T.kcal)} kcal · P ${Math.round(C.T.p)} g)` : ''}.</span>`); },
   'xm-save': el => { const M = EXPRESS_MEALS.find(x => x.id === el.dataset.x); if (!M) return; state.meals = state.meals || [];
     if (state.meals.some(m => m.xid === M.id)) return;
@@ -12687,7 +12716,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=290';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=291';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
