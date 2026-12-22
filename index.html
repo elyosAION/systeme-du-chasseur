@@ -356,6 +356,23 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .subtabs { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 2px; }
   .set-h { display: flex; align-items: center; gap: 8px; margin: 10px 2px -6px; font: 600 11px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #8b93a7; }
   .set-h:first-child { margin-top: 0; }
+  /* v277 : présentation sobre (en-tête de page, cartes unies, lignes de menu) */
+  .pg-h { padding: 6px 2px 14px; border-bottom: 1px solid var(--line); }
+  .pg-k { font: 600 11px var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--neon); }
+  .pg-t { font: 600 28px/1.15 var(--font-display); color: #f2f4f8; margin-top: 6px; letter-spacing: .01em; }
+  .pg-s { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 6px; }
+  .sob .sys { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 6px; }
+  .sob .sys::before { display: none; }
+  .sob .sys-title, .sob .sys-title.u { border: 0; padding: 0; text-shadow: none; color: var(--neon); font-size: 11px; letter-spacing: .16em; }
+  .sob details.sys > summary .sys-title { color: #eef1f6; font: 600 15px var(--font-display); letter-spacing: .01em; text-transform: none; gap: 10px; }
+  .sob details.sys > summary .sys-title svg { color: var(--neon); width: 38px; height: 38px; padding: 9px; flex: none; border-radius: 6px; background: rgba(0, 240, 255, .08); }
+  .sob .set-h svg { display: none; }
+  .sob .chip.u.on { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 12px rgba(0, 240, 255, .25) inset; }
+  .sob .item .f-display { font-weight: 600; color: #eef1f6; }
+  .sob details.sys > summary { min-height: 28px; }
+  .sob .set-h { color: var(--neon); margin-top: 14px; }
+  .sob .item { border-radius: 6px; align-items: center; background: var(--panel); }
+  .sob .item > svg:first-child { width: 38px; height: 38px; padding: 9px; flex: none; border-radius: 6px; color: var(--neon); background: rgba(0, 240, 255, .08); }
   .subtabs.rt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .subtabs.rt .chip { letter-spacing: .03em; flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px; font-size: 10.5px; position: relative; min-width: 0; white-space: nowrap; }
   .subtabs.rt .chip .badge { position: absolute; top: 2px; right: 4px; }
@@ -1126,12 +1143,12 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-moto.js?v=276"></script>
-<script src="elyos-data.js?v=276"></script>
-<script src="elyos-guide.js?v=276"></script>
-<script src="elyos-tech.js?v=276"></script>
-<script src="elyos-anim.js?v=276"></script>
-<script src="elyos-app.js?v=276"></script>
+<script src="elyos-moto.js?v=277"></script>
+<script src="elyos-data.js?v=277"></script>
+<script src="elyos-guide.js?v=277"></script>
+<script src="elyos-tech.js?v=277"></script>
+<script src="elyos-anim.js?v=277"></script>
+<script src="elyos-app.js?v=277"></script>
 
 </body>
 </html>

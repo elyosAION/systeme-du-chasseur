@@ -1280,7 +1280,7 @@ function viewReminderSettings() {
     : 'Le rappel part tant que l’appli est ouverte ou en arrière-plan. Appli complètement fermée, le téléphone peut le retarder jusqu’à la prochaine ouverture.';
   return `
   <details class="sys" ${ui.openRemind ? 'open' : ''} data-det="remind">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Rappel du soir</span><span class="flex items-center gap-2"><span class="text-[11px] ${P.on ? 'glow' : 'muted'}">${P.on ? 'activé · ' + esc(P.at) : 'désactivé'}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('bell', 'w-4 h-4')}Rappel du soir</span><span class="flex items-center gap-2"><span class="text-[11px] ${P.on ? 'glow' : 'muted'}">${P.on ? 'activé · ' + esc(P.at) : 'désactivé'}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
     <div class="mt-4 flex flex-col gap-3">
       <p class="text-xs muted">Le Système t’envoie une notification à l’heure choisie si la quête du jour n’est pas encore accomplie, avec ce qu’il reste à faire. Rien les jours réussis ni pendant une pause.</p>
       <div class="flex items-center gap-3 flex-wrap">
@@ -2842,16 +2842,21 @@ function viewLog() {
 const SET_TABS = [['obj', 'target', 'Objectifs'], ['prog', 'dumbbell', 'Programme'], ['rythme', 'calendar-days', 'Rythme'], ['appli', 'smartphone', 'Appli']];
 const SET_DET = { nutri: 'obj', fprefs: 'obj', program: 'prog', plog: 'prog', pause: 'rythme', soft: 'rythme', nuv: 'rythme', remind: 'rythme', ai: 'appli', install: 'appli', audio: 'appli', profile: 'appli', backup: 'appli' };
 function setFor(det) { if (SET_DET[det]) ui.setTab = SET_DET[det]; }
+/* en-tête de page, façon livre : petit mot, grand titre, phrase, trait fin */
+function pageHead(k, t, sub) {
+  return `<header class="pg-h"><div class="pg-k">${esc(k)}</div><h1 class="pg-t">${esc(t)}</h1>${sub ? `<p class="pg-s">${esc(sub)}</p>` : ''}</header>`;
+}
 function viewSettings() {
   const N = state.nutrition;
   const macroKcal = r0(4 * N.p.g + 4 * N.c.g + 9 * N.f.g);
   const diff = macroKcal - N.kcal;
   const T = SET_TABS.some(x => x[0] === ui.setTab) ? ui.setTab : (ui.setTab = 'obj');
   const intro = { obj: 'Tes objectifs de nourriture (calories, protéines, glucides, lipides) et tes préférences alimentaires.', prog: 'Ton programme d’entraînement : les séances, les exercices, et son historique.', rythme: 'Quand le Système te laisse souffler : pause, mode souple, veille nutrition, et tes rappels.', appli: 'Ton profil, ta sauvegarde, la discussion IA, le son et l’installation, les bilans et l’aide.' }[T];
+  const ttl = { obj: 'Tes objectifs', prog: 'Ton programme', rythme: 'Ton rythme', appli: 'Ton appli' }[T];
   return `
-  <section class="flex flex-col gap-4">
+  <section class="flex flex-col gap-4 sob">
+    ${pageHead('Réglages', ttl, intro)}
     ${viewSubTabs('set', SET_TABS)}
-    <p class="text-[12px] muted -mt-1">${intro}</p>
     ${T === 'obj' ? `${viewNutritionSettings(N, macroKcal, diff)}
     ${viewFoodPrefs()}` : ''}
     ${T === 'prog' ? `${viewProgramEditor()}
@@ -2896,7 +2901,7 @@ function viewCycSettings(N) {
 function viewNutritionSettings(N, macroKcal, diff) {
   return `
   <details class="sys umbra" ${ui.openNutri ? 'open' : ''} data-det="nutri">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title u">Objectifs nutritionnels</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title u">${icon('target', 'w-4 h-4')}Objectifs nutritionnels</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-4">
       <div>
         <div class="label mb-2">Phase</div>
@@ -2990,7 +2995,7 @@ function viewProgramEditor() {
   const tplPick = ui.tplPick ? PROGRAM_TEMPLATES[ui.tplPick] : null;
   return `
   <details class="sys" ${ui.openProgram ? 'open' : ''} data-det="program">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Programme</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('dumbbell', 'w-4 h-4')}Programme</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-4">
       <button type="button" class="gen-cta" data-a="gen-open">${icon('target', 'w-5 h-5')}<span class="min-w-0"><b>Programme sur mesure</b><i>Ton objectif, tes jours de salle : le Système choisit les exercices.</i></span>${icon('chevron-right', 'w-4 h-4')}</button>
       <div>
@@ -3092,7 +3097,7 @@ function viewInstall() {
 function viewProfileSettings() {
   return `
   <details class="sys" data-det="profile">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Profil</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('user', 'w-4 h-4')}Profil</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
       <div><label for="pf-name" class="text-[10px] label block mb-1">Nom</label><input id="pf-name" data-pf="name" class="input sm" maxlength="24" value="${esc(state.profile.name)}"></div>
       <div><label for="pf-cls" class="text-[10px] label block mb-1">Classe</label>
@@ -3126,7 +3131,7 @@ function viewBackupNudge() {
 function viewBackup() {
   return `
   <details class="sys" data-det="backup">
-    <summary class="flex items-center justify-between gap-2"><span class="sys-title">Sauvegarde</span><span class="chev muted">${icon('chevron-down')}</span></summary>
+    <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('hard-drive', 'w-4 h-4')}Sauvegarde</span><span class="chev muted">${icon('chevron-down')}</span></summary>
     <div class="mt-4 flex flex-col gap-3 text-sm">
       <p class="muted">Les données restent dans ce navigateur. Exporte-les pour changer d’appareil ou te prémunir d’un nettoyage du navigateur.</p>
       <p class="text-xs bk-last">${icon('save', 'w-3.5 h-3.5 inline -mt-0.5')} Dernière sauvegarde : <b>${bkAgeTxt(bkAge())}</b>${(bkAge() === null || bkAge() >= 7) ? ' — pense à en faire une' : ''}</p>
@@ -12373,7 +12378,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=276';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=277';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
