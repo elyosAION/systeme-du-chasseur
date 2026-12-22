@@ -2552,17 +2552,20 @@ function viewNutrition() {
   if (ui.nuTab === 'sem') ui.nuTab = 'courses';
   const nT = ['jour', 'courses', 'achats'].includes(ui.nuTab) ? ui.nuTab : 'jour';
   const tabs = viewSubTabs('nu', [['jour', 'utensils', 'Aujourd’hui'], ['courses', 'calendar-days', 'Ma semaine'], ['achats', 'shopping-cart', 'Courses']]);
-  if (nT === 'courses') return `<section class="flex flex-col gap-4">${tabs}${viewCourses('plan')}${viewFoodWeek()}</section>`;
-  if (nT === 'achats') return `<section class="flex flex-col gap-4">${tabs}${viewCourses('buy')}</section>`;
+  const head = nT === 'courses' ? pageHead('Nutrition', 'Ma semaine', 'Tes menus de la semaine : ce que tu manges, quel jour, et combien de repas.')
+    : nT === 'achats' ? pageHead('Nutrition', 'Courses', 'Ta liste de courses, ton budget et le mode magasin.')
+    : pageHead('Nutrition', 'Ravitaillement', `4 objectifs atteints = ${fmtK(xpK(fullXP()))} XP, autant qu’une séance complète.`);
+  if (nT === 'courses') return `<section class="flex flex-col gap-4 sob">${head}${tabs}${viewCourses('plan')}${viewFoodWeek()}</section>`;
+  if (nT === 'achats') return `<section class="flex flex-col gap-4 sob">${head}${tabs}${viewCourses('buy')}</section>`;
   return `
-  <section class="flex flex-col gap-4">
+  <section class="flex flex-col gap-4 sob">
+    ${head}
     ${tabs}
-    <div class="sys umbra">
+    <div class="sys hero">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div class="label">Phase : ${esc(ph)}${nu.tg && nu.tg.cyc ? ` · <span class="cyc-tag ${nu.tg.cyc}">${nu.tg.cyc === 'train' ? 'jour de séance' : 'jour de repos'} ${nu.tg.dc > 0 ? '+' : '−'}${Math.abs(nu.tg.dc)} g glucides</span>` : ''}</div>
-          <h2 class="f-display text-2xl font-bold glow-umbra">Ravitaillement</h2>
-          <div class="text-sm muted">4 objectifs atteints = ${fmtK(xpK(fullXP()))} XP, autant qu’une séance complète.</div>
+          <div class="f-display text-lg font-semibold mt-1">Tes macros du jour</div>
         </div>
         <div class="text-right shrink-0">
           <div class="f-mono text-2xl font-bold">${nu.metCount}<span class="muted text-base">/4</span></div>
@@ -7531,10 +7534,7 @@ function viewCourses(part = 'plan') {
     ${!empty && !JR ? viewSplit(P) : ''}
     ${optLbl('moon', 'Veille nutrition')}${nuVPos().length ? `<div class="text-[11px] mt-2" style="color:#9ffcff">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Veille nutrition ${esc(nuVDaysTxt())} : pas de courses prévues pour ${nuVPos().length > 1 ? 'ces jours' : 'ce jour'}. <button type="button" class="underline" data-a="place-go" data-p="veille">Régler dans Réglages → Rythme</button></div>` : `<div class="text-[11px] mt-2 muted"><button type="button" class="underline" data-a="place-go" data-p="veille">${icon('moon', 'w-3.5 h-3.5 inline -mt-0.5')} Souffler le week-end ? Veille nutrition, dans Réglages → Rythme</button></div>`}`;
   const nMn = SHOP_MEALS.reduce((a, [m]) => a + (slotOn(m) ? S.menus[m].length : 0), 0), okD = P.days.filter(D => D.items.length && D.ok).length, nOn = 7 - nuVPos().length, Bw = empty ? null : shopBudget(P, sp[2]), bud = +S.budget || 0;
-  return `<div class="sys umbra">
-      <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="label">Ravitaillement</div><h2 class="f-display text-2xl font-bold glow-umbra">${BUY ? 'Courses' : 'Ma semaine'}</h2>
-        <div class="text-[12px] muted">${BUY ? 'Ta liste, le mode magasin, ton budget et tes prix.' : 'Prévois tes repas : les grammes sont calculés pour tes objectifs, la liste de courses suit.'}</div></div>
-        <span class="crs-ic">${icon(BUY ? 'shopping-cart' : 'calendar-days', 'w-6 h-6')}</span></div>
+  return `<div class="sys hero crs-top">
       ${empty && BUY ? `<p class="text-sm muted mt-3">Prépare d’abord ta semaine : ta liste de courses apparaîtra ici. <button type="button" class="underline glow" data-a="sub-tab" data-k="nu" data-t="courses">Préparer ma semaine</button></p>` : ''}
       ${empty || !BUY ? '' : `<button type="button" class="btn solid w-full mt-3" data-a="sm-open">${icon('shopping-cart', 'w-4 h-4')}Mode magasin${storeCur() ? ` · ${esc(storeCur().name)}` : ''}</button>`}
       ${empty ? '' : `<div class="crs-k">${JR ? `<span><b>${jrSel().length}</b><i>journée${jrSel().length > 1 ? 's' : ''} du journal</i></span>` : `<span><b>${nMn}</b><i>menu${nMn > 1 ? 's' : ''}</i></span>`}<span><b style="color:${okD >= nOn ? '#4ade80' : '#f59e0b'}">${okD}/${nOn}</b><i>jours dans les objectifs</i></span><span><b>${eur(Bw.wk, 0)}</b><i>par semaine${bud ? ` · budget ${eur(bud, 0)}` : ''}</i></span></div>`}
@@ -12394,7 +12394,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=279';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=280';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
