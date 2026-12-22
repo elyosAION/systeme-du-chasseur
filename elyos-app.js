@@ -1851,12 +1851,12 @@ function viewTraining() {
     const S = prog.sessions[plan.sid];
     const pct = r.n ? r.exDone / r.n * 100 : 0;
     body = `
-      <div class="sys">
+      <div class="sys hero">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="label">Donjon du jour${plan.required ? '' : ' · facultatif'}</div>
-            <h2 class="f-display text-2xl font-bold glow">${esc(S.name)}</h2>
-            <div class="text-sm muted">${esc(S.muscles || '')}${S.muscles ? ' · ' : ''}fait monter ${STATS[S.stat] ? STATS[S.stat].name : 'Force'}</div>
+            <div class="f-display text-lg font-semibold mt-1">${r.workoutDone ? 'Donjon nettoyé' : r.exDone ? 'Continue, chasseur' : 'Prêt à entrer'}</div>
+            <div class="text-[12px] muted mt-0.5">${r.n - r.exDone > 0 ? `Encore ${r.n - r.exDone} exercice${r.n - r.exDone > 1 ? 's' : ''}. Touche un exercice pour l’ouvrir.` : 'Tous les exercices sont validés.'}</div>
           </div>
           <div class="text-right shrink-0">
             <div class="f-mono text-2xl font-bold">${r.exDone}<span class="muted text-base">/${r.n}</span></div>
@@ -1866,13 +1866,18 @@ function viewTraining() {
         <div class="bar mt-3"><i style="width:${pct}%"></i></div>
       </div>
       ${viewRestToday(today, plan, S)}
-      ${S.ex.length ? plan.ex.map((e, i) => viewExercise(e, i, d, today)).join('') : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
+      ${S.ex.length ? (() => { const todo = (plan.ex.find(e => effCount((d.ex && d.ex[e.id]) || { w: [], s: [] }) < e.setsMin) || {}).id; const openId = ui.exOpen === '' ? '' : plan.ex.some(e => e.id === ui.exOpen) ? ui.exOpen : todo; return plan.ex.map((e, i) => viewExercise(e, i, d, today, openId)).join(''); })() : `<div class="card text-sm muted">Cette séance n’a aucun exercice. Ajoute-les dans Réglages → Programme.</div>`}
       ${r.workoutDone
         ? `<div class="sys pop"><div class="sys-title mb-2"><span class="bang">!</span>Donjon nettoyé</div><p class="f-display">Séance complète. +${fmtK(xpK(fullXP()))} XP et ${STATS[S.stat] ? STATS[S.stat].name : 'Force'} +${STAT_PART + STAT_BONUS}. Le Système prend acte.</p></div>`
         : (r.n ? `<p class="text-xs muted px-1">Séance complète : ${fmtK(xpK(fullXP()))} XP.${arenaScale(dk()) > 1 ? ` Indexée sur votre record d’arène (${Math.round(arenaRef(dk())).toLocaleString('fr-FR')} XP en une journée) : l’effort réel rapporte toujours au moins autant que le jeu.` : ''}</p>` : '')}`;
   }
+  const S0 = plan.sid ? prog.sessions[plan.sid] : null;
+  const head = djT === 'suivi' ? pageHead('Donjon', 'Suivi', 'Tes séances passées, tes objectifs et l’évolution de tes charges.')
+    : S0 ? pageHead('Donjon', S0.name, `${S0.muscles ? S0.muscles + ' · ' : ''}fait monter ${STATS[S0.stat] ? STATS[S0.stat].name : 'Force'}.${plan.required ? '' : ' Séance facultative.'}`)
+    : pageHead('Donjon', 'Repos', 'Rien à soulever aujourd’hui : tes muscles récupèrent.');
   return `
-  <section class="flex flex-col gap-4">
+  <section class="flex flex-col gap-4 sob">
+    ${head}
     ${viewDeload()}
     <div class="sys">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -2103,9 +2108,15 @@ function viewLoadTracker() {
 }
 function exVarSel(e) { if (!exTech(e.name)) return ''; const V = (exTech(e.name).T.v || []).map(v => v[0]), cv = exVarCur(e.id); if (cv && !V.includes(cv)) V.push(cv); return `${V.length ? `<label class="var-sel ${cv ? 'on' : ''}"><span>Variante</span><select data-exvar="${e.id}" aria-label="Variante de ${esc(e.name)}"><option value="">Standard</option>${V.map(n => `<option value="${esc(n)}"${n === cv ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}`; }
 function exSid(e) { return state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); }
-function viewExercise(e, i, d, today) {
+function viewExercise(e, i, d, today, openId) {
   const st = (d.ex && d.ex[e.id]) || { w: [], s: [] };
   const eff = effCount(st), done = eff >= e.setsMin;
+  if (openId !== undefined && openId !== e.id) return `
+  <article class="ex ex-row ${done ? 'done' : ''}" data-exr="${e.id}"><button type="button" class="ex-hd" data-a="ex-open" data-ex="${e.id}" aria-expanded="false">
+    <span class="f-mono text-xs muted w-5 shrink-0">${String(i + 1).padStart(2, '0')}</span>
+    <span class="flex-1 min-w-0"><h3 class="f-display font-semibold text-base leading-tight truncate ${done ? 'glow' : ''}">${esc(e.name)}</h3>
+      <span class="block text-xs muted mt-0.5 truncate">${eff}/${e.setsMin} série${e.setsMin > 1 ? 's' : ''}${e.muscle ? ` · ${esc(e.muscle)}` : ''}</span></span>
+    ${done ? `<span class="ex-ok">${icon('check', 'w-4 h-4')}</span>` : ''}${icon('chevron-down', 'w-4 h-4 muted shrink-0')}</button></article>`;
   const cur = d.w && d.w[e.id] !== undefined ? d.w[e.id] : '';
   const last = lastWeight(e.id, today), adv = loadAdvice(e, today);
   const warmPips = Array.from({ length: e.warm }, (_, j) =>
@@ -2119,7 +2130,7 @@ function viewExercise(e, i, d, today) {
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <h3 class="f-display font-semibold text-base leading-tight ${done ? 'glow' : ''}">${esc(e.name)}</h3>
-          <span class="flex items-center gap-1 shrink-0">${done ? `<span class="text-[10px] f-display tracking-widest uppercase glow mr-1">Validé</span>` : ''}${(() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); return sid ? `${exTech(e.name) ? `<button type="button" class="ibtn sm tech-i" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}" data-sid="${sid}" data-eid="${e.id}" aria-label="Technique et variantes" title="Technique et variantes">${icon('target', 'w-3.5 h-3.5')}</button>` : ''}<button type="button" class="ibtn sm" data-a="ex-info" data-n="${esc(e.name)}" data-m="${esc(e.muscle)}" data-sid="${sid}" data-eid="${e.id}" aria-label="Efficacité par muscle">${icon('info', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm" data-a="ex-swap" data-sid="${sid}" data-eid="${e.id}" aria-label="Remplacer l’exercice">${icon('repeat', 'w-3.5 h-3.5')}</button>` : ''; })()}</span>
+          <span class="flex items-center gap-1 shrink-0">${done ? `<span class="text-[10px] f-display tracking-widest uppercase glow mr-1">Validé</span>` : ''}${openId !== undefined ? `<button type="button" class="ibtn sm" data-a="ex-open" data-ex="" aria-label="Replier ${esc(e.name)}" title="Replier">${icon('chevron-up', 'w-4 h-4')}</button>` : ''}${(() => { const sid = state.program.order.find(s => state.program.sessions[s] && state.program.sessions[s].ex.some(x => x.id === e.id)); return sid ? `${exTech(e.name) ? `<button type="button" class="ibtn sm tech-i" data-a="ex-tech" data-n="${esc(e.name)}" data-m="${esc(e.muscle || '')}" data-sid="${sid}" data-eid="${e.id}" aria-label="Technique et variantes" title="Technique et variantes">${icon('target', 'w-3.5 h-3.5')}</button>` : ''}<button type="button" class="ibtn sm" data-a="ex-info" data-n="${esc(e.name)}" data-m="${esc(e.muscle)}" data-sid="${sid}" data-eid="${e.id}" aria-label="Efficacité par muscle">${icon('info', 'w-3.5 h-3.5')}</button><button type="button" class="ibtn sm" data-a="ex-swap" data-sid="${sid}" data-eid="${e.id}" aria-label="Remplacer l’exercice">${icon('repeat', 'w-3.5 h-3.5')}</button>` : ''; })()}</span>
         </div>
         <div class="text-xs muted mt-0.5">${esc(e.muscle)}${e.muscle ? ' · ' : ''}${e.setsMin === e.setsMax ? e.setsMin : `${e.setsMin}–${e.setsMax}`} × ${e.repMin === e.repMax ? e.repMin : `${e.repMin}–${e.repMax}`} reps · pause ${fmtSec(e.rest)}</div>
         ${e.note && !exTech(e.name) ? `<p class="text-xs mt-1.5" style="color:#a9adb8">${esc(e.note)}</p>` : ''}
@@ -12394,7 +12405,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=280';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=281';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
@@ -14181,6 +14192,8 @@ Object.assign(handlers, {
   'auto-slots': () => { ui.autoSlots = true; showOverlay(autoOverlay()); },
   'xc-slots': () => { ui.xcSlots = true; showOverlay(xCarteOverlay()); },
   'place-go': el => placeGo(el.dataset.p),
+  'ex-open': el => { const id = el.dataset.ex || ''; ui.exOpen = id; const y = scrY(); render(); window.scrollTo(0, y);
+    if (id) { const a = document.getElementById('w-' + id); const art = a && a.closest('article'); if (art) { const r = art.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * .6) art.scrollIntoView({ block: 'start', behavior: 'smooth' }); } } },
   'home-food': () => { state.tab = 'food'; ui.nuTab = 'jour'; save(); render(); window.scrollTo({ top: 0 }); },
   'home-more': () => { ui.openHmmore = true; render(); const d = document.querySelector('[data-det="hmmore"]'); if (d) d.scrollIntoView({ block: 'start' }); },
 });
