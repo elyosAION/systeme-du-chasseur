@@ -2849,8 +2849,10 @@ function viewNutrition() {
           const st = !T ? `<span class="muted">hors de tes repas</span>` : !L.length ? `<span class="muted">à manger : ≈ ${Math.round(T.k)} kcal · P ${Math.round(T.p)} g</span>`
             : Math.abs(rk) <= Math.max(40, T.k * 0.06) && rp <= Math.max(4, T.p * 0.08) ? `<span style="color:#5ef0a0">${icon('check', 'w-3 h-3 inline -mt-0.5')} dans l’objectif</span>`
             : rk > 0 || rp > 0 ? `<span style="color:#ffd27a">reste ${rk > 0 ? `≈ ${rk} kcal` : ''}${rk > 0 && rp > 0 ? ' · ' : ''}${rp > 0 ? `P ${rp} g` : ''}</span>` : `<span style="color:#ff9b9b">+${-rk} kcal de plus que prévu</span>`;
+          const short = T && L.length && !T.fix && (rk > Math.max(40, T.k * 0.06) || rp > Math.max(4, T.p * 0.08));
           return `<div class="jl-h"><span class="label text-[10px]">${esc(slotLabel(m))}${T && T.fix ? ' · fixée' : ''}</span><span class="text-[11px] f-mono">${L.length ? `${Math.round(E.kcal)} kcal · P ${Math.round(E.p)} · ` : ''}${st}</span></div>`
-            + L.map(e => jlRow(e, keys)).join(''); }).join(''); })() : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
+            + L.map(e => jlRow(e, keys)).join('')
+            + (short ? (ui.jlFill === m ? jlFillView(m, rk, rp) : `<button type="button" class="btn sm ghost w-full mt-1.5" data-a="jl-fill" data-m="${m}">${icon('wand-2', 'w-3.5 h-3.5')}Compléter ce repas</button>`) : ''); }).join(''); })() : `<p class="text-sm muted">Rien d’enregistré aujourd’hui. Ajoute un aliment, un repas type ou une saisie libre.</p>`}
     </div>
 
     ${viewCompleteDay(nu, sg, list)}
@@ -2859,6 +2861,35 @@ function viewNutrition() {
     ${viewWaterSleep()}
   </section>`;
 }
+/* compléter un repas du journal : 1 ou 2 aliments dont les grammes comblent ce qui reste (kcal et protéines) */
+const JL_SWEET = ['avoine', 'granola', 'cereales', 'pain', 'pain_complet', 'pain_mie', 'oeuf', 'blanc_oeuf', 'amandes', 'noix', 'beurre_cacahuete', 'jambon', 'saumon_fume', 'chocolat_noir', 'miel', 'confiture', 'barre_prot'];
+function jlFill(m, rk, rp) {
+  const P = fprefs(), kind = slotKind(m), A = collAtOf(m), savory = kind === 'midi' || kind === 'soir' || (A && (A[0] === 'midi' || A[0] === 'nuit') && false);
+  const pool = foodList().filter(f => !f.fixed && !foodBlock(f, P) && f.k > 0 && (savory ? !['avoine', 'granola', 'cereales', 'pain_mie', 'skyr', 'fromage_blanc', 'yaourt', 'yaourt_grec', 'lait_demi', 'lait_ecreme', 'boisson_soja'].includes(f.id) && !/sucr|choco|confit|miel|biscuit|brioche|\bcrue?s?\b|\bsecs?\b|sèches?\b/i.test(f.name) && ['prot', 'fec', 'leg', 'lait'].includes(f.grp) || ['huile_olive', 'avocat', 'fromage', 'emmental', 'feta', 'mozza_light'].includes(f.id) : ['lait', 'fruit', 'supp'].includes(f.grp) || JL_SWEET.includes(f.id)));
+  const cap = f => f.id === 'huile_olive' || /huile|beurre$/i.test(f.name) ? 25 : f.grp === 'gras' || f.grp === 'sucre' || ['amandes', 'noix', 'beurre_cacahuete', 'chocolat_noir', 'miel', 'confiture'].includes(f.id) ? 50 : f.grp === 'supp' ? 60 : f.grp === 'fruit' ? 300 : f.grp === 'leg' ? 300 : 400;
+  const rnd = (f, g) => f.un && f.u >= 40 && ['prot', 'fec', 'fruit'].includes(f.grp) && f.id !== 'riz_cuit' ? Math.max(1, Math.round(g / f.u)) * f.u : Math.round(g / 5) * 5;
+  const rk2 = Math.max(0, rk), rp2 = Math.max(0, rp), tk = Math.max(35, rk2 * 0.1), tp = Math.max(4, rp2 * 0.15), out = [];
+  const test = its => { if (its.some(([f, g]) => !(g >= 10) || g > cap(f))) return; const k = its.reduce((a, [f, g]) => a + f.k * g / 100, 0), pr = its.reduce((a, [f, g]) => a + f.p * g / 100, 0);
+    if (Math.abs(k - rk2) > tk || pr < rp2 - tp || pr > rp2 + Math.max(12, rp2 * 0.4)) return; /* un peu plus de protéines que prévu, ça va */
+    out.push({ its, k, p: pr, like: its.filter(([f]) => P.like[f.id]).length, err: Math.abs(k - rk2) / Math.max(rk2, 50) + Math.abs(pr - rp2) / Math.max(rp2, 10) * 0.5 + (its.length - 1) * 0.08 + (its.length > 2 ? 0.1 : 0) }); };
+  for (const f of pool) { const g = rnd(f, rk2 / f.k * 100); test([[f, g]]); }
+  const pair = (pre, K, Pp) => { for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) { const a = pool[i], b = pool[j];
+    if (a.grp === b.grp && (['prot', 'leg', 'fruit', 'supp'].includes(a.grp) || a.grp === 'fec' && !/^pain|baguette|wrap|pita/.test(a.id + ' ' + b.id)) || pre.some(([f]) => f.grp === 'fec' && (a.grp === 'fec' || b.grp === 'fec') && !/pain|wrap|pita/.test(f.id + a.id + b.id)) || pre.some(([f]) => f === a || f === b)) continue;
+    const det = a.k * b.p - b.k * a.p; if (Math.abs(det) < 1e-6) continue;
+    for (const Q of [Pp, Pp + 6, Pp + 11]) { const ga = (K * b.p - b.k * Q) / det * 100, gb = (a.k * Q - K * a.p) / det * 100; if (ga < 10 || gb < 10) continue;
+      test([...pre, [a, rnd(a, ga)], [b, rnd(b, gb)]]); } } };
+  pair([], rk2, rp2);
+  /* gros reste : un 3e aliment (matière grasse, pain, féculent, fruit sec…) à portion fixe, les deux autres s'ajustent */
+  if (out.length < 3 && rk2 > 350) { const fill = pool.filter(f => cap(f) <= 60 || f.grp === 'fec').sort((x, y) => (P.like[y.id] ? 1 : 0) - (P.like[x.id] ? 1 : 0)).slice(0, 10);
+    for (const f of fill) for (const g of cap(f) <= 60 ? [15, 25, 40] : [100, 150, 200]) { if (g > cap(f)) continue; pair([[f, g]], rk2 - f.k * g / 100, rp2 - f.p * g / 100); } }
+  out.sort((x, y) => y.like - x.like || x.err - y.err);
+  const res = [], used = {}; for (const o of out) { if (o.its.some(([f]) => (used[f.id] || 0) >= 1)) continue; o.its.forEach(([f]) => used[f.id] = 1); res.push(o); if (res.length >= 3) break; }
+  return res; }
+function jlFillView(m, rk, rp) { const R = jlFill(m, rk, rp), gtxt = (f, g) => f.u && f.un && g % f.u === 0 && f.u >= 40 ? `${g / f.u} ${esc(f.un)}${g / f.u > 1 && !/\./.test(f.un) ? 's' : ''} (${g} g)` : `${g} g`;
+  return `<div class="jl-fill"><div class="text-[11px] muted mb-1">Pour combler ≈ ${Math.max(0, Math.round(rk))} kcal${rp > 0 ? ` · P ${Math.round(rp)} g` : ''} (une option suffit) :</div>
+    ${R.length ? R.map(o => `<div class="flex items-center gap-2 py-1.5"><span class="flex-1 min-w-0 text-sm">${o.its.map(([f, g]) => `${P_LIKE(f)}${gtxt(f, g)} ${esc(deFr(f.name.toLowerCase()))}`).join(' + ')}<span class="block text-[11px] muted f-mono">${Math.round(o.k)} kcal · P ${Math.round(o.p)} g</span></span><button type="button" class="btn sm" data-a="jl-add" data-m="${m}" data-its="${o.its.map(([f, g]) => f.id + ':' + g).join(',')}">${icon('plus', 'w-3 h-3')}Ajouter</button></div>`).join('')
+      : `<p class="text-[11px] muted">Aucun aliment de ta base ne comble ça proprement : ajoute à la main, ou retire un aliment en trop.</p>`}</div>`; }
+function P_LIKE(f) { return fprefs().like[f.id] ? '<span style="color:#ff6fae">♥</span> ' : ''; }
 function jlRow(e, keys) {
         const m = entryMacros(e);
         return `<div class="flex items-center gap-2 py-2 border-t border-[#22222a] first:border-0">
@@ -8317,6 +8348,10 @@ Object.assign(handlers, {
     const r = el.dataset.r, A2 = collAtOf(m); if (A2) toast(`${icon('timer', 'w-4 h-4')}<span>${esc(slotLabel(m))} : placée entre tes repas.</span>`);
     if (r === 'xc') { ovRedraw(xCarteOverlay()); return; } if (r === 'ps') { ovRedraw(psOverlay()); shopRedraw(); return; } if (r === 'auto') { ovRedraw(autoOverlay()); return; }
     if (r === 'mt') { const y = scrY(); render(); window.scrollTo(0, y); return; } shopRedraw(); },
+  'jl-fill': el => { ui.jlFill = ui.jlFill === el.dataset.m ? null : el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
+  'jl-add': el => { const m = el.dataset.m, its = el.dataset.its.split(',').map(x => x.split(':')); let n = 0;
+    act(() => { const d = dayEntry(dk()); for (const [fid, g] of its) { const f = getFood(fid); if (f) { const e = mkEntry(f, +g); e.slot = m; d.food.push(e); n++; } } });
+    ui.jlFill = null; toast(`${icon('check', 'w-4 h-4')}<span>${n > 1 ? 'Ajoutés' : 'Ajouté'} à ${esc(slotLabel(m).toLowerCase())}.</span>`); },
   'j-slot': el => { ui.jSlot = el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
   'mt-open': el => { ui.mtOpen = ui.mtOpen === el.dataset.m ? null : el.dataset.m; const y = scrY(); render(); window.scrollTo(0, y); },
   'mt-set': el => { const M = (state.meals || []).find(x => x.id === el.dataset.m); if (!M) return; M.tag = el.dataset.k; delete M.when; _calMemo.clear(); save(); const y = scrY(); render(); window.scrollTo(0, y); },
@@ -12716,7 +12751,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=291';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=292';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
