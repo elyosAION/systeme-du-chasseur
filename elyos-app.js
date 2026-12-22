@@ -485,7 +485,16 @@ function qtyTxt(f, g) {
   return `${g} g ${deFr(nm)}`;
 }
 /* mes repas types, vus comme des plats (id « m:… ») : utilisables en Express et en Automatique */
-function mineRaw() { return (state.meals || []).filter(M => M && M.items && M.items.length).map(M => ({ id: 'm:' + M.id, mine: 1, name: M.name, when: ['matin', 'midi', 'soir', 'coll'], min: null, how: '', items: M.items.filter(i => i.fid && i.g > 0).map(i => [i.fid, i.g]) })).filter(X => X.items.length); }
+/* à quel repas va un repas type : celui choisi à sa création, sinon d'après son nom ; une « journée type » n'est pas un repas (null) */
+function mineWhen(M) { if (Array.isArray(M.when) && M.when.length) return M.when; const n = norm(M.name || '');
+  if (/journee|jour type|toute la journee|day/.test(n)) return null;
+  if (/petit.?dej|matin|breakfast|brunch/.test(n)) return ['matin'];
+  if (/collation|gouter|snack|en.?cas|boisson|shake|barre/.test(n)) return ['coll', 'matin'];
+  if (/diner|soir|souper/.test(n)) return ['soir', 'midi'];
+  if (/dejeuner|midi|lunch/.test(n)) return ['midi', 'soir'];
+  return ['matin', 'midi', 'soir', 'coll']; }
+function mineDayLike(M) { const T = mealTot(M.items.filter(i => i.fid && i.g > 0)); let K = 0; try { K = snapTargets().kcal || 0; } catch (e) {} return K > 0 && T.kcal >= K * 0.7; }
+function mineRaw() { return (state.meals || []).filter(M => M && M.items && M.items.length && mineWhen(M) && !mineDayLike(M)).map(M => ({ id: 'm:' + M.id, mine: 1, name: M.name, when: mineWhen(M), min: null, how: '', items: M.items.filter(i => i.fid && i.g > 0).map(i => [i.fid, i.g]) })).filter(X => X.items.length); }
 function xRaw(id) { return EXPRESS_MEALS.find(x => x.id === id) || (String(id).startsWith('m:') ? mineRaw().find(x => x.id === id) : null) || null; }
 function expressMeals(withMine) {
   const P = fprefs(), likes = Object.keys(P.like).length;
@@ -576,6 +585,45 @@ function viewMenuFoods() { const P = fprefs(), L = menuFoods(), nl = L.filter(f 
     ${nl ? `<button type="button" class="au-eco mt-2 ${P.only ? 'on' : ''}" data-a="mf-only"><span class="shop-box">${P.only ? icon('check', 'w-3 h-3') : ''}</span><span class="flex-1 min-w-0 text-left"><b>Seulement les menus faits avec ce que j’aime</b><i>Sinon, les menus avec tes ♥ passent simplement en tête.</i></span></button>` : ''}
     ${nl || nb ? `<button type="button" class="btn sm ghost mt-2" data-a="mf-reset">${icon('rotate-ccw', 'w-3.5 h-3.5')}Tout remettre à neutre</button>` : ''}
   </details>`; }
+/* ---------- Créer un menu avec mes aliments : propositions faites de tes ♥, ou composition libre ; grammes calculés pour le repas ---------- */
+const MK_G0 = { whey: 30, prot_pois: 30, oeuf: 120, avoine: 60, pain: 80, pain_complet: 80, pain_mie: 75, wrap: 60, pita: 70, granola: 50 };
+const mkG0 = f => MK_G0[f.id] || ({ prot: 120, lait: 200, fec: 150, leg: 100, fruit: 120, gras: 15, sucre: 10, supp: 50 })[f.grp] || 100;
+const mkShort = f => f.name.replace(/\s*\(.*\)$/, '').replace(/ (cuit|cuite|cuits|cuites|nature)$/i, '');
+function mkName(fs) { const n = fs.map(mkShort).map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x); return n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : n[0] || 'Mon menu'; }
+function mkRole(f, k) { const sweet = k === 'matin' || k === 'coll';
+  if (['prot', 'supp'].includes(f.grp) && !(['whey', 'prot_pois', 'barre_prot'].includes(f.id) && !sweet)) return 'p';
+  if (f.grp === 'lait' && sweet && f.p >= 6) return 'p';
+  if (f.grp === 'fec' || (sweet && f.grp === 'fruit')) return 'b';
+  if (f.grp === 'leg' && !sweet) return 'v';
+  return null; }
+function mkBuild(fids, k) { const fs = fids.map(getFood).filter(Boolean); return { id: 'mk:' + k + ':' + fids.join('+'), when: [k], name: mkName(fs), items: fs.map(f => [f.id, mkG0(f)]) }; }
+/* jusqu'à 4 menus faits de tes ♥ (une protéine + une base, avec un légume le midi et le soir), calculés pour le repas */
+function mkProposals(m) { const T = xSlotTargets()[m]; if (!T || !(T.k > 0)) return []; const P = fprefs(), k = slotKind(m);
+  const L = Object.keys(P.like).map(getFood).filter(f => f && !foodBlock(f)), R = r => L.filter(f => mkRole(f, k) === r);
+  const ps = R('p'), bs = R('b'), vs = R('v'), veg = vs[0] || (k !== 'matin' && k !== 'coll' && getFood('legumes') && !foodBlock(getFood('legumes')) ? getFood('legumes') : null);
+  const have = new Set(expressMeals(true).map(X => X.items.map(x => x.fid).sort().join('+'))), out = [];
+  /* accords : le matin, laitiers et poudres avec avoine, granola, céréales ou fruit ; œufs, saumon fumé, jambon, tofu avec du pain ; midi et soir, protéine avec un féculent salé */
+  const SW_B = ['avoine', 'granola', 'cereales'], BREAD = ['pain', 'pain_complet', 'pain_mie', 'wrap', 'pita'], SW_P = f => f.grp === 'lait' || ['whey', 'prot_pois'].includes(f.id), BR_P = ['oeuf', 'blanc_oeuf', 'saumon_fume', 'jambon', 'tofu', 'dinde', 'poulet', 'poulet_roti', 'thon'];
+  const okPair = (p, b) => k === 'matin' || k === 'coll' ? (SW_P(p) ? SW_B.includes(b.id) || b.grp === 'fruit' : BR_P.includes(p.id) && BREAD.includes(b.id)) : !SW_B.includes(b.id) && b.grp === 'fec' && !SW_P(p);
+  const nP = {};
+  for (const p of ps) for (const b of bs) { if (out.length >= 12) break; if (!okPair(p, b) || (nP[p.id] || 0) >= 2) continue; const ids = [p.id, b.id].concat(veg && veg.id !== b.id ? [veg.id] : []);
+    if (have.has(ids.slice().sort().join('+'))) continue; const X = mkBuild(ids, k), C = menuCal(X, T); if (C.ok) { out.push({ X, C }); nP[p.id] = (nP[p.id] || 0) + 1; } }
+  return out.sort((a, b) => (a.C.comp ? 1 : 0) - (b.C.comp ? 1 : 0) || (a.C.cost || 9) - (b.C.cost || 9)).slice(0, 4); }
+function mkCard(X, C, m) { return `<div class="mk-r"><div class="min-w-0 flex-1"><div class="text-sm">${esc(X.name)}${C.comp ? ` <span class="text-[10.5px] glow">+ ${esc(C.comp.map(id => mkShort(getFood(id)).toLowerCase()).join(' et '))}</span>` : ''}</div>
+    <div class="text-[10.5px] muted">${C.items.map(x => esc(qtyTxt(x.f, x.g))).join(' · ')}</div><div class="text-[10.5px] f-mono muted">${Math.round(C.T.kcal)} kcal · P ${Math.round(C.T.p)}${C.cost != null ? ' · ' + eur(C.cost) : ''}</div></div>
+    <button type="button" class="btn sm u shrink-0" data-a="mk-keep" data-ids="${X.items.map(x => x[0]).join('+')}" data-m="${m}">${icon('bookmark-plus', 'w-3 h-3')}Garder</button></div>`; }
+function viewMkMenus() { const P = fprefs(), sl = SHOP_MEALS.filter(([x]) => P.slots.includes(x) && !fixFull(x)); if (!sl.length) return ''; const m = sl.some(([x]) => x === ui.xmSlot) ? ui.xmSlot : xmSlot(), k = slotKind(m), T = xSlotTargets()[m];
+  if (!T) return ''; const nl = Object.keys(P.like).length, props = nl ? mkProposals(m) : [], sel = (ui.mkSel || []).filter(id => getFood(id)), pool = (nl && !ui.mkAll ? Object.keys(P.like).map(getFood) : menuFoods()).filter(f => f && !foodBlock(f) && f.k > 0).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const C = sel.length ? menuCal(mkBuild(sel, k), T) : null;
+  return `<details class="mf-box mt-2" data-det="mk" ${ui.mkOpen ? 'open' : ''}><summary class="flex items-center justify-between gap-2" style="cursor:pointer"><span class="text-[12px] glow">${icon('utensils', 'w-3.5 h-3.5 inline -mt-0.5')} Créer un menu avec mes aliments</span><span class="text-[11px] muted">${esc((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m)}</span></summary>
+    ${ui.menuOv !== 'xm' && sl.length > 1 ? `<div class="flex gap-1.5 mt-2" style="flex-wrap:wrap">${sl.map(([x, l]) => `<button type="button" class="chip sm ${x === m ? 'on' : ''}" data-a="mk-slot" data-m="${x}">${l}</button>`).join('')}</div>` : ''}
+    <p class="text-[11px] muted mt-1.5">Le Système calcule les grammes pour ta part du ${esc(((SHOP_MEALS.find(x => x[0] === m) || [])[1] || m).toLowerCase())} : ≈ ${Math.round(T.k)} kcal · P ${Math.round(T.p)} g. « Garder » l’ajoute à tes repas types : il apparaît ensuite dans les menus de ce repas.</p>
+    ${nl ? `<div class="text-[10px] label mt-2 mb-1">Faits de tes ♥</div>${props.length ? props.map(z => mkCard(z.X, z.C, m)).join('') : `<p class="text-[11px] muted">Aucune combinaison de tes ♥ ne tombe juste ici : ajoute un ♥ ${k === 'matin' || k === 'coll' ? 'laitier ou protéiné et une base (avoine, pain, fruit)' : 'protéine (viande, poisson, œufs, tofu) et un féculent'}, ou compose ci-dessous.</p>`}` : '<p class="text-[11px] muted mt-1">Mets des ♥ dans « Tes aliments » pour recevoir des propositions, ou compose ci-dessous.</p>'}
+    <div class="text-[10px] label mt-3 mb-1">Composer moi-même <span class="muted">(${sel.length}/5)</span></div>
+    <div class="flex gap-1.5" style="flex-wrap:wrap">${pool.map(f => `<button type="button" class="chip sm mf-c ${sel.includes(f.id) ? 'like' : ''}" data-a="mk-tog" data-f="${f.id}" aria-pressed="${sel.includes(f.id)}">${sel.includes(f.id) ? '✓ ' : ''}${esc(mkShort(f))}</button>`).join('')}</div>
+    ${nl ? `<button type="button" class="chip sm mt-1.5" data-a="mk-all">${ui.mkAll ? 'Seulement mes ♥' : 'Tous les aliments'}</button>` : ''}
+    ${C ? (C.ok ? `<div class="mt-2">${mkCard(mkBuild(sel, k), C, m)}</div>` : `<p class="text-[11px] mt-2" style="color:#ffb86b">Avec ces aliments, impossible de tomber sur ≈ ${Math.round(T.k)} kcal et ${Math.round(T.p)} g de protéines${C.T.p < T.p ? ' : ajoute une source de protéines' : C.T.kcal < T.k ? ' : ajoute un féculent' : ''}.</p>`) : ''}
+  </details>`; }
 function menuOvRedraw() { ovRedraw(ui.menuOv === 'xm' ? expressOverlay() : xCarteOverlay()); }
 /* ---------- Rangement des menus par goûts : familles de saveurs, dans un ordre fixe ---------- */
 const MENU_FAMS = {
@@ -612,7 +660,7 @@ function expressOverlay() {
       <button type="button" class="ibtn" data-a="close-overlay" aria-label="Fermer">${icon('x', 'w-4 h-4')}</button></div>
     ${SL.length > 1 ? `<div class="flex gap-1.5 mt-3" style="flex-wrap:wrap">${SL.map(([x, l]) => `<button type="button" class="chip sm ${x === m ? 'on' : ''}" data-a="xm-slot" data-m="${x}" aria-pressed="${x === m}">${l}</button>`).join('')}</div>` : ''}
     ${T && T.k > 0 ? `<div class="xc-tg mt-2">Chaque menu : <b>≈ ${Math.round(T.k).toLocaleString('fr-FR')} kcal · P ${Math.round(T.p)} g</b><span class="block text-[11px] muted">ta part du jour pour ce repas : n’importe quel menu de ce repas plus ceux des autres repas = tes objectifs</span></div>` : ''}
-    ${viewMenuFoods()}
+    ${viewMenuFoods()}${viewMkMenus()}
     ${menuSortBar()}
     ${L.length ? menuGroups(L, k).map(([gt, GL]) => `<div class="xc-fam">${esc(gt)}</div>` + GL.map(M => `<div class="xm">
       <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="f-display font-semibold text-sm">${M.nLike ? '<span class="mf-h">♥</span> ' : ''}${esc(M.name)}</div>${M.comp ? `<div class="text-[11px] glow">+ ${esc(M.comp.map(id => getFood(id).name.replace(/\s*\(.*\)$/, '').toLowerCase()).join(' et '))}</div>` : ''}
@@ -4024,6 +4072,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.sess) { if (t.open) ui.openSessions.add(t.dataset.sess); else ui.openSessions.delete(t.dataset.sess); }
   if (t.dataset.det === 'xhow') ui.xHow = t.open;
   if (t.dataset.det === 'mf') ui.mfOpen = t.open;
+  if (t.dataset.det === 'mk') ui.mkOpen = t.open;
   if (t.dataset.det === 'hmmore') ui.openHmmore = t.open;
   if (t.dataset.det === 'elmore') ui.openElmore = t.open;
   if (t.dataset.det === 'eqslots') ui.openEqslots = t.open;
@@ -7528,7 +7577,7 @@ function xCarteOverlay() {
     if (fixFull(m)) return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="text-[11px] glow">${icon('lock', 'w-3 h-3 inline -mt-0.5')} fixé</span></div>${viewFixCard(m)}</div>`;
     const T = xSlotTargets()[m], cand0 = L.filter(X => all || (X.when || []).includes(slotKind(m))), CM = {}; cand0.forEach(X => CM[X.id] = menuCalSlot(X, m));
     const cand = cand0.filter(X => (!CM[X.id] || CM[X.id].ok) && !(X.notLiked && X.notLiked.length && !X.mine)), nOut = cand0.filter(X => CM[X.id] && !CM[X.id].ok).length, chosen = sel[m] || [], part = fixOf(m);
-    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} menu${chosen.length > 1 ? 's' : ''} · en alternance` : impOf(m).length ? 'seulement tes aliments imposés' : 'aucun : créneau sauté'}${part ? ' les autres jours' : ''}</span>${part ? '' : `<button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button>`}</span></div>${T && T.k > 0 ? `<div class="xc-tg">Chaque menu : <b>≈ ${Math.round(T.k).toLocaleString('fr-FR')} kcal · P ${Math.round(T.p)} g</b></div>` : ''}${viewImpRow(m)}${part ? viewFixCard(m) + `<div class="text-[10.5px] muted mt-1.5 mb-1">Les autres jours (${esc(fixDaysTxt(fixPos(part).map((x, p) => x ? -1 : p).filter(p => p >= 0)))}) :</div>` : ''}
+    return `<div class="xc-slot"><div class="flex items-center justify-between gap-2"><span class="label">${l}</span><span class="flex items-center gap-2"><span class="text-[11px] ${chosen.length ? 'glow' : 'muted'}">${chosen.length ? `${chosen.length} menu${chosen.length > 1 ? 's' : ''} · en alternance` : impOf(m).length ? 'seulement tes aliments imposés' : 'aucun menu choisi'}${part ? ' les autres jours' : ''}</span>${part ? '' : `<button type="button" class="chip sm fx-b" data-a="fx-edit" data-m="${m}">${icon('lock', 'w-3 h-3')}Fixer</button>`}</span></div>${T && T.k > 0 ? `<div class="xc-tg">Chaque menu : <b>≈ ${Math.round(T.k).toLocaleString('fr-FR')} kcal · P ${Math.round(T.p)} g</b></div>` : ''}${viewImpRow(m)}${part ? viewFixCard(m) + `<div class="text-[10.5px] muted mt-1.5 mb-1">Les autres jours (${esc(fixDaysTxt(fixPos(part).map((x, p) => x ? -1 : p).filter(p => p >= 0)))}) :</div>` : ''}
       ${menuGroups(cand, slotKind(m), X => CM[X.id] ? CM[X.id].cost : X.cost).map(([gt, GL]) => `<div class="xc-fam">${esc(gt)}</div>` + GL.map(X => { const k = chosen.indexOf(X.id), on = k >= 0, C = CM[X.id], TT = C ? C.T : X.T, co = C ? C.cost : X.cost;
         return `<div class="xc-row"><button type="button" class="xc-it ${on ? 'on' : ''}" data-a="xc-tog" data-m="${m}" data-x="${X.id}"><span class="xc-ck">${on ? 'ABCDEFGHIJKLMNOP'[k] : ''}</span>
           <span class="flex-1 min-w-0 text-left"><span class="block text-sm">${X.mine ? '<span class="text-[10px] glow-umbra">mon repas · </span>' : ''}${X.nLike ? '<span class="mf-h">♥</span> ' : ''}${esc(X.name)}</span>${C && C.comp ? `<span class="block text-[10.5px] glow truncate">+ ${esc(C.comp.map(id => getFood(id).name.replace(/\s*\(.*\)$/, '').toLowerCase()).join(' et '))}</span>` : ''}<span class="text-[10.5px] muted f-mono">${X.mine ? '' : `⚡ ${X.min ? X.min + ' min' : 'immédiat'} · `}${Math.round(TT.kcal)} kcal · P ${Math.round(TT.p)}${co != null ? ' · ' + eur(co) : ''}</span>${X.eco ? '<span class="x-eco">€ éco</span>' : ''}</span></button>${RECIPES[X.id] ? `<button type="button" class="xc-rcp" data-a="rcp-open" data-x="${X.id}" data-cm="${m}" data-back="carte" aria-label="Recette : ${esc(X.name)}">${icon('timer', 'w-4 h-4')}<i>recette</i></button>` : ''}</div>`; }).join('')).join('') || '<p class="text-[11px] muted">Aucun menu ne passe tes préférences pour ce repas.</p>'}${nOut ? `<p class="text-[10.5px] muted mt-1">${nOut} menu${nOut > 1 ? 's' : ''} écarté${nOut > 1 ? 's' : ''} : impossible d’atteindre la cible de ce repas avec ${nOut > 1 ? 'eux' : 'lui'}.</p>` : ''}</div>`; };
@@ -7552,7 +7601,7 @@ function xCarteOverlay() {
     <div class="label text-[10px] mt-2 mb-1">Lesquels ?</div>
     <div class="flex gap-1.5" style="flex-wrap:wrap">${SHOP_MEALS.map(([m, l]) => `<button type="button" class="chip sm ${slots.includes(m) ? 'on' : ''}" data-a="crs-slot" data-c="xc" data-m="${m}">${l}</button>`).join('')}</div>
     <p class="text-[11px] muted mt-1">${slots.length} repas par jour. Un, deux, quatre ou plus : c’est toi qui choisis, le seul but est d’atteindre tes macros. Chaque repas garde ses proportions et grandit (ou rapetisse) d’un bloc selon leur nombre.</p>` : ''}
-    ${viewMenuFoods()}
+    ${viewMenuFoods()}${viewMkMenus()}
     <div class="flex gap-1.5 mt-2" style="flex-wrap:wrap"><button type="button" class="chip sm ${all ? 'on' : ''}" data-a="xc-all">Tous les menus dans chaque repas</button><button type="button" class="chip sm" data-a="xc-reset">Sélection conseillée</button><button type="button" class="chip sm" data-a="xc-clear">Tout décocher</button></div>
     ${menuSortBar()}
     ${SHOP_MEALS.map(slot).join('')}
@@ -8208,6 +8257,16 @@ Object.assign(handlers, {
   'xm-open': () => { ui.xmSlot = null; ui.menuOv = 'xm'; ui.mfOpen = null; showOverlay(expressOverlay()); },
   'xm-slot': el => { ui.xmSlot = el.dataset.m; ovRedraw(expressOverlay()); },
   'menu-sort': el => { ui.menuSort = el.dataset.k; menuOvRedraw(); },
+  'mk-slot': el => { ui.xmSlot = el.dataset.m; ui.mkOpen = true; menuOvRedraw(); },
+  'mk-all': () => { ui.mkAll = !ui.mkAll; ui.mkOpen = true; menuOvRedraw(); },
+  'mk-tog': el => { const f = el.dataset.f, L = ui.mkSel = ui.mkSel || [], i = L.indexOf(f); ui.mkOpen = true;
+    if (i >= 0) L.splice(i, 1); else { if (L.length >= 5) { toast('5 aliments au plus par menu.', 'redt'); return; } L.push(f); } menuOvRedraw(); },
+  'mk-keep': el => { const ids = el.dataset.ids.split('+'), m = el.dataset.m, k = slotKind(m), X = mkBuild(ids, k), C = menuCalSlot(X, m); if (!C || !C.ok) return;
+    state.meals = state.meals || []; const id = gid('meal'), when = k === 'matin' || k === 'coll' ? ['matin', 'coll'] : ['midi', 'soir'];
+    state.meals.push({ id, name: X.name, mk: 1, when, items: C.items.filter(x => !x.comp).map(x => ({ fid: x.fid, g: x.g })) });
+    if (ui.menuOv === 'xc') { const sel = ui.xsel || (ui.xsel = {}), L = sel[m] = sel[m] || []; if (L.length < 6) L.push('m:' + id); }
+    ui.mkSel = []; _calMemo.clear(); save(); menuOvRedraw();
+    toast(`${icon('check', 'w-4 h-4')}<span>« ${esc(X.name)} » rejoint tes repas types${ui.menuOv === 'xc' ? ' et coché pour ce repas' : ''}.</span>`); },
   'mf-tog': el => { const P = fprefs(), f = el.dataset.f; ui.mfOpen = true;
     if (P.ban[f]) delete P.ban[f]; else if (P.like[f]) { delete P.like[f]; P.ban[f] = 1; } else P.like[f] = 1;
     if (!Object.keys(P.like).length) P.only = false; if (ui.xsel) ui.xsel = xSelKeep(); save(); menuOvRedraw(); },
@@ -12586,7 +12645,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=287';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=288';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
