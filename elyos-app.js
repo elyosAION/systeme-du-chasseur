@@ -1879,17 +1879,15 @@ function viewTraining() {
   <section class="flex flex-col gap-4 sob">
     ${head}
     ${viewDeload()}
-    <div class="sys">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="sys-title">Semaine</div>
-        <span class="text-xs muted truncate min-w-0">${esc(prog.name)}</span>
-      </div>
+    <details class="sys" data-det="djweek" ${ui.openDjWeek || restConflicts(prog).length ? 'open' : ''}>
+      <summary class="flex items-center justify-between gap-2"><span class="sys-title">${icon('calendar-days', 'w-4 h-4')}Semaine et séance</span><span class="flex items-center gap-2 min-w-0"><span class="text-[11px] muted truncate">${plan.sid && prog.sessions[plan.sid] ? `aujourd’hui : ${esc(prog.sessions[plan.sid].name)}` : 'aujourd’hui : repos'}</span><span class="chev muted">${icon('chevron-down')}</span></span></summary>
+      <div class="text-xs muted mt-3 mb-2">${esc(prog.name)}</div>
       ${viewWeekStrip()}
       ${viewRestWeek()}
       <div class="label mt-4 mb-2">Séance d’aujourd’hui</div>
       <div class="flex flex-wrap gap-2">${chips || '<span class="text-sm muted">Aucune séance dans le programme.</span>'}</div>
       ${scheduled && prog.sessions[scheduled] && plan.sid !== scheduled ? `<p class="text-xs muted mt-2">Prévu par le programme : ${esc(prog.sessions[scheduled].name)}.</p>` : ''}
-    </div>
+    </details>
     ${viewSubTabs('dj', [['ses', 'dumbbell', 'Séance'], ['suivi', 'trending-up', 'Suivi']])}
     ${djT === 'suivi' ? viewSessionLog() + viewGoals() + viewLoadTracker() : body + viewBookCard()}
   </section>`;
@@ -3865,6 +3863,7 @@ document.addEventListener('toggle', ev => {
   if (t.dataset.det === 'hmmore') ui.openHmmore = t.open;
   if (t.dataset.det === 'elmore') ui.openElmore = t.open;
   if (t.dataset.det === 'eqslots') ui.openEqslots = t.open;
+  if (t.dataset.det === 'djweek') ui.openDjWeek = t.open;
   if (t.dataset.det === 'powhow') ui.openPowhow = t.open;
   if (t.dataset.det === 'keyhow') ui.openKeyhow = t.open;
   if (t.dataset.det === 'crshow') ui.openCrshow = t.open;
@@ -12405,7 +12404,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=281';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=282';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
