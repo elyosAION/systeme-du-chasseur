@@ -361,8 +361,13 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
   .pg-k { font: 600 11px var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--neon); }
   .pg-t { font: 600 28px/1.15 var(--font-display); color: #f2f4f8; margin-top: 6px; letter-spacing: .01em; }
   .pg-s { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin-top: 6px; }
-  .sob .sys { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 6px; }
-  .sob .sys::before { display: none; }
+  .sob .sys:not(.danger) { background: var(--panel); border: 1px solid var(--line); box-shadow: none; border-radius: 6px; }
+  .sob .sys.danger { border-radius: 6px; }
+  .sob .btn.u { border-color: rgba(0, 240, 255, .45); color: var(--neon); background: rgba(0, 240, 255, .06); }
+  .sob .rt2 { display: flex; gap: 22px; margin-top: -4px; border-bottom: 1px solid var(--line); padding: 0 4px; }
+  .sob .rt2 .chip { border: 0; border-bottom: 2px solid transparent; background: none; box-shadow: none; padding: 8px 0; min-height: 40px; border-radius: 0; margin-bottom: -1px; font-size: 12px; }
+  .sob .rt2 .chip.on { border-bottom-color: var(--neon); color: var(--neon); box-shadow: none; }
+  .sob .sys:not(.danger)::before { display: none; }
   .sob .sys-title, .sob .sys-title.u { border: 0; padding: 0; text-shadow: none; color: var(--neon); font-size: 11px; letter-spacing: .16em; }
   .sob details.sys > summary .sys-title { color: #eef1f6; font: 600 15px var(--font-display); letter-spacing: .01em; text-transform: none; gap: 10px; }
   .sob details.sys > summary .sys-title svg { color: var(--neon); width: 38px; height: 38px; padding: 9px; flex: none; border-radius: 6px; background: rgba(0, 240, 255, .08); }
@@ -1143,12 +1148,12 @@ window.lucide = { createIcons: function () { const L = document.querySelectorAll
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <div id="overlay"></div>
 
-<script src="elyos-moto.js?v=277"></script>
-<script src="elyos-data.js?v=277"></script>
-<script src="elyos-guide.js?v=277"></script>
-<script src="elyos-tech.js?v=277"></script>
-<script src="elyos-anim.js?v=277"></script>
-<script src="elyos-app.js?v=277"></script>
+<script src="elyos-moto.js?v=278"></script>
+<script src="elyos-data.js?v=278"></script>
+<script src="elyos-guide.js?v=278"></script>
+<script src="elyos-tech.js?v=278"></script>
+<script src="elyos-anim.js?v=278"></script>
+<script src="elyos-app.js?v=278"></script>
 
 </body>
 </html>

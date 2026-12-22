@@ -4151,6 +4151,16 @@ function storyScrollTop() { const el = document.getElementById('story-node'); if
 /* Royaume : 4 familles de 2 volets (au lieu de 8 onglets d'un coup) ; state.realmTab garde ses 8 valeurs */
 const REALM_G = [['hist', 'book-open', 'Récit', [['story', 'L’histoire'], ['codex', 'Codex']]], ['comp', 'users', 'Compagnons', [['conseil', 'Conseil'], ['house', 'Maison']]],
   ['comb', 'swords', 'Combats', [['exp', 'Expéditions'], ['arene', 'Arène']]], ['equip', 'backpack', 'Équipement', [['arsenal', 'Arsenal'], ['shop', 'Boutique']]]];
+const REALM_HEAD = {
+  story: ['L’histoire', 'Ton récit, tome par tome : chaque chapitre s’ouvre avec ton niveau.'],
+  codex: ['Le Codex', 'Le lore, les personnages, le bestiaire, les fins et les trophées que tu as débloqués.'],
+  conseil: ['Le Conseil', 'Discute avec ton mentor, le gardien du lore et les membres recrutés.'],
+  house: ['La Maison', 'Ta demeure, les membres de ta Maison de l’Ombre et leurs lettres.'],
+  exp: ['Expéditions', 'Tes clés de Faille, gagnées par ta discipline, et les Failles à explorer.'],
+  arene: ['L’Arène', 'Les vagues, les ligues, le classement et les défis du jour.'],
+  arsenal: ['L’Arsenal', 'La forge, ton équipement, ta puissance de combat et tes compétences.'],
+  shop: ['La Boutique', 'Armes, puces, cosmétiques, montures : ce que tu achètes avec tes kinahs.'],
+};
 function realmGrpOf(t) { return REALM_G.find(G => G[3].some(x => x[0] === t)) || REALM_G[0]; }
 function viewRealm() {
   const unread = unreadLetters();
@@ -4159,8 +4169,10 @@ function viewRealm() {
   if (!views[state.realmTab]) state.realmTab = 'story';
   const G = realmGrpOf(state.realmTab), last = ui.realmLast || (ui.realmLast = {}); last[G[0]] = state.realmTab;
   const dot = g => g === 'comp' && unread ? `<b class="st-dot" title="${unread} lettre${unread > 1 ? 's' : ''}"></b>` : '';
+  const H = REALM_HEAD[state.realmTab] || ['', ''];
   return `
-  <section class="flex flex-col gap-4">
+  <section class="flex flex-col gap-4 sob">
+    ${pageHead('Royaume', H[0], H[1])}
     <div class="st-tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">${REALM_G.map(([g, ic, l, L]) => `<button type="button" role="tab" class="st-tab${G[0] === g ? ' on' : ''}" data-a="realm-tab" data-t="${last[g] || L[0][0]}" aria-selected="${G[0] === g}">${icon(ic, 'w-4 h-4')}<span>${l}</span>${dot(g)}</button>`).join('')}</div>
     <div class="rt2">${G[3].map(([t, l]) => `<button type="button" class="chip sm ${state.realmTab === t ? 'on' : ''}" data-a="realm-tab" data-t="${t}">${l}${t === 'house' && unread ? ` <span class="badge">${unread}</span>` : ''}</button>`).join('')}</div>
     ${views[state.realmTab]()}
@@ -12378,7 +12390,7 @@ function load3D() {
   if (window.Elyos3D) return Promise.resolve(window.Elyos3D);
   if (HERO.loading) return HERO.loading;
   HERO.loading = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'elyos3d.js?v=277';
+    const s = document.createElement('script'); s.src = 'elyos3d.js?v=278';
     s.onload = () => window.Elyos3D ? res(window.Elyos3D) : rej(new Error('moteur absent'));
     s.onerror = () => { HERO.loading = null; rej(new Error('chargement impossible')); };
     document.head.appendChild(s);
